@@ -367,7 +367,7 @@
 
     <div class="or-line">or type and paste</div>
     <label class="field-label" for="notes-input">Your notes <span class="opt">definitions, dates, formulas, anything</span> <span id="autosave-indicator">Saved</span></label>
-    <textarea id="notes-input" placeholder="Paste or type your notes here…" oninput="notesChanged();autosaveNotes(this.value)"></textarea>
+    <textarea id="notes-input" placeholder="Paste or type your notes here, or just type a topic like “photosynthesis”…" oninput="notesChanged();autosaveNotes(this.value)"></textarea>
     <div class="notes-meta"><span id="notes-counter"></span></div>
     <div id="notes-warning" class="note-box" hidden></div>
 
@@ -725,7 +725,7 @@
        notes themselves say. */
     var typedOk = typedSubject && !VAGUE_SUBJECT.test(typedSubject) &&
                   isUsableSubjectPhrase(typedSubject);
-    var subject = typedOk ? typedSubject : detectedSubject;
+    var subject = typedOk ? typedSubject : (isTopicOnly(notes) ? (topicFromText(notes) || detectedSubject) : detectedSubject);
     return { typed: typedSubject, detected: detectedSubject, subject: subject };
   }
 
@@ -1428,6 +1428,21 @@
 
   function wordCount(t) { t = String(t || '').trim(); return t ? t.split(/\s+/).length : 0; }
 
+  /* TOPIC ONLY (Nov 2026, the owner: "if they just type in one or two words
+     about the concept ... generate an entire lesson"). A few words is a topic
+     name, not notes. Every rule in the day prompt says "answerable from the
+     notes only", which with "photosynthesis" as the whole notes asks the
+     model for a lesson from nothing and forbids it to use what it knows. In
+     this mode the model teaches the topic from its own knowledge (see
+     topicOnlyBlock in startGeneration), the day's table of numbers is not
+     asked for (there are no figures to copy) and the lesson says so. */
+  var TOPIC_ONLY_WORDS = 14;
+  function isTopicOnly(t) { var n = wordCount(t); return n > 0 && n <= TOPIC_ONLY_WORDS && String(t).length <= 140; }
+  function topicFromText(t) {
+    t = String(t || '').replace(/\s+/g, ' ').replace(/[.:;,!?]+$/, '').trim().substring(0, 80);
+    return t ? t.charAt(0).toUpperCase() + t.slice(1) : '';
+  }
+
   function allNotes() {
     var parts = [];
     var typed = (document.getElementById('notes-input') || {}).value || '';
@@ -1587,7 +1602,8 @@
     if (counter) {
       counter.textContent = reading
         ? 'Reading ' + reading + ' file' + (reading === 1 ? '' : 's') + '…'
-        : (words ? words.toLocaleString() + ' words in your lesson' : '');
+        : (isTopicOnly(all) ? 'Just a topic? That’s enough. We’ll write the lesson from what we know about it.'
+          : (words ? words.toLocaleString() + ' words in your lesson' : ''));
     }
     var warn = document.getElementById('notes-warning');
     if (warn) {
@@ -1621,6 +1637,13 @@
     var hint = document.getElementById('topic-hint');
     var all = allNotes();
     if (!all.trim()) { input.value = ''; return; }
+    if (isTopicOnly(all)) {
+      input.value = topicFromText(all);
+      hint.textContent = 'Using what you typed as the topic. Change it if it’s not right.';
+      refreshTopicKickers();
+      saveIntakeDraft();
+      return;
+    }
     var d = detectSubject(all, '');
     if (d && d !== 'General Study') {
       input.value = d;
@@ -3826,6 +3849,16 @@
     // Classify from what user typed — no extra API call
     var named = planSubject(notes);
     var typedSubject = named.typed, detectedSubject = named.detected, subject = named.subject;
+    var topicOnly = isTopicOnly(notes);
+    var topicOnlyBlock =
+      '\nTOPIC ONLY (highest priority after the topic lock): the student typed just the name of a topic, so there are NO notes.\n' +
+      'Write the whole day from your own accurate knowledge of the topic, the way a good teacher would teach it at the student\'s grade.\n' +
+      '- Wherever this prompt says "the notes", read it as "the standard school content of this topic, as today\'s lesson teaches it".\n' +
+      '  Every question must test what today\'s lesson teaches, and nothing the lesson leaves out.\n' +
+      '- Stay on widely taught, well-established content. State only facts you are sure of; leave out anything contested or obscure.\n' +
+      '- NEVER invent a statistic, date, quotation, person, source or measurement. If you are not sure of a figure, use no figure.\n' +
+      '- The days of this plan are a course on the topic, from the basics to applying them: Day N of M is part N of it. Teach the\n' +
+      '  part for today, and do not repeat what an earlier day would already have taught.\n';
     console.log('[StudyFlow] subject typed:', typedSubject || '(none)', '| detected:', detectedSubject, '| using:', subject);
     var subjectType = classifySubject(subject, notes);
     /* Persist the classification. lesson.html needs it to decide which question
@@ -3896,7 +3929,7 @@
           purpose: intake.purpose, known: selectedDifficulty, grade: intake.grade, focus: cleanFocus(intake.focus),
           edits: planEdits || undefined,
           method: planMethod || undefined,
-          subjectType: subjectType, topics: planTopics, days: allDays, _partial: allDays.length < numDays
+          subjectType: subjectType, topicOnly: topicOnly || undefined, topics: planTopics, days: allDays, _partial: allDays.length < numDays
         }));
       } catch(e) {}
     }
@@ -4140,7 +4173,7 @@
       var promptHead =
         'You are a careful teacher preparing a study day for a ' + (strategy.label||'General') + ' student.\n' +
         'Your job is to test what the notes actually say, at the level the notes are written.\n\n' +
-        'SUBJECT: ' + subject + '\nSTUDENT NOTES:\n' + notesForPrompt + '\n\n' +
+        'SUBJECT: ' + subject + '\n' + (topicOnly ? 'TOPIC (the student typed only this; there are no notes):\n' : 'STUDENT NOTES:\n') + notesForPrompt + '\n\n' +
         'Day ' + dayNum + ' of ' + totalDays + '. Difficulty: ' + difficulty + '. Goal: ' + selectedGoal + '.\n' +
         /* The intake answers: grade, what the test is, what they know,
            the goal spelled out, and their own words. ~400-1100 chars. */
@@ -4159,6 +4192,7 @@
         'true/false, or a fill-in-the-blank, or applied to a fresh example. Do NOT reach for more advanced\n' +
         'material to fill space, and do NOT go sideways to a new topic.\n' +
         focusLine +
+        (topicOnly ? topicOnlyBlock : '') +
 
         '\nSTAY AT THE LEVEL OF THE NOTES (this is where generated questions most often go wrong):\n' +
         '- Every question must be answerable by someone who has read ONLY the notes above. If answering\n' +
@@ -4422,7 +4456,7 @@
            subjects that get data cards, and only when the notes hold real
            figures: the code builds the chart and every data question's answer
            key from this table, so a made-up row would teach a made-up fact. */
-        (window.SFData && SFData.allowed(subjectType) ?
+        (window.SFData && SFData.allowed(subjectType) && !topicOnly ?
         '10. data: ONLY if the notes give at least 3 rows of real numbers (a table, measurements, prices, amounts over time).\n' +
         '   Copy the numbers EXACTLY from the notes; never invent, estimate or round. Otherwise "data": null.\n' +
         '   {"title":"","cols":[{"name":"","unit":""},{"name":"","unit":""}],"rows":[["","",""]],"chart":"line|bars|donut|scatter|none",\n' +
@@ -4562,7 +4596,7 @@
         '"keyTerms":[{"term":"","definition":""},{"term":"","definition":""},{"term":"","definition":""},{"term":"","definition":""}],' +
         '"misconceptions":[{"believe":"","actually":"","why":""},{"believe":"","actually":"","why":""}],' +
         '"caseStudy":{"title":"","what":"","connection":""},' +
-        (window.SFData && SFData.allowed(subjectType) ? '"data":null,' : '') +
+        (window.SFData && SFData.allowed(subjectType) && !topicOnly ? '"data":null,' : '') +
         /* The opening whiteboard walks this one panel at a time. Without it in
            the schema the model never returns it, and the board falls back to
            the day's steps or concepts - which works, but is a procedure or a
@@ -4800,7 +4834,7 @@
              (3-12 rows, every value a number, no "example" table) and only on
              a subject that gets data cards. The raw table is stored; the
              session checks it again, because a stored plan can predate this. */
-          if (day.data && !(window.SFData && SFData.allowed(subjectType) && SFData.check(day.data))) day.data = null;
+          if (day.data && !(window.SFData && SFData.allowed(subjectType) && !topicOnly && SFData.check(day.data))) day.data = null;
           if (!day.data) delete day.data;
           day.duration   = day.duration   || 30;
 
@@ -5153,6 +5187,7 @@
                 edits: planEdits || undefined,
                 method: planMethod || undefined,
                 subjectType: subjectType,
+                topicOnly: topicOnly || undefined,
                 days: allDays
               };
               /* What sf-topics.js made of the notes: the field, the parts and
@@ -5260,7 +5295,7 @@
       var went = false;
       function go() { if (!went) { went = true; next(); } }
       setProgress('Reading what your notes cover\u2026');
-      SFTopics.request(SFTopics.prompt({ subject: subject, notes: notesForPrompt, days: numDays,
+      SFTopics.request(SFTopics.prompt({ subject: subject, notes: notesForPrompt, topicOnly: topicOnly, days: numDays,
                                          archetypes: SUBTOPICS }), TOPICS_TIMEOUT_MS)
         .then(function (raw) {
           if (went) return;

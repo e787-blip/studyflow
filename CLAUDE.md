@@ -3359,6 +3359,37 @@ after the `Day N of M` line. `known` and `goal` keep their old values
 - A failed build shows its own card (`#gen-error`). It used to overwrite the
   questions card's `innerHTML`, destroying the questions.
 
+### A topic is enough (Nov 2026, `isTopicOnly`)
+
+The owner: if they just type one, two or three words, generate the whole lesson.
+Fourteen words or fewer (and under 140 characters) typed as the whole of the
+lesson is a **topic name, not notes** (`TOPIC_ONLY_WORDS`). Before this the prompt
+said "STUDENT NOTES: photosynthesis" and "answerable by someone who has read ONLY
+the notes above", so the model was asked for a lesson from nothing and forbidden
+to use what it knows. Now, `test_topic_only.js` (fails on the code before):
+
+- The title is what was typed (`topicFromText`), the notes box says "Just a
+  topic? That's enough", and the plan saves `topicOnly: true`.
+- Every day prompt carries `topicOnlyBlock` after the TOPIC LOCK: teach from your
+  own accurate knowledge at the learner's grade, read "the notes" as the standard
+  school content of the topic, widely taught facts only, **never invent a
+  statistic, date, quotation, person, source or measurement**, and Day N of M is
+  part N of a course on it. The header reads "TOPIC (the student typed only
+  this; there are no notes)".
+- The map call (`SFTopics.prompt({topicOnly})`) gets the same: parts of a school
+  course on the topic from the model's own knowledge. Its first line is unchanged,
+  so anything keyed on it still matches.
+- **No table of numbers** (`data`, item 10): there are no figures to copy, and a
+  made-up row would become a made-up chart and made-up answer keys.
+- The lesson's welcome card says "Written from the topic name, not from your
+  notes. If your class teaches it differently, go with your class."
+- Real notes (15+ words, or any file) get the old prompts byte for byte.
+- **Not seen from a real model.** Type "photosynthesis" and "causes of the French
+  Revolution" on the live site and read every day: are the facts right, do the days
+  go from basics to application without repeating, and does the model keep to
+  "no invented figures"? A topic like "the Cold War" has no notes to check against,
+  so this is the one place the lesson is the model's word alone.
+
 ### Sources, not a text box
 
 Every file is a card — reading (with a bar, per page for a scanned PDF), then
