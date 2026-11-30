@@ -58,6 +58,7 @@
     ['reading_run', 'READING RUN OK', S + 'test_reading_run.js'],
     ['data', 'DATA OK', S + 'test_data.js'],
     ['data_page', 'DATA PAGE OK', S + 'test_data_page.js'],
+    ['findit', 'FINDIT OK', S + 'test_findit.js'],
     ['census', '__census__', S + 'census.js', ['0'], { FX: S + 'bigday' }],
     ['diagrams', '__any__', S + 'dg_regress.js', ['diagrams.json']]
   ];

@@ -4464,6 +4464,26 @@ to building cards from `concepts` outright. Tested against five shapes:
 objects, strings-with-matching-concepts, strings-without, concepts-only, and
 genuinely nothing.
 
+## Pictures to watch, learn and find (`sf-explore.js`, `pictures/`) — branch `find-it-lessons`
+
+Six hand-drawn pictures (water cycle, solar system, black hole, volcano,
+animal cell, neck). **Pro, VIP, Classroom and School only**; free plans are
+unchanged. A lesson gets one when its TITLE or micro-topic names it
+(`SFExplore.match`; never maths, language or an assignment):
+
+- the lesson card opens on "See how it works" (Watch: it moves one step at a
+  time; Learn: tap a part), replacing the still diagram;
+- a **Find it** card takes the labelling card's place, scored as one question;
+- a part missed there comes back 1, then 3, then 7 days later
+  (`studyflow_findit`, namespaced).
+
+The sources are Python in `prototypes/find-it/` (`pic_*.py`, `anim.py`);
+`python3 assemble.py` there rebuilds the test game AND `pictures/*.json`.
+Never edit the JSON by hand. Parts are `<g data-part>`; detail inside one is
+`pointer-events="none"` so it is never outlined or tapped. Moving a shape
+can break a Watch path in `anim.py`. Test: `test_findit.js`. The drawings
+and facts have not been checked by an expert.
+
 ## Open items
 
 - **Paid plans on the server (Oct 2026): check on the live site after the
