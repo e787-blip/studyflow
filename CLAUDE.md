@@ -4050,6 +4050,27 @@ on a phone the bar is 8px from the edges, 52px tall. The hero's own
   these pages (the old Pricing, Terms and Privacy bars had one). Fixing that
   is a change to both files.
 
+## Browser zoom is a SHORT screen, not a phone (Nov 29)
+
+Zoom does not add pixels, it removes them: a 1280x650 window at 150% is an
+853x433 page - narrower than the "phone" breakpoints and far too short for
+what they stack. That broke the landing page's features (picture shrunk to a
+stamp, words and step buttons on top of it), stacked the three plans one per
+screen, pushed the opening buttons off screen at 175-200%, cut "Sign out"
+off the dashboard's account menu and left the tutor 30px to talk in.
+
+- **A layout rule keyed on width must ask about height too.** Short-window
+  blocks: `(min-width: 560px) and (max-height: 640px)` on the landing page,
+  `(min-width: 601px) and (max-height: 640px)` in the lesson, `max-height:
+  600px` for both top bars (`sf-nav.js` and index's own - change both).
+- The phone hero (CSS and `TALL` in the script, the same query) is for tall
+  screens only; a narrow short window keeps the side-by-side one.
+- Three plan cards stay side by side down to ~700px.
+- **Pictures are not shrunk when the window is short**: somebody zoomed in to
+  see them. The lesson footer fades what scrolls under it.
+- Check it with `test_zoom.js`. To look: a viewport of W/zoom by H/zoom is
+  exactly what the browser lays out.
+
 ## Question lint, spaced review and pitch (Oct 2026)
 
 Merged to `main` 2026-10-17 on the owner's word. Tests: `test_lint.js` (pure, runs under Node or JSC) and

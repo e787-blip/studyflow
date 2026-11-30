@@ -172,6 +172,13 @@ nav.site-nav.on-dark { background: #181f3d; border-color: rgba(255, 255, 255, .1
   .nav-logo svg { width: 132px; height: 34px; }
 }
 
+/* Zoomed in, or a short window: the bar gives its height back to the page. */
+@media (min-width: 641px) and (max-height: 600px) {
+  nav.site-nav { top: 6px; height: 46px; }
+  .nav-dashboard, .nav-cta { height: 34px; }
+  .nav-logo svg { width: 128px; height: 32px; }
+}
+
 /* ── BUTTONS: sf-buttons.css. Only the nav's own buttons are sized here. ── */
 @media (pointer: coarse) { .nav-cta, .nav-dashboard { min-height: 44px; } }
 /* Phones: the one action stays in the thumb zone once the hero is behind you,
@@ -317,7 +324,10 @@ nav.site-nav.on-dark { background: #181f3d; border-color: rgba(255, 255, 255, .1
   transform: translate3d(0, calc((1 - var(--kb)) * 12px), 0);
 }
 
-@media (max-width: 760px), (orientation: portrait) and (max-width: 1024px) {
+/* The phone hero is for TALL screens. A narrow but very short window (a
+   laptop zoomed to 175-200%) keeps the side-by-side one: stacked, the cards
+   and the words landed on each other. The same query is TALL in the script. */
+@media (max-width: 760px) and (min-height: 561px), (orientation: portrait) and (max-width: 1024px) {
   .hero.is-journey { height: 380vh; }
   .hero-scrim { background: linear-gradient(0deg, rgba(8, 11, 26, .90) 0%, rgba(8, 11, 26, .74) 34%, rgba(8, 11, 26, .30) 54%, rgba(8, 11, 26, 0) 66%); }
   .band { left: max(16px, 5vw); right: max(16px, 5vw); width: auto; top: auto; bottom: calc(28px + env(safe-area-inset-bottom, 0px)); transform: none; }
@@ -333,7 +343,12 @@ nav.site-nav.on-dark { background: #181f3d; border-color: rgba(255, 255, 255, .1
   /* A phone held sideways: the label goes, the words clear the nav, and the
      two buttons sit side by side instead of stacking off the bottom. */
   .hero-eyebrow { display: none; }
-  .band { top: calc(50% + 26px); }
+  /* Centred under the bar, words on the left: set from the middle, so the
+     buttons cannot fall off the bottom (they did on a window zoomed to
+     175-200%, which also matches the narrow rules above). */
+  .band { top: calc(50% + 26px); bottom: auto; transform: translateY(-50%); width: min(580px, 52vw); }
+  .band-h, .hero-h1 .l1, .hero-h1 .hero-em { font-size: clamp(1.9rem, 10vh, 2.8rem); }
+  .hero-scrim { background: linear-gradient(90deg, rgba(8, 11, 26, .9) 0%, rgba(8, 11, 26, .76) 48%, rgba(8, 11, 26, .3) 68%, rgba(8, 11, 26, 0) 82%); }
   .hero-sub, .band-p { font-size: .95rem; margin-bottom: 1rem; }
   .hero-ctas { flex-wrap: nowrap; }
   .hero-ctas .btn { padding-inline: 1.05rem; font-size: .86rem; }
@@ -727,6 +742,40 @@ nav.site-nav.on-dark { background: #181f3d; border-color: rgba(255, 255, 255, .1
   .fx-text p { font-size: .9rem; }
 }
 
+/* ── ZOOMED IN / SHORT SCREENS (browser zoom 125-200% on a laptop) ──
+   Zoom does not add pixels, it takes them away: a 1280x650 window at 150% is
+   853x433. That is narrower than the 1000px "phone" rules above but wide and
+   very short, so those stacked the picture over the words in a space that
+   could hold neither. Here the features stay side by side and everything is
+   sized from the height. Last, so it wins over the width rules. */
+@media (min-width: 560px) and (max-height: 640px) {
+  .cw-head .h2 { font-size: clamp(2.2rem, 9vh, 3.4rem); }
+  .cw-card { width: min(46vw, 440px); min-height: 0; padding: 1.1rem 1.25rem; gap: .8rem; }
+  .cw-quote, .cw-lead .cw-quote { font-size: clamp(1.1rem, 4.4vh, 1.5rem); }
+  .cw-lead { width: min(58vw, 540px); flex-direction: row; padding: 0; gap: 0; }
+  .cw-lead-copy { padding: 1.1rem 1.25rem; gap: .7rem; }
+  .cw-num { font-size: clamp(2.2rem, 9vh, 3.2rem); }
+
+  .fx-stage { padding: 62px max(16px, 4vw) 10px; }
+  .fx-head .h2 { font-size: clamp(1.5rem, 6vh, 2.2rem); }
+  .fx-steps { margin-top: .35rem; flex-wrap: wrap; justify-content: center; overflow: visible; margin-inline: 0; padding-inline: 0; }
+  .fx-steps button { font-size: .78rem; padding: .3rem .6rem; }
+  .fx-face { grid-template-columns: minmax(0, .9fr) minmax(0, 1fr); grid-template-rows: minmax(0, 1fr); gap: clamp(1.2rem, 3.5vw, 3rem); align-content: stretch; align-items: center; padding-top: .5rem; }
+  .fx-face.fx-end { grid-template-columns: 1fr; grid-template-rows: auto; align-content: center; }
+  .fx-vis { height: 100%; max-height: none; min-height: 0; padding: .7rem; border-radius: 20px; }
+  .fx-text h3 { font-size: clamp(1.3rem, 5.6vh, 2rem); margin-bottom: .45rem; }
+  .fx-text p { font-size: .88rem; line-height: 1.5; margin-bottom: .5rem; }
+  .ft-list { display: none; }
+  .fx-end .ft-list { display: grid; }
+  .fx-end h3 { font-size: clamp(1.8rem, 8vh, 2.6rem); }
+}
+/* 200% and more: no room for the row of step buttons as well. */
+@media (min-width: 560px) and (max-height: 400px) {
+  .fx-steps { display: none; }
+  .fx-stage { padding-top: 56px; }
+  .fx-text p { font-size: .82rem; line-height: 1.45; }
+}
+
 @media (prefers-reduced-motion: reduce) {
   /* No pin, no parallax: the findings are cards in a column on night, and the
      light sheet simply overlaps them with round corners. */
@@ -796,7 +845,13 @@ nav.site-nav.on-dark { background: #181f3d; border-color: rgba(255, 255, 255, .1
 @property --ang { syntax: '<angle>'; initial-value: 0deg; inherits: false; }
 .pricing.in-view .pcard.pro::before { animation: comet 6s linear infinite; }
 @keyframes comet { to { --ang: 360deg; } }
-@media (max-width: 880px) { .pgrid { grid-template-columns: 1fr; max-width: 460px; gap: 2rem; } }
+/* Three plans stay side by side down to 700px, so a zoomed laptop (about
+   850px) does not stack them one screen each. */
+@media (min-width: 701px) and (max-width: 960px) {
+  .pgrid { gap: .8rem; }
+  .pcard { padding: 1.4rem 1.1rem; }
+}
+@media (max-width: 700px) { .pgrid { grid-template-columns: 1fr; max-width: 460px; gap: 2rem; } }
 
 /* ── SCHOOLS: one chalkboard panel, three columns ── */
 .board {
@@ -1524,7 +1579,7 @@ body.paused *, body.paused *::before, body.paused *::after { animation-play-stat
 
   var RM = window.matchMedia('(prefers-reduced-motion: reduce)');
   /* Same query as the CSS that moves the hero text to the bottom. */
-  var TALL = window.matchMedia('(max-width: 760px), (orientation: portrait) and (max-width: 1024px)');
+  var TALL = window.matchMedia('(max-width: 760px) and (min-height: 561px), (orientation: portrait) and (max-width: 1024px)');
   var FINE = window.matchMedia('(pointer: fine)');
   var reduced = RM.matches;
 
@@ -2678,8 +2733,11 @@ body.paused *, body.paused *::before, body.paused *::after { animation-play-stat
     [].forEach.call(document.querySelectorAll('.fx-vis'), function (vis) {
       var sheet = vis.querySelector('.pad-sheet'); if (!sheet) return;
       sheet.style.zoom = '';
-      var cs = getComputedStyle(vis), cap = parseFloat(cs.maxHeight);
-      if (!(cap > 0)) return;                    /* desktop: no cap, nothing to fit */
+      var cs = getComputedStyle(vis);
+      /* The frame's height: its px cap on a phone, else the height it was
+         laid out at (a short or zoomed desktop window). */
+      var cap = /px$/.test(cs.maxHeight) ? parseFloat(cs.maxHeight) : vis.clientHeight;
+      if (!(cap > 0)) return;
       var base = parseFloat(getComputedStyle(sheet).zoom) || 1;
       sheet.style.zoom = '1';
       var room = cap - parseFloat(cs.paddingTop) - parseFloat(cs.paddingBottom), need = sheet.offsetHeight;
