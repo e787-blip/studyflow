@@ -60,6 +60,7 @@ check split_day     "SPLIT DAY OK"          node "$HERE/test_split_day.js"
 check forgiving_fill "FORGIVING FILL OK"    node "$HERE/test_forgiving_fill.js"
 check zoom          "ZOOM OK"              node "$HERE/test_zoom.js"
 check translate     "TRANSLATE OK"         node "$HERE/test_translate.js"
+check circles       "CIRCLES OK"           node "$HERE/test_circles.js"
 check walk_label   "no page errors"        node "$HERE/walk_pic.js" label wl
 check walk_picture "no page errors"        node "$HERE/walk_pic.js" veins wv
 check walk_model   "no page errors"        node "$HERE/walk_model.js"

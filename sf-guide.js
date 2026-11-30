@@ -749,7 +749,7 @@
     stage.innerHTML = '<div class="sg-done">' +
       '<svg width="64" height="64" viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="28" fill="#eef3ff"/>' +
       '<circle cx="32" cy="32" r="28" fill="none" stroke="#4a7cf6" stroke-width="4" stroke-dasharray="176" stroke-dashoffset="176" transform="rotate(-90 32 32)" style="animation:sgDraw .9s var(--spring,ease) forwards"/>' +
-      '<path d="M21 33l7 7 15-16" fill="none" stroke="#4a7cf6" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="40" stroke-dashoffset="40" style="animation:sgDraw .45s .7s ease forwards"/></svg>' +
+      '<path d="M21 33l7 7 15-16" fill="none" stroke="#4a7cf6" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="33 60" stroke-dashoffset="34" style="animation:sgDraw .45s .7s ease forwards"/></svg>' +
       '<h3>You worked it out</h3>' + (g.takeaway ? '<p>' + esc(g.takeaway) + '</p>' : '') +
       '<button class="sg-btn" type="button" data-act="back">Back to the question</button></div>';
     var back = stage.querySelector('[data-act=back]');

@@ -455,7 +455,9 @@ nav.site-nav.on-dark { background: #181f3d; border-color: rgba(255, 255, 255, .1
 .hold-ring { width: 44px; height: 44px; flex: none; transform: rotate(-90deg); }
 .hold-ring circle { fill: none; stroke-width: 3.5; }
 .hold-ring .track { stroke: rgba(255, 255, 255, .18); }
-.hold-ring .fill { stroke: #8fb0ff; stroke-dasharray: 1; stroke-dashoffset: calc(1 - var(--h, 0)); stroke-linecap: round; }
+/* Hidden until held: a round-capped line of zero length still paints a dot,
+   which sat crooked on top of the ring. */
+.hold-ring .fill { stroke: #8fb0ff; stroke-dasharray: 1; stroke-dashoffset: calc(1 - var(--h, 0)); stroke-linecap: round; stroke-opacity: clamp(0, calc(var(--h, 0) * 40), 1); }
 .hold-btn .dot { position: absolute; left: .55rem; top: .55rem; width: 44px; height: 44px; border-radius: 50%; display: grid; place-items: center; }
 .hold-btn .dot::before { content: ""; width: 12px; height: 12px; border-radius: 50%; background: #8fb0ff; transform: scale(calc(.8 + var(--h, 0) * .7)); }
 .example.in-view .hold-btn:not(.is-done) .dot::after { content: ""; position: absolute; inset: 8px; border-radius: 50%; border: 2px solid #8fb0ff; animation: holdPulse 2.6s var(--ease-out) -.6s infinite; }

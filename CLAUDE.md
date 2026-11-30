@@ -4072,6 +4072,26 @@ off the dashboard's account menu and left the tutor 30px to talk in.
 - Check it with `test_zoom.js`. To look: a viewport of W/zoom by H/zoom is
   exactly what the browser lays out.
 
+## Rings and round icons (Nov 29)
+
+The owner: "some of the circles are misaligned. That cannot happen." Two
+causes, both invisible in the code:
+
+- **A round-capped line of ZERO length still paints a dot.** A brand-new
+  plan's ring (0/7) and the landing page's hold-to-build ring wore a stray
+  blob at the top. Any progress ring hides its stroke at zero
+  (`stroke-opacity`); a new one must too.
+- **An icon is centred by its drawing, not its viewBox.** The tutor mark is
+  drawn from y3 to y27 in a 40 box, so it sat 3.5px high (`viewBox="0 -5 40
+  40"`).
+
+- **Words inside a ring must fit its INNER circle on a phone.** At 72px
+  "days done" ran over the ring; it is 88px there now, and the caption has a
+  max width so a longer translation wraps. Look at the phone size.
+
+Check by measuring pixels or `getBBox`, never by reading the CSS.
+`test_circles.js`.
+
 ## Translate - `sf-translate.js`, `api/translate.js` (Nov 29)
 
 A translate button in the dashboard's top bar and "Translate" in the lesson's
