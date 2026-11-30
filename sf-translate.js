@@ -1,0 +1,445 @@
+/* sf-translate.js — read the dashboard or a lesson in another language.
+
+   window.SFTranslate:
+     open(button)   the language list, grown out of the button that was pressed
+     set(code)      '' is English (the page as written)
+     original(el)   an element's text as the page wrote it - graders that read
+                    textContent MUST use this, or a translated "True" is no
+                    longer "True"
+
+   How it stays out of the way of the page:
+   - Nothing is rebuilt. A translated sentence keeps its own elements; only
+     their words change, and switching back restores them exactly.
+   - A sentence with bold words or a blank in it is sent whole, with <0></0>
+     tags marking the pieces, or the model translates half-sentences.
+   - Never translated: names and emails (translate="no"), pictures (SVG),
+     equations, code, symbol and accent keys, the tutor, and - on a language
+     lesson - the card itself, which would give the answers away.
+   - Everything the model returns goes in as text, never as HTML.
+   - One translation is asked for once: kept in localStorage per language. */
+(function () {
+  'use strict';
+
+  var LANGS = [
+    ['', 'English'], ['es', 'Español'], ['zh-Hans', '简体中文'], ['zh-Hant', '繁體中文'], ['ja', '日本語'],
+    ['ko', '한국어'], ['fil', 'Filipino'], ['vi', 'Tiếng Việt'], ['fr', 'Français'], ['de', 'Deutsch'],
+    ['pt', 'Português'], ['ar', 'العربية'], ['hi', 'हिन्दी'], ['ru', 'Русский']
+  ];
+  var KEY = 'studyflow_translate';
+  var SKIP = 'script,style,noscript,svg,canvas,code,pre,textarea,[translate="no"],.notranslate,' +
+    '.sft-pop,.sft-note,.chat-panel,.mx-panel,.accent-key,.mx-key,.time-label,.stat-pill,.opt-letter,.nav-logo';
+  var INLINE = { STRONG: 1, B: 1, EM: 1, I: 1, SPAN: 1, BR: 1, A: 1, U: 1, MARK: 1, SUP: 1, SUB: 1, SMALL: 1 };
+  var CACHE_MAX = 900;
+
+  function store(k, v) {
+    try { if (v === undefined) return localStorage.getItem(k); localStorage.setItem(k, v); } catch (e) { return null; }
+  }
+  function valid(code) { for (var i = 0; i < LANGS.length; i++) if (LANGS[i][0] === code) return true; return false; }
+
+  var lang = store(KEY) || '';
+  if (!valid(lang)) lang = '';
+  var units = new Map();          // element -> {nodes, texts, attrs, shown}
+  var observer = null, timer = null, inFlight = false, generation = 0, failed = false;
+  var cache = {};
+
+  function loadCache() {
+    cache = {};
+    if (!lang) return;
+    try { cache = JSON.parse(store('studyflow_tr_' + lang) || '{}') || {}; } catch (e) { cache = {}; }
+  }
+  function saveCache() {
+    var keys = Object.keys(cache);
+    for (var i = 0; i < keys.length - CACHE_MAX; i++) delete cache[keys[i]];
+    store('studyflow_tr_' + lang, JSON.stringify(cache));
+  }
+
+  /* ── what on the page is text ─────────────────────────────────────── */
+  var HAS_LETTER = /\p{L}{2,}|^\s*[A-Za-z]\s*[?.!]?$/u;
+
+  function skipped(el) {
+    if (el.closest(SKIP)) return true;
+    /* A language lesson's card is the test itself. */
+    if (window.SF_TRANSLATE_HOLD && el.closest('#session-card')) {
+      try { return !!window.SF_TRANSLATE_HOLD(); } catch (e) { return false; }
+    }
+    return false;
+  }
+  function directText(el) {
+    for (var n = el.firstChild; n; n = n.nextSibling) if (n.nodeType === 3 && n.nodeValue.trim()) return true;
+    return false;
+  }
+  /* A sentence: its own words, and only simple inline pieces beside them. */
+  function simple(el) {
+    for (var c = el.firstElementChild; c; c = c.nextElementSibling) {
+      if (!INLINE[c.tagName] && c.tagName !== 'svg') return false;
+      if (c.firstElementChild && c.tagName !== 'svg') return false;
+    }
+    return true;
+  }
+  function opaque(c) {
+    return c.tagName === 'BR' || c.tagName === 'svg' || c.matches(SKIP) || !c.textContent.trim() || !HAS_LETTER.test(c.textContent);
+  }
+
+  /* The sentence as one string, and what is needed to put it back together. */
+  function encode(el) {
+    var kids = Array.prototype.slice.call(el.childNodes), out = '', parts = [];
+    kids.forEach(function (n) {
+      if (n.nodeType === 3) { out += n.nodeValue; return; }
+      if (n.nodeType !== 1) return;
+      var i = parts.length;
+      if (opaque(n)) { parts.push({ el: n, opaque: true }); out += '<' + i + '/>'; }
+      else { parts.push({ el: n }); out += '<' + i + '>' + n.textContent + '</' + i + '>'; }
+    });
+    return { kids: kids, src: out.replace(/\s+/g, ' ').trim(), parts: parts };
+  }
+
+  /* [text, partIndex, text, ...] -> nodes, or null if a tag was lost. */
+  function decode(str, parts) {
+    var re = /<(\d+)\/>|<(\d+)>([\s\S]*?)<\/\2>/g, out = [], last = 0, m, seen = {};
+    while ((m = re.exec(str))) {
+      var i = +(m[1] !== undefined ? m[1] : m[2]);
+      if (!parts[i] || seen[i] || (m[1] !== undefined) !== !!parts[i].opaque) return null;
+      seen[i] = 1;
+      out.push({ text: str.slice(last, m.index) }, { part: i, inner: m[3] });
+      last = re.lastIndex;
+    }
+    out.push({ text: str.slice(last) });
+    return Object.keys(seen).length === parts.length ? out : null;
+  }
+
+  function apply(el, job, translated) {
+    var seq = job.parts.length ? decode(translated, job.parts) : [{ text: translated }];
+    if (!seq) return false;
+    var lead = /^\s/.test(el.textContent) ? ' ' : '', tail = /\s$/.test(el.textContent) ? ' ' : '';
+    /* An <option> with no value="" IS its text: pin the value first. */
+    if (el.tagName === 'OPTION' && !el.hasAttribute('value')) el.setAttribute('value', el.value);
+    var rec = units.get(el) || {};
+    rec.nodes = job.kids;
+    rec.original = el.textContent;
+    rec.inner = job.parts.map(function (p) { return p.opaque ? null : Array.prototype.slice.call(p.el.childNodes); });
+    rec.parts = job.parts;
+    while (el.firstChild) el.removeChild(el.firstChild);
+    if (lead) el.appendChild(document.createTextNode(lead));
+    seq.forEach(function (s) {
+      if (s.part === undefined) { if (s.text) el.appendChild(document.createTextNode(s.text)); return; }
+      var p = job.parts[s.part];
+      if (!p.opaque) p.el.textContent = s.inner;
+      el.appendChild(p.el);
+    });
+    if (tail) el.appendChild(document.createTextNode(tail));
+    if (lang === 'ar') el.setAttribute('dir', 'auto');
+    rec.shown = el.textContent;
+    units.set(el, rec);
+    return true;
+  }
+
+  function restoreOne(el, rec) {
+    if (rec.shown !== undefined && el.textContent === rec.shown) {
+      (rec.parts || []).forEach(function (p, i) {
+        if (p.opaque) return;
+        while (p.el.firstChild) p.el.removeChild(p.el.firstChild);
+        rec.inner[i].forEach(function (n) { p.el.appendChild(n); });
+      });
+      while (el.firstChild) el.removeChild(el.firstChild);
+      rec.nodes.forEach(function (n) { el.appendChild(n); });
+      el.removeAttribute('dir');
+    }
+    if (rec.ph !== undefined && el.getAttribute('placeholder') === rec.phShown) el.setAttribute('placeholder', rec.ph);
+  }
+  function restoreAll() {
+    units.forEach(function (rec, el) { restoreOne(el, rec); });
+    units.clear();
+    document.documentElement.removeAttribute('data-sft');
+  }
+
+  /* ── find, ask, paint ─────────────────────────────────────────────── */
+  function collect() {
+    var jobs = [], taken = new Set();
+    var all = document.body.getElementsByTagName('*');
+    for (var i = 0; i < all.length; i++) {
+      var el = all[i];
+      if (el.namespaceURI !== 'http://www.w3.org/1999/xhtml') continue;
+      var ph = el.getAttribute('placeholder');
+      if (ph && HAS_LETTER.test(ph) && !skipped(el.parentNode)) {
+        var r = units.get(el);
+        if (!r || r.phShown !== ph) jobs.push({ el: el, ph: true, src: ph });
+      }
+      if (!directText(el) || !simple(el)) continue;
+      var up = el.parentElement, inside = false;
+      for (; up && up !== document.body; up = up.parentElement) if (taken.has(up)) { inside = true; break; }
+      if (inside || skipped(el)) continue;
+      var rec = units.get(el);
+      if (rec && rec.shown === el.textContent) { taken.add(el); continue; }
+      if (!HAS_LETTER.test(el.textContent)) continue;
+      var job = encode(el);
+      if (!job.src || job.src.length > 1500) continue;
+      job.el = el;
+      taken.add(el);
+      jobs.push(job);
+    }
+    return jobs;
+  }
+
+  function paint(job, text) {
+    if (job.ph) {
+      var r = units.get(job.el) || {};
+      r.ph = job.src; r.phShown = text;
+      units.set(job.el, r);
+      job.el.setAttribute('placeholder', text);
+    } else if (!apply(job.el, job, text)) {
+      /* The tags came back wrong: leave this one in English, and don't ask again. */
+      units.set(job.el, { shown: job.el.textContent, nodes: job.kids, parts: [], inner: [] });
+    }
+  }
+
+  function observe() {
+    /* The lesson's clock ticks every second; that is not new text to read. */
+    if (!observer) observer = new MutationObserver(function (muts) {
+      for (var i = 0; i < muts.length; i++) {
+        var t = muts[i].target.nodeType === 1 ? muts[i].target : muts[i].target.parentElement;
+        if (t && !t.closest('.time-label,.stat-pill,svg,.sft-pop,.sft-note')) { schedule(220); return; }
+      }
+    });
+    observer.observe(document.body, { subtree: true, childList: true, characterData: true, attributes: true, attributeFilter: ['placeholder'] });
+  }
+  function hush(fn) {
+    if (observer) observer.disconnect();
+    try { fn(); } finally { if (lang) observe(); }
+  }
+  function schedule(ms) {
+    if (!lang) return;
+    clearTimeout(timer);
+    timer = setTimeout(run, ms);
+  }
+
+  function batches(list) {
+    var out = [], cur = [], size = 0;
+    list.forEach(function (s) {
+      if (cur.length && (cur.length >= 50 || size + s.length > 3500)) { out.push(cur); cur = []; size = 0; }
+      cur.push(s); size += s.length;
+    });
+    if (cur.length) out.push(cur);
+    return out;
+  }
+
+  function ask(texts) {
+    var go = window.SFAuth ? window.SFAuth.apiFetch : window.fetch.bind(window);
+    return go('api/translate', {
+      method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ lang: lang, texts: texts })
+    }).then(function (r) {
+      if (!r.ok) throw { status: r.status };
+      return r.json();
+    }).then(function (j) {
+      if (!j || !Array.isArray(j.texts) || j.texts.length !== texts.length) throw { status: 502 };
+      return j.texts;
+    });
+  }
+
+  function run() {
+    if (!lang || !document.body) return;
+    var jobs = collect(), missing = [], seen = {};
+    hush(function () {
+      jobs.forEach(function (j) {
+        if (Object.prototype.hasOwnProperty.call(cache, j.src)) paint(j, cache[j.src]);
+        else if (!seen[j.src]) { seen[j.src] = 1; missing.push(j.src); }
+      });
+    });
+    if (!missing.length || inFlight || failed) return;
+    inFlight = true;
+    var mine = generation;
+    busy(true);
+    var queue = batches(missing);
+    (function next() {
+      if (mine !== generation) return;
+      var batch = queue.shift();
+      if (!batch) { inFlight = false; busy(false); saveCache(); schedule(30); return; }
+      ask(batch).then(function (out) {
+        if (mine !== generation) return;
+        batch.forEach(function (s, i) { cache[s] = out[i]; });
+        hush(function () {
+          collect().forEach(function (j) { if (Object.prototype.hasOwnProperty.call(cache, j.src)) paint(j, cache[j.src]); });
+        });
+        next();
+      }).catch(function (e) {
+        if (mine !== generation) return;
+        inFlight = false; failed = true; busy(false);
+        var s = e && e.status;
+        note(s === 401 ? 'Sign in again to translate.'
+          : s === 429 ? 'You have used today\'s AI limit. Translation is back tomorrow.'
+          : 'Couldn\'t translate just now.', s === 401 || s === 429 ? null : 'Try again');
+      });
+    })();
+  }
+
+  /* ── the language list and the one-line note ──────────────────────── */
+  var pop = null, opener = null, noteEl = null, noteTimer = null;
+
+  var CSS = [
+    '.sft-pop{position:fixed;z-index:10050;width:230px;max-height:calc(100vh - 80px);overflow-y:auto;overscroll-behavior:contain;padding:6px;',
+    'background:#fff;color:#1a1d2e;border:1px solid #dde4f2;border-radius:16px;box-shadow:0 18px 48px rgba(14,20,42,.18);',
+    'font:500 15px/1.4 "DM Sans",system-ui,sans-serif;opacity:0;transform:scale(.92);visibility:hidden;',
+    'transition:opacity .16s ease-out,transform .28s cubic-bezier(.23,1,.32,1),visibility 0s linear .28s;}',
+    '.sft-pop.open{opacity:1;transform:none;visibility:visible;transition:opacity .16s ease-out,transform .32s cubic-bezier(.23,1,.32,1),visibility 0s;}',
+    '.sft-pop h2{margin:0;padding:8px 10px 6px;font:600 12px/1.3 "DM Sans",system-ui,sans-serif;color:#6b7280;letter-spacing:.01em;}',
+    '.sft-pop button{display:flex;align-items:center;justify-content:space-between;gap:10px;width:100%;min-height:40px;padding:0 10px;',
+    'border:0;border-radius:10px;background:none;color:inherit;font:inherit;text-align:left;cursor:pointer;}',
+    '.sft-pop button:hover{background:#eef3ff;}.sft-pop button:active{background:#e3ecff;}',
+    '.sft-pop button:focus-visible{outline:2.5px solid #4a7cf6;outline-offset:-2px;}',
+    '.sft-pop button[aria-checked="true"]{font-weight:700;color:#2851c8;}',
+    '.sft-pop button[aria-checked="true"]::after{content:"";width:6px;height:11px;margin:0 4px 3px 0;border:solid currentColor;border-width:0 2.2px 2.2px 0;transform:rotate(45deg);}',
+    '.sft-pop p{margin:6px 10px 6px;font-size:12px;line-height:1.45;color:#6b7280;}',
+    '.sft-note{position:fixed;z-index:10049;left:50%;bottom:calc(84px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);',
+    'display:flex;align-items:center;gap:12px;max-width:min(520px,calc(100vw - 24px));padding:9px 14px;border-radius:12px;',
+    'background:#1a1d2e;color:#fff;font:500 13px/1.45 "DM Sans",system-ui,sans-serif;box-shadow:0 10px 30px rgba(14,20,42,.25);}',
+    '.sft-note button{border:0;background:none;color:#a9c1ff;font:700 13px "DM Sans",system-ui,sans-serif;cursor:pointer;padding:4px;white-space:nowrap;}',
+    '[data-sft="busy"] .sft-btn{animation:sftPulse 1.1s ease-in-out infinite;}@keyframes sftPulse{50%{opacity:.35}}',
+    'body.dark .sft-pop,html.dark .sft-pop{background:#1a2030;color:#e9eeff;border-color:rgba(255,255,255,.1);}',
+    'body.dark .sft-pop button:hover,html.dark .sft-pop button:hover{background:rgba(255,255,255,.07);}',
+    'body.dark .sft-pop button[aria-checked="true"],html.dark .sft-pop button[aria-checked="true"]{color:#a9c1ff;}',
+    '@media (prefers-reduced-motion:reduce){.sft-pop,.sft-pop.open{transform:none;transition:opacity .15s ease,visibility 0s;}[data-sft="busy"] .sft-btn{animation:none;opacity:.5;}}'
+  ].join('');
+
+  function styles() {
+    if (document.getElementById('sft-css')) return;
+    var s = document.createElement('style');
+    s.id = 'sft-css';
+    s.textContent = CSS;
+    document.head.appendChild(s);
+  }
+  function busy(on) {
+    if (!lang) { document.documentElement.removeAttribute('data-sft'); return; }
+    document.documentElement.setAttribute('data-sft', on ? 'busy' : 'on');
+  }
+  function hideNote() { clearTimeout(noteTimer); if (noteEl) { noteEl.remove(); noteEl = null; } }
+  function note(text, action) {
+    styles(); hideNote();
+    noteEl = document.createElement('div');
+    noteEl.className = 'sft-note';
+    noteEl.setAttribute('role', 'status');
+    var t = document.createElement('span');
+    t.textContent = text;
+    noteEl.appendChild(t);
+    if (action) {
+      var b = document.createElement('button');
+      b.type = 'button';
+      b.textContent = action;
+      b.onclick = function () { hideNote(); failed = false; schedule(0); };
+      noteEl.appendChild(b);
+    }
+    document.body.appendChild(noteEl);
+    noteTimer = setTimeout(hideNote, action ? 12000 : 6000);
+  }
+
+  function close(focusBack) {
+    if (!pop) return;
+    var p = pop;
+    pop = null;
+    p.classList.remove('open');
+    setTimeout(function () { p.remove(); }, 300);
+    document.removeEventListener('pointerdown', outside, true);
+    document.removeEventListener('keydown', keys, true);
+    window.removeEventListener('resize', onResize);
+    if (opener) { opener.setAttribute('aria-expanded', 'false'); if (focusBack && opener.offsetParent) opener.focus(); }
+  }
+  function onResize() { close(false); }
+  function outside(e) { if (pop && !pop.contains(e.target) && !(opener && opener.contains(e.target))) close(false); }
+  /* Capture, and stopped: the lesson's own Enter and number keys must not
+     answer a question behind the list. */
+  function keys(e) {
+    if (!pop) return;
+    if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); close(true); return; }
+    var items = Array.prototype.slice.call(pop.querySelectorAll('button')), i = items.indexOf(document.activeElement);
+    if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
+      e.preventDefault(); e.stopPropagation();
+      items[(i + (e.key === 'ArrowDown' ? 1 : items.length - 1) + items.length) % items.length].focus();
+    } else if (e.key === 'Tab') close(false);
+    else e.stopPropagation();
+  }
+
+  function open(button) {
+    if (pop) { close(true); return; }
+    styles();
+    opener = button;
+    pop = document.createElement('div');
+    pop.className = 'sft-pop';
+    pop.setAttribute('role', 'menu');
+    pop.setAttribute('aria-label', 'Translate');
+    pop.setAttribute('translate', 'no');
+    var h = document.createElement('h2');
+    h.textContent = 'Translate';
+    pop.appendChild(h);
+    var current = null;
+    LANGS.forEach(function (l) {
+      var b = document.createElement('button');
+      b.type = 'button';
+      b.setAttribute('role', 'menuitemradio');
+      b.setAttribute('aria-checked', l[0] === lang ? 'true' : 'false');
+      b.setAttribute('data-lang', l[0]);
+      if (l[0]) b.lang = l[0];
+      var s = document.createElement('span');
+      s.textContent = l[1];
+      b.appendChild(s);
+      b.onclick = function () { close(true); set(l[0]); };
+      if (l[0] === lang) current = b;
+      pop.appendChild(b);
+    });
+    var p = document.createElement('p');
+    p.textContent = 'Translated by AI, so check anything that looks odd. Type your answers in English.';
+    pop.appendChild(p);
+    document.body.appendChild(pop);
+
+    /* Grown from the button: below it, right edges aligned, kept on screen. */
+    var r = button.getBoundingClientRect();
+    var w = pop.offsetWidth, top = Math.max(8, Math.min(r.bottom + 8, window.innerHeight - 60));
+    var left = Math.max(8, Math.min(r.right - w, window.innerWidth - w - 8));
+    pop.style.left = left + 'px';
+    pop.style.top = top + 'px';
+    pop.style.maxHeight = (window.innerHeight - top - 12) + 'px';
+    pop.style.transformOrigin = (r.left + r.width / 2 - left) + 'px 0';
+    pop.getBoundingClientRect();
+    pop.classList.add('open');
+    if (button) button.setAttribute('aria-expanded', 'true');
+    document.addEventListener('pointerdown', outside, true);
+    document.addEventListener('keydown', keys, true);
+    window.addEventListener('resize', onResize);
+    (current || pop.querySelector('button')).focus({ preventScroll: true });
+  }
+
+  function set(code) {
+    if (!valid(code) || (code === lang && !failed)) return;
+    generation++;
+    inFlight = false; failed = false;
+    clearTimeout(timer);
+    hideNote();
+    if (observer) observer.disconnect();
+    restoreAll();
+    lang = code;
+    store(KEY, code);
+    loadCache();
+    if (!lang) return;
+    styles(); busy(false); observe(); schedule(0);
+    if (window.SF_TRANSLATE_HOLD && window.SF_TRANSLATE_HOLD())
+      note('The questions stay as they are in a language lesson, so the translation doesn\'t give answers away.');
+  }
+
+  /* The element's text as the page wrote it, translated or not. */
+  function original(el) {
+    if (!el) return '';
+    if (el.nodeType !== 1) return el.nodeValue || '';
+    var rec = units.get(el);
+    if (rec && rec.original !== undefined && el.textContent === rec.shown) return rec.original;
+    if (!el.firstElementChild) return el.textContent;
+    var out = '';
+    for (var n = el.firstChild; n; n = n.nextSibling) out += original(n);
+    return out;
+  }
+
+  function start() {
+    if (!lang) return;
+    styles(); loadCache(); busy(false); observe(); schedule(250);
+  }
+
+  window.SFTranslate = { open: open, set: set, original: original, languages: LANGS, current: function () { return lang; } };
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start); else start();
+})();

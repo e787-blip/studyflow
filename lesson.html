@@ -2130,6 +2130,9 @@
             </g>
           </svg><span class="fx-when-light">Dark mode</span><span class="fx-when-dark">Light mode</span>
         </button>
+        <button type="button" role="menuitem" class="fx-menu-item" id="translate-btn" onclick="event.stopPropagation();sfFxMenu(false);if(window.SFTranslate)SFTranslate.open(document.getElementById('fx-menu-btn'))">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 8 6 6M4 14l6-6 2-3M2 5h12M7 2h1M22 22l-5-10-5 10M14 18h6"/></svg>Translate
+        </button>
         <a role="menuitem" class="fx-menu-item" href="dashboard.html">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 11.5 12 5l8 6.5V20h-5.5v-5h-5v5H4Z"/></svg>Dashboard
         </a>
@@ -2252,6 +2255,10 @@
 <script src="/sf-shapes.js"></script>
 <script src="/sf-guide.js"></script>
 <script src="/sf-auth.js"></script>
+<!-- Translate, in the ⋯ menu. On a language lesson the card is the test, so
+     sf-translate.js leaves it alone. -->
+<script data-sf-boot>window.SF_TRANSLATE_HOLD = function () { return typeof resolveSubjectType === 'function' && !!plan && !!day && resolveSubjectType(plan, day) === 'language'; };</script>
+<script src="/sf-translate.js"></script>
 <script src="/sf-owner.js"></script>
 <script src="/whiteboard.js"></script>
 <script>
@@ -10064,7 +10071,7 @@
       });
       fb.className = 'feedback-box show wrong-fb';
       fb.innerHTML = '<div class="feedback-label">Not this one</div><div class="feedback-text">' + (explanation || 'The correct step is highlighted in green.') + '</div>';
-      recordMiss(btn ? fmStr(btn.textContent).slice(0, 60) : '', explanation);
+      recordMiss(btn ? fmStr(sfOrig(btn)).slice(0, 60) : '', explanation);
       flashCard(false);
     }
     enableNext();
@@ -12898,7 +12905,7 @@
       b.disabled = true;
       if (b === btn) {
         b.classList.add(isCorrect ? 'correct-ans' : 'wrong-ans');
-      } else if (b.textContent.trim() === correct && !isCorrect) {
+      } else if (sfOrig(b).trim() === correct && !isCorrect) {
         setTimeout(function(){ b.classList.add('correct-ans'); }, 250);
       } else {
         b.classList.add('dimmed');
@@ -13386,9 +13393,15 @@
      "ATo speed blood up" - and so did the drawing prompt. */
   function answerTextOf(el) {
     if (!el || el.nodeType !== 1) return fmStr(el);
-    var c = el.cloneNode(true), lt = c.querySelector('.opt-letter');
-    if (lt) lt.parentNode.removeChild(lt);
-    return c.textContent.replace(/\s+/g, ' ').trim();
+    var lt = el.querySelector('.opt-letter'), all = sfOrig(el);
+    if (lt && all.indexOf(lt.textContent) >= 0) all = all.replace(lt.textContent, '');
+    return all.replace(/\s+/g, ' ').trim();
+  }
+
+  /* An element's words as the page wrote them. With Translate on, textContent
+     is the translation - never compare or record that. */
+  function sfOrig(el) {
+    return window.SFTranslate ? SFTranslate.original(el) : (el ? el.textContent : '');
   }
 
   /* What the learner actually answered, for "Your answer" on the results
@@ -13398,7 +13411,7 @@
      for every fill-in, whose grader passes nothing. Read the card instead. */
   function isCheckButton(el) {
     return !!el && el.nodeType === 1 && el.tagName === 'BUTTON' &&
-      (/check|submit/i.test(el.id || '') || /^\s*(check|submit)/i.test(el.textContent || ''));
+      (/check|submit/i.test(el.id || '') || /^\s*(check|submit)/i.test(sfOrig(el)));
   }
   function answerFromCard() {
     var sc = document.getElementById('session-card');
@@ -13411,7 +13424,7 @@
     var sels = sc.querySelectorAll('select');
     for (i = 0; i < sels.length; i++) {
       var o = sels[i].options[sels[i].selectedIndex];
-      out.push(o && sels[i].value ? o.textContent.replace(/\s*\u2190 correct\s*$/, '') : '(blank)');
+      out.push(o && sels[i].value ? sfOrig(o).replace(/\s*\u2190 correct\s*$/, '') : '(blank)');
     }
     if (out.length) return out.join(', ');
     var ins = sc.querySelectorAll('input[type=text], input[type=number], input:not([type])');

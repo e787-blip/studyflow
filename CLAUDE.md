@@ -38,6 +38,7 @@ Each HTML file is self-contained: markup, CSS and JS in one file.
 | `sf-illustrate.js` | ~22 KB | **Makes a real illustration ready for a phone** - the label re-setting, crop and credit, in an off-screen shadow root after a sanitise pass. ONE implementation for the offline pipeline (the 14 library files rebuild byte-identical through it) and for a picture found live - see "A real illustration for any lesson" |
 | `api/illustration.js` | ~22 KB | **Finds a real illustration for any lesson on Wikimedia Commons**: search, language-copy collapsing, licence/size/shape/noise filters, then a model that SEES the 5 best and refuses the wrong ones. `?file=` returns a cleaned SVG. CDN-cached 30 days |
 | `sf-nav.js` | ~19 KB | **The top bar of EVERY page.** The marketing pages that sit in the nav's own links (Help, Our story, Plans) get `index.html`'s nav in its light state; the app pages (`app`, `dashboard`, `teacher`, `teacher-build`) get the same bar in app mode, holding their own controls. **`lesson.html` no longer loads it** (Nov 2026, the Focus bar). `index.html` keeps its own copy - see "The site nav" |
+| `sf-translate.js` / `api/translate.js` | ~17 / ~5 KB | **Translate** the dashboard or a lesson. See "Translate" |
 | `sf-buttons.css` | ~5 KB | **The one button** (`.btn`, `.btn-primary`, `.btn-secondary`, `.btn-text`, `.btn-sm`...). Linked by every migrated page after `fonts/fonts.css`; see "ONE button" in the design system. Nov 2026 |
 | `sf-smooth.js` | ~11 KB | **Smooth wheel scrolling** for `index.html`, `about.html`, `pricing.html` (window.`SFSmooth`). Off for touch and reduced motion - see "Smooth scroll and the two showcases" (now: the findings wall and the features sheet) |
 | `sf-guide.js` | ~40 KB | **The guided walkthrough.** The Walkthrough button opens a sheet over the question just answered and asks its steps one at a time, written for THAT question by one model call; on a cell lesson a drawn cell shows the protein travelling. Loaded by `lesson.html` after `sf-questions.js` - see "The guided walkthrough" |
@@ -4070,6 +4071,33 @@ off the dashboard's account menu and left the tutor 30px to talk in.
   see them. The lesson footer fades what scrolls under it.
 - Check it with `test_zoom.js`. To look: a viewport of W/zoom by H/zoom is
   exactly what the browser lays out.
+
+## Translate - `sf-translate.js`, `api/translate.js` (Nov 29)
+
+A translate button in the dashboard's top bar and "Translate" in the lesson's
+⋯ menu. 13 languages plus English; the choice is `studyflow_translate`
+(global, like dark mode) and each translation is cached per language in
+`studyflow_tr_<code>`. Signed-in only; each call counts toward the daily
+`ai` cap.
+
+- **Words change in place, elements stay.** A sentence with bold words or a
+  blank is sent whole with `<0></0>` tags; a reply that loses a tag leaves
+  that sentence in English. Model text only ever becomes text nodes.
+- **Anything that READS the lesson's text must use `sfOrig(el)`** (or
+  `SFTranslate.original`). True/false compared a button's textContent to
+  "True"; translated, the right answer was never marked. An `<option>` with
+  no `value` gets one pinned before its words change.
+- **Never sent**: names and emails (`translate="no"` - add it to any new
+  place that prints one), pictures, equations, symbol and accent keys, the
+  tutor.
+- **A language lesson's card is never translated** (`SF_TRANSLATE_HOLD`): it
+  would give the answers away.
+- Typed answers are still graded in English; the list says so.
+- Hawaiian and Samoan are left out on purpose until someone who reads them
+  has checked what the model writes. **Not seen from a real model at all**:
+  try a lesson in two languages on the live site.
+- Labels inside pictures stay in English.
+- `test_translate.js` covers it.
 
 ## Question lint, spaced review and pitch (Oct 2026)
 
