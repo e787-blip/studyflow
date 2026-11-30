@@ -84,6 +84,7 @@
     'nav.site-nav .nav-logo { display: inline-flex; flex-shrink: 0; text-decoration: none; }',
     'nav.site-nav .nav-logo svg { width: 150px; height: 38px; }',
     'nav.site-nav .logo-study { fill: #1a1d2e; }',
+    'nav.site-nav .logo-mark { fill: #4a7cf6; }',
     /* The links sit straight on the bar. No container, no pill. */
     'nav.site-nav .nav-links { flex: 1 1 auto; min-width: 0; display: flex; align-items: center; justify-content: center; gap: 2px; }',
     'nav.site-nav .nav-links a {',
@@ -154,6 +155,7 @@
     /* Dark: the same block, night-coloured. Pages say dark on body or on html. */
     'body.dark nav.site-nav, html.dark nav.site-nav { background: #151927; border-color: rgba(255, 255, 255, .1); box-shadow: none; }',
     'body.dark nav.site-nav .logo-study, html.dark nav.site-nav .logo-study { fill: #e9eeff; }',
+    'body.dark nav.site-nav .logo-mark, html.dark nav.site-nav .logo-mark { fill: #e9eeff; }',
     'body.dark nav.site-nav .nav-icon, html.dark nav.site-nav .nav-icon { color: #e9eeff; }',
     'body.dark nav.site-nav .nav-icon:hover, html.dark nav.site-nav .nav-icon:hover { background: rgba(255, 255, 255, .08); }',
     'body.dark nav.site-nav .nav-dashboard, html.dark nav.site-nav .nav-dashboard { color: #e9eeff; background: rgba(255, 255, 255, .05); border-color: rgba(255, 255, 255, .16); }',
@@ -176,21 +178,12 @@
     '}'
   ].join('\n');
 
-  /* The logo is index.html's, with its own gradient id so it cannot collide
-     with one on the page. */
+  /* The logo is index.html's: the Turning page mark (logo/final-turning-page). */
   var HTML = [
     '<nav class="site-nav" aria-label="Main">',
     '  <a href="index.html" class="nav-logo" aria-label="StudyFlow home">',
     '    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 180 44" aria-hidden="true">',
-    '      <defs><linearGradient id="sfnGrad" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" style="stop-color:#5b8df8"/><stop offset="100%" style="stop-color:#2851c8"/></linearGradient></defs>',
-    '      <rect x="0" y="2" width="40" height="40" rx="10" fill="url(#sfnGrad)"/>',
-    '      <rect x="8" y="10" width="17" height="22" rx="3" fill="white" opacity="0.25"/>',
-    '      <rect x="11" y="10" width="17" height="22" rx="3" fill="white" opacity="0.35"/>',
-    '      <rect x="14" y="10" width="17" height="22" rx="3" fill="white"/>',
-    '      <rect x="17" y="16" width="11" height="2" rx="1" fill="#4a7cf6"/>',
-    '      <rect x="17" y="21" width="8" height="2" rx="1" fill="#4a7cf6" opacity="0.6"/>',
-    '      <rect x="17" y="26" width="10" height="2" rx="1" fill="#4a7cf6" opacity="0.4"/>',
-    '      <path d="M33 8 L34 11.5 L37.5 12.5 L34 13.5 L33 17 L32 13.5 L28.5 12.5 L32 11.5 Z" fill="white"/>',
+    '      <path class="logo-mark" transform="translate(-3.7 -1.1) scale(.185)" d="M20 90C52 74 92 76 122 98V224C92 204 54 202 20 214ZM134 224V108C140 62 176 30 232 26C202 54 188 90 188 134C165 150 146 180 134 224ZM200 92C212 89 224 89 236 91V214C208 204 178 205 150 218C164 188 180 169 200 155Z"/>',
     '      <text class="logo-study" x="48" y="29" font-family="\'Instrument Serif\', Georgia, serif" font-size="25" font-weight="400" letter-spacing="-0.2">StudyFlow</text>',
     '    </svg>',
     '  </a>',
