@@ -26,9 +26,9 @@ were broken ("which other factor...?", "Same book / Different books").
 card; classifying new examples (too close to sorting; ages unverified);
 answer-until-correct; confidence-based marking; odd one out.
 
-**Artifact:** the Scheduled section was NOT updated. The publish tool refused a
-publish that changed only `scheduled.js`. The file is ready beside this log
-(`scheduled.js`), tested against the real page in headless Chrome.
+**Artifact:** the Scheduled section was updated later the same day, at the
+owner's request (version 11). The tool will not take `scheduled.js` alone: the
+live page was read in full and republished unchanged with the new file.
 
 **Still needs work**
 
