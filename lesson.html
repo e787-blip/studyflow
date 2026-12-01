@@ -1682,6 +1682,72 @@
   .q-option.wrong-ans, .tf-btn.wrong-ans {
     --sf-mark:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.7' stroke-linecap='round'%3E%3Cpath d='M7 7l10 10M17 7L7 17'/%3E%3C/svg%3E"); }
   @keyframes sfMarkIn { from { clip-path:inset(0 100% 0 0); } to { clip-path:inset(0 0 0 0); } }
+  /* ── FAIR TEST (fair-) and COMPARE TWO CASES (tcs-), Nov 30 ───────────────
+     One blue; a setting's second value is slate, as the diagram kit's OTHER
+     is, so "same or different" reads at a glance. Graded boxes reuse
+     .sel-right / .sel-wrong. Tiles sink 2px and spring back, like answers. */
+  .fair-grid { display:flex; flex-direction:column; gap:.5rem; }
+  .fair-head, .fair-row { display:grid; grid-template-columns:minmax(0,1.05fr) minmax(0,1fr) minmax(0,1fr); column-gap:.45rem; align-items:center; }
+  .fair-head { font-size:.74rem; font-weight:700; color:var(--muted); text-align:center; }
+  .fair-name { font-size:.86rem; font-weight:700; color:var(--ink); line-height:1.3; overflow-wrap:anywhere; }
+  .fair-range { display:block; font-size:.72rem; font-weight:500; color:var(--muted); margin-top:.1rem; }
+  .fair-cell { min-height:52px; width:100%; padding:.4rem .35rem; border-radius:12px; border:1.5px dashed var(--border); background:var(--white);
+    color:var(--muted); font-family:var(--sans); font-size:.84rem; font-weight:600; line-height:1.3; cursor:pointer; overflow-wrap:anywhere;
+    -webkit-tap-highlight-color:transparent; touch-action:manipulation;
+    transition:background-color .15s ease, border-color .15s ease, transform .16s cubic-bezier(.23,1,.32,1); }
+  .fair-cell:active:not(:disabled) { transform:translateY(2px); transition-duration:80ms; }
+  .fair-cell.is-a { border-style:solid; border-color:var(--blue); background:var(--blue-light); color:var(--ink); }
+  .fair-cell.is-b { border-style:solid; border-color:#64748b; background:#e2e8f0; color:#1a1d2e; }
+  .fair-cell:focus-visible, .tcs-seg button:focus-visible { outline:2px solid var(--blue); outline-offset:2px; }
+  .fair-cell:disabled { cursor:default; opacity:1; }
+  .fair-val { display:block; }
+  .fair-cell.is-new .fair-val { animation:fairIn .18s cubic-bezier(.23,1,.32,1); }
+  @keyframes fairIn { from { opacity:0; transform:translateY(5px); } to { opacity:1; transform:none; } }
+  .fair-why { grid-column:1 / -1; margin:.3rem 0 .15rem; font-size:.8rem; line-height:1.45; color:#991b1b; }
+  .fair-why:empty { display:none; }
+  body.dark .fair-why { color:#fca5a5; }
+  body.dark .fair-cell.is-b { border-color:#94a3b8; background:#2a3350; color:#e2e8f0; }
+  .fair-measure { font-size:.82rem; color:var(--muted); margin:.75rem 0 0; }
+  .fair-measure b { color:var(--ink); font-weight:700; }
+
+  .tcs-cases { display:grid; grid-template-columns:minmax(0,1fr); gap:.6rem; margin-bottom:1rem; }
+  @media (min-width:700px) { .tcs-cases { grid-template-columns:minmax(0,1fr) minmax(0,1fr); } }
+  .tcs-case { display:flex; gap:.6rem; align-items:flex-start; background:var(--soft); border-radius:14px; padding:.75rem .85rem; }
+  .tcs-letter { flex:0 0 26px; height:26px; border-radius:8px; display:flex; align-items:center; justify-content:center;
+    background:var(--blue-light); color:var(--blue); font-weight:800; font-size:.8rem; }
+  .tcs-title { display:block; font-size:.86rem; color:var(--ink); margin-bottom:.15rem; }
+  .tcs-case p { margin:0; font-size:.88rem; line-height:1.55; color:var(--ink); overflow-wrap:anywhere; }
+  .tcs-list { list-style:none; margin:0; padding:0; display:flex; flex-direction:column; gap:.7rem; }
+  .tcs-row { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:.45rem .8rem; }
+  .tcs-text { flex:1 1 200px; font-size:.9rem; font-weight:600; line-height:1.4; color:var(--ink); overflow-wrap:anywhere; }
+  .tcs-seg { display:flex; flex:0 0 auto; gap:3px; padding:3px; border-radius:12px; background:var(--soft); }
+  .tcs-seg button { min-width:52px; min-height:38px; padding:.3rem .65rem; border-radius:9px; border:1.5px solid transparent; background:transparent;
+    color:var(--muted); font-family:var(--sans); font-size:.82rem; font-weight:700; cursor:pointer; touch-action:manipulation;
+    -webkit-tap-highlight-color:transparent; transition:background-color .12s ease, color .12s ease, transform .16s cubic-bezier(.23,1,.32,1); }
+  .tcs-seg button:active:not(:disabled) { transform:translateY(2px); transition-duration:80ms; }
+  .tcs-seg button[aria-pressed="true"] { background:var(--white); border-color:var(--blue); color:var(--ink); }
+  .tcs-seg button:disabled { cursor:default; }
+  .tcs-principle { margin-top:.9rem; background:var(--blue-light); border-radius:14px; padding:.8rem .9rem; font-size:.9rem; line-height:1.6; color:var(--ink); }
+  .tcs-principle[hidden] { display:none; }
+  /* --soft and --blue-light do not separate from the dark page. */
+  body.dark .tcs-case, body.dark .tcs-seg { background:#171d2e; }
+  body.dark .tcs-letter { background:rgba(74,124,246,.22); color:#c7d7ff; }
+  body.dark .tcs-seg button { color:#aab4cc; }
+  body.dark .tcs-seg button[aria-pressed="true"] { background:#26304a; color:#eef2ff; }
+  body.dark .tcs-seg button.sel-right { background:rgba(16,185,129,.14); color:#6ee7b7; }
+  body.dark .tcs-seg button.sel-wrong { background:rgba(239,68,68,.14); color:#fca5a5; }
+  body.dark .tcs-principle { background:rgba(74,124,246,.16); color:#eef2ff; }
+  body.dark .fair-cell { background:#171d2e; border-color:#3a4562; color:#aab4cc; }
+  body.dark .fair-cell.is-a { background:rgba(74,124,246,.2); border-color:var(--blue); color:#eef2ff; }
+  body.dark .fair-cell.sel-right { color:#6ee7b7; }
+  body.dark .fair-cell.sel-wrong { color:#fca5a5; }
+  .tcs-principle:not([hidden]) { animation:fairIn .24s cubic-bezier(.23,1,.32,1) .08s backwards; }
+  .fair-why:not(:empty) { animation:fairIn .2s cubic-bezier(.23,1,.32,1) backwards; }
+  @media (prefers-reduced-motion:reduce) {
+    .fair-cell.is-new .fair-val, .tcs-principle:not([hidden]), .fair-why:not(:empty) { animation:none; }
+    .fair-cell:active:not(:disabled), .tcs-seg button:active:not(:disabled) { transform:none; }
+  }
+
   /* Here, after .who-bub's own rule, so the press is a spring and not a jump. */
   .who-bub { transition:border-color .18s ease, background .18s ease, transform var(--spring-fast-ms) var(--spring-fast); }
   .who-say:active:not(:disabled) .who-bub { transform:scale(.985); transition-duration:80ms; }
@@ -2488,7 +2554,8 @@
      their own card: no teach-it-back, no lesson-picture labelling card, no
      reading set. */
   var DUE_TYPES = { mcq:1, truefalse:1, fill:1, scenario:1, whosright:1, recall:1, classify:1,
-                    sequence:1, estimate:1, bigequation:1, wordproblem:1, errorspot:1, matchpairs:1 };
+                    sequence:1, estimate:1, bigequation:1, wordproblem:1, errorspot:1, matchpairs:1,
+                    fairtest:1, twocases:1 };
   function sfDueReview(limit) {
     if (assignMode || !plan || Object.prototype.toString.call(plan.days) !== '[object Array]' || !(dayIndex > 0)) return [];
     var queued = {}, cands = [], d, i;
@@ -3025,7 +3092,7 @@
     // every other type has its own dedicated renderer and must be excluded here.
     /* Kept in sync with SPECIAL_TYPES below - a sequence question drawn into
        the pre-test would still be spliced in later by its own injector. */
-    var SPECIAL_TYPES_PRETEST = { fill:1, bigequation:1, wordproblem:1, errorspot:1, passage:1, sentence:1, write:1, classify:1, scenario:1, sequence:1, twopart:1, corroborate:1, highlight:1, tracetable:1, matchpairs:1, estimate:1, readingset:1, labeldiagram:1, dictation:1, recall:1, selfcheck:1, conceptmap:1, readchart:1 };
+    var SPECIAL_TYPES_PRETEST = { fill:1, bigequation:1, wordproblem:1, errorspot:1, passage:1, sentence:1, write:1, classify:1, scenario:1, sequence:1, twopart:1, corroborate:1, highlight:1, tracetable:1, matchpairs:1, estimate:1, readingset:1, labeldiagram:1, dictation:1, recall:1, selfcheck:1, conceptmap:1, readchart:1, fairtest:1, twocases:1 };
     var simpleQuestions = questions.filter(function(q){ return !SPECIAL_TYPES_PRETEST[q.type]; });
     var shuffled = simpleQuestions.slice().sort(function(){ return Math.random() - 0.5; });
 
@@ -3145,7 +3212,7 @@
        main loop queued it once and the injector spliced the very same question
        in again - every history and geography day showed its "order these
        events" question twice. Every type with its own injector belongs here. */
-    var SPECIAL_TYPES = { fill:1, bigequation:1, wordproblem:1, errorspot:1, passage:1, sentence:1, write:1, classify:1, scenario:1, sequence:1, twopart:1, corroborate:1, highlight:1, tracetable:1, matchpairs:1, estimate:1, readingset:1, labeldiagram:1, dictation:1, recall:1, selfcheck:1, conceptmap:1, readchart:1 };
+    var SPECIAL_TYPES = { fill:1, bigequation:1, wordproblem:1, errorspot:1, passage:1, sentence:1, write:1, classify:1, scenario:1, sequence:1, twopart:1, corroborate:1, highlight:1, tracetable:1, matchpairs:1, estimate:1, readingset:1, labeldiagram:1, dictation:1, recall:1, selfcheck:1, conceptmap:1, readchart:1, fairtest:1, twocases:1 };
     var fillQuestions = questions.filter(function(q){ return q.type === 'fill'; });
     var regularQuestions = questions.filter(function(q){ return !SPECIAL_TYPES[q.type]; });
     var shuffled = regularQuestions.slice().sort(function(){ return Math.random() - 0.5; });
@@ -3489,7 +3556,8 @@
        and asked again after it is the concept-cartoon method itself. */
     [['twopart', 0], ['corroborate', 1], ['highlight', 1],
      ['tracetable', 0], ['matchpairs', 2], ['estimate', 0], ['dictation', 1],
-     ['recall', 2], ['selfcheck', -1], ['conceptmap', 3], ['readchart', 1]].forEach(function (pair) {
+     ['recall', 2], ['selfcheck', -1], ['conceptmap', 3], ['readchart', 1],
+     ['fairtest', 0], ['twocases', 1]].forEach(function (pair) {
       var t = pair[0];
       var qs = (day.questions || []).filter(function (q) { return q.type === t; });
       qs.forEach(function (q, i) {
@@ -3810,6 +3878,7 @@
       twopart: 1, corroborate: 1, highlight: 1, tracetable: 1, matchpairs: 1,
       estimate: 1, readingset: 1, dictation: 1,
       recall: 1, selfcheck: 1, conceptmap: 1, whosright: 1, readchart: 1,
+      fairtest: 1, twocases: 1,
       readtable: 1, filltable: 1, badgraph: 1
     };
     if (DIRECT[t]) {
@@ -4135,7 +4204,8 @@
     var ids = ['fill-btn', 'seq-check-btn', 'classify-check-btn', 'write-submit',
                'graph-check-btn', 'match-check-btn',
                'mp-check-btn', 'tt-check-btn', 'est-check-btn', 'ld-check-btn', 'sb-check-btn',
-               'rc-check-btn', 'sc-check-btn', 'sc-done-btn', 'cm-check-btn', 'ft-check-btn'];
+               'rc-check-btn', 'sc-check-btn', 'sc-done-btn', 'cm-check-btn', 'ft-check-btn',
+               'fair-check-btn', 'tcs-check-btn'];
     var i, el;
     for (i = 0; i < ids.length; i++) {
       el = document.getElementById(ids[i]);
@@ -4725,7 +4795,7 @@
     try {
       var el = document.querySelector('#session-card > .session-card');
       if (!el || !card) return;
-      var q = !!card.q || /^(question|fill|bigequation|wordproblem|errorspot|passage|sentence|write|classify|scenario|sequence|match|matchpairs|tracetable|estimate|labeldiagram|graph|recall|selfcheck|conceptmap|whosright|readchart|readtable|filltable|badgraph|twopart|corroborate|highlight|dictation)$/.test(card.type || '');
+      var q = !!card.q || /^(question|fill|bigequation|wordproblem|errorspot|passage|sentence|write|classify|scenario|sequence|match|matchpairs|tracetable|estimate|labeldiagram|graph|recall|selfcheck|conceptmap|whosright|readchart|fairtest|twocases|readtable|filltable|badgraph|twopart|corroborate|highlight|dictation)$/.test(card.type || '');
       el.setAttribute('data-fx', q ? 'q' : (card.type || 'card'));
       el.setAttribute('data-fx-type', (card.q && card.q.type) || card.type || '');
       /* A long question gets a size down, or a passage-length stem fills a phone. */
@@ -5980,7 +6050,8 @@
                        errorspot: 1, tracetable: 1, sentence: 1, dictation: 1, recall: 1 };
   /* The concept map and the chart are drawings already: one picture a card. */
   var RECALL_NEVER = { write: 1, labeldiagram: 1, graph: 1, readingset: 1, match: 1,
-                       conceptmap: 1, readchart: 1, readtable: 1, filltable: 1, badgraph: 1 };
+                       conceptmap: 1, readchart: 1, readtable: 1, filltable: 1, badgraph: 1,
+                       fairtest: 1, twocases: 1 };
 
   function recallWords(s) {
     var out = [], seen = {}, w = String(s == null ? '' : s).toLowerCase()
@@ -6552,7 +6623,8 @@
      a teach-it-back, a list of pairs). */
   var MOMENT_NEVER = { write: 1, labeldiagram: 1, graph: 1, bigequation: 1, sentence: 1,
                        tracetable: 1, match: 1, matchpairs: 1, readingset: 1, dictation: 1,
-                       conceptmap: 1, readchart: 1, readtable: 1, filltable: 1, badgraph: 1 };
+                       conceptmap: 1, readchart: 1, readtable: 1, filltable: 1, badgraph: 1,
+                       fairtest: 1, twocases: 1 };
 
   function momentStr(v, n) {
     return fmStr(v).replace(/<[^>]*>/g, ' ').replace(/&nbsp;/g, ' ')
@@ -6567,6 +6639,8 @@
      because "correctIndex: 1" means nothing without its options. */
   function momentAnswer(q) {
     var t = fmStr(q.type).toLowerCase(), i, bits;
+    if (t === 'fairtest') { var fm = fairModel(q); return fm ? fairKeyText(fm) : ''; }
+    if (t === 'twocases') { var tm = twoModel(q); return tm ? momentStr(tm.principle, 240) : ''; }
     if (t === 'truefalse') return q.correct != null && q.correct !== '' ? 'The statement is ' + fmStr(q.correct).toLowerCase() : '';
     if (t === 'errorspot') {
       var st = ldArr(q.steps);
@@ -7889,7 +7963,8 @@
     }
     else if (card.type === 'dictation')   { html = renderDictation(card.q); }
     else if (card.type === 'recall' || card.type === 'selfcheck' || card.type === 'conceptmap' ||
-             card.type === 'whosright' || card.type === 'readchart') {
+             card.type === 'whosright' || card.type === 'readchart' ||
+             card.type === 'fairtest' || card.type === 'twocases') {
       /* A card that cannot be graded is skipped, as the labelling card skips
          when it has no picture - see nfUsable. */
       if (!nfUsable(card.type, card.q)) { showNextCard(); return; }
@@ -7897,6 +7972,8 @@
       else if (card.type === 'selfcheck')  html = renderSelfCheck(card.q, card);
       else if (card.type === 'conceptmap') html = renderConceptMap(card.q, card);
       else if (card.type === 'whosright')  html = renderWhosRight(card.q, card);
+      else if (card.type === 'fairtest')   html = renderFairTest(card.q, card);
+      else if (card.type === 'twocases')   html = renderTwoCases(card.q, card);
       else                                 html = renderReadChart(card.q, card);
     }
     else if (card.type === 'done') {
@@ -10648,6 +10725,12 @@
       var hub = trim(nfArr(q.nodes)[0], 40);
       return hub ? 'How ' + hub + ' connects to the ideas around it' : 'How the ideas in ' + topic + ' connect';
     }
+    /* Never "change one thing": that is the answer, and this card can come first. */
+    if (type === 'fairtest')    return topic ? ('How to set up a fair test in ' + topic) : 'How to set up a fair test';
+    if (type === 'twocases') {
+      var ta = trim(q.caseA && q.caseA.title, 30), tb = trim(q.caseB && q.caseB.title, 30);
+      return (ta && tb) ? ('What "' + ta + '" and "' + tb + '" have in common') : 'What the two cases about ' + topic + ' have in common';
+    }
     if (type === 'whosright')   return trim(stem, 90) || ('The common mistake about ' + topic + ', and what is actually true');
     if (type === 'readchart') {
       var ct = trim(q.chart && q.chart.title, 50);
@@ -11667,6 +11750,8 @@
     if (type === 'conceptmap') return !!cmModel(q);
     if (type === 'whosright') return !!whoModel(q);
     if (type === 'readchart') return !!rchModel(q);
+    if (type === 'fairtest') return !!fairModel(q);
+    if (type === 'twocases') return !!twoModel(q);
     return true;
   }
 
@@ -12693,6 +12778,197 @@
     if (ok) spawnConfetti();
     handleResult(ok, escHtml(explanation), said || '—');
     enableNext();
+  }
+
+  /* ── FAIR TEST and COMPARE TWO CASES (Nov 30) ───────────────────────────
+     Evidence: docs/question-design.md §13. Both grade themselves from the
+     card's own key. Model text goes in through escHtml only. */
+  function fairModel(q) {
+    if (!q) return null;
+    var vars = nfArr(q.variables).map(function (v) {
+      v = v || {};
+      return { name: fmStr(v.name).trim(), a: fmStr(v.a).trim(), b: fmStr(v.b).trim() };
+    }).filter(function (v) { return v.name && v.a && v.b && v.a !== v.b; });
+    var test = parseInt(q.test, 10);
+    if (vars.length < 3 || vars.length !== nfArr(q.variables).length || vars.length > 4) return null;
+    if (!(test >= 0 && test < vars.length) || !qText(q).trim()) return null;
+    return { vars: vars, test: test, measure: fmStr(q.measure).trim() };
+  }
+  /* "Light each day" mid-sentence is "light each day"; "pH" and "CO2" keep theirs. */
+  function fairLc(s) {
+    return /^[A-Z][a-z]/.test(s) ? s.charAt(0).toLowerCase() + s.slice(1) : s;
+  }
+  function turned(n, key) {
+    var start = nfHash(key) % n, out = [], i;
+    for (i = 0; i < n; i++) out.push((start + i) % n);
+    return out;
+  }
+  function fairKeyText(m) {
+    return 'Only ' + fairLc(m.vars[m.test].name) + ' differs between the two tests; everything else stays the same';
+  }
+  function renderFairTest(q, card) {
+    var m = fairModel(q);
+    var blank = function () { return m.vars.map(function () { return null; }); };
+    window._fairState = { q: q, m: m, pick: [blank(), blank()], done: false };
+    var cell = function (s, r) {
+      return '<button type="button" class="fair-cell" id="fair-s' + s + '-r' + r + '" ' +
+        'aria-label="' + escHtml('Test ' + (s + 1) + ', ' + m.vars[r].name + ': not chosen') + '" ' +
+        'onclick="fairFlip(' + s + ',' + r + ',event)"><span class="fair-val">Tap</span></button>';
+    };
+    /* The model lists the tested factor first nearly every time (it copies the
+       schema's "test":0), so the ROWS start somewhere else, chosen by the
+       question. Ids and grading keep the card's own numbering. */
+    var rows = turned(m.vars.length, qText(q)).map(function (r) {
+      var v = m.vars[r];
+      return '<div class="fair-row" id="fair-row-' + r + '"><span class="fair-name">' + escHtml(v.name) +
+        '<span class="fair-range">' + escHtml(v.a) + ' or ' + escHtml(v.b) + '</span></span>' +
+        cell(0, r) + cell(1, r) + '<p class="fair-why" id="fair-why-' + r + '"></p></div>';
+    }).join('');
+    var body = nfMeta('Fair test', q) +
+      '<div class="q-text">' + escHtml(qText(q)) + '</div>' +
+      '<p class="nf-sub">Set up two tests that would answer this. Tap a box to switch between its two settings.</p>' +
+      '<div class="fair-grid" role="group" aria-label="Your two tests">' +
+        '<div class="fair-head" aria-hidden="true"><span></span><span>Test 1</span><span>Test 2</span></div>' + rows +
+      '</div>' +
+      (m.measure ? '<p class="fair-measure">In both tests you measure <b>' + escHtml(fairLc(m.measure)) + '</b>.</p>' : '') +
+      '<button class="btn btn-primary sfd-check" id="fair-check-btn" disabled onclick="fairCheck()">Check</button>' +
+      '<div class="feedback-box" id="feedback-box"></div>';
+    return nfShell('Fair test', body, card);
+  }
+  /* A tap goes empty -> first setting -> second -> first. A key press changes
+     it without the little rise: motion answers a finger, not a keyboard. */
+  function fairFlip(s, r, ev) {
+    var st = window._fairState;
+    if (!st || st.done || currentAnswered) return;
+    var v = st.m.vars[r], now = st.pick[s][r] === 0 ? 1 : 0;
+    st.pick[s][r] = now;
+    var el = document.getElementById('fair-s' + s + '-r' + r);
+    if (el) {
+      el.classList.remove('is-a', 'is-b', 'is-new');
+      el.classList.add(now ? 'is-b' : 'is-a');
+      el.firstChild.textContent = now ? v.b : v.a;
+      el.setAttribute('aria-label', 'Test ' + (s + 1) + ', ' + v.name + ': ' + (now ? v.b : v.a));
+      if (ev && ev.detail > 0) { void el.offsetWidth; el.classList.add('is-new'); }
+    }
+    var all = st.pick.every(function (side) { return side.every(function (x) { return x !== null; }); });
+    var b = document.getElementById('fair-check-btn');
+    if (b) b.disabled = !all;
+  }
+  function fairCheck() {
+    var st = window._fairState;
+    if (!st || st.done || currentAnswered) return;
+    var m = st.m, p = st.pick;
+    if (p[0].concat(p[1]).indexOf(null) !== -1) return;
+    st.done = true;
+    var testDiffers = p[0][m.test] !== p[1][m.test], ok = true;
+    m.vars.forEach(function (v, r) {
+      var differs = p[0][r] !== p[1][r], good = r === m.test ? differs : !differs, why = '';
+      if (!good) {
+        ok = false;
+        if (r === m.test) why = 'This is the same in both tests, so they can’t show what it does.';
+        else if (testDiffers) why = 'This also differs. You couldn’t tell which one made the difference.';
+        else why = 'This differs, so a change in the results could come from this instead.';
+      }
+      var row = document.getElementById('fair-row-' + r), note = document.getElementById('fair-why-' + r);
+      if (row) row.classList.add(good ? 'is-good' : 'is-bad');
+      if (note) note.textContent = why;
+      [0, 1].forEach(function (s) {
+        var el = document.getElementById('fair-s' + s + '-r' + r);
+        if (el) { el.disabled = true; el.classList.remove('is-new'); el.classList.add(good ? 'sel-right' : 'sel-wrong'); }
+      });
+    });
+    var btn = document.getElementById('fair-check-btn');
+    if (btn) { btn.disabled = true; btn.textContent = ok ? 'A fair test' : 'Not a fair test yet'; }
+    var said = p.map(function (side, s) {
+      return 'Test ' + (s + 1) + ': ' + side.map(function (x, r) { return x ? m.vars[r].b : m.vars[r].a; }).join(', ');
+    }).join('; ');
+    dtFinish(ok, (ok ? '' : fairKeyText(m) + '. ') + fmStr(st.q.explanation), said);
+  }
+
+  function twoModel(q) {
+    if (!q) return null;
+    var a = q.caseA || {}, b = q.caseB || {};
+    var feats = nfArr(q.features).filter(function (f) {
+      return f && fmStr(f.text).trim() && (f.where === 'a' || f.where === 'b' || f.where === 'both');
+    });
+    if (!fmStr(a.text).trim() || !fmStr(b.text).trim() || feats.length < 3 || feats.length !== nfArr(q.features).length) return null;
+    return { a: { title: fmStr(a.title) || 'Case A', text: fmStr(a.text) },
+             b: { title: fmStr(b.title) || 'Case B', text: fmStr(b.text) },
+             features: feats, principle: fmStr(q.principle).trim() };
+  }
+  var TCS_WORD = { a: 'Only A', both: 'Both', b: 'Only B' };
+  function twoKeyText(m) {
+    return ['both', 'a', 'b'].map(function (w) {
+      var list = m.features.filter(function (f) { return f.where === w; }).map(function (f) { return fmStr(f.text); });
+      return list.length ? TCS_WORD[w] + ': ' + list.join('; ') : '';
+    }).filter(Boolean).join('. ');
+  }
+  function renderTwoCases(q, card) {
+    var m = twoModel(q);
+    window._tcsState = { q: q, m: m, pick: m.features.map(function () { return null; }), done: false };
+    var one = function (c, letter) {
+      return '<div class="tcs-case"><span class="tcs-letter">' + letter + '</span><div><b class="tcs-title">' + escHtml(c.title) +
+        '</b><p>' + escHtml(c.text) + '</p></div></div>';
+    };
+    var order = turned(m.features.length, m.a.text + m.b.text);
+    window._tcsState.order = order;
+    var rows = order.map(function (i) {
+      var f = m.features[i];
+      return '<li class="tcs-row" id="tcs-row-' + i + '"><span class="tcs-text" id="tcs-text-' + i + '">' + escHtml(f.text) + '</span>' +
+        '<span class="tcs-seg" role="group" aria-labelledby="tcs-text-' + i + '">' +
+        ['a', 'both', 'b'].map(function (w) {
+          return '<button type="button" id="tcs-' + i + '-' + w + '" aria-pressed="false" onclick="tcsPick(' + i + ',\'' + w + '\')">' +
+            (w === 'both' ? 'Both' : w.toUpperCase()) + '</button>';
+        }).join('') + '</span></li>';
+    }).join('');
+    var body = nfMeta('Compare two cases', q) +
+      '<div class="q-text">' + escHtml(qText(q) || 'Compare these two cases.') + '</div>' +
+      '<div class="tcs-cases">' + one(m.a, 'A') + one(m.b, 'B') + '</div>' +
+      '<p class="nf-sub">Which case is each statement true of?</p>' +
+      '<ul class="tcs-list">' + rows + '</ul>' +
+      '<button class="btn btn-primary sfd-check" id="tcs-check-btn" disabled onclick="tcsCheck()">Check</button>' +
+      '<div class="tcs-principle" id="tcs-principle" hidden></div>' +
+      '<div class="feedback-box" id="feedback-box"></div>';
+    return nfShell('Compare two cases', body, card);
+  }
+  function tcsPick(i, w) {
+    var st = window._tcsState;
+    if (!st || st.done || currentAnswered) return;
+    st.pick[i] = w;
+    ['a', 'both', 'b'].forEach(function (x) {
+      var el = document.getElementById('tcs-' + i + '-' + x);
+      if (el) el.setAttribute('aria-pressed', x === w ? 'true' : 'false');
+    });
+    var b = document.getElementById('tcs-check-btn');
+    if (b) b.disabled = st.pick.indexOf(null) !== -1;
+  }
+  function tcsCheck() {
+    var st = window._tcsState;
+    if (!st || st.done || currentAnswered || st.pick.indexOf(null) !== -1) return;
+    st.done = true;
+    var m = st.m, right = 0;
+    m.features.forEach(function (f, i) {
+      var good = st.pick[i] === f.where, row = document.getElementById('tcs-row-' + i);
+      if (good) right++;
+      if (row) row.classList.add(good ? 'is-good' : 'is-bad');
+      ['a', 'both', 'b'].forEach(function (x) {
+        var el = document.getElementById('tcs-' + i + '-' + x);
+        if (!el) return;
+        el.disabled = true;
+        if (x === f.where) el.classList.add('sel-right');
+        else if (x === st.pick[i]) el.classList.add('sel-wrong');
+      });
+    });
+    var ok = right === m.features.length;
+    var btn = document.getElementById('tcs-check-btn');
+    if (btn) { btn.disabled = true; btn.textContent = ok ? 'All right' : right + ' of ' + m.features.length + ' right'; }
+    var pr = document.getElementById('tcs-principle');
+    if (pr && m.principle) {
+      pr.innerHTML = '<span class="sc-kick">What the two cases share</span>' + escHtml(m.principle);
+      pr.hidden = false;
+    }
+    var said = st.order.map(function (i, n) { return (n + 1) + ' ' + TCS_WORD[st.pick[i]]; }).join(', ');
+    dtFinish(ok, st.q.explanation || '', said);
   }
 
   /* READ THE TABLE. After the answer the evidence lights up: on a "rise"
@@ -14499,6 +14775,8 @@
       var cmm = cmModel(q);
       return cmm ? cmm.blanks.map(function (b, k) { return (k + 1) + ' ' + cmm.nodes[b]; }).join(', ') : '';
     }
+    if (t === 'fairtest') { var fm = fairModel(q); return fm ? fairKeyText(fm) : ''; }
+    if (t === 'twocases') { var tm = twoModel(q); return tm ? twoKeyText(tm) : ''; }
     if (t === 'whosright') {
       var wm = whoModel(q);
       if (!wm) return '';
@@ -14662,7 +14940,9 @@
         "who'sright": 'whosright', whoisright: 'whosright', conceptcartoon: 'whosright',
         freerecall: 'recall', listrecall: 'recall', namethemall: 'recall',
         explainandcheck: 'selfcheck', selfexplain: 'selfcheck',
-        readthechart: 'readchart', chart: 'readchart', graphreading: 'readchart'
+        readthechart: 'readchart', chart: 'readchart', graphreading: 'readchart',
+        controlofvariables: 'fairtest', experimentdesign: 'fairtest',
+        comparecases: 'twocases', casecomparison: 'twocases'
       };
       q.type = TYPE_ALIAS[t] || t;
     }
@@ -24191,6 +24471,31 @@ var SFBoard = (function () {
                    detail: clean(wcl[i].says) + (clean(wcl[i].why) ? ' → ' + clean(wcl[i].why) : '') });
       }
       if (wit.length >= 3) return { type: 'steps', title: title + ' — who was right', items: wit };
+    }
+    if (type === 'fairtest') {
+      var fv = list(q.variables), ft = parseInt(q.test, 10);
+      if (fv.length >= 3 && fv[ft]) {
+        var keep = fv.filter(function (v, k) { return k !== ft; }).map(function (v) { return clean(v.name); });
+        var fw = [{ label: 'The question', detail: clean(q.question) },
+                  { label: 'The answer: change this', detail: clean(fv[ft].name) + ' — ' + clean(fv[ft].a) + ' in one test, ' + clean(fv[ft].b) + ' in the other' },
+                  { label: 'Keep these the same', detail: keep.join(', ') }];
+        if (clean(q.measure)) fw.push({ label: 'Then measure', detail: clean(q.measure) });
+        if (clean(q.explanation)) fw.push({ label: 'Why', detail: clean(q.explanation) });
+        return { type: 'steps', title: title + ' — a fair test', items: fw };
+      }
+    }
+    if (type === 'twocases') {
+      var tf = list(q.features), pickW = function (w) {
+        return tf.filter(function (f) { return f && f.where === w; }).map(function (f) { return clean(f.text); }).join('; ');
+      };
+      if (tf.length >= 3) {
+        var tw = [];
+        if (pickW('both')) tw.push({ label: 'The answer: true of both', detail: pickW('both') });
+        if (pickW('a')) tw.push({ label: 'Only in A', detail: pickW('a') });
+        if (pickW('b')) tw.push({ label: 'Only in B', detail: pickW('b') });
+        if (clean(q.principle)) tw.push({ label: 'What they share', detail: clean(q.principle) });
+        if (tw.length >= 2) return { type: 'steps', title: title + ' — two cases', items: tw };
+      }
     }
     if (type === 'recall') {
       var rit = list(q.items).map(function (x) { return clean(String(x).split('/')[0]); }).filter(Boolean);

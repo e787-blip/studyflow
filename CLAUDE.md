@@ -4213,6 +4213,28 @@ Not done: the day prompt in `app.html` does not get the weak-spot line (a
 plan is built before anything is answered), and nobody has read lint
 results on real model output yet.
 
+## Fair test and Compare two cases (Nov 30, branch `daily-question-types`, not merged)
+
+Two types, evidence in `docs/question-design.md` §13. Both are injected cards
+(in both `SPECIAL_TYPES` lists), grade themselves, never in the pre-test, and
+get no second picture. `test_fair_two.js`.
+
+- **`fairtest`** - build two experiments: tap every box to pick a setting.
+  Right only when the tested factor differs and the rest match. Prefix `fair-`
+  (`ft-` is the filltable). The prompt asks for `setting` / `opposite`; the page
+  keeps `a` / `b`. Haiku still often writes a held factor's value twice, so for
+  a factor NOT under test the second choice becomes "Not <value>"; the tested
+  factor with one value, a "which/why" question and "same/different" as a
+  setting are refused. Rows are shown rotated (the model lists the tested
+  factor first). A `test` index naming a factor the question never mentions is
+  re-pointed.
+  Science and psychology only (`ONLY_FAMILY`), and only from premade mixes.
+- **`twocases`** - two short cases; each statement is A, Both or B; the shared
+  principle shows after the check. Prefix `tcs-`. Needs something shared and
+  something different.
+- In mixes: science life / physical / earth, psychology methods / social,
+  economics personal, geography human. Not in the teacher builder's lists.
+
 ## Tables, charts and data questions — `sf-data.js` (Oct 2026, branch `data-cards`)
 
 The owner's idea, designed in `prototypes/data-cards.html` (on `main`,

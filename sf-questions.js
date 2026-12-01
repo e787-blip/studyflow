@@ -85,6 +85,17 @@
     }
     /* Read the chart: tap the data (Part A), then say what it means (Part B). */
     if (type === 'readchart')   return '{"type":"readchart","chart":{"kind":"' + (i % 2 ? 'line' : 'bar') + '","title":"","x":"","y":"","unit":"","data":"notes","points":[{"label":"","value":0},{"label":"","value":0},{"label":"","value":0},{"label":"","value":0},{"label":"","value":0}]},"find":"","findIndex":' + (i % 5) + ',"question":"","options":["","","",""],"correctIndex":' + idx + ',' + tail;
+    /* Set up a fair test (control of variables). The model names the factors,
+       their two settings and which one the question is about; the page grades
+       the learner's two set-ups itself. docs/question-design.md §13. */
+    if (type === 'fairtest')    return '{"type":"fairtest","question":"","variables":[{"name":"","setting":"","opposite":""},{"name":"","setting":"","opposite":""},{"name":"","setting":"","opposite":""}],"test":0,"measure":"",' + tail;
+    /* Compare two cases: say which case each statement is true of, then the
+       idea they share is shown. */
+    if (type === 'twocases') {
+      var tcw = i % 2 ? ['both', 'a', 'both', 'b'] : ['a', 'both', 'b', 'both'], tcf = [];
+      for (var f = 0; f < tcw.length; f++) tcf.push('{"text":"","where":"' + tcw[f] + '"}');
+      return '{"type":"twocases","question":"Compare these two cases.","caseA":{"title":"","text":""},"caseB":{"title":"","text":""},"features":[' + tcf.join(',') + '],"principle":"",' + tail;
+    }
     return '';
   }
 
@@ -121,7 +132,8 @@
                      readingset:'Reading set (passage + 3 questions)',
                      labeldiagram:'Label the diagram',
                      recall:'Name them all', selfcheck:'Explain and check yourself',
-                     conceptmap:'Concept map', whosright:'Who\'s right', readchart:'Read the chart' };
+                     conceptmap:'Concept map', whosright:'Who\'s right', readchart:'Read the chart',
+                     fairtest:'Fair test', twocases:'Compare two cases' };
 
   /* The quota line the model reads is counted from the same list the schema is
      built from, so the two can no longer drift apart. They were two hand-kept
@@ -292,6 +304,103 @@
       q.blanks = blanks.sort(function (a, b) { return a - b; });
       q.extra = extra;
       q.question = scText(q.question, 160) || 'Complete the map.';
+      return true;
+    }
+
+    /* FAIRTEST - 3 or 4 factors with two different settings each, and the one
+       the question asks about. The answer key is the structure itself, so the
+       one thing that can be wrong is WHICH factor is under test: when the
+       question names a different factor and not that one, it is re-pointed. */
+    function sanitizeFairTest(q, qText) {
+      if (!qText || qText.length < 12) return false;
+      /* The card asks the learner to test one factor. "Which other factor...?"
+         is a different question over the same boxes. */
+      if (/\b(which|why)\b/i.test(qText)) return false;
+      var raw = Array.isArray(q.variables) ? q.variables : [];
+      var test = parseInt(q.test, 10), seen = {}, vars = [], at = -1;
+      raw.forEach(function (v, i) {
+        if (!v) return;
+        /* The model is asked for "setting" and "opposite": asked for "a" and
+           "b" it filled a factor it meant to keep the same with one value
+           twice, and the card was lost (4 of 5 real replies). */
+        var two = v.setting !== undefined ? [v.setting, v.opposite] : (Array.isArray(v.choices) ? v.choices : [v.a, v.b]);
+        /* A bracketed aside makes a box nobody can read: "20°C (room temperature)". */
+        var bare = function (x) { return String(x == null ? '' : x).replace(/\s*\([^()]*\)/g, ''); };
+        var name = scText(v.name, 40), a = scCut(bare(two[0]), 32), b = scCut(bare(two[1]), 32);
+        var k = name.toLowerCase();
+        /* "Same book" / "Different books" is the answer written as a setting:
+           choosing it twice would read as two different things. */
+        if (/\b(same|different)\b/i.test(a + ' ' + b)) return;
+        /* A factor the model meant to hold still often arrives with one value
+           twice, whatever it is told. For a factor NOT under test the second
+           choice is then simply not that value; for the tested one there is
+           nothing to compare, and it is dropped. */
+        if (a && a.toLowerCase() === b.toLowerCase() && i !== test) b = 'Not ' + (/^[A-Z][a-z]/.test(a) ? a.charAt(0).toLowerCase() + a.slice(1) : a);
+        if (!name || !a || !b || a.toLowerCase() === b.toLowerCase() || seen[k]) return;
+        seen[k] = 1;
+        if (i === test) at = vars.length;
+        vars.push({ name: name, a: a, b: b });
+      });
+      if (vars.length > 4) {
+        if (at > 3) { vars[3] = vars[at]; at = 3; }
+        vars = vars.slice(0, 4);
+      }
+      if (vars.length < 3 || at < 0) return false;
+      var measure = scText(q.measure, 90);
+      if (!measure) return false;
+      /* The thing measured is the outcome. It cannot also be set up. */
+      var m = scWords(measure);
+      if (vars.some(function (v) { return scWords(v.name) === m; })) return false;
+      var said = lintStemWords(qText);
+      var named = vars.map(function (v) {
+        return lintStemWords(v.name).some(function (w) { return said.indexOf(w) !== -1; });
+      });
+      if (!named[at] && named.filter(Boolean).length === 1) at = named.indexOf(true);
+      q.variables = vars;
+      q.test = at;
+      q.measure = measure;
+      q.question = scText(q.question, 220);
+      return true;
+    }
+    /* The words of a factor or a question that can identify it: long enough
+       to mean something, cut to a stem so "lighting" meets "light". Words
+       every factor shares ("amount", "each day") identify nothing. */
+    function lintStemWords(s) {
+      var STOP = { amount: 1, number: 1, each: 1, size: 1, type: 1, kind: 1, time: 1, level: 1, daily: 1, does: 1, change: 1, affect: 1, with: 1, from: 1, they: 1, what: 1, much: 1, many: 1 };
+      return String(s || '').toLowerCase().split(/[^a-zà-ÿ0-9]+/).filter(function (w) {
+        return w.length >= 3 && !STOP[w];
+      }).map(function (w) { return w.slice(0, 5); });
+    }
+
+    /* TWOCASES - two short cases and 3-5 statements, each true of A, of B or
+       of both. It needs something shared (that is what the comparison is for)
+       and something that differs, and the principle it ends on. */
+    function sanitizeTwoCases(q) {
+      function one(c, fallback) {
+        c = c || {};
+        var text = scText(typeof c === 'string' ? c : c.text, 340);
+        if (text.length < 20) return null;
+        return { title: scText(c.title, 40) || fallback, text: text };
+      }
+      var a = one(q.caseA, 'Case A'), b = one(q.caseB, 'Case B');
+      if (!a || !b || a.text.toLowerCase() === b.text.toLowerCase()) return false;
+      var seen = {}, feats = [];
+      (Array.isArray(q.features) ? q.features : []).forEach(function (f) {
+        if (!f) return;
+        var text = scText(f.text, 120), k = text.toLowerCase();
+        var w = String(f.where || '').toLowerCase().replace(/\b(only|case)\b/g, '').replace(/[^a-z]/g, '');
+        if (w === 'ab' || w === 'aandb' || w === 'bothaandb') w = 'both';
+        if (!text || seen[k] || (w !== 'a' && w !== 'b' && w !== 'both')) return;
+        seen[k] = 1;
+        feats.push({ text: text, where: w });
+      });
+      if (feats.length > 5) feats = feats.slice(0, 5);
+      var both = feats.filter(function (f) { return f.where === 'both'; }).length;
+      if (feats.length < 3 || !both || both === feats.length) return false;
+      var principle = scText(q.principle, 240);
+      if (principle.length < 15) return false;
+      q.caseA = a; q.caseB = b; q.features = feats; q.principle = principle;
+      q.question = scText(q.question, 180) || 'Compare these two cases.';
       return true;
     }
 
@@ -798,6 +907,8 @@
         if (q.type === 'conceptmap') return sanitizeConceptMap(q);
         if (q.type === 'whosright')  return sanitizeWhosRight(q, qText);
         if (q.type === 'readchart')  return sanitizeReadChart(q);
+        if (q.type === 'fairtest')   return sanitizeFairTest(q, qText);
+        if (q.type === 'twocases')   return sanitizeTwoCases(q);
         // Unknown types — keep if they have question text
         return qText.length > 3;
       });
@@ -945,6 +1056,10 @@
           ['A process', 'stages that follow each other'], ['Kinds of a thing', 'a group and its types']],
     whosright: [['About the cause', 'classmates disagree about why'], ['About size or amount', 'about how much or how big'],
           ['About order', 'about what comes first'], ['About a word', 'about what a term means']],
+    fairtest: [['Does it matter', 'test whether one factor changes the result'], ['Which makes it faster', 'test what changes how fast something happens'],
+          ['A claim to check', 'someone claims a factor matters; set up the test of it']],
+    twocases: [['Same idea, new setting', 'two everyday cases of one idea from the notes'], ['Look alike', 'two cases that look alike and differ in one way that matters'],
+          ['Two examples', 'two examples the notes give of one thing']],
     readchart: [['Most or least', 'tap the highest or lowest, then what it shows'], ['The trend', 'tap a point, then the overall pattern'],
           ['Compare two', 'tap one bar, then how it compares with another'], ['Explain a jump', 'tap a point, then what could explain it']]
   };

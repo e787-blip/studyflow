@@ -178,7 +178,7 @@
                 twopart: 1, corroborate: 1, highlight: 1, tracetable: 1,
                 matchpairs: 1, estimate: 1, readingset: 1, labeldiagram: 1,
                 dictation: 1, recall: 1, selfcheck: 1, conceptmap: 1, whosright: 1,
-                readchart: 1 };
+                readchart: 1, fairtest: 1, twocases: 1 };
 
   /* Producing an answer vs choosing one - the same split as §7 of the
      research doc. A dictation is typed from what was heard. */
@@ -191,7 +191,10 @@
        - history has no true/false at all (docs/question-design.md §9: the
          thinnest multiple-choice item there is, and the one that drew the
          most test-taking thinking in think-alouds). */
-  var ONLY_FAMILY = { dictation: 'language' };
+  /* A fair test is only a question where something can be tested: the two
+     families that run experiments. It has no material flag, so a composed
+     mix never asks for it - only a premade list someone chose it for. */
+  var ONLY_FAMILY = { dictation: 'language', fairtest: 'science psychology' };
   var NEVER_FAMILY = { history: { truefalse: 1 } };
 
   /* What a family asks for on EVERY one of its days, ahead of what the
@@ -238,6 +241,8 @@
     'classify:change':   ['dates', 'categories'],
     /* A chart needs figures to chart; "selfcheck:code" needs code to explain. */
     readchart:           ['numbers'],
+    /* Two cases to set side by side. */
+    twocases:            ['cases', 'places', 'categories'],
     'selfcheck:code':    ['code'],
     classify:            ['categories']
   };
@@ -247,7 +252,8 @@
      the learner notices before the content. Everything else: two. */
   var CAP = { labeldiagram: 1, corroborate: 1, tracetable: 1, sequence: 1,
               classify: 1, errorspot: 1, estimate: 1, wordproblem: 1,
-              recall: 1, selfcheck: 1, conceptmap: 1, whosright: 1, readchart: 1 };
+              recall: 1, selfcheck: 1, conceptmap: 1, whosright: 1, readchart: 1,
+              fairtest: 1, twocases: 1 };
 
   /* The retrieval base for each kind, best first. Every list alone gives at
      least 3 producing formats in its first 9, so a part with no material at
@@ -288,7 +294,7 @@
     if (mat.procedure) out.push('errorspot');
     if (mat.dates) out.push('sequence:chronology');
     if (mat.order) out.push('sequence:process');
-    if (mat.cases) out.push('scenario');
+    if (mat.cases) out.push('scenario', 'twocases');
     if (mat.categories) out.push('classify');
     if (mat.numbers) out.push('estimate', 'readchart', 'wordproblem');
     return out;
@@ -303,7 +309,7 @@
     /* Invariant 8: only the quantitative subjects ask for word problems,
        and maths is not here, so that means economics. */
     if (b === 'wordproblem' && family !== 'economics') return false;
-    if (has(ONLY_FAMILY, b) && ONLY_FAMILY[b] !== family) return false;
+    if (has(ONLY_FAMILY, b) && ONLY_FAMILY[b].split(' ').indexOf(family) === -1) return false;
     if (has(NEVER_FAMILY, family) && has(NEVER_FAMILY[family], b)) return false;
     var need = has(NEEDS, e) ? NEEDS[e] : (has(NEEDS, b) ? NEEDS[b] : null);
     if (!need) return true;

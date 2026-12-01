@@ -561,6 +561,43 @@ the exact count (three passages) or the single card between them; those are
 design choices, and the gap card is there so a long run does not read as a
 worksheet.
 
+## 13. Fair test, and compare two cases (Nov 30, 2026, first daily run)
+
+On branch `daily-question-types`, not merged. Evidence below was read as
+abstracts through search results, not as full papers.
+
+**Set up a fair test (`fairtest`).** The control-of-variables strategy
+(change one factor, hold the others) can be taught: a meta-analysis of 72
+intervention studies found g = 0.61, 95% CI 0.53-0.69 (Schwichow, Croker,
+Zimmerman, Hoeffler & Haertig 2016, Developmental Review). With 7-10 year
+olds, explicit instruction with probe questions led to learning and transfer,
+and probes alone did not (Chen & Klahr 1999, Child Development). The card has
+the learner BUILD two experiments by choosing a setting for every factor,
+and grades the structure itself: only the tested factor may differ. Each
+wrong row says why, which is the explicit part.
+
+**Compare two cases (`twocases`).** A meta-analysis of 57 experiments (336
+tests) found comparing cases beat studying them one at a time or other
+instruction, d = 0.50, 95% CI 0.44-0.56; asking for similarities and giving
+the principle AFTER the comparison went with larger gains (Alfieri,
+Nokes-Malach & Schunn 2013, Educational Psychologist). So two statements are
+about what both cases share, and the principle appears only after the check.
+
+**What this does not establish:** neither meta-analysis studied a single
+phone card in a short session; the case-comparison work often had learners
+state the similarity in their own words, and this card only has them judge
+statements; no claim is made for ages beyond what the studies sampled.
+
+**Considered and not built:** sentence combining (Writing Next reports 0.50
+from five studies, but a tap version is only picking a joining word);
+classifying new examples (promising, but close to the sorting card and the
+ages studied were not verified); answer-until-correct (no better than showing
+the answer, Marsh et al. 2012, undergraduates); confidence-based marking.
+
+Sources: [Schwichow et al. 2016](https://www.pedocs.de/volltexte/2017/12696/),
+[Chen & Klahr 1999](https://eric.ed.gov/?id=EJ597753),
+[Alfieri et al. 2013](https://eric.ed.gov/?id=EJ1000186).
+
 ## What none of this establishes
 
 - **The specific counts.** That reading comprehension gets four passage
