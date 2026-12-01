@@ -6,303 +6,249 @@
 <link rel="icon" type="image/svg+xml" href="favicon.svg">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
-<title>Contact & Support — StudyFlow</title>
+<title>Help · StudyFlow</title>
+<meta name="description" content="Answers to common questions about StudyFlow, and a form to send a question, a problem or an idea." />
 <link rel="stylesheet" href="/fonts/fonts.css">
 <link rel="stylesheet" href="/sf-buttons.css">
 <style>
-  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
-  :root {
-    --ink: #1a1d2e; --muted: #6b7280; --soft: #f4f6fb;
-    --blue: #4a7cf6; --blue-light: #dce8ff; --white: #fff; --border: #e8ecf4;
-    --serif: 'Instrument Serif', Georgia, serif; --sans: 'DM Sans', sans-serif;
-  }
-  html { scroll-behavior: smooth; }
-  body { font-family: var(--sans); color: var(--ink); background: var(--soft); }
+/* Help (unslop job, Nov 30 2026). It used to look like another website: a
+   gradient hero with a glowing "✦ WE'RE HERE TO HELP" pill, an italic blue
+   word in four headings, two icon cards that said nothing, alert() pop-ups
+   and its own one-line footer. Now it is the same notebook paper, type and
+   footer as About and Plans: the answers first, then the form. */
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+:root {
+  --ink: #1a1d2e; --ink-3: #3b4363; --muted: #5b6378;
+  --paper: #f5f7fc; --card: #fdfdff; --line: #e2e8f4; --line-strong: #c3cfe6;
+  --blue: #4a7cf6; --blue-btn: #3567e0; --blue-deep: #2851c8; --blue-soft: #e3ecff;
+  --red: #c2352b;
+  --serif: 'Instrument Serif', Georgia, serif;
+  --sans: 'DM Sans', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+}
+html { scroll-padding-top: 96px; -webkit-text-size-adjust: 100%; }
+body {
+  font-family: var(--sans); color: var(--ink); line-height: 1.6;
+  background: var(--paper) repeating-linear-gradient(to bottom, transparent 0, transparent 31px, rgba(74, 124, 246, .07) 31px, rgba(74, 124, 246, .07) 32px);
+  -webkit-font-smoothing: antialiased;
+}
+h1, h2, h3 { font-family: var(--serif); font-weight: 400; font-synthesis-weight: none; letter-spacing: -.02em; }
+:focus-visible { outline: 2.5px solid var(--blue); outline-offset: 3px; }
+.site-foot :focus-visible { outline-color: #fff; }
 
-  @keyframes fadeUp { from{opacity:0;transform:translateY(20px)} to{opacity:1;transform:none} }
+.page { max-width: 1000px; margin: 0 auto; padding: clamp(7.5rem, 14vw, 9.5rem) max(16px, 5vw) clamp(4rem, 9vw, 6rem); }
+.intro { max-width: 40rem; margin-bottom: clamp(2.5rem, 6vw, 3.5rem); }
+.intro h1 { font-size: clamp(2.6rem, 5vw, 3.8rem); line-height: 1.04; }
+.intro p { color: var(--muted); font-size: 1.08rem; margin-top: .8rem; }
 
-  /* HERO */
-  .hero {
-    text-align: center; padding: 9rem 5% 4rem;
-    background: linear-gradient(175deg, #e8f0ff 0%, #f4f7ff 45%, #fff 100%);
-    animation: fadeUp .7s cubic-bezier(0.16,1,.3,1) both;
-  }
-  .badge {
-    display: inline-flex; align-items: center; gap: .5rem;
-    background: var(--blue); color: #fff;
-    font-size: .8rem; font-weight: 600; letter-spacing: .05em; text-transform: uppercase;
-    padding: .4rem 1rem; border-radius: 999px; margin-bottom: 1.5rem;
-    box-shadow: 0 4px 14px rgba(74,124,246,.3);
-  }
-  .hero h1 {
-    font-family: var(--serif); font-size: clamp(2.2rem, 5vw, 3.5rem);
-    letter-spacing: -0.03em; color: var(--ink); margin-bottom: .6rem;
-  }
-  .hero h1 em { font-style: italic; color: var(--blue); }
-  .hero p { color: var(--muted); font-size: 1rem; font-weight: 300; max-width: 440px; margin: 0 auto; }
+.grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: clamp(2rem, 5vw, 3.5rem); align-items: start; }
+.grid h2 { font-size: clamp(1.7rem, 2.6vw, 2.1rem); line-height: 1.1; margin-bottom: 1rem; }
 
-  /* CONTAINER */
-  .container { max-width: 900px; margin: 0 auto; padding: 4rem 5% 6rem; }
+/* Answers: a plain list with hairlines, not a stack of hover cards. */
+.faq { border-top: 1px solid var(--line-strong); }
+.faq-item { border-bottom: 1px solid var(--line-strong); }
+.faq-q {
+  width: 100%; display: flex; justify-content: space-between; align-items: center; gap: 1rem;
+  min-height: 56px; padding: .9rem 0; background: none; border: 0; cursor: pointer;
+  font: 600 1rem/1.4 var(--sans); color: var(--ink); text-align: left;
+}
+.faq-q:hover { color: var(--blue-deep); }
+.faq-icon { font-size: 1.3rem; font-weight: 400; color: var(--blue-btn); transition: transform .3s cubic-bezier(.16, 1, .3, 1); flex: none; }
+.faq-item.open .faq-icon { transform: rotate(45deg); }
+.faq-a { display: none; padding: 0 0 1.1rem; color: var(--ink-3); line-height: 1.7; }
+.faq-item.open .faq-a { display: block; }
+.faq-a a { color: var(--blue-deep); text-underline-offset: 3px; }
 
-  /* CONTACT GRID */
-  .contact-grid { display: grid; grid-template-columns: 1fr 1.2fr; gap: 2.5rem; align-items: start; }
+/* The form: one solid card, labels in sentence case. */
+.form-card { background: var(--card); border: 1px solid var(--line); border-radius: 20px; padding: clamp(1.4rem, 4vw, 2rem); }
+.form-card > p { color: var(--muted); margin: -.5rem 0 1.4rem; }
+.field { margin-bottom: 1.1rem; }
+.field label, .field legend { display: block; font-size: .95rem; font-weight: 600; color: var(--ink); margin-bottom: .4rem; }
+.field fieldset { border: 0; }
+.input {
+  width: 100%; min-height: 48px; padding: .75rem 1rem; border: 1.5px solid var(--line-strong); border-radius: 12px;
+  font: 400 1rem/1.5 var(--sans); color: var(--ink); background: #fff; outline: none; transition: border-color .2s;
+}
+.input:focus { border-color: var(--blue); }
+.input::placeholder { color: #8a92a6; }
+textarea.input { min-height: 140px; resize: vertical; }
+.topics { display: grid; grid-template-columns: 1fr 1fr; gap: .5rem; }
+.topic {
+  min-height: 44px; padding: .55rem .8rem; border-radius: 10px; border: 1.5px solid var(--line-strong); background: #fff;
+  font: 500 .95rem/1.3 var(--sans); color: var(--ink); cursor: pointer; transition: border-color .2s, background-color .2s, color .2s;
+}
+.topic:hover { border-color: var(--blue); }
+.topic[aria-pressed="true"] { border-color: var(--blue-btn); background: var(--blue-btn); color: #fff; }
+.err { color: var(--red); font-size: .92rem; margin: -.2rem 0 1rem; }
+.err:empty { display: none; }
+.sent { border-top: 1px solid var(--line); margin-top: 1.2rem; padding-top: 1rem; color: var(--ink-3); }
 
-  /* INFO SIDE */
-  .info-section h2 {
-    font-family: var(--serif); font-size: clamp(1.6rem, 2.6vw, 2.2rem); letter-spacing: -0.02em;
-    color: var(--ink); margin-bottom: .4rem;
-  }
-  .info-section h2 em { font-style: italic; color: var(--blue); }
-  .info-section p { color: var(--muted); font-size: 0.95rem; font-weight: 300; line-height: 1.7; margin-bottom: 2rem; }
+/* Footer: the same as About and Plans. */
+.site-foot { position: relative; background: var(--ink); color: rgba(226, 233, 255, .72); padding: 4rem max(16px, 5vw) calc(1.8rem + env(safe-area-inset-bottom, 0px)); font-size: .9rem; }
+.site-foot .wrap { max-width: 1160px; margin-inline: auto; }
+.foot-top { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-start; gap: 2rem; }
+.foot-brand { display: grid; gap: 1rem; max-width: 30ch; }
+.foot-logo { display: inline-flex; width: max-content; }
+.foot-links, .foot-legal nav { display: flex; flex-wrap: wrap; column-gap: 1.6rem; }
+.site-foot nav a { display: inline-flex; align-items: center; min-height: 44px; }
+.site-foot a { color: rgba(226, 233, 255, .8); text-decoration: none; transition: color .2s; }
+.site-foot a:hover { color: #fff; text-decoration: underline; text-underline-offset: 3px; }
+.foot-mark { font-family: var(--serif); font-size: clamp(5.2rem, 22vw, 20rem); line-height: .8; letter-spacing: -.045em; white-space: nowrap; text-align: center; margin: clamp(2.5rem, 6vw, 4rem) 0 clamp(1.5rem, 3vw, 2.2rem); color: rgba(160, 188, 255, .16); padding-bottom: .06em; overflow: hidden; }
+.foot-legal { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: .4rem 1.4rem; padding-top: 1rem; border-top: 1px solid rgba(226, 233, 255, .12); font-size: .82rem; }
 
-  .contact-method {
-    display: flex; align-items: flex-start; gap: 1rem;
-    padding: 1.2rem; background: var(--white);
-    border: 1.5px solid var(--border); border-radius: 12px;
-    margin-bottom: .8rem; transition: border-color .2s;
-  }
-  .contact-method:hover { border-color: var(--blue); }
-  .contact-icon {
-    width: 40px; height: 40px; border-radius: 12px;
-    background: var(--blue-light); display: flex; align-items: center;
-    justify-content: center; font-size: 1rem; flex-shrink: 0; color: var(--blue); font-weight: 700;
-  }
-  .contact-method h4 { font-size: 0.92rem; font-weight: 600; color: var(--ink); margin-bottom: .2rem; }
-  .contact-method p { font-size: 0.82rem; color: var(--muted); margin: 0; font-weight: 300; }
-  .contact-method a { font-size: 0.82rem; color: var(--blue); text-decoration: none; font-weight: 500; }
-  .contact-method a:hover { text-decoration: underline; }
-
-  /* FORM SIDE */
-  .form-card {
-    background: var(--white); border: 1.5px solid var(--border);
-    border-radius: 20px; padding: 2.2rem;
-    box-shadow: 0 8px 32px rgba(74,124,246,.08);
-  }
-  .form-card h3 { font-family: var(--serif); font-size: 1.35rem; color: var(--ink); margin-bottom: .3rem; }
-  .form-card h3 em { font-style: italic; color: var(--blue); }
-  .form-card p { color: var(--muted); font-size: 0.88rem; font-weight: 300; margin-bottom: 1.6rem; }
-
-  .form-field { margin-bottom: 1.2rem; }
-  .form-label { display: block; font-size: .8rem; font-weight: 700; text-transform: uppercase; letter-spacing: .07em; color: var(--ink); margin-bottom: .5rem; }
-  .form-input {
-    width: 100%; padding: .85rem 1.1rem;
-    border: 1.5px solid var(--border); border-radius: 12px;
-    font-family: var(--sans); font-size: 0.92rem; color: var(--ink);
-    background: var(--soft); outline: none;
-    transition: border-color .2s, box-shadow .2s;
-  }
-  .form-input:focus { border-color: var(--blue); box-shadow: 0 0 0 4px rgba(74,124,246,.1); }
-  .form-input::placeholder { color: #9ca3af; }
-  textarea.form-input { min-height: 130px; resize: vertical; line-height: 1.6; }
-
-  .topic-grid { display: grid; grid-template-columns: 1fr 1fr; gap: .5rem; margin-bottom: 1.2rem; }
-  .topic-btn {
-    padding: .6rem .8rem; border-radius: 10px;
-    border: 1.5px solid var(--border); background: var(--soft);
-    font-family: var(--sans); font-size: 0.82rem; font-weight: 500;
-    color: var(--ink); cursor: pointer; transition: all .2s; text-align: center;
-  }
-  .topic-btn:hover { border-color: var(--blue); background: var(--blue-light); color: var(--blue); }
-  .topic-btn.selected { border-color: var(--blue); background: var(--blue); color: #fff; }
-
-  /* Button: sf-buttons.css */
-
-  .success-msg {
-    display: none; text-align: center; padding: 2rem;
-    background: #d1faf0; border: 1.5px solid #38bfa1;
-    border-radius: 20px; color: #1a9e80;
-  }
-  .success-msg h4 { font-size: 1.1rem; font-weight: 600; margin-bottom: .4rem; }
-  .success-msg p { font-size: 0.88rem; opacity: .8; }
-
-  /* FAQ QUICK */
-  .faq-section { margin-top: 4rem; }
-  .faq-section h2 { font-family: var(--serif); font-size: clamp(1.6rem, 2.6vw, 2.2rem); letter-spacing: -0.02em; color: var(--ink); margin-bottom: .4rem; }
-  .faq-section h2 em { font-style: italic; color: var(--blue); }
-  .faq-section p { color: var(--muted); font-size: 0.92rem; font-weight: 300; margin-bottom: 1.8rem; }
-  .faq-item { background: var(--white); border: 1.5px solid var(--border); border-radius: 12px; overflow: hidden; margin-bottom: .7rem; transition: border-color .2s; }
-  .faq-item:hover { border-color: var(--blue); }
-  .faq-q { width: 100%; display: flex; justify-content: space-between; align-items: center; padding: 1.1rem 1.4rem; background: none; border: none; cursor: pointer; font-family: var(--sans); font-size: 0.95rem; font-weight: 600; color: var(--ink); text-align: left; transition: color .2s; }
-  .faq-q:hover { color: var(--blue); }
-  .faq-icon { font-size: 1.2rem; color: var(--blue); transition: transform .3s cubic-bezier(0.16,1,.3,1); flex-shrink: 0; }
-  .faq-item.open .faq-icon { transform: rotate(45deg); }
-  .faq-a { max-height: 0; overflow: hidden; padding: 0 1.4rem; font-size: 0.92rem; color: var(--muted); font-weight: 300; line-height: 1.7; transition: max-height .4s cubic-bezier(0.16,1,.3,1), padding .3s; }
-  .faq-item.open .faq-a { max-height: 200px; padding: 0 1.4rem 1.1rem; }
-
-  /* FOOTER */
-  footer { background: var(--ink); color: rgba(255,255,255,.4); text-align: center; padding: 2.5rem 5%; font-size: 0.83rem; }
-  footer strong { color: rgba(255,255,255,.7); }
-
-  @media (max-width: 700px) { .contact-grid { grid-template-columns: 1fr; } }
+@media (max-width: 760px) { .grid { grid-template-columns: minmax(0, 1fr); } }
+@media (prefers-reduced-motion: reduce) { .faq-icon { transition: none; } }
 </style>
 </head>
 <body>
-
 <script src="sf-nav.js" data-current="contact"></script>
 
-<!-- HERO -->
-<section class="hero">
-  <div class="badge">✦ We're here to help</div>
-  <h1>Contact & <em>Support</em></h1>
-  <p>Got a question, issue, or idea? We'd love to hear from you — usually respond within 24 hours.</p>
-</section>
+<main class="page" id="main">
+  <header class="intro">
+    <h1>Help</h1>
+    <p>Most questions are answered below. If yours isn&rsquo;t, send it with the form and we&rsquo;ll reply by email.</p>
+  </header>
 
-<div class="container">
-  <div class="contact-grid">
-
-    <!-- INFO -->
-    <div class="info-section">
-      <h2>Get in <em>touch</em></h2>
-      <p>Whether you're having a technical issue, want to share feedback, or just want to say hi — we're here for you.</p>
-
-      <div class="contact-method">
-        <div class="contact-icon">@</div>
-        <div>
-          <h4>Write to us</h4>
-          <p>Questions, problems and ideas all go through the form on this page.</p>
+  <div class="grid">
+    <section aria-labelledby="faq-h">
+      <h2 id="faq-h">Common questions</h2>
+      <div class="faq">
+        <div class="faq-item">
+          <button class="faq-q" type="button" aria-expanded="false" onclick="toggleFaq(this)">Is StudyFlow free? <span class="faq-icon" aria-hidden="true">+</span></button>
+          <div class="faq-a">The free plan gives you 1 study plan a month, up to 7 days long, with no card needed. Pro is $7.99 a month for 5 plans of up to 14 days, and VIP adds unlimited plans and the study tutor.</div>
+        </div>
+        <div class="faq-item">
+          <button class="faq-q" type="button" aria-expanded="false" onclick="toggleFaq(this)">What files can I upload? <span class="faq-icon" aria-hidden="true">+</span></button>
+          <div class="faq-a">PDFs (scanned ones too), Word documents, PowerPoint slides, photos of your notes or textbook, caption files from a lecture video, and plain text. Video and audio files can&rsquo;t be read yet.</div>
+        </div>
+        <div class="faq-item">
+          <button class="faq-q" type="button" aria-expanded="false" onclick="toggleFaq(this)">How do I cancel? <span class="faq-icon" aria-hidden="true">+</span></button>
+          <div class="faq-a">Open the account menu on your dashboard and choose <strong>Manage plan</strong>. You can cancel there at any time. If something goes wrong, send a message with the form.</div>
+        </div>
+        <div class="faq-item">
+          <button class="faq-q" type="button" aria-expanded="false" onclick="toggleFaq(this)">What happens to my notes? <span class="faq-icon" aria-hidden="true">+</span></button>
+          <div class="faq-a">Your notes are sent to our AI provider (Anthropic) only to make your study plan, and are not used to train AI models. The details are in the <a href="privacy.html">Privacy Policy</a>.</div>
         </div>
       </div>
+    </section>
 
-      <div class="contact-method">
-        <div class="contact-icon">⏱</div>
-        <div>
-          <h4>Response time</h4>
-          <p>We typically respond within 24 hours on weekdays.</p>
+    <section class="form-card" aria-labelledby="form-h">
+      <h2 id="form-h">Send a message</h2>
+      <p>A question, a problem or an idea.</p>
+      <form id="contact-form" novalidate>
+        <div class="field">
+          <label for="contact-name">Your name</label>
+          <input class="input" id="contact-name" type="text" autocomplete="name" />
         </div>
-      </div>
-    </div>
-
-    <!-- FORM -->
-    <div class="form-card">
-      <h3>Send us a <em>message</em></h3>
-      <p>Fill out the form and we'll get back to you as soon as possible.</p>
-
-      <div id="form-content">
-        <div class="form-field">
-          <label class="form-label">Your name</label>
-          <input type="text" class="form-input" id="contact-name" placeholder="e.g. Ethan" />
+        <div class="field">
+          <label for="contact-email">Email</label>
+          <input class="input" id="contact-email" type="email" autocomplete="email" placeholder="you@example.com" />
         </div>
-
-        <div class="form-field">
-          <label class="form-label">Email</label>
-          <input type="email" class="form-input" id="contact-email" placeholder="your@email.com" />
+        <div class="field">
+          <fieldset>
+            <legend>What&rsquo;s it about?</legend>
+            <div class="topics">
+              <button class="topic" type="button" aria-pressed="false">Something&rsquo;s broken</button>
+              <button class="topic" type="button" aria-pressed="false">An idea</button>
+              <button class="topic" type="button" aria-pressed="false">Billing</button>
+              <button class="topic" type="button" aria-pressed="false">Something else</button>
+            </div>
+          </fieldset>
         </div>
-
-        <div class="form-field">
-          <label class="form-label">What's this about?</label>
-          <div class="topic-grid">
-            <button class="topic-btn" onclick="selectTopic(this)">Bug report</button>
-            <button class="topic-btn" onclick="selectTopic(this)">Feature request</button>
-            <button class="topic-btn" onclick="selectTopic(this)">Billing</button>
-            <button class="topic-btn" onclick="selectTopic(this)">General question</button>
-          </div>
+        <div class="field">
+          <label for="contact-message">Message</label>
+          <textarea class="input" id="contact-message"></textarea>
         </div>
-
-        <div class="form-field">
-          <label class="form-label">Message</label>
-          <textarea class="form-input" id="contact-message" placeholder="Tell us what's on your mind..."></textarea>
-        </div>
-
-        <button class="btn btn-primary btn-block btn-submit" onclick="submitForm()">Send message →</button>
-      </div>
-
-      <div class="success-msg" id="success-msg">
-        <h4>Message sent!</h4>
-        <p>Thanks for reaching out. We'll get back to you within 24 hours.</p>
-      </div>
-    </div>
-
+        <p class="err" id="form-err" role="alert"></p>
+        <button class="btn btn-primary btn-block btn-submit" type="submit">Send message</button>
+        <p class="sent" id="form-sent" hidden>Sent. We&rsquo;ll reply to the email you gave.</p>
+      </form>
+    </section>
   </div>
+</main>
 
-  <!-- FAQ -->
-  <div class="faq-section">
-    <h2>Quick <em>answers</em></h2>
-    <p>Common questions — answered fast.</p>
-
-    <div class="faq-item">
-      <button class="faq-q" onclick="toggleFaq(this)">Is StudyFlow really free? <span class="faq-icon">+</span></button>
-      <div class="faq-a">Yes! The free plan gives you 1 study plan per month with no credit card needed. Pro is $7.99/month for 5 plans a month, up to 14 days each, and VIP adds unlimited plans and the study tutor.</div>
+<footer class="site-foot">
+  <div class="wrap foot-top">
+    <div class="foot-brand">
+      <a href="index.html" class="foot-logo" aria-label="StudyFlow home">
+        <svg viewBox="0 0 40 44" width="34" height="37" aria-hidden="true"><path fill="#4a7cf6" transform="translate(-3.7 -1.1) scale(.185)" d="M20 90C52 74 92 76 122 98V224C92 204 54 202 20 214ZM134 224V108C140 62 176 30 232 26C202 54 188 90 188 134C165 150 146 180 134 224ZM200 92C212 89 224 89 236 91V214C208 204 178 205 150 218C164 188 180 169 200 155Z"/></svg>
+      </a>
+      <p>Study plans from your own notes. Made in Honolulu.</p>
     </div>
-    <div class="faq-item">
-      <button class="faq-q" onclick="toggleFaq(this)">What file types can I upload? <span class="faq-icon">+</span></button>
-      <div class="faq-a">You can upload PDFs (scanned ones too), Word documents, PowerPoint slides, photos of your notes or textbook, caption files from a lecture video, and plain text. Video and audio files themselves can't be read yet.</div>
-    </div>
-    <div class="faq-item">
-      <button class="faq-q" onclick="toggleFaq(this)">How do I cancel my subscription? <span class="faq-icon">+</span></button>
-      <div class="faq-a">You can cancel anytime: open the account menu on your dashboard and choose <strong>Manage plan</strong>. No questions asked. If you need help, send us a message with the form on this page.</div>
-    </div>
-    <div class="faq-item">
-      <button class="faq-q" onclick="toggleFaq(this)">Is my data private? <span class="faq-icon">+</span></button>
-      <div class="faq-a">Yes. Your notes are sent to our AI provider (Anthropic) only to make your study plan, and are not used to train AI models. The details are in our <a href="privacy.html">Privacy Policy</a>.</div>
-    </div>
+    <nav class="foot-links" aria-label="Footer">
+      <a href="index.html#how">How it works</a>
+      <a href="index.html#features">Features</a>
+      <a href="pricing.html">Plans</a>
+      <a href="about.html">Our story</a>
+      <a href="contact.html">Help</a>
+    </nav>
   </div>
-</div>
-
-<footer>
-  <p>© 2026 <strong>StudyFlow</strong> · Built for students who want to stop guessing and start learning.</p>
+  <div class="foot-mark" aria-hidden="true"><span>StudyFlow</span></div>
+  <div class="wrap foot-legal">
+    <span>© 2026 StudyFlow</span>
+    <nav aria-label="Legal">
+      <a href="privacy.html">Privacy Policy</a>
+      <a href="terms.html">Terms of Service</a>
+    </nav>
+  </div>
 </footer>
 
 <script>
-  var selectedTopic = '';
-
-  function selectTopic(btn) {
-    document.querySelectorAll('.topic-btn').forEach(function(b) { b.classList.remove('selected'); });
-    btn.classList.add('selected');
-    selectedTopic = btn.textContent;
-  }
-
   function toggleFaq(btn) {
     var item = btn.closest('.faq-item');
-    var isOpen = item.classList.contains('open');
-    document.querySelectorAll('.faq-item').forEach(function(el) { el.classList.remove('open'); });
-    if (!isOpen) item.classList.add('open');
+    var open = !item.classList.contains('open');
+    item.classList.toggle('open', open);
+    btn.setAttribute('aria-expanded', open ? 'true' : 'false');
   }
 
-  function submitForm() {
-    var name = document.getElementById('contact-name').value.trim();
-    var email = document.getElementById('contact-email').value.trim();
-    var message = document.getElementById('contact-message').value.trim();
-    var topic = document.querySelector('.topic-btn.selected');
-    if (!name || !email || !message) { alert('Please fill out all fields!'); return; }
-    if (!email.includes('@')) { alert('Please enter a valid email.'); return; }
+  [].slice.call(document.querySelectorAll('.topic')).forEach(function (b, i, all) {
+    b.addEventListener('click', function () {
+      all.forEach(function (o) { o.setAttribute('aria-pressed', o === b ? 'true' : 'false'); });
+    });
+  });
+
+  document.getElementById('contact-form').addEventListener('submit', function (e) {
+    e.preventDefault();
+    var nameEl = document.getElementById('contact-name');
+    var emailEl = document.getElementById('contact-email');
+    var msgEl = document.getElementById('contact-message');
+    var err = document.getElementById('form-err');
+    var sent = document.getElementById('form-sent');
+    var name = nameEl.value.trim(), email = emailEl.value.trim(), message = msgEl.value.trim();
+    var topic = document.querySelector('.topic[aria-pressed="true"]');
+    err.textContent = '';
+    sent.hidden = true;
+    if (!name) { err.textContent = 'Add your name.'; nameEl.focus(); return; }
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) { err.textContent = 'Add an email we can reply to.'; emailEl.focus(); return; }
+    if (!message) { err.textContent = 'Write your message.'; msgEl.focus(); return; }
 
     var btn = document.querySelector('.btn-submit');
     btn.disabled = true;
     btn.setAttribute('aria-busy', 'true');
-    btn.textContent = 'Sending...';
+    btn.textContent = 'Sending…';
 
-    // Send via Formspree — free contact form service
+    // Formspree carries the message to the owner's inbox.
     fetch('https://formspree.io/f/mlgzzgoo', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
-      body: JSON.stringify({
-        name: name,
-        email: email,
-        topic: topic ? topic.textContent : 'General',
-        message: message
-      })
+      body: JSON.stringify({ name: name, email: email, topic: topic ? topic.textContent : 'Not chosen', message: message })
     })
-    .then(function(r){ return r.json(); })
-    .then(function(data) {
-      if (data.ok || data.next) {
-        btn.textContent = '✓ Message sent!';
-        btn.style.background = '#38bfa1';
-        btn.style.color = '#fff';
-        btn.removeAttribute('aria-busy');
-        document.getElementById('contact-name').value = '';
-        document.getElementById('contact-email').value = '';
-        document.getElementById('contact-message').value = '';
-      } else {
-        throw new Error('Send failed');
-      }
-    })
-    .catch(function() {
-      // No email address to fall back to: say it did not send, and keep what they wrote.
+    .then(function (r) { return r.json(); })
+    .then(function (data) {
+      if (!(data.ok || data.next)) throw new Error('Send failed');
       btn.disabled = false;
       btn.removeAttribute('aria-busy');
-      btn.textContent = 'Couldn\u2019t send \u2014 try again';
+      btn.textContent = 'Send message';
+      msgEl.value = '';
+      sent.hidden = false;
+    })
+    .catch(function () {
+      // There is no email address to fall back to: say it did not send, and keep what they wrote.
+      btn.disabled = false;
+      btn.removeAttribute('aria-busy');
+      btn.textContent = 'Send message';
+      err.textContent = 'It didn’t send. Check your connection and try again; your message is still here.';
     });
-  }
+  });
 </script>
 </body>
 </html>

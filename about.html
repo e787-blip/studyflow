@@ -54,26 +54,14 @@
 </script>
 <style>
 /* ══════════════════════════════════════════════════════════════════════
-   LIQUID GLASS. This block is shared by about.html and pricing.html and
-   sits beside index.html (same tokens and footer; the nav is sf-nav.js, one
-   file for every page). Each page
-   keeps its own copy so it stays self-contained like the rest of the site:
-   a change here has to be made in both files.
+   SOLID CARDS. This block is shared by about.html and pricing.html (same
+   tokens and footer as index.html; the nav is sf-nav.js). Each page keeps
+   its own copy, so a change here has to be made in both files.
 
-   What "glass" means on these pages (apple-design skill, materials):
-   - A translucent layer over something worth seeing through. Glass sits on
-     the page's blue light (.aura) or on the blue band, never on flat paper,
-     or it reads as a white card.
-   - A bright specular edge: a 1.5px highlight along the top (inset shadow)
-     and a 1px rim that runs white, clear, white (.glass::before).
-   - Weight encodes hierarchy: panels blur more and cast deeper shadows than
-     chips. Pro and VIP are tinted glass, not a different kind of card.
-   - Never light glass on light glass: buttons inside a card are solid.
-   - Text on glass is --ink-3 at weight 500 or darker, not a flat grey.
-   - NEVER put an opacity transition or animation on an ancestor of glass.
-     An element with opacity < 1 is a backdrop root: the glass inside can
-     only blur what is inside that ancestor (nothing), so it flashes flat
-     until the fade ends. Reveals go on the glass itself, or on leaves.
+   Until Nov 30 2026 these pages were "liquid glass": blurred, see-through
+   panels over drifting blue light. The owner chose solid (unslop job): a
+   card is one flat colour with a hairline border, on the notebook paper.
+   Pro is the blue card and VIP the ink one; everything else is white.
 
    Z-index scale: -1 environment, 0-2 content, 100 nav (sf-nav.js),
    200 skip link, 300 checkout sheet, 310 toast.
@@ -108,11 +96,6 @@
   --grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
   --r-card: 20px;
   --r-panel: 32px;
-  --glass-fill: linear-gradient(150deg, rgba(255, 255, 255, .66) 0%, rgba(255, 255, 255, .38) 52%, rgba(255, 255, 255, .5) 100%);
-  --glass-blur: blur(18px) saturate(185%);
-  --glass-edge: rgba(255, 255, 255, .62);
-  --glass-shadow: 0 1px 2px rgba(26, 40, 90, .05), 0 28px 56px -28px rgba(26, 40, 90, .36);
-  --glass-lip: inset 0 1.5px 0 rgba(255, 255, 255, .95), inset 0 -1px 0 rgba(26, 40, 90, .05);
   color-scheme: light;
 }
 
@@ -135,14 +118,14 @@ button { font: inherit; color: inherit; -webkit-tap-highlight-color: transparent
 ul { list-style: none; }
 [hidden] { display: none !important; }
 :focus-visible { outline: 2.5px solid var(--blue); outline-offset: 3px; }
-.glass.blue :focus-visible, .glass.night :focus-visible, .cta :focus-visible, .site-foot :focus-visible { outline-color: #fff; }
+.glass.blue :focus-visible, .glass.night :focus-visible, .site-foot :focus-visible { outline-color: #fff; }
 .sr-only { position: absolute !important; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
 .skip { position: absolute; left: 12px; top: -64px; z-index: 200; background: var(--ink); color: #fff; padding: .65rem 1rem; border-radius: 999px; text-decoration: none; font-weight: 600; transition: top .2s var(--ease-out); }
 .skip:focus { top: 12px; }
 
 /* ── ENVIRONMENT: the page is a notebook (kept from index.html) ──
    Ruled lines, the blue margin rule and a drifting glow, fixed behind
-   everything. Fixed, so glass scrolls OVER it and what it refracts changes. */
+   everything. */
 .env { position: fixed; inset: 0; z-index: -1; pointer-events: none; overflow: hidden; }
 .env::before {
   content: ""; position: absolute; inset: 0;
@@ -150,37 +133,7 @@ ul { list-style: none; }
 }
 .env::after { content: ""; position: absolute; top: 0; bottom: 0; left: max(22px, 3.2vw); width: 1.5px; background: rgba(74, 124, 246, .15); }
 .grain { position: absolute; inset: 0; pointer-events: none; background-image: var(--grain); background-size: 180px 180px; opacity: .045; }
-.env-glow {
-  position: absolute; left: 50%; top: 50%; width: 80vmax; height: 80vmax; border-radius: 50%;
-  background: radial-gradient(circle, rgba(74, 124, 246, .10) 0%, rgba(74, 124, 246, 0) 62%);
-  transform: translate(-70%, -60%);
-  animation: envDrift 96s ease-in-out -30s infinite alternate;
-}
-@keyframes envDrift {
-  0% { transform: translate(-85%, -70%); }
-  50% { transform: translate(-25%, -35%); }
-  100% { transform: translate(-60%, -85%); }
-}
 @media (max-width: 720px) { .env::after { display: none; } }
-
-/* The light the glass refracts: three soft blue fields, one slow drift.
-   Radial gradients, not blurred shapes: no filter cost. A gradient that runs
-   past its box is cut off flat, which shows as a hard seam across the page,
-   so the box fades out top and bottom (sideways it overhangs the viewport). */
-.aura {
-  position: absolute; z-index: -1; pointer-events: none; inset: -14% -8%;
-  -webkit-mask-image: linear-gradient(to bottom, transparent 0, #000 24%, #000 76%, transparent 100%);
-  mask-image: linear-gradient(to bottom, transparent 0, #000 24%, #000 76%, transparent 100%);
-  background:
-    radial-gradient(38% 42% at 18% 30%, rgba(74, 124, 246, .30), rgba(74, 124, 246, 0) 70%),
-    radial-gradient(34% 38% at 82% 24%, rgba(53, 103, 224, .22), rgba(53, 103, 224, 0) 70%),
-    radial-gradient(44% 40% at 50% 80%, rgba(143, 176, 255, .42), rgba(143, 176, 255, 0) 72%);
-  animation: auraDrift 32s ease-in-out infinite alternate;
-}
-@keyframes auraDrift {
-  from { transform: translate3d(-1.5%, -1%, 0) scale(1); }
-  to { transform: translate3d(1.5%, 1.2%, 0) scale(1.06); }
-}
 
 /* ── LAYOUT ── */
 .wrap { max-width: 1160px; margin-inline: auto; }
@@ -192,137 +145,26 @@ ul { list-style: none; }
 /* ── TYPE ── tracking tightens as size grows (apple-design: typography) */
 .h1 { font-size: clamp(3rem, 6.4vw, 5.6rem); line-height: 1.01; letter-spacing: -.026em; text-wrap: balance; }
 .h2 { font-size: clamp(2.4rem, 4.4vw, 3.6rem); line-height: 1.04; letter-spacing: -.022em; text-wrap: balance; }
-.h1 em, .h2 em { font-style: italic; color: var(--blue); }
+.h1 em, .h2 em { font-style: normal; color: inherit; }
 .lede { color: var(--muted); font-size: 1.08rem; line-height: 1.7; max-width: 46ch; }
 .eyebrow { font-family: var(--mono); font-weight: 500; font-size: .8rem; line-height: 1; letter-spacing: .14em; text-transform: uppercase; color: var(--blue-deep); }
 
 /* ── BUTTONS: sf-buttons.css (one set for every page). ── */
 
-/* A small capsule for a label that sits on the page's light, not on a card. */
-.chip-glass {
-  display: inline-flex; align-items: center; gap: .5rem; font-size: .8rem; font-weight: 600; color: var(--ink-2);
-  padding: .45rem 1rem; border-radius: 999px;
-  background: rgba(255, 255, 255, .62); border: 1px solid rgba(255, 255, 255, .8);
-  -webkit-backdrop-filter: blur(14px) saturate(180%); backdrop-filter: blur(14px) saturate(180%);
-  box-shadow: 0 1px 2px rgba(26, 40, 90, .06), 0 8px 20px -10px rgba(26, 40, 90, .28), inset 0 1.5px 0 rgba(255, 255, 255, .95);
-}
-.chip-glass svg { width: 14px; height: 14px; color: var(--blue); }
+/* ── CARDS: solid, one hairline, no shadow ── */
+.glass { position: relative; border-radius: var(--r-card); background: var(--card); border: 1px solid var(--line); }
+.glass.blue { color: #fff; background: var(--blue-btn); border-color: var(--blue-btn); }
+.glass.night { color: #fff; background: var(--ink); border-color: var(--ink); }
 
-/* ── THE MATERIAL ── */
-.glass {
-  position: relative; border-radius: var(--r-card);
-  background: var(--glass-fill);
-  -webkit-backdrop-filter: var(--glass-blur); backdrop-filter: var(--glass-blur);
-  border: 1px solid var(--glass-edge);
-  box-shadow: var(--glass-shadow), var(--glass-lip);
-  transition: border-color .25s ease;
-}
-/* The rim: a 1px ring that catches light at the top-left and bottom-right and
-   lets go in between, which is what makes the edge read as thick glass. */
-.glass::before {
-  content: ""; position: absolute; inset: 0; z-index: 2; border-radius: inherit; padding: 1px; pointer-events: none;
-  background: linear-gradient(140deg, rgba(255, 255, 255, .95), rgba(255, 255, 255, .16) 32%, rgba(255, 255, 255, 0) 58%, rgba(255, 255, 255, .5));
-  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor;
-  mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
-}
-.glass > :not(.sheen):not(.comet) { position: relative; z-index: 1; }
-@media (hover: hover) { .glass:hover { border-color: rgba(74, 124, 246, .55); } }
+/* Reveals: once, a short rise. Only under .js, so a page whose script
+   failed is complete at rest. */
+.js [data-reveal]:not(.in) { opacity: 0; transform: translate3d(0, 20px, 0); }
+.js [data-reveal] { transition: opacity .6s ease var(--rd, 0s), transform var(--spring-slow-ms) var(--spring-slow) var(--rd, 0s); }
 
-/* Tinted glass. The fill stays deep enough that white text keeps 4.5:1 even
-   where the light field behind it is at its brightest. */
-.glass.blue {
-  color: #fff; border-color: rgba(255, 255, 255, .3);
-  background: linear-gradient(165deg, rgba(53, 103, 224, .93) 0%, rgba(40, 81, 200, .94) 100%);
-  -webkit-backdrop-filter: blur(16px) saturate(165%); backdrop-filter: blur(16px) saturate(165%);
-  box-shadow: 0 36px 66px -26px rgba(40, 81, 200, .7), 0 1px 2px rgba(10, 20, 80, .2), inset 0 1.5px 0 rgba(255, 255, 255, .5), inset 0 -1px 0 rgba(10, 20, 90, .3);
-}
-.glass.night {
-  color: #fff; border-color: rgba(143, 176, 255, .22);
-  background: linear-gradient(165deg, rgba(26, 29, 46, .92) 0%, rgba(31, 40, 80, .9) 100%);
-  box-shadow: 0 32px 62px -28px rgba(14, 20, 42, .75), 0 1px 2px rgba(0, 0, 0, .25), inset 0 1.5px 0 rgba(255, 255, 255, .2), inset 0 -1px 0 rgba(0, 0, 0, .35);
-}
-@media (hover: hover) {
-  .glass.blue:hover { border-color: rgba(255, 255, 255, .6); }
-  .glass.night:hover { border-color: rgba(143, 176, 255, .6); }
-}
-
-/* The light that follows you. JS adds .sheen to .live panels (fine pointers,
-   motion allowed): a soft highlight tracks the pointer like a specular glint.
-   It moves with `transform`, so it costs no repaint of the panel. It sits
-   UNDER the content, so it never washes out text. */
-.sheen { position: absolute; inset: 0; z-index: 0; border-radius: inherit; overflow: hidden; pointer-events: none; opacity: 0; transition: opacity .4s ease; }
-.glass:hover > .sheen { opacity: 1; }
-.sheen i {
-  position: absolute; left: 0; top: 0; width: 380px; height: 380px; margin: -190px 0 0 -190px; border-radius: 50%;
-  background: radial-gradient(closest-side, rgba(255, 255, 255, .6), rgba(255, 255, 255, .16) 55%, rgba(255, 255, 255, 0));
-  transform: translate3d(var(--sx, 0px), var(--sy, 0px), 0);
-  transition: transform .3s var(--spring-fast); will-change: transform;
-}
-.glass.blue .sheen i, .glass.night .sheen i { background: radial-gradient(closest-side, rgba(255, 255, 255, .16), rgba(255, 255, 255, .05) 55%, rgba(255, 255, 255, 0)); }
-
-/* Materialize, don't just fade: a glass surface arrives as a material, so its
-   blur radius and scale come up together with its opacity. Only under .js, so
-   a page whose script failed is complete at rest. */
-.js [data-reveal="up"]:not(.in) { opacity: 0; transform: translate3d(0, 26px, 0); }
-.js [data-reveal="up"] { transition: opacity .7s ease var(--rd, 0s), transform var(--spring-slow-ms) var(--spring-slow) var(--rd, 0s); }
-.js [data-reveal="glass"]:not(.in) {
-  opacity: 0; transform: translate3d(0, 30px, 0) scale(.965);
-  -webkit-backdrop-filter: blur(0) saturate(100%); backdrop-filter: blur(0) saturate(100%);
-}
-.js [data-reveal="glass"] {
-  transition: opacity .6s ease var(--rd, 0s), transform var(--spring-slow-ms) var(--spring-slow) var(--rd, 0s),
-              -webkit-backdrop-filter .9s ease var(--rd, 0s), backdrop-filter .9s ease var(--rd, 0s), border-color .25s ease;
-}
-
-/* ── CLOSING BAND: saturated blue is where glass reads best ── */
-.cta {
-  position: relative; isolation: isolate; overflow: hidden; color: #fff;
-  background: linear-gradient(140deg, #4a7cf6 0%, #3567e0 40%, #2248b8 100%);
-  padding-block: clamp(5rem, 10vw, 8rem); padding-inline: max(16px, 5vw);
-}
-.cta::before { content: ""; position: absolute; z-index: -1; inset: 0; pointer-events: none; background-image: radial-gradient(circle, rgba(255, 255, 255, .13) 1px, transparent 1.2px); background-size: 30px 30px; }
-.cta::after { content: ""; position: absolute; inset: 0; pointer-events: none; background-image: var(--grain); background-size: 180px 180px; opacity: .09; }
-.cta-grid { position: relative; z-index: 1; display: grid; grid-template-columns: minmax(0, 1.05fr) minmax(0, .95fr); gap: clamp(2rem, 5vw, 4rem); align-items: center; }
-.cta .chip-glass { color: #fff; background: rgba(255, 255, 255, .16); border-color: rgba(255, 255, 255, .36); box-shadow: inset 0 1.5px 0 rgba(255, 255, 255, .35); }
-.cta .chip-glass svg { color: #fff; }
-.cta h2 { font-size: clamp(2.4rem, 4.4vw, 3.6rem); line-height: 1.04; letter-spacing: -.022em; margin: 1.3rem 0 1rem; text-wrap: balance; }
-.cta h2 em { font-style: italic; color: #d6e3ff; }
-.cta p { color: rgba(255, 255, 255, .9); font-size: 1.08rem; max-width: 42ch; }
-.cta .row { display: flex; flex-wrap: wrap; gap: .75rem; margin-top: 2rem; }
-/* Three day cards in glass, dealt like a hand: each lies on the one before, so
-   a covered card shows its left edge. The float is the `translate` property,
-   which leaves `transform` free for the entrance. */
-.stack { position: relative; height: 390px; }
-.dcard { position: absolute; left: 50%; top: 50%; width: 214px; margin: -128px 0 0 -107px; transform: translate3d(calc((var(--i) - 1) * 104px), calc((var(--i) - 1) * -22px), 0) rotate(calc((var(--i) - 1) * 5deg)); }
-.dcard-in {
-  height: 256px; padding: 1.15rem 1.15rem 1rem; display: flex; flex-direction: column; border-radius: 20px; color: #fff;
-  background: linear-gradient(150deg, rgba(255, 255, 255, .28), rgba(255, 255, 255, .09));
-  border: 1px solid rgba(255, 255, 255, .36);
-  -webkit-backdrop-filter: blur(18px) saturate(170%); backdrop-filter: blur(18px) saturate(170%);
-  box-shadow: 0 28px 50px -24px rgba(8, 20, 70, .65), inset 0 1.5px 0 rgba(255, 255, 255, .55), inset 0 -1px 0 rgba(255, 255, 255, .1);
-}
-.js .cta:not(.in) .dcard-in { opacity: 0; transform: translate3d(0, 26px, 0) scale(.94); -webkit-backdrop-filter: blur(0) saturate(100%); backdrop-filter: blur(0) saturate(100%); }
-.js .dcard-in { transition: opacity .6s ease calc(var(--i) * 90ms), transform var(--spring-slow-ms) var(--spring-slow) calc(var(--i) * 90ms), -webkit-backdrop-filter .9s ease calc(var(--i) * 90ms), backdrop-filter .9s ease calc(var(--i) * 90ms); }
-.cta.in .dcard-in { animation: dcFloat 6.5s ease-in-out infinite; animation-delay: calc(var(--i) * -1.6s); }
-@keyframes dcFloat { 0%, 100% { translate: 0 0; } 50% { translate: 0 -11px; } }
-.dc-top { display: flex; justify-content: space-between; font-family: var(--mono); font-size: .8rem; letter-spacing: .08em; color: rgba(255, 255, 255, .92); }
-.dc-top span + span { color: rgba(255, 255, 255, .78); }
-.dcard h4 { font-size: 1.35rem; line-height: 1.1; letter-spacing: -.012em; margin: .55rem 0 .85rem; }
-.dcard ul { display: grid; gap: .45rem; font-size: .8rem; font-weight: 500; color: rgba(255, 255, 255, .9); }
-.dcard li { display: flex; gap: .45rem; align-items: center; }
-.dcard li::before { content: ""; width: 12px; height: 12px; border-radius: 50%; border: 1.5px solid rgba(255, 255, 255, .6); flex: none; }
-.dcard li.on::before { background: #fff; border-color: #fff; box-shadow: inset 0 0 0 2.5px #3567e0; }
-.dc-foot { margin-top: auto; display: flex; justify-content: space-between; align-items: center; font-size: .8rem; font-weight: 600; border-top: 1px solid rgba(255, 255, 255, .26); padding-top: .6rem; }
-.dc-diff { display: flex; gap: 3px; }
-.dc-diff i { width: 8px; height: 8px; border-radius: 2px; background: rgba(255, 255, 255, .3); }
-.dc-diff i.on { background: #fff; }
-@media (max-width: 860px) {
-  .cta-grid { grid-template-columns: 1fr; }
-  .stack { height: 320px; order: -1; }
-  .dcard { width: 168px; margin: -102px 0 0 -84px; transform: translate3d(calc((var(--i) - 1) * 70px), calc((var(--i) - 1) * -16px), 0) rotate(calc((var(--i) - 1) * 5deg)); }
-  .dcard-in { height: 204px; padding: .95rem .95rem .85rem; }
-  .dcard h4 { font-size: 1.2rem; }
-}
+/* The last word on About: one line and one button on the paper. The big blue
+   closing band with its three day cards is on the home page only. */
+.close-line { padding: clamp(1rem, 3vw, 2rem) max(16px, 5vw) clamp(4rem, 9vw, 6rem); text-align: center; }
+.close-line p { font-size: 1.08rem; color: var(--ink-3); margin-bottom: 1.2rem; }
 
 /* ── FOOTER: links, then the name set huge as the page's last word ── */
 .site-foot { position: relative; overflow: hidden; background: var(--ink); color: rgba(226, 233, 255, .72); padding: 4rem max(16px, 5vw) calc(1.8rem + env(safe-area-inset-bottom, 0px)); font-size: .9rem; }
@@ -336,89 +178,45 @@ ul { list-style: none; }
 .foot-mark {
   font-family: var(--serif); font-size: clamp(5.2rem, 22vw, 20rem); line-height: .8; letter-spacing: -.045em; white-space: nowrap;
   text-align: center; margin: clamp(2.5rem, 6vw, 4rem) 0 clamp(1.5rem, 3vw, 2.2rem);
-  background: linear-gradient(180deg, rgba(160, 188, 255, .34) 10%, rgba(160, 188, 255, .03) 92%);
-  -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent; color: transparent;
-  padding-bottom: .06em;
+  color: rgba(160, 188, 255, .16); padding-bottom: .06em;
 }
-.foot-mark em { font-style: italic; }
 .foot-legal { display: flex; flex-wrap: wrap; justify-content: space-between; gap: .8rem 1.4rem; padding-top: 1.4rem; border-top: 1px solid rgba(226, 233, 255, .12); font-size: .82rem; }
-.foot-legal nav { display: flex; flex-wrap: wrap; gap: .4rem 1.4rem; }
+.foot-legal nav { display: flex; flex-wrap: wrap; column-gap: 1.4rem; }
+/* Footer links are 44px tall to the finger, the size of a thumb. */
+.site-foot nav a { display: inline-flex; align-items: center; min-height: 44px; }
+.foot-links { row-gap: 0; }
 
 /* Every loop pauses on a hidden tab. animation-play-state does not inherit,
    so this has to hit every element and pseudo-element directly. */
 body.paused *, body.paused *::before, body.paused *::after { animation-play-state: paused !important; }
 
-/* ── ACCESSIBILITY: three independent signals (apple-design: reduced motion) ──
-   Reduced motion is not "no feedback": it is a gentler one. Slides and
-   springs become short cross-fades; nothing loops; the light stops following. */
+/* ── ACCESSIBILITY ── */
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
-  .env-glow, .aura, .cta.in .dcard-in { animation: none !important; }
-  .comet { display: none; }
-  .js [data-reveal="up"]:not(.in), .js [data-reveal="glass"]:not(.in), .js .cta:not(.in) .dcard-in { transform: none; }
-  .js [data-reveal="up"], .js [data-reveal="glass"], .js .dcard-in { transition: opacity .25s ease; }
-  .sheen { display: none; }
-}
-/* Translucency off: the same surfaces, frosted solid. Also what a browser
-   without backdrop-filter gets, so the page is never see-through-and-blurless. */
-@media (prefers-reduced-transparency: reduce) {
-  .glass, .chip-glass, .btn-glass, .dcard-in {
-    -webkit-backdrop-filter: none !important; backdrop-filter: none !important;
-  }
-  .glass { background: var(--card); }
-  .glass.blue { background: var(--blue-btn); }
-  .glass.night { background: var(--ink); }
-  .chip-glass { background: var(--card); }
-  .dcard-in { background: #2f5fd6; }
-  .btn-glass { background: #2f5fd6; }
+  .js [data-reveal]:not(.in) { transform: none; }
+  .js [data-reveal] { transition: opacity .25s ease; }
 }
 @media (prefers-contrast: more) {
-  .glass { background: var(--card); border-color: var(--ink-3); -webkit-backdrop-filter: none; backdrop-filter: none; }
-  .glass.blue { background: var(--blue-deep); border-color: #fff; }
-  .glass.night { background: var(--ink); border-color: #fff; }
-  .chip-glass { background: var(--card); border-color: var(--ink-3); -webkit-backdrop-filter: none; backdrop-filter: none; }
-  .lede, .glass:not(.blue):not(.night) .per, .glass:not(.blue):not(.night) .feats li.no { color: var(--ink); }
-  .dcard-in { background: #1d3fa8; border-color: #fff; -webkit-backdrop-filter: none; backdrop-filter: none; }
+  .glass { border-color: var(--ink-3); }
+  .lede, .glass:not(.blue):not(.night) .per, .glass:not(.blue):not(.night) .renew, .glass:not(.blue):not(.night) .feats li.no { color: var(--ink); }
 }
-@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
-  .glass { background: rgba(253, 253, 255, .94); }
-  .glass.blue { background: var(--blue-btn); }
-  .glass.night { background: var(--ink); }
-  .chip-glass { background: rgba(253, 253, 255, .95); }
-  .dcard-in, .btn-glass { background: #2f5fd6; }
-}
+
 
 
 /* ══════════════════════════════════════════
-   OUR STORY. The founder in one large panel of glass, the story as plain
-   reading, then the three ideas it leans on, and one strip of numbers.
+   OUR STORY. The founder on one card, the story as plain reading, then the
+   three ideas it leans on.
 ══════════════════════════════════════════ */
 .hero { position: relative; isolation: isolate; text-align: center; padding: clamp(8.4rem, 15vw, 11rem) max(16px, 5vw) clamp(1.6rem, 4vw, 2.8rem); }
-.hero .eyebrow { margin-bottom: 1.1rem; }
 .hero .h1 { max-width: 15ch; margin-inline: auto; }
 .hero .lede { margin: 1.3rem auto 0; }
-.hero .aura { inset: -40% -8% -30%; }
 
 /* Founder */
 .founder { padding-block: clamp(1rem, 3vw, 2rem) clamp(3rem, 7vw, 5rem); }
-.founder .aura {
-  inset: -24% -8% -30%;
-  background:
-    radial-gradient(34% 44% at 30% 40%, rgba(74, 124, 246, .30), rgba(74, 124, 246, 0) 72%),
-    radial-gradient(30% 42% at 72% 55%, rgba(143, 176, 255, .50), rgba(143, 176, 255, 0) 72%),
-    radial-gradient(26% 30% at 52% 92%, rgba(53, 103, 224, .22), rgba(53, 103, 224, 0) 72%);
-}
-.founder-card { max-width: 860px; margin-inline: auto; border-radius: var(--r-panel); padding: clamp(1.7rem, 4vw, 2.9rem); display: grid; grid-template-columns: auto minmax(0, 1fr); gap: clamp(1.4rem, 4vw, 2.6rem); align-items: start; }
-/* The same mark as the app: a tile of blue glass, lit from the top. */
-.avatar {
-  width: 116px; height: 116px; border-radius: 32px; display: grid; place-items: center;
-  font-family: var(--serif); font-size: 3.7rem; line-height: 1; color: #fff;
-  background: linear-gradient(145deg, #5b8df8 0%, #3567e0 55%, #2851c8 100%);
-  box-shadow: 0 20px 36px -14px rgba(40, 81, 200, .65), inset 0 1.5px 0 rgba(255, 255, 255, .5), inset 0 -1px 0 rgba(10, 20, 90, .3);
-}
+.founder-card { max-width: 860px; margin-inline: auto; border-radius: var(--r-panel); padding: clamp(1.7rem, 4vw, 2.9rem); display: grid; grid-template-columns: minmax(0, 1fr); gap: clamp(1.4rem, 4vw, 2.6rem); align-items: start; }
 .founder-info h2 { font-size: clamp(2.4rem, 4.4vw, 3.6rem); line-height: 1.04; letter-spacing: -.02em; margin-top: .9rem; }
-.founder-info h2 em { font-style: italic; color: var(--blue); }
-.role { font-size: .8rem; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; color: var(--blue-deep); margin: .6rem 0 1.2rem; }
+.founder-info h2 em { font-style: normal; color: inherit; }
+.role { font-size: .95rem; font-weight: 600; color: var(--blue-deep); margin: .5rem 0 1.2rem; }
 .bio { font-size: 1.03rem; line-height: 1.8; color: var(--ink-3); }
 .tags { display: flex; flex-wrap: wrap; gap: .5rem; margin-top: 1.5rem; }
 .tags li { font-size: .8rem; font-weight: 600; color: var(--blue-deep); background: var(--blue-soft); padding: .34rem .85rem; border-radius: 999px; }
@@ -436,27 +234,10 @@ body.paused *, body.paused *::before, body.paused *::after { animation-play-stat
 /* The three ideas */
 .techs { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1.2rem; margin-top: clamp(3rem, 6vw, 4.5rem); }
 .techs-wrap { position: relative; }
-.techs-aura { inset: -10% -8% -30%; }
 .tech { padding: 1.6rem 1.55rem 1.8rem; }
-.tech-ico {
-  width: 46px; height: 46px; border-radius: 12px; display: grid; place-items: center; color: #fff;
-  background: linear-gradient(145deg, #5b8df8, #2851c8);
-  box-shadow: 0 12px 22px -10px rgba(40, 81, 200, .6), inset 0 1.2px 0 rgba(255, 255, 255, .4);
-}
-.tech-ico svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
 .tech h3 { font-size: 1.35rem; line-height: 1.1; letter-spacing: -.014em; margin: 1.2rem 0 .55rem; }
 .tech p { font-size: .96rem; line-height: 1.65; color: var(--ink-3); }
 
-/* Numbers: one strip of glass with hairlines between, not three cards. */
-.proof { padding-block: 0 clamp(4rem, 9vw, 7rem); }
-.proof .aura { inset: -60% -8% -40%; }
-.stats { max-width: 920px; margin-inline: auto; border-radius: var(--r-panel); display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); padding: 2.3rem 1rem; }
-.stat { text-align: center; padding: .4rem 1.2rem; }
-.stat + .stat { border-left: 1px solid rgba(26, 40, 90, .1); box-shadow: -1px 0 0 rgba(255, 255, 255, .7); }
-.stat-n { font-family: var(--serif); font-size: clamp(3rem, 6vw, 4.4rem); line-height: 1; letter-spacing: -.02em; color: var(--ink); }
-.stat-l { font-size: .93rem; font-weight: 500; line-height: 1.5; color: var(--ink-3); margin: .55rem auto 0; max-width: 22ch; }
-
-.cta h2:first-child { margin-top: 0; }
 
 @media (max-width: 860px) {
   .story-grid { grid-template-columns: minmax(0, 1fr); gap: 1.6rem; }
@@ -468,33 +249,14 @@ body.paused *, body.paused *::before, body.paused *::after { animation-play-stat
   /* A paragraph this long is not read centred. */
   .bio { text-align: left; }
   .tags { justify-content: center; }
-  .stats { grid-template-columns: minmax(0, 1fr); padding: 1.4rem 1rem; }
-  .stat { padding: 1.1rem 1rem; }
-  .stat + .stat { border-left: 0; box-shadow: none; border-top: 1px solid rgba(26, 40, 90, .1); }
 }
 
-/* ── De-slop pass (Nov 2026): no glow blobs, no glass blur, no running light,
-   no italic-accent word in every heading, flat closing band, blocky buttons. ── */
-.h1 em, .h2 em, .cta h2 em { font-style: normal; color: inherit; }
-.aura, .sheen, .comet, .cta::before { display: none; }
-.glass { -webkit-backdrop-filter: none; backdrop-filter: none; }
-.cta { background: var(--blue-deep); }
-.tech-ico { display: none; }
-.founder-card { grid-template-columns: minmax(0, 1fr); }
-.foot-mark { background: none; -webkit-text-fill-color: currentColor; color: rgba(160, 188, 255, .16); }
-.btn-glass, .dcard-in { -webkit-backdrop-filter: none; backdrop-filter: none; }
-.dcard-in { animation: none; background: var(--card); }
-.founder-card h2 em { font-style: normal; color: inherit; }
-.glass, .glass.blue, .glass.night { -webkit-backdrop-filter: none !important; backdrop-filter: none !important; box-shadow: none !important; }
-.env-glow { display: none !important; }
-.dcard-in { animation: none !important; }
-.btn-light, .btn-blue { box-shadow: none; }
 </style>
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
 <script src="sf-nav.js" data-current="about"></script>
-<div class="env" aria-hidden="true"><div class="env-glow"></div><div class="grain"></div></div>
+<div class="env" aria-hidden="true"><div class="grain"></div></div>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
   <symbol id="i-check" viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></symbol>
   <symbol id="i-x" viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></symbol>
@@ -504,15 +266,13 @@ body.paused *, body.paused *::before, body.paused *::after { animation-play-stat
 <main id="main" tabindex="-1">
 
 <header class="hero">
-  <div class="aura" aria-hidden="true"></div>
   <h1 class="h1" data-reveal="up" style="--rd:.06s">Built by a student, <em>for students.</em></h1>
   <p class="lede" data-reveal="up" style="--rd:.14s">StudyFlow is made by one student at Punahou School, who uses it to study for real tests.</p>
 </header>
 
 <!-- FOUNDER -->
 <section class="sec founder" aria-label="The founder">
-  <div class="aura" aria-hidden="true"></div>
-  <article class="founder-card glass live" data-reveal="glass">
+  <article class="founder-card glass" data-reveal="up">
     <div class="founder-info">
       <h2>Ethan <em>Hwang</em></h2>
       <p class="role">Founder, StudyFlow</p>
@@ -540,20 +300,16 @@ body.paused *, body.paused *::before, body.paused *::after { animation-play-stat
   </div>
 
   <div class="wrap techs-wrap">
-    <div class="aura techs-aura" aria-hidden="true"></div>
     <div class="techs">
-      <article class="tech glass live" data-reveal="glass">
-        <div class="tech-ico" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M20 11a8 8 0 0 0-14.5-4.5L4 8"/><path d="M4 4v4h4"/><path d="M4 13a8 8 0 0 0 14.5 4.5L20 16"/><path d="M20 20v-4h-4"/></svg></div>
+      <article class="tech glass" data-reveal="up">
         <h3>Spaced repetition</h3>
         <p>Questions you get wrong come back automatically, right when each idea needs another look.</p>
       </article>
-      <article class="tech glass live" data-reveal="glass" style="--rd:.09s">
-        <div class="tech-ico" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9.6 9.4a2.5 2.5 0 1 1 3.6 2.2c-.8.4-1.2 1-1.2 1.9"/><path d="M12 17.2h.01"/></svg></div>
+      <article class="tech glass" data-reveal="up" style="--rd:.09s">
         <h3>Active recall</h3>
         <p>You practice pulling answers from memory instead of rereading your notes.</p>
       </article>
-      <article class="tech glass live" data-reveal="glass" style="--rd:.18s">
-        <div class="tech-ico" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg></div>
+      <article class="tech glass" data-reveal="up" style="--rd:.18s">
         <h3>The Feynman technique</h3>
         <p>Explain an idea in your own words, then get a score and the ideas you left out.</p>
       </article>
@@ -561,25 +317,11 @@ body.paused *, body.paused *::before, body.paused *::after { animation-play-stat
   </div>
 </section>
 
-<!-- NUMBERS -->
-
-
-<!-- CLOSING BAND -->
-<section class="cta" data-reveal="section">
-  <div class="wrap cta-grid">
-    <div>
-      <h2>Got a test coming up? <em>Start tonight.</em></h2>
-      <p>Upload your notes and get a session for every day until the test. Your first plan each month is free.</p>
-      <div class="row">
-        <a href="login.html?mode=signup" class="btn btn-light">Build my study plan →</a>
-        <a href="pricing.html" class="btn btn-glass">See plans</a>
-      </div>
-    </div>
-    <div class="stack" aria-hidden="true">
-      <div class="dcard" style="--i:0"><div class="dcard-in"><div class="dc-top"><span>DAY 1</span><span>MON</span></div><h4>Mitosis overview</h4><ul><li class="on">Lesson</li><li class="on">Practice questions</li><li class="on">Recap</li></ul><div class="dc-foot"><span>45 min</span><span class="dc-diff"><i class="on"></i><i></i><i></i><i></i></span></div></div></div>
-      <div class="dcard" style="--i:1"><div class="dcard-in"><div class="dc-top"><span>DAY 2</span><span>TUE</span></div><h4>Meiosis and variation</h4><ul><li class="on">Lesson</li><li>Practice questions</li><li>Recap</li></ul><div class="dc-foot"><span>50 min</span><span class="dc-diff"><i class="on"></i><i class="on"></i><i></i><i></i></span></div></div></div>
-      <div class="dcard" style="--i:2"><div class="dcard-in"><div class="dc-top"><span>DAY 3</span><span>WED</span></div><h4>Flashcards and practice</h4><ul><li>Lesson</li><li>Practice questions</li><li>Recap</li></ul><div class="dc-foot"><span>40 min</span><span class="dc-diff"><i class="on"></i><i class="on"></i><i class="on"></i><i></i></span></div></div></div>
-    </div>
+<!-- CLOSING -->
+<section class="close-line">
+  <div class="wrap">
+    <p>Want to try it on your own notes? Your first plan each month is free.</p>
+    <a href="login.html?mode=signup" class="btn btn-primary">Build my study plan</a>
   </div>
 </section>
 
@@ -601,7 +343,7 @@ body.paused *, body.paused *::before, body.paused *::after { animation-play-stat
       <a href="contact.html">Help</a>
     </nav>
   </div>
-  <div class="foot-mark" aria-hidden="true"><span>Study</span><em>Flow</em></div>
+  <div class="foot-mark" aria-hidden="true"><span>StudyFlow</span></div>
   <div class="wrap foot-legal">
     <span>© 2026 StudyFlow</span>
     <nav aria-label="Legal">
@@ -628,25 +370,6 @@ body.paused *, body.paused *::before, body.paused *::after { animation-play-stat
       entries.forEach(function (e) { if (e.isIntersecting) { show(e.target); io.unobserve(e.target); } });
     }, { rootMargin: '0px 0px -8% 0px', threshold: 0.12 });
     els.forEach(function (el) { io.observe(el); });
-  })();
-
-  /* The light that follows the pointer (fine pointers, motion allowed). The
-     highlight is an element moved by `transform`, so tracking never repaints
-     the panel; requestAnimationFrame keeps it to one update a frame. */
-  (function () {
-    if (RM.matches || !window.matchMedia || !window.matchMedia('(hover: hover) and (pointer: fine)').matches) return;
-    [].slice.call(document.querySelectorAll('.live')).forEach(function (el) {
-      var s = document.createElement('span');
-      s.className = 'sheen'; s.setAttribute('aria-hidden', 'true'); s.innerHTML = '<i></i>';
-      el.insertBefore(s, el.firstChild);
-      var raf = 0, px = 0, py = 0;
-      el.addEventListener('pointermove', function (e) {
-        var r = el.getBoundingClientRect(); px = e.clientX - r.left; py = e.clientY - r.top;
-        if (!raf) raf = requestAnimationFrame(function () {
-          raf = 0; el.style.setProperty('--sx', px + 'px'); el.style.setProperty('--sy', py + 'px');
-        });
-      });
-    });
   })();
 
   /* Hidden tab: pause every loop. */
