@@ -164,7 +164,9 @@
   .icon-btn:hover { border-color:var(--blue); color:var(--blue-ink); }
   .icon-btn:active { transform:scale(.96); }
   table { width:100%; border-collapse:collapse; }
-  th { padding:.75rem 1.3rem; text-align:left; font-size:.7rem; font-weight:600; letter-spacing:.07em; text-transform:uppercase; color:var(--muted); border-bottom:1px solid var(--line); background:var(--surface-2); }
+  th { padding:.75rem 1.3rem; text-align:left; font-size:.85rem; font-weight:600; color:var(--muted); border-bottom:1px solid var(--line); background:var(--surface-2); white-space:nowrap; }
+  td { white-space:nowrap; }
+  td:first-child { white-space:normal; }
   td { padding:.85rem 1.3rem; border-bottom:1px solid var(--line); font-size:.88rem; color:var(--ink); font-variant-numeric:tabular-nums; }
   tr:last-child td { border-bottom:none; }
   tbody tr:hover td { background:var(--surface-2); }
@@ -259,7 +261,7 @@
   .goal-row .gl { display:flex; justify-content:space-between; gap:1rem; font-size:.87rem; }
   .goal-row .gl > span:last-child { font-weight:700; font-variant-numeric:tabular-nums; }
   .goal-row .gl b { font-weight:700; }
-  .flag { font-size:.68rem; font-weight:700; text-transform:uppercase; letter-spacing:.06em; color:var(--blue-ink); margin-left:.45rem; white-space:nowrap; }
+  .flag { font-size:.8rem; font-weight:700; color:var(--blue-ink); margin-left:.45rem; white-space:nowrap; }
   .qrow { border-top:1px solid var(--line); padding:.85rem 0; }
   .qrow:first-of-type { border-top:none; padding-top:.2rem; }
   .qrow .qh { display:flex; gap:1rem; align-items:flex-start; justify-content:space-between; }
@@ -285,6 +287,12 @@
     .assign-form, .insights-grid { grid-template-columns:1fr; }
     .page-header { align-items:flex-start; }
     table { min-width:560px; }
+    /* A table wider than the phone scrolls sideways. Its right edge fades
+       (like the tabs) so a cut-off column reads as "there is more", not as a
+       word cut in half ("Not startec", Nov 2026). */
+    .table-scroll { -webkit-mask-image:linear-gradient(90deg, #000 calc(100% - 36px), transparent);
+                    mask-image:linear-gradient(90deg, #000 calc(100% - 36px), transparent); }
+    .table-scroll.at-end { -webkit-mask-image:none; mask-image:none; }
     .lb-stats .lb-stat:nth-child(n+3) { display:none; }
     /* The tab row scrolls sideways on a phone; its edge fades instead of
        cutting a word in half, so it reads as "there is more". */
@@ -1088,6 +1096,15 @@
   }
 
   if (teacher.uid && window.SFAuth) init();
+</script>
+<script>
+  /* Phone tables: the fade on the right goes once the last column is in view. */
+  document.addEventListener('scroll', function (e) {
+    var t = e.target;
+    if (t && t.classList && t.classList.contains('table-scroll')) {
+      t.classList.toggle('at-end', t.scrollLeft + t.clientWidth >= t.scrollWidth - 2);
+    }
+  }, true);
 </script>
 </body>
 </html>
