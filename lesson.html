@@ -1988,6 +1988,9 @@
      Wrong is red, right is green, a note is blue. The next button takes the
      verdict's colour too. ── */
   body .session-card .feedback-box.show {
+    /* Room for the sticky Next bar when the box is scrolled into view (Nov 30
+       2026: on a phone the end of the explanation sat under it). */
+    scroll-margin-bottom:calc(var(--fx-bar-h, 76px) + 16px); scroll-margin-top:72px;
     position:static; margin:18px 0 0; padding:14px 18px 15px; max-height:none; overflow:visible;
     border:2px solid var(--blue); border-radius:16px; background:var(--blue-tint);
     scroll-margin:90px 0 110px; animation:fxVerdict .38s var(--fx-ease) both; }
@@ -2734,11 +2737,11 @@
              boundary; it is the only thing that should reach these prompts. */
           question: pass === 1
             ? 'Before you practise: explain ' +
-              (feynmanTopic(dayObj) || 'today\u2019s topic') +
+              (feynmanMid(feynmanTopic(dayObj)) || 'today\u2019s topic') +
               ' in your own words, as if to someone who has never seen it. ' +
               'Wherever you get stuck is what this session is for.'
             : 'Now explain ' +
-              (feynmanTopic(dayObj) || 'it') +
+              (feynmanMid(feynmanTopic(dayObj)) || 'it') +
               ' again, in plainer words than before. What can you say now that ' +
               'you could not say at the start?',
           modelAnswer: fmStr(dayObj && dayObj.content).slice(0, 400),
@@ -4509,7 +4512,7 @@
         type: 'write', feynmanPass: 2, asgClosing: true,
         q: {
           type: 'write',
-          question: 'To finish: explain ' + (feynmanTopic(day) || 'what you practised') +
+          question: 'To finish: explain ' + (feynmanMid(feynmanTopic(day)) || 'what you practised') +
             ' in your own words, as if to a classmate who missed the lesson.',
           modelAnswer: fmStr(day && day.content).slice(0, 400),
           hint: 'Use the simplest words you can. If you still need jargon, that part is not finished.'
@@ -4826,12 +4829,14 @@
          view once per showing (scroll-margin on the box leaves the footer's
          room). */
       var fbShown = sc ? sc.querySelector('.feedback-box.show') : null;
+      /* The bar's height is set BEFORE scrolling: the box's scroll-margin reads
+         it, or the verdict scrolled to the screen's edge, under the Next bar. */
+      document.body.style.setProperty('--fx-pad', Math.round(h) + 'px');
+      document.body.style.setProperty('--fx-bar-h', Math.round(h - ((fbShown && getComputedStyle(fbShown).position === 'fixed') ? fbShown.getBoundingClientRect().height : 0)) + 'px');
       if (fbShown && fbShown !== sfFxLastFb) {
         sfFxLastFb = fbShown;
         try { fbShown.scrollIntoView({ block: 'nearest', behavior: 'smooth' }); } catch (e) { /* old browsers */ }
       } else if (!fbShown) { sfFxLastFb = null; }
-      document.body.style.setProperty('--fx-pad', Math.round(h) + 'px');
-      document.body.style.setProperty('--fx-bar-h', Math.round(h - ((sc && sc.querySelector('.feedback-box.show')) ? sc.querySelector('.feedback-box.show').getBoundingClientRect().height : 0)) + 'px');
       sfFxProgress();
     }, 16);
   }
@@ -7647,13 +7652,13 @@
     sfDeck = null;     // nor a previous day's flashcards
 
     if (card.type === 'pretest-intro') {
-      html = buildCard('Quick Check', 'Before we start — test yourself!', false,
-        '<p class="content-text" style="text-align:center;">We\'re going to show you ' + (card.count || 3) + ' question' + ((card.count || 3) === 1 ? '' : 's') + ' <strong>before</strong> the lesson. Don\'t worry if you don\'t know the answers — this actually helps you learn better. It\'s backed by science! </p>',
-        'Takes 2 minutes', 'Let\'s try →', false);
+      html = buildCard('Quick check', 'A few questions before the lesson', false,
+        '<p class="content-text" style="text-align:center;">' + (card.count || 3) + ' question' + ((card.count || 3) === 1 ? '' : 's') + ' on today\'s topic, <strong>before</strong> you are taught it. Guess if you don\'t know: trying first makes the lesson easier to remember.</p>',
+        'About 2 minutes', 'Start →', false);
     }
     else if (card.type === 'pretest-done') {
-      html = buildCard('Nice work!', 'Now let\'s learn the material', false,
-        '<p class="content-text" style="text-align:center;">Struggling with those questions is completely normal — and it actually primes your brain to absorb the lesson much better. Keep going!</p>',
+      html = buildCard('Quick check done', 'Now the lesson', false,
+        '<p class="content-text" style="text-align:center;">The lesson covers what those questions asked.</p>',
         '', 'Start the lesson →', false);
     }
     else if (card.type === 'review-intro') {
@@ -7669,9 +7674,9 @@
     else if (card.type === 'interleave-intro') {
       sfReviewStart(card.block);
       var mixMath = resolveSubjectType(plan, day) === 'math';
-      html = buildCard(' Mixed Review', 'Questions from all your previous days', false,
-        '<p class="content-text" style="text-align:center;">' + (mixMath ? 'A few from your earlier days, mixed in. You\'ll see ' : 'Today is an <strong>interleaved review day</strong>. Research shows mixing questions from different days is one of the most powerful ways to build lasting memory. You\'ll see ') + card.count + ' question' + (card.count > 1 ? 's' : '') + ' from earlier sessions.</p>',
-        mixMath ? '' : 'Science-backed technique', 'Let\'s mix it up →', false);
+      html = buildCard('Mixed review', 'Questions from all your previous days', false,
+        '<p class="content-text" style="text-align:center;">' + (mixMath ? 'A few from your earlier days, mixed in. You\'ll see ' : 'Questions from earlier days, mixed together, so you have to work out which idea each one needs. You\'ll see ') + card.count + ' question' + (card.count > 1 ? 's' : '') + ' from earlier sessions.</p>',
+        '', 'Start →', false);
     }
     else if (card.type === 'elaboration') {
       var q = card.q;
@@ -10443,7 +10448,7 @@
     if (isCorrect) {
       correctCount++; currentStreak++; recordRight();
       fb.className = 'feedback-box show correct-fb';
-      fb.innerHTML = '<div class="feedback-label">Perfect order!</div><div class="feedback-text">' + (window._seqState.explanation || 'Great work.') + '</div>';
+      fb.innerHTML = '<div class="feedback-label">Right order</div><div class="feedback-text">' + (window._seqState.explanation || 'Great work.') + '</div>';
       spawnConfetti();
       flashCard(true);
     } else {
@@ -10649,6 +10654,18 @@
     return t;
   }
 
+  /* A topic placed in the middle of a sentence ("explain how blood moves").
+     Titles arrive in title or sentence case, and "explain How blood moves"
+     read as a typo. Only a sentence-case phrase is lowered: if any later
+     word is capitalised it is a name ("The French Revolution") and stays. */
+  function feynmanMid(t) {
+    t = String(t || '');
+    var w = t.split(' ');
+    if (w.length < 2 || !/^[A-Z][a-z]/.test(w[0])) return t;
+    for (var i = 1; i < w.length; i++) if (/^[A-Z]/.test(w[i])) return t;
+    return t.charAt(0).toLowerCase() + t.slice(1);
+  }
+
   /* A taught term to hang a definition prompt on. */
   function feynmanTerm() {
     var d = (typeof day !== 'undefined' && day) ? day : {};
@@ -10670,7 +10687,7 @@
 
   function feynmanConceptRaw(q) {
     q = q || {};
-    var topic = feynmanTopic();
+    var topic = feynmanMid(feynmanTopic());
     var stem  = String(q.question || '').replace(/\s+/g, ' ').trim();
     var type  = q.type;
     function trim(v, n) {
@@ -10835,7 +10852,7 @@
       var words = el.value.trim() ? el.value.trim().split(/\s+/).length : 0;
       foot.textContent = words
         ? words + (words === 1 ? ' word' : ' words')
-        : 'Writing is the strongest memory';
+        : '0 words';
     }
   }
   window.autoGrowWrite = autoGrowWrite;
@@ -10913,7 +10930,7 @@
     return '<div class="session-card">' +
       '<div class="card-header"><div class="card-badge">Feynman Technique</div><h2>Teach it back</h2></div>' +
       '<div class="card-body">' + body + '</div>' +
-      '<div class="card-footer"><span class="footer-left">Writing is the strongest memory</span>' +
+      '<div class="card-footer"><span class="footer-left">0 words</span>' +
       '<button class="btn btn-primary btn-next" id="btn-next" disabled onclick="showNextCard()">Next →</button></div></div>';
   }
 
@@ -11075,7 +11092,7 @@
       '<div style="background:var(--soft);border-left:3px solid #3563e9;border-radius:0 12px 12px 0;padding:1rem 1.1rem 1.1rem;margin-bottom:.9rem;font-size:0.92rem;line-height:1.85;color:var(--ink);">' +
       esc(q.passage || '') + '</div>' +
       '<p class="content-text" style="text-align:center;font-size:.84rem;color:var(--muted);">' +
-      n + ' question' + (n === 1 ? '' : 's') + ' follow. You can re-open the passage on each one.</p>';
+      (n === 1 ? 'One question follows' : n + ' questions follow') + '. You can reopen the passage on each one.</p>';
     return buildCard('Reading', q.title ? String(q.title) : 'Read the passage', false,
       body, 'About ' + mins + ' min read', 'I\'ve read it →', false);
   }
@@ -11176,7 +11193,7 @@
     function srcBlock(s, tone) {
       return '<div style="flex:1 1 200px;min-width:0;background:' + tone.bg + ';border:1px solid ' + tone.br +
         ';border-radius:12px;padding:.75rem .85rem;">' +
-        '<div style="font-size:.68rem;font-weight:700;text-transform:uppercase;letter-spacing:.05em;color:' + tone.fg + ';margin-bottom:.35rem;">' + esc(s.label || 'Source') + '</div>' +
+        '<div style="font-size:.85rem;font-weight:700;color:' + tone.fg + ';margin-bottom:.35rem;">' + esc(s.label || 'Source') + '</div>' +
         '<div style="font-size:.84rem;line-height:1.65;">' + esc(s.text || '') + '</div></div>';
     }
     var optHtml = (q.options || []).map(function (opt, i) {
@@ -11189,7 +11206,7 @@
       '<span class="q-difficulty ' + (q.difficulty || 'medium').toLowerCase() + '">' + (q.difficulty || 'Medium') + '</span></div>' +
       '<div style="display:flex;gap:.6rem;flex-wrap:wrap;margin-bottom:.9rem;">' +
       srcBlock(A, { bg: '#eff6ff', br: '#bfdbfe', fg: '#1d4ed8' }) +
-      srcBlock(B, { bg: '#fdf4ff', br: '#f0abfc', fg: '#a21caf' }) + '</div>' +
+      srcBlock(B, { bg: '#f1f4f9', br: '#cbd3e1', fg: '#3b4363' }) + '</div>' +
       '<div class="q-text" style="margin-bottom:.7rem;">' + esc(q.question) + '</div>' +
       '<div class="q-options">' + optHtml + '</div>' +
       '<div class="hint-row"><button class="btn btn-text btn-sm hint-btn" onclick="toggleHint()">Show hint</button>' +
@@ -13110,24 +13127,27 @@
 
   function renderScenario(q) {
     // Scenario questions have: question (the scenario text), options[], correctIndex
-    var optHtml = (q.options || []).map(function(opt, i) {
+    /* Nov 30 2026 (unslop): the options sat loose, so each button was only as
+       wide as its words (ragged, short tiles); they need the .q-options column.
+       The scenario was an italic box with a gradient and a left rule, and the
+       model's text went in unescaped. */
+    var optHtml = '<div class="q-options">' + (q.options || []).map(function(opt, i) {
       return '<button class="q-option option-btn" onclick="answerMCQ(this,' + i + ',' + q.correctIndex + ',\'' + esc(q.explanation) + '\')">' +
         '<span class="opt-letter">' + String.fromCharCode(65+i) + '</span>' +
-        '<span class="opt-text">' + opt + '</span></button>';
-    }).join('');
+        '<span class="opt-text">' + escHtml(opt) + '</span></button>';
+    }).join('') + '</div>';
 
-    var body = '<div class="q-meta"><span class="q-type-label">Real Scenario</span>' +
-      '<span class="q-difficulty ' + (q.difficulty||'medium').toLowerCase() + '">' + (q.difficulty||'Medium') + '</span></div>' +
-      '<div style="background:linear-gradient(135deg,#f5f8ff,#eef3ff);border-left:4px solid #3563e9;border-radius:0 14px 14px 0;padding:.9rem 1.1rem;margin-bottom:.85rem;font-size:0.9rem;line-height:1.75;color:var(--ink);font-style:italic;">' +
-      q.question + '</div>' +
-      '<div style="font-size:0.78rem;font-weight:600;color:var(--muted);margin-bottom:.6rem;">Which concept BEST explains this?</div>' +
+    var body = '<div class="q-meta"><span class="q-type-label">Real scenario</span>' +
+      '<span class="q-difficulty ' + escHtml((q.difficulty||'medium').toLowerCase()) + '">' + escHtml(q.difficulty||'Medium') + '</span></div>' +
+      '<div class="q-text">' + escHtml(q.question) + '</div>' +
+      '<div style="font-size:0.95rem;font-weight:500;color:var(--ink-2, var(--ink));margin:-.4rem 0 .8rem;">Which idea explains this best?</div>' +
       optHtml +
       '<div class="hint-row"><button class="btn btn-text btn-sm hint-btn" onclick="toggleHint()">Show hint</button>' +
-      '<div class="hint-box" id="hint-box">' + (q.hint || 'Think about what psychological/economic/geographic concept applies here.') + '</div></div>' +
+      '<div class="hint-box" id="hint-box">' + escHtml(q.hint || 'Ask yourself which idea from today\u2019s lesson would make this happen.') + '</div></div>' +
       '<div class="feedback-box" id="feedback-box"></div>';
 
     return '<div class="session-card">' +
-      '<div class="card-header"><div class="card-badge">Real Scenario</div><h2>' + (day.title||'Apply your knowledge') + '</h2></div>' +
+      '<div class="card-header"><div class="card-badge">Real scenario</div><h2>' + escHtml(day.title||'Apply your knowledge') + '</h2></div>' +
       '<div class="card-body">' + body + '</div>' +
       '<div class="card-footer"><span class="footer-left">' + correctCount + '/' + totalAnswered + '</span>' +
       '<button class="btn btn-primary btn-next" id="btn-next" disabled onclick="showNextCard()">Next →</button></div></div>';
@@ -13602,22 +13622,24 @@
       flashCard(true);
     } else {
       fb.innerHTML = '<div class="feedback-label">Not quite</div>' +
-        '<div class="feedback-text">The answer is <strong style="font-size:1.1em;color:#dc2626;">' + correct + '</strong></div>' +
-        '<div class="feedback-growth">Missing it builds a stronger memory — you\'ll remember it next time.</div>';
+        '<div class="feedback-text">The answer is <strong style="font-size:1.1em;color:#dc2626;">' + correct + '</strong></div>';
       flashCard(false);
     }
 
     handleResult(isCorrect, explanation, null);
     // handleResult -> showFeedback overwrites feedback-box, wiping the answer we just
-    // showed. Re-insert it at the top so the student always SEES the correct answer.
-    if (isCorrect && closeNote) {
-      var fbC = document.getElementById('feedback-box');
-      if (fbC) fbC.insertAdjacentHTML('afterbegin', closeNote);
+    // showed. Re-insert it so the student always SEES the correct answer: right
+    // under the verdict ("Not quite"), not above it (Nov 30 2026: it sat on top).
+    function sfUnderVerdict(html) {
+      var box = document.getElementById('feedback-box');
+      if (!box) return;
+      var label = box.querySelector('.feedback-label');
+      if (label) label.insertAdjacentHTML('afterend', html);
+      else box.insertAdjacentHTML('afterbegin', html);
     }
+    if (isCorrect && closeNote) sfUnderVerdict(closeNote);
     if (!isCorrect) {
-      var fbA = document.getElementById('feedback-box');
-      if (fbA) fbA.insertAdjacentHTML('afterbegin',
-        '<div class="feedback-text" style="margin-bottom:.45rem;">The answer is ' +
+      sfUnderVerdict('<div class="feedback-text" style="margin-bottom:.45rem;">The answer is ' +
         '<strong style="font-size:1.15em;color:#dc2626;">' + correct + '</strong></div>');
     }
     enableNext();
@@ -22972,8 +22994,11 @@ var SFBoard = (function () {
   '.sfwb-explain:hover{border-bottom-color:' + ACCENT + ';transform:translateY(-1px);}' +
   '.sfwb-explain:active{transform:translateY(0);}' +
   /* The guided steps' button sits beside the picture walk's, after a quiet dot. */
-  '.sfwb-guide{margin-left:1.1rem;position:relative;}' +
-  '.sfwb-guide::before{content:"";position:absolute;left:-.62rem;top:50%;width:3px;height:3px;border-radius:50%;background:' + MUTED + ';opacity:.6;}' +
+  /* No dot between the two links: on a phone the second wraps and the dot was
+     left hanging at the start of its line. Side by side they are spaced;
+     narrow, the second takes its own line. */
+  '.sfwb-guide{margin-left:1.4rem;}' +
+  '@media (max-width:520px){.sfwb-guide{display:flex;width:max-content;margin-left:0;}}' +
   '.sfwb-explain:focus-visible{outline:2px solid ' + ACCENT + ';outline-offset:3px;border-radius:4px;}' +
   '.sfwb-explain:disabled{color:' + MUTED + ';cursor:default;border-bottom-color:transparent;' +
     'transform:none;opacity:.7;}' +
