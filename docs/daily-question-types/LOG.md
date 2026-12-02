@@ -39,7 +39,12 @@ never gave ("Organism type"), one invented fact ("Ended feudal system"), and
 some weak steps ("Substitute the numbers").
 
 **Tests:** `test_grid_steps.js` (fails on the code before: the types did not
-exist). Full suite: see below.
+exist). Full suite on port 8793 (8765 was another session's server): 8
+failures, and the SAME 8 on a clean copy of origin/main on 8795 (mix,
+school_net, buttons, language, languages, library, topics_rules, topics_page).
+None are caused by this work. Two are stale tests: check_topics.js expects 25
+premade mixes and there are 41 (all 41 survive), and test_mix.js names a
+practical-subject mix twice.
 
 **Artifact:** Scheduled section updated (versions 14 and 15), both cards tested
 in headless Chrome first.
