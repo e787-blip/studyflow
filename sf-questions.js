@@ -96,6 +96,13 @@
       for (var f = 0; f < tcw.length; f++) tcf.push('{"text":"","where":"' + tcw[f] + '"}');
       return '{"type":"twocases","question":"Compare these two cases.","caseA":{"title":"","text":""},"caseB":{"title":"","text":""},"features":[' + tcf.join(',') + '],"principle":"",' + tail;
     }
+    /* What changes? One change to a small linked system; the learner says
+       whether each linked quantity goes up, down or stays the same. The key
+       is per row; "because" is shown only after the check. Dec 1. */
+    if (type === 'ripple')      return '{"type":"ripple","question":"What happens next?","change":"","links":["","",""],"items":[{"name":"","effect":"","because":""},{"name":"","effect":"","because":""},{"name":"","effect":"","because":""}],' + tail;
+    /* Break the word: split a key term into its parts, then give each part
+       its meaning. "parts" joined must spell "word". Dec 1. */
+    if (type === 'wordparts')   return '{"type":"wordparts","question":"Break the word into its parts.","word":"","parts":[{"text":"","meaning":""},{"text":"","meaning":""}],"decoys":["",""],"sentence":"",' + tail;
     return '';
   }
 
@@ -133,7 +140,8 @@
                      labeldiagram:'Label the diagram',
                      recall:'Name them all', selfcheck:'Explain and check yourself',
                      conceptmap:'Concept map', whosright:'Who\'s right', readchart:'Read the chart',
-                     fairtest:'Fair test', twocases:'Compare two cases' };
+                     fairtest:'Fair test', twocases:'Compare two cases',
+                     ripple:'What changes', wordparts:'Break the word' };
 
   /* The quota line the model reads is counted from the same list the schema is
      built from, so the two can no longer drift apart. They were two hand-kept
@@ -401,6 +409,93 @@
       if (principle.length < 15) return false;
       q.caseA = a; q.caseB = b; q.features = feats; q.principle = principle;
       q.question = scText(q.question, 180) || 'Compare these two cases.';
+      return true;
+    }
+
+    /* RIPPLE - one change, 2-4 linked quantities, each up / down / same.
+       The model's words for a direction are read ("rises", "no change");
+       a row with no clear direction is dropped, and a card left with fewer
+       than 2 rows, or where nothing moves at all, is refused. The changed
+       thing itself is never a row: its direction is in the question. */
+    function rippleWay(v) {
+      var s = String(v == null ? '' : v).toLowerCase().replace(/[^a-z ]/g, ' ').replace(/\s+/g, ' ').trim();
+      if (/^(up|increases?|rises?|goes up|more|higher|grows?)$/.test(s)) return 'up';
+      if (/^(down|decreases?|falls?|drops?|goes down|less|fewer|lower|shrinks?)$/.test(s)) return 'down';
+      if (/^(same|stays the same|no change|unchanged|stays|constant)$/.test(s)) return 'same';
+      return '';
+    }
+    function sanitizeRipple(q) {
+      var change = scText(q.change, 200);
+      if (change.length < 8) return false;
+      var links = (Array.isArray(q.links) ? q.links : []).map(function (l) { return scText(l, 140); })
+        .filter(function (l) { return l.length >= 6; }).slice(0, 5);
+      if (!links.length) return false;
+      var seen = {}, items = [], cw = scWords(change);
+      /* A row the links never mention cannot be worked out from the card
+         (a real reply asked about sea level with no word on ice in its
+         links): it is dropped. Stems of 4+ letters, cut to 5. */
+      var VAGUE = { amoun: 1, numbe: 1, level: 1, total: 1, popul: 1, size: 1, more: 1, less: 1, fewer: 1, there: 1, their: 1, with: 1, that: 1, from: 1 };
+      var stems = function (t) {
+        return String(t).toLowerCase().split(/[^a-z0-9]+/).filter(function (w) { return w.length >= 4; })
+          .map(function (w) { return w.slice(0, 5); }).filter(function (w) { return !VAGUE[w]; });
+      };
+      var known = stems(links.join(' ') + ' ' + change);
+      (Array.isArray(q.items) ? q.items : []).forEach(function (it) {
+        if (!it) return;
+        var name = scText(it.name, 40), k = name.toLowerCase(), way = rippleWay(it.effect);
+        var because = scText(it.because, 140);
+        if (!name || !way || seen[k] || scWords(name) === cw) return;
+        if (!stems(name).some(function (w) { return known.indexOf(w) !== -1; })) return;
+        seen[k] = 1;
+        items.push({ name: name, effect: way, because: because });
+      });
+      if (items.length > 4) items = items.slice(0, 4);
+      /* Every row the same way is a card a guess can pass (all "up" was the
+         first real reply), and it does not test the knock-on effect at all. */
+      var ways = {};
+      items.forEach(function (it) { ways[it.effect] = 1; });
+      if (items.length < 2 || Object.keys(ways).length < 2) return false;
+      q.change = change; q.links = links; q.items = items;
+      q.question = scText(q.question, 160) || 'What happens next?';
+      return true;
+    }
+
+    /* WORDPARTS - a key term and the 2-4 parts it is built from. The parts
+       must spell the word exactly (hyphens and spaces dropped), or the cut
+       positions the card grades against would be wrong. Meanings are short
+       and different from each other; decoys are other meanings, never one
+       of the real ones. */
+    function sanitizeWordParts(q) {
+      var word = String(q.word == null ? '' : q.word).trim();
+      if (!/^[A-Za-z]{5,22}$/.test(word)) return false;
+      var lw = word.toLowerCase(), parts = [], seenM = {}, ok = true;
+      (Array.isArray(q.parts) ? q.parts : []).forEach(function (p) {
+        if (!p) { ok = false; return; }
+        var text = String(p.text == null ? '' : p.text).replace(/[^A-Za-z]/g, '');
+        var meaning = scCut(String(p.meaning == null ? '' : p.meaning).replace(/["“”]/g, ''), 32);
+        var mk = meaning.toLowerCase();
+        if (text.length < 2 || !meaning || seenM[mk]) { ok = false; return; }
+        /* "ters", "s", "es": an ending left over from a plural is not a part
+           a dictionary gives (neuro + transmit + ters was a real reply). */
+        if (/^(s|es|ers|ters|ings?)$/i.test(text)) { ok = false; return; }
+        /* A meaning that is the part itself teaches nothing: "photo" = "photo". */
+        if (mk.replace(/[^a-z]/g, '') === text.toLowerCase()) { ok = false; return; }
+        seenM[mk] = 1;
+        parts.push({ text: text.toLowerCase(), meaning: meaning });
+      });
+      if (!ok || parts.length < 2 || parts.length > 4) return false;
+      if (parts.map(function (p) { return p.text; }).join('') !== lw) return false;
+      var decoys = [];
+      (Array.isArray(q.decoys) ? q.decoys : []).forEach(function (d) {
+        /* "trans means to put on" is a meaning with its root in front: keep the meaning. */
+        var t = scCut(String(d == null ? '' : d).replace(/["“”]/g, '').replace(/^\s*[a-z-]+\s+means\s+/i, ''), 32), k = t.toLowerCase();
+        if (t && !seenM[k]) { seenM[k] = 1; decoys.push(t); }
+      });
+      decoys = decoys.slice(0, 6 - parts.length);
+      if (!decoys.length) return false;
+      q.word = lw; q.parts = parts; q.decoys = decoys;
+      q.sentence = scText(q.sentence, 200);
+      q.question = scText(q.question, 160) || 'Break the word into its parts.';
       return true;
     }
 
@@ -909,6 +1004,8 @@
         if (q.type === 'readchart')  return sanitizeReadChart(q);
         if (q.type === 'fairtest')   return sanitizeFairTest(q, qText);
         if (q.type === 'twocases')   return sanitizeTwoCases(q);
+        if (q.type === 'ripple')     return sanitizeRipple(q);
+        if (q.type === 'wordparts')  return sanitizeWordParts(q);
         // Unknown types — keep if they have question text
         return qText.length > 3;
       });
@@ -1060,6 +1157,10 @@
           ['A claim to check', 'someone claims a factor matters; set up the test of it']],
     twocases: [['Same idea, new setting', 'two everyday cases of one idea from the notes'], ['Look alike', 'two cases that look alike and differ in one way that matters'],
           ['Two examples', 'two examples the notes give of one thing']],
+    ripple: [['Remove one', 'one part is taken away; what happens to the others'], ['Add more', 'one thing increases; follow it two steps along'],
+          ['Hidden link', 'include a quantity only reached through another one']],
+    wordparts: [['Key term', 'the day\'s most important term built from roots'], ['Family of words', 'a term that shares a root with another key word'],
+          ['Prefix that flips', 'a term whose prefix changes the meaning (endo-/exo-)']],
     readchart: [['Most or least', 'tap the highest or lowest, then what it shows'], ['The trend', 'tap a point, then the overall pattern'],
           ['Compare two', 'tap one bar, then how it compares with another'], ['Explain a jump', 'tap a point, then what could explain it']]
   };

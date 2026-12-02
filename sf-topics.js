@@ -178,7 +178,7 @@
                 twopart: 1, corroborate: 1, highlight: 1, tracetable: 1,
                 matchpairs: 1, estimate: 1, readingset: 1, labeldiagram: 1,
                 dictation: 1, recall: 1, selfcheck: 1, conceptmap: 1, whosright: 1,
-                readchart: 1, fairtest: 1, twocases: 1 };
+                readchart: 1, fairtest: 1, twocases: 1, ripple: 1, wordparts: 1 };
 
   /* Producing an answer vs choosing one - the same split as §7 of the
      research doc. A dictation is typed from what was heard. */
@@ -194,7 +194,8 @@
   /* A fair test is only a question where something can be tested: the two
      families that run experiments. It has no material flag, so a composed
      mix never asks for it - only a premade list someone chose it for. */
-  var ONLY_FAMILY = { dictation: 'language', fairtest: 'science psychology' };
+  var ONLY_FAMILY = { dictation: 'language', fairtest: 'science psychology',
+                      ripple: 'science', wordparts: 'science psychology health' };
   var NEVER_FAMILY = { history: { truefalse: 1 } };
 
   /* What a family asks for on EVERY one of its days, ahead of what the
@@ -253,7 +254,7 @@
   var CAP = { labeldiagram: 1, corroborate: 1, tracetable: 1, sequence: 1,
               classify: 1, errorspot: 1, estimate: 1, wordproblem: 1,
               recall: 1, selfcheck: 1, conceptmap: 1, whosright: 1, readchart: 1,
-              fairtest: 1, twocases: 1 };
+              fairtest: 1, twocases: 1, ripple: 1, wordparts: 1 };
 
   /* The retrieval base for each kind, best first. Every list alone gives at
      least 3 producing formats in its first 9, so a part with no material at

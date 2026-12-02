@@ -2,7 +2,47 @@
 
 Branch `daily-question-types`. Nothing here is live until the owner says merge.
 
-## Waiting to be merged: 2 types (`fairtest`, `twocases`)
+## Waiting to be merged: 4 types (`fairtest`, `twocases`, `ripple`, `wordparts`)
+
+## 2026-12-01
+
+**Improved first:** nothing in the earlier two cards needed a code change on
+re-use; the "Does" prompt line and the teacher-builder gap are still open (see
+below). Port 8765 was held by another session's server, so every test ran on
+8793 (branch) and 8795 (a clean copy of main).
+
+**Added**
+
+- `ripple`, "What changes" (life science).
+- `wordparts`, "Break the word" (physical science, psychology bioCog, health clinical).
+
+**Evidence:** `docs/question-design.md` §14 (Griffiths & Grant 1985; Webb &
+Boltt 1990; POE meta-analysis g = 0.98; Goodwin & Ahn 2013 d = 0.34 on
+vocabulary; Crosson et al. on unfamiliar words). Abstracts only.
+
+**Real model** (`claude-haiku-4-5`, 15 calls). First pass: "neurotransmitters"
+split as neuro + transmit + ters, decoys written "trans means to put on", and a
+climate ripple card with every row "up" and a row its links never mentioned.
+Fixed in the prompt and the validator. After: food-web cards kept 2 of 2,
+word cards kept 3 of 3 (neurotransmitter twice, endothermic once), climate
+cards kept 0 of 5 (all rows the same way, or facts not in the links), so
+ripple was taken out of earth science and physical geography.
+
+**Tests:** `test_ripple_words.js` (fails 13 ways on the code before). Full
+suite: 13 failures on the branch, 12 on clean main; the 4 only on the branch
+(account, deck, translate, webart) passed when rerun alone. None are caused
+by this work.
+
+**Artifact:** Scheduled section updated (version 13), both cards tested in
+headless Chrome first.
+
+**Still needs work**
+
+- Ripple only lives in one mix; geography and economics cards need notes with
+  mixed directions, or a different prompt.
+- The deep-research report-writer step was skipped; the two research notes
+  are the record.
+- Not in the teacher builder; not seen on a real phone.
 
 ## 2026-11-30 (first run)
 

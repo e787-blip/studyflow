@@ -1748,6 +1748,90 @@
     .fair-cell:active:not(:disabled), .tcs-seg button:active:not(:disabled) { transform:none; }
   }
 
+  /* ── WHAT CHANGES (rip-) and BREAK THE WORD (wp-), Dec 1 ─────────────────
+     One blue. Choices sink 2px and spring back like answer tiles. After the
+     check the reasons arrive one row after another, down the chain: the
+     motion IS the explanation (the change travels). Reduced motion: no
+     movement, the reasons simply appear. */
+  .rip-change { display:flex; gap:.6rem; align-items:flex-start; background:var(--blue-light); border-radius:14px; padding:.75rem .9rem; margin-bottom:.75rem; }
+  .rip-change b { font-size:.92rem; line-height:1.45; color:var(--ink); overflow-wrap:anywhere; }
+  .rip-kick { flex:0 0 auto; font-size:.72rem; font-weight:700; color:var(--blue); padding-top:.15rem; }
+  .rip-links { list-style:none; margin:0 0 1rem; padding:0; display:flex; flex-direction:column; gap:.3rem; }
+  .rip-links li { font-size:.86rem; line-height:1.5; color:var(--ink); padding-left:.9rem; position:relative; overflow-wrap:anywhere; }
+  .rip-links li::before { content:""; position:absolute; left:0; top:.6em; width:5px; height:5px; border-radius:50%; background:var(--muted); }
+  .rip-list { list-style:none; margin:0; padding:0; display:flex; flex-direction:column; gap:.7rem; }
+  .rip-row { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:.45rem .8rem; }
+  .rip-name { flex:1 1 140px; font-size:.95rem; font-weight:700; line-height:1.35; color:var(--ink); overflow-wrap:anywhere; }
+  .rip-seg { display:flex; flex:0 0 auto; gap:3px; padding:3px; border-radius:12px; background:var(--soft); }
+  .rip-seg button { min-width:58px; min-height:40px; padding:.3rem .6rem; border-radius:9px; border:1.5px solid transparent; background:transparent;
+    color:var(--muted); font-family:var(--sans); font-size:.84rem; font-weight:700; cursor:pointer; touch-action:manipulation;
+    -webkit-tap-highlight-color:transparent; transition:background-color .12s ease, color .12s ease, transform .16s cubic-bezier(.23,1,.32,1); }
+  .rip-seg button:active:not(:disabled) { transform:translateY(2px); transition-duration:80ms; }
+  .rip-seg button[aria-pressed="true"] { background:var(--white); border-color:var(--blue); color:var(--ink); }
+  .rip-seg button:disabled { cursor:default; }
+  .rip-seg button:focus-visible, .wp-gap:focus-visible, .wp-slot:focus-visible, .wp-chip:focus-visible { outline:2px solid var(--blue); outline-offset:2px; }
+  .rip-why { flex:1 0 100%; margin:0; font-size:.84rem; line-height:1.45; color:var(--muted); }
+  .rip-why[hidden] { display:none; }
+  .rip-why b { color:var(--ink); font-weight:700; }
+  .rip-why:not([hidden]) { animation:fairIn .24s cubic-bezier(.23,1,.32,1) backwards; animation-delay:calc(var(--i, 0) * 90ms); }
+
+  .wp-word { display:flex; justify-content:center; flex-wrap:nowrap; margin:.4rem 0 .3rem; padding:.9rem 0 .6rem;
+    font-family:'DM Mono', ui-monospace, monospace; font-weight:500; color:var(--ink); user-select:none; -webkit-user-select:none; }
+  .wp-let { position:relative; display:inline-block; line-height:1.2; transition:transform .2s cubic-bezier(.23,1,.32,1), color .15s ease; }
+  .wp-let.is-alt { color:var(--blue); }
+  .wp-gap { position:absolute; top:-12px; bottom:-12px; right:-50%; width:100%; z-index:1; padding:0; margin:0; border:0; background:transparent;
+    cursor:pointer; touch-action:manipulation; -webkit-tap-highlight-color:transparent; border-radius:8px; }
+  .wp-gap::before { content:""; position:absolute; left:50%; top:10px; bottom:10px; width:2.5px; margin-left:-1.25px; border-radius:2px;
+    background:var(--blue); transform:scaleY(.3); opacity:0; transition:transform .16s cubic-bezier(.23,1,.32,1), opacity .12s ease; }
+  .wp-gap[aria-pressed="true"]::before { transform:scaleY(1); opacity:1; }
+  .wp-gap:disabled { cursor:default; }
+  .wp-word.is-right .wp-gap[aria-pressed="true"]::before { background:#059669; }
+  .wp-word.is-fixed .wp-gap[aria-pressed="true"]::before { background:var(--ink); }
+  .wp-note { min-height:1.3em; text-align:center; font-size:.84rem; line-height:1.45; color:var(--muted); margin:0 0 .8rem; }
+  .wp-note.is-bad { color:#991b1b; }
+  body.dark .wp-note.is-bad { color:#fca5a5; }
+  .wp-step[hidden] { display:none; }
+  .wp-step:not([hidden]) { animation:fairIn .22s cubic-bezier(.23,1,.32,1) backwards; }
+  /* One grid for every row, so the meaning boxes line up in one column. */
+  .wp-rows { list-style:none; margin:0 0 .8rem; padding:0; display:grid; grid-template-columns:auto auto minmax(0,1fr); align-items:center; gap:.5rem .55rem; }
+  .wp-row { display:contents; }
+  .wp-part { font-family:'DM Mono', ui-monospace, monospace; font-weight:500; font-size:1rem; color:var(--ink); }
+  .wp-means { font-size:.8rem; color:var(--muted); }
+  .wp-slot { min-height:44px; width:100%; padding:.35rem .7rem; border-radius:12px; border:1.5px dashed var(--border); background:var(--white);
+    color:var(--muted); font-family:var(--sans); font-size:.88rem; font-weight:600; text-align:left; cursor:pointer; touch-action:manipulation;
+    -webkit-tap-highlight-color:transparent; overflow-wrap:anywhere; transition:border-color .15s ease, background-color .15s ease, transform .16s cubic-bezier(.23,1,.32,1); }
+  .wp-slot:active:not(:disabled) { transform:translateY(2px); transition-duration:80ms; }
+  .wp-slot.is-active { border-style:solid; border-color:var(--blue); }
+  .wp-slot.is-filled { border-style:solid; color:var(--ink); }
+  .wp-slot:disabled { cursor:default; }
+  .wp-bank { display:flex; flex-wrap:wrap; gap:.45rem; margin-bottom:.9rem; }
+  .wp-chip { min-height:40px; padding:.35rem .8rem; border-radius:999px; border:1.5px solid var(--border); background:var(--white); color:var(--ink);
+    font-family:var(--sans); font-size:.86rem; font-weight:600; cursor:pointer; touch-action:manipulation; -webkit-tap-highlight-color:transparent;
+    transition:opacity .15s ease, border-color .15s ease, transform .16s cubic-bezier(.23,1,.32,1); }
+  .wp-chip:active:not(:disabled) { transform:translateY(2px); transition-duration:80ms; }
+  .wp-chip.is-used { opacity:.38; }
+  .wp-chip:disabled { cursor:default; }
+  .wp-sentence { margin-top:.9rem; background:var(--blue-light); border-radius:14px; padding:.8rem .9rem; font-size:.9rem; line-height:1.6; color:var(--ink); }
+  .wp-sentence[hidden] { display:none; }
+  .wp-sentence:not([hidden]) { animation:fairIn .24s cubic-bezier(.23,1,.32,1) .08s backwards; }
+  body.dark .rip-change, body.dark .wp-sentence { background:rgba(74,124,246,.16); }
+  body.dark .rip-kick { color:#a9c1ff; }
+  body.dark .rip-seg { background:#171d2e; }
+  body.dark .rip-seg button { color:#aab4cc; }
+  body.dark .rip-seg button[aria-pressed="true"] { background:#26304a; color:#eef2ff; }
+  body.dark .rip-seg button.sel-right { background:rgba(16,185,129,.14); color:#6ee7b7; }
+  body.dark .rip-seg button.sel-wrong { background:rgba(239,68,68,.14); color:#fca5a5; }
+  body.dark .wp-let.is-alt { color:#8fb0ff; }
+  body.dark .wp-slot, body.dark .wp-chip { background:#171d2e; border-color:#3a4562; }
+  body.dark .wp-slot.is-active { border-color:var(--blue); }
+  body.dark .wp-slot.sel-right { color:#6ee7b7; }
+  body.dark .wp-slot.sel-wrong { color:#fca5a5; }
+  @media (prefers-reduced-motion:reduce) {
+    .rip-why:not([hidden]), .wp-step:not([hidden]), .wp-sentence:not([hidden]) { animation:none; }
+    .wp-let { transition:color .15s ease; }
+    .rip-seg button:active:not(:disabled), .wp-slot:active:not(:disabled), .wp-chip:active:not(:disabled) { transform:none; }
+  }
+
   /* Here, after .who-bub's own rule, so the press is a spring and not a jump. */
   .who-bub { transition:border-color .18s ease, background .18s ease, transform var(--spring-fast-ms) var(--spring-fast); }
   .who-say:active:not(:disabled) .who-bub { transform:scale(.985); transition-duration:80ms; }
@@ -2558,7 +2642,7 @@
      reading set. */
   var DUE_TYPES = { mcq:1, truefalse:1, fill:1, scenario:1, whosright:1, recall:1, classify:1,
                     sequence:1, estimate:1, bigequation:1, wordproblem:1, errorspot:1, matchpairs:1,
-                    fairtest:1, twocases:1 };
+                    fairtest:1, twocases:1, ripple:1, wordparts:1 };
   function sfDueReview(limit) {
     if (assignMode || !plan || Object.prototype.toString.call(plan.days) !== '[object Array]' || !(dayIndex > 0)) return [];
     var queued = {}, cands = [], d, i;
@@ -3095,7 +3179,7 @@
     // every other type has its own dedicated renderer and must be excluded here.
     /* Kept in sync with SPECIAL_TYPES below - a sequence question drawn into
        the pre-test would still be spliced in later by its own injector. */
-    var SPECIAL_TYPES_PRETEST = { fill:1, bigequation:1, wordproblem:1, errorspot:1, passage:1, sentence:1, write:1, classify:1, scenario:1, sequence:1, twopart:1, corroborate:1, highlight:1, tracetable:1, matchpairs:1, estimate:1, readingset:1, labeldiagram:1, dictation:1, recall:1, selfcheck:1, conceptmap:1, readchart:1, fairtest:1, twocases:1 };
+    var SPECIAL_TYPES_PRETEST = { fill:1, bigequation:1, wordproblem:1, errorspot:1, passage:1, sentence:1, write:1, classify:1, scenario:1, sequence:1, twopart:1, corroborate:1, highlight:1, tracetable:1, matchpairs:1, estimate:1, readingset:1, labeldiagram:1, dictation:1, recall:1, selfcheck:1, conceptmap:1, readchart:1, fairtest:1, twocases:1, ripple:1, wordparts:1 };
     var simpleQuestions = questions.filter(function(q){ return !SPECIAL_TYPES_PRETEST[q.type]; });
     var shuffled = simpleQuestions.slice().sort(function(){ return Math.random() - 0.5; });
 
@@ -3215,7 +3299,7 @@
        main loop queued it once and the injector spliced the very same question
        in again - every history and geography day showed its "order these
        events" question twice. Every type with its own injector belongs here. */
-    var SPECIAL_TYPES = { fill:1, bigequation:1, wordproblem:1, errorspot:1, passage:1, sentence:1, write:1, classify:1, scenario:1, sequence:1, twopart:1, corroborate:1, highlight:1, tracetable:1, matchpairs:1, estimate:1, readingset:1, labeldiagram:1, dictation:1, recall:1, selfcheck:1, conceptmap:1, readchart:1, fairtest:1, twocases:1 };
+    var SPECIAL_TYPES = { fill:1, bigequation:1, wordproblem:1, errorspot:1, passage:1, sentence:1, write:1, classify:1, scenario:1, sequence:1, twopart:1, corroborate:1, highlight:1, tracetable:1, matchpairs:1, estimate:1, readingset:1, labeldiagram:1, dictation:1, recall:1, selfcheck:1, conceptmap:1, readchart:1, fairtest:1, twocases:1, ripple:1, wordparts:1 };
     var fillQuestions = questions.filter(function(q){ return q.type === 'fill'; });
     var regularQuestions = questions.filter(function(q){ return !SPECIAL_TYPES[q.type]; });
     var shuffled = regularQuestions.slice().sort(function(){ return Math.random() - 0.5; });
@@ -3560,7 +3644,7 @@
     [['twopart', 0], ['corroborate', 1], ['highlight', 1],
      ['tracetable', 0], ['matchpairs', 2], ['estimate', 0], ['dictation', 1],
      ['recall', 2], ['selfcheck', -1], ['conceptmap', 3], ['readchart', 1],
-     ['fairtest', 0], ['twocases', 1]].forEach(function (pair) {
+     ['fairtest', 0], ['twocases', 1], ['ripple', 1], ['wordparts', 0]].forEach(function (pair) {
       var t = pair[0];
       var qs = (day.questions || []).filter(function (q) { return q.type === t; });
       qs.forEach(function (q, i) {
@@ -3881,7 +3965,7 @@
       twopart: 1, corroborate: 1, highlight: 1, tracetable: 1, matchpairs: 1,
       estimate: 1, readingset: 1, dictation: 1,
       recall: 1, selfcheck: 1, conceptmap: 1, whosright: 1, readchart: 1,
-      fairtest: 1, twocases: 1,
+      fairtest: 1, twocases: 1, ripple: 1, wordparts: 1,
       readtable: 1, filltable: 1, badgraph: 1
     };
     if (DIRECT[t]) {
@@ -4208,7 +4292,7 @@
                'graph-check-btn', 'match-check-btn',
                'mp-check-btn', 'tt-check-btn', 'est-check-btn', 'ld-check-btn', 'sb-check-btn',
                'rc-check-btn', 'sc-check-btn', 'sc-done-btn', 'cm-check-btn', 'ft-check-btn',
-               'fair-check-btn', 'tcs-check-btn'];
+               'fair-check-btn', 'tcs-check-btn', 'rip-check-btn', 'wp-check-btn'];
     var i, el;
     for (i = 0; i < ids.length; i++) {
       el = document.getElementById(ids[i]);
@@ -4798,7 +4882,7 @@
     try {
       var el = document.querySelector('#session-card > .session-card');
       if (!el || !card) return;
-      var q = !!card.q || /^(question|fill|bigequation|wordproblem|errorspot|passage|sentence|write|classify|scenario|sequence|match|matchpairs|tracetable|estimate|labeldiagram|graph|recall|selfcheck|conceptmap|whosright|readchart|fairtest|twocases|readtable|filltable|badgraph|twopart|corroborate|highlight|dictation)$/.test(card.type || '');
+      var q = !!card.q || /^(question|fill|bigequation|wordproblem|errorspot|passage|sentence|write|classify|scenario|sequence|match|matchpairs|tracetable|estimate|labeldiagram|graph|recall|selfcheck|conceptmap|whosright|readchart|fairtest|twocases|ripple|wordparts|readtable|filltable|badgraph|twopart|corroborate|highlight|dictation)$/.test(card.type || '');
       el.setAttribute('data-fx', q ? 'q' : (card.type || 'card'));
       el.setAttribute('data-fx-type', (card.q && card.q.type) || card.type || '');
       /* A long question gets a size down, or a passage-length stem fills a phone. */
@@ -6056,7 +6140,7 @@
   /* The concept map and the chart are drawings already: one picture a card. */
   var RECALL_NEVER = { write: 1, labeldiagram: 1, graph: 1, readingset: 1, match: 1,
                        conceptmap: 1, readchart: 1, readtable: 1, filltable: 1, badgraph: 1,
-                       fairtest: 1, twocases: 1 };
+                       fairtest: 1, twocases: 1, ripple: 1, wordparts: 1 };
 
   function recallWords(s) {
     var out = [], seen = {}, w = String(s == null ? '' : s).toLowerCase()
@@ -6629,7 +6713,7 @@
   var MOMENT_NEVER = { write: 1, labeldiagram: 1, graph: 1, bigequation: 1, sentence: 1,
                        tracetable: 1, match: 1, matchpairs: 1, readingset: 1, dictation: 1,
                        conceptmap: 1, readchart: 1, readtable: 1, filltable: 1, badgraph: 1,
-                       fairtest: 1, twocases: 1 };
+                       fairtest: 1, twocases: 1, ripple: 1, wordparts: 1 };
 
   function momentStr(v, n) {
     return fmStr(v).replace(/<[^>]*>/g, ' ').replace(/&nbsp;/g, ' ')
@@ -6646,6 +6730,8 @@
     var t = fmStr(q.type).toLowerCase(), i, bits;
     if (t === 'fairtest') { var fm = fairModel(q); return fm ? fairKeyText(fm) : ''; }
     if (t === 'twocases') { var tm = twoModel(q); return tm ? momentStr(tm.principle, 240) : ''; }
+    if (t === 'ripple') { var rm = ripModel(q); return rm ? momentStr(ripKeyText(rm), 240) : ''; }
+    if (t === 'wordparts') { var wm2 = wpModel(q); return wm2 ? momentStr(wpKeyText(wm2), 240) : ''; }
     if (t === 'truefalse') return q.correct != null && q.correct !== '' ? 'The statement is ' + fmStr(q.correct).toLowerCase() : '';
     if (t === 'errorspot') {
       var st = ldArr(q.steps);
@@ -7969,7 +8055,8 @@
     else if (card.type === 'dictation')   { html = renderDictation(card.q); }
     else if (card.type === 'recall' || card.type === 'selfcheck' || card.type === 'conceptmap' ||
              card.type === 'whosright' || card.type === 'readchart' ||
-             card.type === 'fairtest' || card.type === 'twocases') {
+             card.type === 'fairtest' || card.type === 'twocases' ||
+             card.type === 'ripple' || card.type === 'wordparts') {
       /* A card that cannot be graded is skipped, as the labelling card skips
          when it has no picture - see nfUsable. */
       if (!nfUsable(card.type, card.q)) { showNextCard(); return; }
@@ -7979,6 +8066,8 @@
       else if (card.type === 'whosright')  html = renderWhosRight(card.q, card);
       else if (card.type === 'fairtest')   html = renderFairTest(card.q, card);
       else if (card.type === 'twocases')   html = renderTwoCases(card.q, card);
+      else if (card.type === 'ripple')     html = renderRipple(card.q, card);
+      else if (card.type === 'wordparts')  html = renderWordParts(card.q, card);
       else                                 html = renderReadChart(card.q, card);
     }
     else if (card.type === 'done') {
@@ -10744,6 +10833,15 @@
     }
     /* Never "change one thing": that is the answer, and this card can come first. */
     if (type === 'fairtest')    return topic ? ('How to set up a fair test in ' + topic) : 'How to set up a fair test';
+    /* Never the direction of any row: that is the answer. */
+    if (type === 'ripple') {
+      var rc = trim(q.change, 70);
+      return rc ? ('How one change spreads: ' + rc) : ('How a change spreads through ' + topic);
+    }
+    if (type === 'wordparts') {
+      var ww = trim(q.word, 24);
+      return ww ? ('What the word "' + ww + '" is built from, and what it means') : ('The word parts in ' + topic);
+    }
     if (type === 'twocases') {
       var ta = trim(q.caseA && q.caseA.title, 30), tb = trim(q.caseB && q.caseB.title, 30);
       return (ta && tb) ? ('What "' + ta + '" and "' + tb + '" have in common') : 'What the two cases about ' + topic + ' have in common';
@@ -11769,6 +11867,8 @@
     if (type === 'readchart') return !!rchModel(q);
     if (type === 'fairtest') return !!fairModel(q);
     if (type === 'twocases') return !!twoModel(q);
+    if (type === 'ripple') return !!ripModel(q);
+    if (type === 'wordparts') return !!wpModel(q);
     return true;
   }
 
@@ -12986,6 +13086,257 @@
     }
     var said = st.order.map(function (i, n) { return (n + 1) + ' ' + TCS_WORD[st.pick[i]]; }).join(', ');
     dtFinish(ok, st.q.explanation || '', said);
+  }
+
+  /* ── WHAT CHANGES and BREAK THE WORD (Dec 1) ────────────────────────────
+     Evidence: docs/question-design.md §14. Both grade themselves from the
+     card's own key; model text goes in through escHtml only. */
+  var RIP_WORD = { up: 'Up', down: 'Down', same: 'Same' };
+  function ripModel(q) {
+    if (!q) return null;
+    var items = nfArr(q.items).filter(function (it) {
+      return it && fmStr(it.name).trim() && RIP_WORD[it.effect];
+    }).map(function (it) { return { name: fmStr(it.name).trim(), effect: it.effect, because: fmStr(it.because).trim() }; });
+    var links = nfArr(q.links).map(function (l) { return fmStr(l).trim(); }).filter(Boolean);
+    if (items.length < 2 || items.length > 4 || items.length !== nfArr(q.items).length) return null;
+    if (!fmStr(q.change).trim() || !links.length) return null;
+    return { change: fmStr(q.change).trim(), links: links, items: items };
+  }
+  function ripKeyText(m) {
+    return m.items.map(function (it) { return it.name + ': ' + RIP_WORD[it.effect].toLowerCase(); }).join('; ');
+  }
+  function renderRipple(q, card) {
+    var m = ripModel(q);
+    window._ripState = { q: q, m: m, pick: m.items.map(function () { return null; }), done: false };
+    /* Rows stay in the model's order: it is the order the change travels,
+       and the reasons arriving down that order are the explanation. */
+    var rows = m.items.map(function (it, i) {
+      return '<li class="rip-row" id="rip-row-' + i + '"><span class="rip-name" id="rip-name-' + i + '">' + escHtml(it.name) + '</span>' +
+        '<span class="rip-seg" role="group" aria-labelledby="rip-name-' + i + '">' +
+        ['up', 'down', 'same'].map(function (w) {
+          return '<button type="button" id="rip-' + i + '-' + w + '" aria-pressed="false" onclick="ripPick(' + i + ',\'' + w + '\')">' + RIP_WORD[w] + '</button>';
+        }).join('') + '</span><p class="rip-why" id="rip-why-' + i + '" style="--i:' + i + '" hidden></p></li>';
+    }).join('');
+    var body = nfMeta('What changes', q) +
+      '<div class="q-text">' + escHtml(qText(q) || 'What happens next?') + '</div>' +
+      '<div class="rip-change"><span class="rip-kick">Change</span><b>' + escHtml(m.change) + '</b></div>' +
+      '<ul class="rip-links" aria-label="How the parts are linked">' + m.links.map(function (l) { return '<li>' + escHtml(l) + '</li>'; }).join('') + '</ul>' +
+      '<p class="nf-sub" style="margin-top:0">Does each of these go up, go down, or stay the same?</p>' +
+      '<ul class="rip-list">' + rows + '</ul>' +
+      '<button class="btn btn-primary sfd-check" id="rip-check-btn" disabled onclick="ripCheck()">Check</button>' +
+      '<div class="feedback-box" id="feedback-box"></div>';
+    return nfShell('What changes', body, card);
+  }
+  function ripPick(i, w) {
+    var st = window._ripState;
+    if (!st || st.done || currentAnswered || !RIP_WORD[w]) return;
+    st.pick[i] = w;
+    ['up', 'down', 'same'].forEach(function (x) {
+      var el = document.getElementById('rip-' + i + '-' + x);
+      if (el) el.setAttribute('aria-pressed', x === w ? 'true' : 'false');
+    });
+    var b = document.getElementById('rip-check-btn');
+    if (b) b.disabled = st.pick.indexOf(null) !== -1;
+  }
+  function ripCheck() {
+    var st = window._ripState;
+    if (!st || st.done || currentAnswered || st.pick.indexOf(null) !== -1) return;
+    st.done = true;
+    var m = st.m, right = 0;
+    m.items.forEach(function (it, i) {
+      var good = st.pick[i] === it.effect, row = document.getElementById('rip-row-' + i);
+      if (good) right++;
+      if (row) row.classList.add(good ? 'is-good' : 'is-bad');
+      ['up', 'down', 'same'].forEach(function (x) {
+        var el = document.getElementById('rip-' + i + '-' + x);
+        if (!el) return;
+        el.disabled = true;
+        if (x === it.effect) el.classList.add('sel-right');
+        else if (x === st.pick[i]) el.classList.add('sel-wrong');
+      });
+      var why = document.getElementById('rip-why-' + i);
+      if (why) {
+        why.innerHTML = '<b>' + escHtml(RIP_WORD[it.effect]) + '.</b> ' + escHtml(it.because || '');
+        why.hidden = false;
+      }
+    });
+    var ok = right === m.items.length;
+    var btn = document.getElementById('rip-check-btn');
+    if (btn) { btn.disabled = true; btn.textContent = ok ? 'All right' : right + ' of ' + m.items.length + ' right'; }
+    var said = m.items.map(function (it, i) { return it.name + ': ' + RIP_WORD[st.pick[i]].toLowerCase(); }).join('; ');
+    dtFinish(ok, (ok ? '' : ripKeyText(m) + '. ') + fmStr(st.q.explanation), said);
+  }
+
+  function wpModel(q) {
+    if (!q) return null;
+    var word = fmStr(q.word).toLowerCase();
+    var parts = nfArr(q.parts).map(function (p) {
+      p = p || {};
+      return { text: fmStr(p.text).toLowerCase().replace(/[^a-z]/g, ''), meaning: fmStr(p.meaning).trim() };
+    });
+    if (!/^[a-z]{5,22}$/.test(word) || parts.length < 2 || parts.length > 4) return null;
+    if (parts.some(function (p) { return p.text.length < 2 || !p.meaning; })) return null;
+    if (parts.map(function (p) { return p.text; }).join('') !== word) return null;
+    var decoys = nfArr(q.decoys).map(function (d) { return fmStr(d).trim(); }).filter(Boolean);
+    if (!decoys.length) return null;
+    var cuts = [], at = 0;
+    parts.forEach(function (p, k) { at += p.text.length; if (k < parts.length - 1) cuts.push(at); });
+    return { word: word, parts: parts, decoys: decoys, cuts: cuts, sentence: fmStr(q.sentence).trim() };
+  }
+  function wpKeyText(m) {
+    return m.parts.map(function (p) { return p.text; }).join(' + ') + ': ' +
+      m.parts.map(function (p) { return p.text + ' = ' + p.meaning; }).join(', ');
+  }
+  function renderWordParts(q, card) {
+    var m = wpModel(q), n = m.word.length;
+    /* The bank is fixed per question (the hash), so a retry shows the same
+       order and a real answer is never always first. */
+    var bank = m.parts.map(function (p) { return p.meaning; }).concat(m.decoys), h = nfHash(m.word), out = [];
+    while (bank.length) out.push(bank.splice(h % bank.length, 1)[0]);
+    window._wpState = { q: q, m: m, cuts: {}, stage: 'split', splitOk: false, fill: m.parts.map(function () { return null; }), active: 0, bank: out, done: false };
+    var letters = m.word.split('').map(function (ch, i) {
+      var gap = i < n - 1 ? '<button type="button" class="wp-gap" id="wp-gap-' + (i + 1) + '" aria-pressed="false" ' +
+        'aria-label="' + escHtml('Split after ' + m.word.slice(0, i + 1)) + '" onclick="wpCut(' + (i + 1) + ')"></button>' : '';
+      return '<span class="wp-let" id="wp-let-' + i + '">' + escHtml(ch) + gap + '</span>';
+    }).join('');
+    /* Sized so the longest allowed word fits a 320px phone: DM Mono is
+       0.6em a letter. */
+    var size = 'font-size:min(2.1rem, calc((100vw - 5rem) / ' + (n * 0.6 + 1.2).toFixed(2) + '))';
+    var body = nfMeta('Break the word', q) +
+      '<div class="q-text">' + escHtml(qText(q) || 'Break the word into its parts.') + '</div>' +
+      '<div class="wp-word" id="wp-word" role="group" aria-label="' + escHtml(m.word) + '" style="' + size + '">' + letters + '</div>' +
+      '<p class="wp-note" id="wp-note">Tap between two letters to split the word.</p>' +
+      '<div class="wp-step" id="wp-step2" hidden>' +
+        '<p class="nf-sub" style="margin-top:0">What does each part mean? Tap a box, then a meaning.</p>' +
+        '<ul class="wp-rows" id="wp-rows"></ul>' +
+        '<div class="wp-bank" id="wp-bank" role="group" aria-label="Meanings">' + out.map(function (t, k) {
+          return '<button type="button" class="wp-chip" id="wp-chip-' + k + '" onclick="wpChip(' + k + ')">' + escHtml(t) + '</button>';
+        }).join('') + '</div>' +
+      '</div>' +
+      '<button class="btn btn-primary sfd-check" id="wp-check-btn" disabled onclick="wpCheck()">Check the split</button>' +
+      '<div class="wp-sentence" id="wp-sentence" hidden></div>' +
+      '<div class="feedback-box" id="feedback-box"></div>';
+    return nfShell('Break the word', body, card);
+  }
+  /* Letters after each cut slide right a little, so the word comes apart
+     where it was cut; the parts alternate ink and blue. */
+  function wpPaint() {
+    var st = window._wpState, n = st.m.word.length, k = 0, i, el;
+    for (i = 0; i < n; i++) {
+      if (i > 0 && st.cuts[i]) k++;
+      el = document.getElementById('wp-let-' + i);
+      if (!el) continue;
+      el.style.transform = k ? 'translateX(' + (k * 0.32) + 'em)' : '';
+      el.classList.toggle('is-alt', k % 2 === 1);
+    }
+    for (i = 1; i < n; i++) {
+      el = document.getElementById('wp-gap-' + i);
+      if (el) el.setAttribute('aria-pressed', st.cuts[i] ? 'true' : 'false');
+    }
+    /* The word is wider by the gaps; shift it back left so it stays centred. */
+    var w = document.getElementById('wp-word');
+    if (w) w.style.paddingRight = (k * 0.32) + 'em';
+  }
+  function wpCut(i) {
+    var st = window._wpState;
+    if (!st || st.stage !== 'split' || currentAnswered) return;
+    if (st.cuts[i]) delete st.cuts[i]; else st.cuts[i] = 1;
+    wpPaint();
+    var b = document.getElementById('wp-check-btn');
+    if (b) b.disabled = !Object.keys(st.cuts).length;
+  }
+  function wpRows() {
+    var st = window._wpState, m = st.m;
+    var html = m.parts.map(function (p, k) {
+      var f = st.fill[k];
+      return '<li class="wp-row"><span class="wp-part">' + escHtml(p.text) + '</span><span class="wp-means">means</span>' +
+        '<button type="button" class="wp-slot' + (f !== null ? ' is-filled' : '') + (st.active === k ? ' is-active' : '') + '" id="wp-slot-' + k + '" ' +
+        'aria-label="' + escHtml('Meaning of ' + p.text + ': ' + (f !== null ? st.bank[f] : 'empty')) + '" onclick="wpSlot(' + k + ')">' +
+        (f !== null ? escHtml(st.bank[f]) : 'Tap a meaning') + '</button></li>';
+    }).join('');
+    var rows = document.getElementById('wp-rows');
+    if (rows) rows.innerHTML = html;
+    st.bank.forEach(function (t, j) {
+      var c = document.getElementById('wp-chip-' + j);
+      if (c) c.classList.toggle('is-used', st.fill.indexOf(j) !== -1);
+    });
+    var b = document.getElementById('wp-check-btn');
+    if (b && st.stage === 'mean') b.disabled = st.fill.indexOf(null) !== -1;
+  }
+  function wpSlot(k) {
+    var st = window._wpState;
+    if (!st || st.stage !== 'mean' || currentAnswered) return;
+    /* Tapping a filled box empties it and makes it the one to fill. */
+    if (st.active === k && st.fill[k] !== null) st.fill[k] = null;
+    st.active = k;
+    wpRows();
+    var s = document.getElementById('wp-slot-' + k);
+    if (s) s.focus();
+  }
+  function wpChip(j) {
+    var st = window._wpState;
+    if (!st || st.stage !== 'mean' || currentAnswered) return;
+    var was = st.fill.indexOf(j);
+    if (was !== -1) st.fill[was] = null;
+    var k = st.active;
+    if (k == null || k < 0) k = st.fill.indexOf(null);
+    if (k < 0) return;
+    st.fill[k] = j;
+    var next = st.fill.indexOf(null, k + 1);
+    st.active = next !== -1 ? next : st.fill.indexOf(null);
+    wpRows();
+  }
+  function wpCheck() {
+    var st = window._wpState;
+    if (!st || st.done || currentAnswered) return;
+    var m = st.m, b = document.getElementById('wp-check-btn'), note = document.getElementById('wp-note');
+    var word = document.getElementById('wp-word');
+    if (st.stage === 'split') {
+      var mine = Object.keys(st.cuts).map(Number).sort(function (a, c) { return a - c; });
+      st.splitOk = mine.join(',') === m.cuts.join(',');
+      st.splitSaid = m.word.split('').map(function (ch, i) { return (i && st.cuts[i] ? '|' : '') + ch; }).join('');
+      /* A wrong split is shown corrected, so the meanings are asked about
+         the real parts; the card's credit still needs both steps right. */
+      st.cuts = {};
+      m.cuts.forEach(function (c) { st.cuts[c] = 1; });
+      wpPaint();
+      Array.prototype.forEach.call(document.querySelectorAll('.wp-gap'), function (g) { g.disabled = true; });
+      if (word) word.classList.add(st.splitOk ? 'is-right' : 'is-fixed');
+      if (note) {
+        note.className = 'wp-note' + (st.splitOk ? '' : ' is-bad');
+        note.textContent = st.splitOk ? 'Right: ' + m.parts.map(function (p) { return p.text; }).join(' + ') + '.'
+          : 'Not quite. The parts are ' + m.parts.map(function (p) { return p.text; }).join(' + ') + '.';
+      }
+      st.stage = 'mean';
+      var s2 = document.getElementById('wp-step2');
+      if (s2) s2.hidden = false;
+      if (b) b.textContent = 'Check';
+      wpRows();
+      return;
+    }
+    if (st.fill.indexOf(null) !== -1) return;
+    st.done = true; st.stage = 'done';
+    var right = 0;
+    m.parts.forEach(function (p, k) {
+      var good = st.bank[st.fill[k]] === p.meaning, s = document.getElementById('wp-slot-' + k);
+      if (good) right++;
+      if (s) {
+        s.disabled = true;
+        s.classList.remove('is-active');
+        s.classList.add(good ? 'sel-right' : 'sel-wrong');
+        if (!good) s.innerHTML = '<s>' + escHtml(st.bank[st.fill[k]]) + '</s> ' + escHtml(p.meaning);
+      }
+    });
+    Array.prototype.forEach.call(document.querySelectorAll('.wp-chip'), function (c) { c.disabled = true; });
+    var ok = st.splitOk && right === m.parts.length;
+    if (b) { b.disabled = true; b.textContent = ok ? 'All right' : 'Not quite'; }
+    var sen = document.getElementById('wp-sentence');
+    if (sen && m.sentence) {
+      sen.innerHTML = '<span class="sc-kick">Put together</span>' + escHtml(m.sentence);
+      sen.hidden = false;
+    }
+    var said = st.splitSaid + '; ' + m.parts.map(function (p, k) { return p.text + ' = ' + st.bank[st.fill[k]]; }).join(', ');
+    dtFinish(ok, (ok ? '' : wpKeyText(m) + '. ') + fmStr(st.q.explanation), said);
   }
 
   /* READ THE TABLE. After the answer the evidence lights up: on a "rise"
@@ -14799,6 +15150,8 @@
     }
     if (t === 'fairtest') { var fm = fairModel(q); return fm ? fairKeyText(fm) : ''; }
     if (t === 'twocases') { var tm = twoModel(q); return tm ? twoKeyText(tm) : ''; }
+    if (t === 'ripple') { var rpm = ripModel(q); return rpm ? ripKeyText(rpm) : ''; }
+    if (t === 'wordparts') { var wpm = wpModel(q); return wpm ? wpKeyText(wpm) : ''; }
     if (t === 'whosright') {
       var wm = whoModel(q);
       if (!wm) return '';
@@ -14964,7 +15317,8 @@
         explainandcheck: 'selfcheck', selfexplain: 'selfcheck',
         readthechart: 'readchart', chart: 'readchart', graphreading: 'readchart',
         controlofvariables: 'fairtest', experimentdesign: 'fairtest',
-        comparecases: 'twocases', casecomparison: 'twocases'
+        comparecases: 'twocases', casecomparison: 'twocases',
+        whatchanges: 'ripple', ripples: 'ripple', breaktheword: 'wordparts', morphology: 'wordparts'
       };
       q.type = TYPE_ALIAS[t] || t;
     }
@@ -24520,6 +24874,28 @@ var SFBoard = (function () {
         if (pickW('b')) tw.push({ label: 'Only in B', detail: pickW('b') });
         if (clean(q.principle)) tw.push({ label: 'What they share', detail: clean(q.principle) });
         if (tw.length >= 2) return { type: 'steps', title: title + ' — two cases', items: tw };
+      }
+    }
+    if (type === 'ripple') {
+      var ri = list(q.items).filter(function (x) { return x && clean(x.name); });
+      if (ri.length >= 2) {
+        var WAY = { up: 'goes up', down: 'goes down', same: 'stays the same' };
+        var rw = [{ label: 'The change', detail: clean(q.change) }];
+        ri.forEach(function (x) {
+          rw.push({ label: clean(x.name) + ' ' + (WAY[x.effect] || ''), detail: clean(x.because) || clean(x.name) });
+        });
+        rw.push({ label: 'The answer', detail: ri.map(function (x) { return clean(x.name) + ' ' + (WAY[x.effect] || ''); }).join('; ') });
+        return { type: 'steps', title: title + ' — what changes', items: rw, ordered: true };
+      }
+    }
+    if (type === 'wordparts') {
+      var wpp = list(q.parts).filter(function (x) { return x && clean(x.text); });
+      if (wpp.length >= 2) {
+        var ww = [{ label: 'The word', detail: clean(q.word) },
+                  { label: 'The answer: its parts', detail: wpp.map(function (x) { return clean(x.text); }).join(' + ') }];
+        wpp.forEach(function (x) { ww.push({ label: clean(x.text), detail: clean(x.meaning) }); });
+        if (clean(q.sentence)) ww.push({ label: 'Put together', detail: clean(q.sentence) });
+        return { type: 'steps', title: title + ' — word parts', items: ww };
       }
     }
     if (type === 'recall') {

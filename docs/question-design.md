@@ -598,6 +598,42 @@ Sources: [Schwichow et al. 2016](https://www.pedocs.de/volltexte/2017/12696/),
 [Chen & Klahr 1999](https://eric.ed.gov/?id=EJ597753),
 [Alfieri et al. 2013](https://eric.ed.gov/?id=EJ1000186).
 
+## 14. What changes, and break the word (Dec 1, 2026, second daily run)
+
+On branch `daily-question-types`, not merged. Evidence read as abstracts and
+catalogue records, not full papers (publisher pages refused). Notes with links:
+`docs/daily-question-types/research_notes/Word parts and ripple effects/`.
+
+**What changes (`ripple`).** The misconception it targets is well documented:
+grade-10 students did not expect a change in one population to pass along
+several food-web pathways (Griffiths & Grant 1985, J. Research in Science
+Teaching 22(5), 200 students); high-school students solved food-web problems
+only when a single chain was enough (Webb & Boltt 1990). Committing to a
+prediction before the explanation has large pooled effects in classroom units
+(Predict-Observe-Explain meta-analysis, 35 studies, g = 0.98, ages not
+confirmed). Middle schoolers taught causal patterns understood ecosystems more
+deeply than comparison groups (Grotzer & Bell Basca 2003, no effect size
+found). So the learner predicts every row first, and the reasons arrive after,
+in the order the change travels.
+
+**Break the word (`wordparts`).** Teaching word parts: 30 studies, d = 0.34 on
+vocabulary and 0.44 on knowledge of word parts, no significant effect on
+reading comprehension, smaller effects in older grades (Goodwin & Ahn 2013,
+Scientific Studies of Reading). With grades 6-12, the clearest gain is working
+out the meaning of UNFAMILIAR words from their roots (Crosson & McKeown 2016;
+Crosson et al. 2017, 2019). Bowers, Kirby & Deacon 2010 (22 studies, preschool
+to grade 8) found it no less effective for younger students and best combined
+with other literacy teaching.
+
+**What this does not establish:** every study was a multi-week classroom
+unit, none a single phone card; no study compared indirect-effect practice
+with direct-effect practice; nothing was specific to science words; no claim
+is made for reading comprehension.
+
+**Rejected today:** supply-and-demand shift prediction (no secondary-level
+trial found); ripple cards on climate notes (the real model made every row go
+the same way).
+
 ## What none of this establishes
 
 - **The specific counts.** That reading comprehension gets four passage

@@ -4235,6 +4235,28 @@ get no second picture. `test_fair_two.js`.
 - In mixes: science life / physical / earth, psychology methods / social,
   economics personal, geography human. Not in the teacher builder's lists.
 
+## What changes and Break the word (Dec 1, branch `daily-question-types`, not merged)
+
+Two more injected types, evidence in `docs/question-design.md` §14. Both in
+both `SPECIAL_TYPES` lists, grade themselves (`dtFinish`), never in the
+pre-test, no second picture. `test_ripple_words.js`.
+
+- **`ripple`** ("What changes") - one change, 2-4 short links, 2-4 rows each
+  Up / Down / Same; after the check each row's "because" arrives down the
+  chain (90ms apart). Prefix `rip-`. The validator reads "rises" / "no change",
+  drops a row the links never name (vague words like "amount" do not count),
+  and refuses a card where every row moves the same way. **Life science only**
+  (`ONLY_FAMILY` science, mix `science/life`): on climate notes Haiku wrote
+  all-"up" cards five times in five, so earth science and physical geography
+  were tried and taken back out.
+- **`wordparts`** ("Break the word") - tap between letters to split a key
+  term (the parts slide apart, alternate parts blue), Check, a wrong split is
+  corrected and named, then each part gets a meaning from a chip bank; credit
+  needs both. Prefix `wp-`. Parts must spell the word exactly; a leftover
+  plural ending ("ters") is refused; "trans means across" as a decoy keeps
+  "across". Mixes: `science/physical`, `psychology/bioCog`, `health/clinical`.
+- Not in the teacher builder's lists (it needs an editor per type).
+
 ## Tables, charts and data questions — `sf-data.js` (Oct 2026, branch `data-cards`)
 
 The owner's idea, designed in `prototypes/data-cards.html` (on `main`,
