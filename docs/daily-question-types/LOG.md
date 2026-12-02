@@ -2,7 +2,55 @@
 
 Branch `daily-question-types`. Nothing here is live until the owner says merge.
 
-## Waiting to be merged: 4 types (`fairtest`, `twocases`, `ripple`, `wordparts`)
+## Waiting to be merged: 6 types (`fairtest`, `twocases`, `ripple`, `wordparts`, `grid`, `whystep`)
+
+## 2026-12-02
+
+**Improved first:** no earlier card needed a code fix on re-use. Still open:
+the fairtest "Does" prompt line (not re-checked against the model this run),
+the teacher builder, ripple's single mix.
+
+**Added**
+
+- `grid`, "Fill the grid" (history social, geography human, cs systems).
+- `whystep`, "Why this step?" (physical science, economics micro, cs algorithms).
+
+**Evidence:** `docs/question-design.md` §15. Classroom quizzing at ages 11-18
+(McDaniel et al. 2011, 8th grade; Agarwal et al. 2021 review); retrieval into
+partly completed maps (Karpicke et al. 2014, ages 9-10); matrix notes (college
+only). Menu-based self-explanation with feedback in high school geometry
+(Aleven & Koedinger 1999/2002); typed explanations failing in class (Koedinger
+& Aleven 2007); Bisra et al. 2018 excluded choose-the-rule studies, so its g is
+not claimed. The deep-research report-writer step was skipped; the two notes
+in `research_notes/Grids and step reasons/` are the record.
+
+**Real model** (`claude-haiku-4-5`, 14 calls). Round 1: both history grids
+refused (cells over 30 characters), and the right reason was the LONGEST of
+three on most steps (guessable), and one line of working was cut mid-word.
+Fixed: a long cell drops its column, not the card; the prompt asks for equal
+lengths and the validator refuses a card guessable by length; a line over 120
+characters refuses the card. Round 2: 2 of 2 whystep replies had broken
+brackets inside the nested `wrong` list, which `repairJSON` could not save (the
+whole question set would be lost). Fixed by flat `wrong1` / `wrong2` fields.
+Round 3: 4 of 4 valid JSON, 5 of 8 cards kept; the 3 refused were real faults
+(a right reason repeated as a wrong one, a missing wrong reason). Grids after
+the fix: 4 of 4 kept. Seen and NOT caught by any check: a grid column the notes
+never gave ("Organism type"), one invented fact ("Ended feudal system"), and
+some weak steps ("Substitute the numbers").
+
+**Tests:** `test_grid_steps.js` (fails on the code before: the types did not
+exist). Full suite: see below.
+
+**Artifact:** Scheduled section updated (versions 14 and 15), both cards tested
+in headless Chrome first.
+
+**Still needs work**
+
+- The content lock: invented columns and facts in grids. A check that every
+  cell's words appear in the notes would catch most of them.
+- `whystep` steps are sometimes trivial ("substitute the numbers").
+- The grid's columns widen a little as answers go in (sized to content).
+- Not in the teacher builder; not seen on a real phone.
 
 ## 2026-12-01
 

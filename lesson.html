@@ -1832,6 +1832,67 @@
     .rip-seg button:active:not(:disabled), .wp-slot:active:not(:disabled), .wp-chip:active:not(:disabled) { transform:none; }
   }
 
+  /* ── FILL THE GRID (gd-) and WHY THIS STEP (ws-), Dec 2 ──────────────────
+     One blue. Blanks, chips and reasons sink 2px and spring back like answer
+     tiles. The grid is a real table (screen readers read the row and the
+     column), sized so three columns fit a 320px phone. Steps arrive one at a
+     time with the card's own fairIn: the motion is the example being worked.
+     Reduced motion: they simply appear. */
+  .gd-wrap { margin:.2rem 0 .9rem; overflow-x:auto; }
+  .gd-table { width:calc(100% + 8px); table-layout:auto; border-collapse:separate; border-spacing:4px; margin:0 -4px; }
+  .gd-table th { font-family:var(--sans); text-align:left; overflow-wrap:break-word; -webkit-hyphens:auto; hyphens:auto; }
+  .gd-table thead th { font-size:.72rem; font-weight:600; color:var(--muted); padding:0 .15rem .15rem; line-height:1.3; vertical-align:bottom; }
+  /* Columns size to their longest word: equal fixed columns broke
+     "Chromosomes" mid-word at 375px. */
+  .gd-table tbody th { font-size:.84rem; font-weight:700; color:var(--ink); padding:.3rem .3rem .3rem 0; vertical-align:middle; line-height:1.3; }
+  .gd-table td { padding:0; height:1px; }
+  .gd-cell, .gd-slot { box-sizing:border-box; width:100%; height:100%; min-height:44px; display:flex; align-items:center; padding:.4rem .5rem;
+    border-radius:10px; font-family:var(--sans); font-size:.84rem; line-height:1.3; overflow-wrap:break-word; text-align:left; }
+  .gd-cell { background:var(--soft); color:var(--ink); }
+  .gd-slot { border:1.5px dashed var(--border); background:var(--white); color:var(--muted); font-weight:600; cursor:pointer; touch-action:manipulation;
+    -webkit-tap-highlight-color:transparent; transition:border-color .15s ease, background-color .15s ease, color .15s ease, transform .16s cubic-bezier(.23,1,.32,1); }
+  .gd-slot:active:not(:disabled) { transform:translateY(2px); transition-duration:80ms; }
+  .gd-slot.is-active { border-style:solid; border-color:var(--blue); background:var(--blue-light); }
+  .gd-slot.is-filled { border-style:solid; color:var(--ink); }
+  .gd-slot:disabled { cursor:default; }
+  .gd-slot s { opacity:.7; margin-right:.3em; }
+  .gd-bank { display:flex; flex-wrap:wrap; gap:.45rem; margin-bottom:.9rem; }
+  .gd-chip { min-height:40px; padding:.35rem .8rem; border-radius:999px; border:1.5px solid var(--border); background:var(--white); color:var(--ink);
+    font-family:var(--sans); font-size:.86rem; font-weight:600; cursor:pointer; touch-action:manipulation; -webkit-tap-highlight-color:transparent;
+    transition:opacity .15s ease, border-color .15s ease, transform .16s cubic-bezier(.23,1,.32,1); }
+  .gd-chip:active:not(:disabled) { transform:translateY(2px); transition-duration:80ms; }
+  .gd-chip.is-used { opacity:.38; }
+  .gd-chip:disabled { cursor:default; }
+  .gd-slot:focus-visible, .gd-chip:focus-visible, .ws-opt:focus-visible { outline:2px solid var(--blue); outline-offset:2px; }
+  .gd-take { margin-top:.9rem; background:var(--blue-light); border-radius:14px; padding:.8rem .9rem; font-size:.9rem; line-height:1.6; color:var(--ink); }
+  .gd-take[hidden] { display:none; }
+  .gd-take:not([hidden]) { animation:fairIn .24s cubic-bezier(.23,1,.32,1) .08s backwards; }
+
+  .ws-problem { background:var(--blue-light); border-radius:14px; padding:.75rem .9rem; margin-bottom:1rem; font-size:.92rem; line-height:1.5; color:var(--ink); overflow-wrap:anywhere; }
+  .ws-steps { list-style:none; margin:0; padding:0; display:flex; flex-direction:column; gap:1.1rem; }
+  .ws-step[hidden] { display:none; }
+  .ws-step:not([hidden]) { animation:fairIn .24s cubic-bezier(.23,1,.32,1) backwards; }
+  .ws-line { display:flex; gap:.6rem; align-items:baseline; margin-bottom:.45rem; }
+  .ws-num { flex:0 0 auto; font-size:.78rem; font-weight:700; color:var(--blue); font-variant-numeric:tabular-nums; }
+  .ws-text { font-family:'DM Mono', ui-monospace, monospace; font-size:.92rem; line-height:1.45; color:var(--ink); overflow-wrap:anywhere; }
+  .ws-ask { font-size:.8rem; color:var(--muted); margin:0 0 .4rem; }
+  .ws-opts { display:flex; flex-direction:column; gap:.4rem; }
+  .ws-opt { width:100%; min-height:44px; padding:.55rem .8rem; border-radius:12px; border:1.5px solid var(--border); background:var(--white); color:var(--ink);
+    font-family:var(--sans); font-size:.88rem; line-height:1.4; text-align:left; cursor:pointer; touch-action:manipulation; -webkit-tap-highlight-color:transparent;
+    overflow-wrap:anywhere; transition:border-color .15s ease, background-color .15s ease, opacity .15s ease, transform .16s cubic-bezier(.23,1,.32,1); }
+  .ws-opt:active:not(:disabled) { transform:translateY(2px); transition-duration:80ms; }
+  .ws-opt:disabled { cursor:default; }
+  .ws-step.is-done .ws-opt:disabled:not(.sel-right):not(.sel-wrong) { opacity:.45; }
+  body.dark .gd-take, body.dark .ws-problem { background:rgba(74,124,246,.16); }
+  body.dark .gd-cell { background:#1b2236; }
+  body.dark .gd-slot, body.dark .gd-chip, body.dark .ws-opt { background:#171d2e; border-color:#3a4562; }
+  body.dark .gd-slot.is-active { border-color:var(--blue); background:rgba(74,124,246,.16); }
+  body.dark .ws-num { color:#8fb0ff; }
+  @media (prefers-reduced-motion:reduce) {
+    .gd-take:not([hidden]), .ws-step:not([hidden]) { animation:none; }
+    .gd-slot:active:not(:disabled), .gd-chip:active:not(:disabled), .ws-opt:active:not(:disabled) { transform:none; }
+  }
+
   /* Here, after .who-bub's own rule, so the press is a spring and not a jump. */
   .who-bub { transition:border-color .18s ease, background .18s ease, transform var(--spring-fast-ms) var(--spring-fast); }
   .who-say:active:not(:disabled) .who-bub { transform:scale(.985); transition-duration:80ms; }
@@ -2642,7 +2703,7 @@
      reading set. */
   var DUE_TYPES = { mcq:1, truefalse:1, fill:1, scenario:1, whosright:1, recall:1, classify:1,
                     sequence:1, estimate:1, bigequation:1, wordproblem:1, errorspot:1, matchpairs:1,
-                    fairtest:1, twocases:1, ripple:1, wordparts:1 };
+                    fairtest:1, twocases:1, ripple:1, wordparts:1, grid:1, whystep:1 };
   function sfDueReview(limit) {
     if (assignMode || !plan || Object.prototype.toString.call(plan.days) !== '[object Array]' || !(dayIndex > 0)) return [];
     var queued = {}, cands = [], d, i;
@@ -3179,7 +3240,7 @@
     // every other type has its own dedicated renderer and must be excluded here.
     /* Kept in sync with SPECIAL_TYPES below - a sequence question drawn into
        the pre-test would still be spliced in later by its own injector. */
-    var SPECIAL_TYPES_PRETEST = { fill:1, bigequation:1, wordproblem:1, errorspot:1, passage:1, sentence:1, write:1, classify:1, scenario:1, sequence:1, twopart:1, corroborate:1, highlight:1, tracetable:1, matchpairs:1, estimate:1, readingset:1, labeldiagram:1, dictation:1, recall:1, selfcheck:1, conceptmap:1, readchart:1, fairtest:1, twocases:1, ripple:1, wordparts:1 };
+    var SPECIAL_TYPES_PRETEST = { fill:1, bigequation:1, wordproblem:1, errorspot:1, passage:1, sentence:1, write:1, classify:1, scenario:1, sequence:1, twopart:1, corroborate:1, highlight:1, tracetable:1, matchpairs:1, estimate:1, readingset:1, labeldiagram:1, dictation:1, recall:1, selfcheck:1, conceptmap:1, readchart:1, fairtest:1, twocases:1, ripple:1, wordparts:1, grid:1, whystep:1 };
     var simpleQuestions = questions.filter(function(q){ return !SPECIAL_TYPES_PRETEST[q.type]; });
     var shuffled = simpleQuestions.slice().sort(function(){ return Math.random() - 0.5; });
 
@@ -3299,7 +3360,7 @@
        main loop queued it once and the injector spliced the very same question
        in again - every history and geography day showed its "order these
        events" question twice. Every type with its own injector belongs here. */
-    var SPECIAL_TYPES = { fill:1, bigequation:1, wordproblem:1, errorspot:1, passage:1, sentence:1, write:1, classify:1, scenario:1, sequence:1, twopart:1, corroborate:1, highlight:1, tracetable:1, matchpairs:1, estimate:1, readingset:1, labeldiagram:1, dictation:1, recall:1, selfcheck:1, conceptmap:1, readchart:1, fairtest:1, twocases:1, ripple:1, wordparts:1 };
+    var SPECIAL_TYPES = { fill:1, bigequation:1, wordproblem:1, errorspot:1, passage:1, sentence:1, write:1, classify:1, scenario:1, sequence:1, twopart:1, corroborate:1, highlight:1, tracetable:1, matchpairs:1, estimate:1, readingset:1, labeldiagram:1, dictation:1, recall:1, selfcheck:1, conceptmap:1, readchart:1, fairtest:1, twocases:1, ripple:1, wordparts:1, grid:1, whystep:1 };
     var fillQuestions = questions.filter(function(q){ return q.type === 'fill'; });
     var regularQuestions = questions.filter(function(q){ return !SPECIAL_TYPES[q.type]; });
     var shuffled = regularQuestions.slice().sort(function(){ return Math.random() - 0.5; });
@@ -3644,7 +3705,7 @@
     [['twopart', 0], ['corroborate', 1], ['highlight', 1],
      ['tracetable', 0], ['matchpairs', 2], ['estimate', 0], ['dictation', 1],
      ['recall', 2], ['selfcheck', -1], ['conceptmap', 3], ['readchart', 1],
-     ['fairtest', 0], ['twocases', 1], ['ripple', 1], ['wordparts', 0]].forEach(function (pair) {
+     ['fairtest', 0], ['twocases', 1], ['ripple', 1], ['wordparts', 0], ['grid', 2], ['whystep', 1]].forEach(function (pair) {
       var t = pair[0];
       var qs = (day.questions || []).filter(function (q) { return q.type === t; });
       qs.forEach(function (q, i) {
@@ -3965,7 +4026,7 @@
       twopart: 1, corroborate: 1, highlight: 1, tracetable: 1, matchpairs: 1,
       estimate: 1, readingset: 1, dictation: 1,
       recall: 1, selfcheck: 1, conceptmap: 1, whosright: 1, readchart: 1,
-      fairtest: 1, twocases: 1, ripple: 1, wordparts: 1,
+      fairtest: 1, twocases: 1, ripple: 1, wordparts: 1, grid: 1, whystep: 1,
       readtable: 1, filltable: 1, badgraph: 1
     };
     if (DIRECT[t]) {
@@ -4292,7 +4353,7 @@
                'graph-check-btn', 'match-check-btn',
                'mp-check-btn', 'tt-check-btn', 'est-check-btn', 'ld-check-btn', 'sb-check-btn',
                'rc-check-btn', 'sc-check-btn', 'sc-done-btn', 'cm-check-btn', 'ft-check-btn',
-               'fair-check-btn', 'tcs-check-btn', 'rip-check-btn', 'wp-check-btn'];
+               'fair-check-btn', 'tcs-check-btn', 'rip-check-btn', 'wp-check-btn', 'gd-check-btn'];
     var i, el;
     for (i = 0; i < ids.length; i++) {
       el = document.getElementById(ids[i]);
@@ -4882,7 +4943,7 @@
     try {
       var el = document.querySelector('#session-card > .session-card');
       if (!el || !card) return;
-      var q = !!card.q || /^(question|fill|bigequation|wordproblem|errorspot|passage|sentence|write|classify|scenario|sequence|match|matchpairs|tracetable|estimate|labeldiagram|graph|recall|selfcheck|conceptmap|whosright|readchart|fairtest|twocases|ripple|wordparts|readtable|filltable|badgraph|twopart|corroborate|highlight|dictation)$/.test(card.type || '');
+      var q = !!card.q || /^(question|fill|bigequation|wordproblem|errorspot|passage|sentence|write|classify|scenario|sequence|match|matchpairs|tracetable|estimate|labeldiagram|graph|recall|selfcheck|conceptmap|whosright|readchart|fairtest|twocases|ripple|wordparts|grid|whystep|readtable|filltable|badgraph|twopart|corroborate|highlight|dictation)$/.test(card.type || '');
       el.setAttribute('data-fx', q ? 'q' : (card.type || 'card'));
       el.setAttribute('data-fx-type', (card.q && card.q.type) || card.type || '');
       /* A long question gets a size down, or a passage-length stem fills a phone. */
@@ -6140,7 +6201,7 @@
   /* The concept map and the chart are drawings already: one picture a card. */
   var RECALL_NEVER = { write: 1, labeldiagram: 1, graph: 1, readingset: 1, match: 1,
                        conceptmap: 1, readchart: 1, readtable: 1, filltable: 1, badgraph: 1,
-                       fairtest: 1, twocases: 1, ripple: 1, wordparts: 1 };
+                       fairtest: 1, twocases: 1, ripple: 1, wordparts: 1, grid: 1, whystep: 1 };
 
   function recallWords(s) {
     var out = [], seen = {}, w = String(s == null ? '' : s).toLowerCase()
@@ -6713,7 +6774,7 @@
   var MOMENT_NEVER = { write: 1, labeldiagram: 1, graph: 1, bigequation: 1, sentence: 1,
                        tracetable: 1, match: 1, matchpairs: 1, readingset: 1, dictation: 1,
                        conceptmap: 1, readchart: 1, readtable: 1, filltable: 1, badgraph: 1,
-                       fairtest: 1, twocases: 1, ripple: 1, wordparts: 1 };
+                       fairtest: 1, twocases: 1, ripple: 1, wordparts: 1, grid: 1, whystep: 1 };
 
   function momentStr(v, n) {
     return fmStr(v).replace(/<[^>]*>/g, ' ').replace(/&nbsp;/g, ' ')
@@ -6732,6 +6793,8 @@
     if (t === 'twocases') { var tm = twoModel(q); return tm ? momentStr(tm.principle, 240) : ''; }
     if (t === 'ripple') { var rm = ripModel(q); return rm ? momentStr(ripKeyText(rm), 240) : ''; }
     if (t === 'wordparts') { var wm2 = wpModel(q); return wm2 ? momentStr(wpKeyText(wm2), 240) : ''; }
+    if (t === 'grid') { var gm2 = gdModel(q); return gm2 ? momentStr(gdKeyText(gm2), 240) : ''; }
+    if (t === 'whystep') { var sm2 = wsModel(q); return sm2 ? momentStr(wsKeyText(sm2), 240) : ''; }
     if (t === 'truefalse') return q.correct != null && q.correct !== '' ? 'The statement is ' + fmStr(q.correct).toLowerCase() : '';
     if (t === 'errorspot') {
       var st = ldArr(q.steps);
@@ -8056,7 +8119,8 @@
     else if (card.type === 'recall' || card.type === 'selfcheck' || card.type === 'conceptmap' ||
              card.type === 'whosright' || card.type === 'readchart' ||
              card.type === 'fairtest' || card.type === 'twocases' ||
-             card.type === 'ripple' || card.type === 'wordparts') {
+             card.type === 'ripple' || card.type === 'wordparts' ||
+             card.type === 'grid' || card.type === 'whystep') {
       /* A card that cannot be graded is skipped, as the labelling card skips
          when it has no picture - see nfUsable. */
       if (!nfUsable(card.type, card.q)) { showNextCard(); return; }
@@ -8068,6 +8132,8 @@
       else if (card.type === 'twocases')   html = renderTwoCases(card.q, card);
       else if (card.type === 'ripple')     html = renderRipple(card.q, card);
       else if (card.type === 'wordparts')  html = renderWordParts(card.q, card);
+      else if (card.type === 'grid')       html = renderGrid(card.q, card);
+      else if (card.type === 'whystep')    html = renderWhyStep(card.q, card);
       else                                 html = renderReadChart(card.q, card);
     }
     else if (card.type === 'done') {
@@ -10838,6 +10904,15 @@
       var rc = trim(q.change, 70);
       return rc ? ('How one change spreads: ' + rc) : ('How a change spreads through ' + topic);
     }
+    /* Never a cell, never a reason: those are the answers. */
+    if (type === 'grid') {
+      var gr = nfArr(q.rows).map(function (r) { return trim(r, 24); }).filter(Boolean);
+      return gr.length >= 2 ? ('How ' + gr.slice(0, -1).join(', ') + ' and ' + gr[gr.length - 1] + ' differ') : ('How the things in ' + topic + ' differ');
+    }
+    if (type === 'whystep') {
+      var wp0 = trim(q.problem, 90);
+      return wp0 ? ('Walk through this, saying why each step works: ' + wp0) : ('Why each step of ' + topic + ' works');
+    }
     if (type === 'wordparts') {
       var ww = trim(q.word, 24);
       return ww ? ('What the word "' + ww + '" is built from, and what it means') : ('The word parts in ' + topic);
@@ -11869,6 +11944,8 @@
     if (type === 'twocases') return !!twoModel(q);
     if (type === 'ripple') return !!ripModel(q);
     if (type === 'wordparts') return !!wpModel(q);
+    if (type === 'grid') return !!gdModel(q);
+    if (type === 'whystep') return !!wsModel(q);
     return true;
   }
 
@@ -13337,6 +13414,213 @@
     }
     var said = st.splitSaid + '; ' + m.parts.map(function (p, k) { return p.text + ' = ' + st.bank[st.fill[k]]; }).join(', ');
     dtFinish(ok, (ok ? '' : wpKeyText(m) + '. ') + fmStr(st.q.explanation), said);
+  }
+
+  /* ── FILL THE GRID and WHY THIS STEP (Dec 2) ────────────────────────────
+     Evidence: docs/question-design.md §15. Both grade themselves from the
+     card's own key; model text goes in through escHtml only. */
+  function gdModel(q) {
+    if (!q) return null;
+    var rows = nfArr(q.rows).map(function (r) { return fmStr(r).trim(); });
+    var cols = nfArr(q.cols).map(function (c) { return fmStr(c).trim(); });
+    var cells = nfArr(q.cells);
+    if (rows.length < 2 || rows.length > 4 || cols.length < 2 || cols.length > 3 || cells.length !== rows.length) return null;
+    if (rows.some(function (r) { return !r; }) || cols.some(function (c) { return !c; })) return null;
+    var bad = false;
+    cells = cells.map(function (row) {
+      row = nfArr(row);
+      if (row.length !== cols.length) bad = true;
+      return row.map(function (c) { var t = fmStr(c).trim(); if (!t) bad = true; return t; });
+    });
+    var decoys = nfArr(q.decoys).map(function (d) { return fmStr(d).trim(); }).filter(Boolean);
+    if (bad || !decoys.length) return null;
+    /* About half the cells are blank, and every row keeps at least one
+       shown cell to read the rest against. Which ones is fixed per card
+       (the hash), so a retry asks the same blanks. */
+    var h = nfHash(rows.join('|') + '#' + cols.join('|')), blanks = [];
+    rows.forEach(function (r, i) {
+      var k = cols.length === 2 ? 1 : (i % 2 === 0 ? 2 : 1), o = (h + i * 2) % cols.length, j;
+      for (j = 0; j < k; j++) blanks.push([i, (o + j) % cols.length]);
+    });
+    blanks.sort(function (a, b) { return a[0] - b[0] || a[1] - b[1]; });
+    return { rows: rows, cols: cols, cells: cells, decoys: decoys, blanks: blanks, takeaway: fmStr(q.takeaway).trim() };
+  }
+  function gdKeyText(m) {
+    return m.blanks.map(function (b) { return m.rows[b[0]] + ', ' + m.cols[b[1]] + ': ' + m.cells[b[0]][b[1]]; }).join('; ');
+  }
+  function gdSame(a, b) { return fmStr(a).trim().toLowerCase() === fmStr(b).trim().toLowerCase(); }
+  function renderGrid(q, card) {
+    var m = gdModel(q);
+    var bank = m.blanks.map(function (b) { return m.cells[b[0]][b[1]]; }).concat(m.decoys), h = nfHash(m.rows.join('/')), out = [];
+    while (bank.length) out.push(bank.splice(h % bank.length, 1)[0]);
+    window._gdState = { q: q, m: m, bank: out, fill: m.blanks.map(function () { return null; }), active: 0, done: false };
+    var head = '<thead><tr><td aria-hidden="true"></td>' + m.cols.map(function (c) { return '<th scope="col">' + escHtml(c) + '</th>'; }).join('') + '</tr></thead>';
+    var body = '<tbody>' + m.rows.map(function (r, i) {
+      return '<tr><th scope="row">' + escHtml(r) + '</th>' + m.cols.map(function (c, j) {
+        var k = -1;
+        m.blanks.forEach(function (b, n) { if (b[0] === i && b[1] === j) k = n; });
+        if (k < 0) return '<td><span class="gd-cell">' + escHtml(m.cells[i][j]) + '</span></td>';
+        return '<td><button type="button" class="gd-slot' + (k === 0 ? ' is-active' : '') + '" id="gd-slot-' + k + '" ' +
+          'aria-label="' + escHtml(r + ', ' + c + ': blank') + '" onclick="gdSlot(' + k + ')"></button></td>';
+      }).join('') + '</tr>';
+    }).join('') + '</tbody>';
+    var html = nfMeta('Fill the grid', q) +
+      '<div class="q-text">' + escHtml(qText(q) || 'Fill in the grid.') + '</div>' +
+      '<div class="gd-wrap"><table class="gd-table" lang="en">' + head + body + '</table></div>' +
+      '<p class="nf-sub" style="margin-top:0">Tap a blank, then the answer that goes there.</p>' +
+      '<div class="gd-bank" role="group" aria-label="Answers">' + out.map(function (t, j) {
+        return '<button type="button" class="gd-chip" id="gd-chip-' + j + '" onclick="gdChip(' + j + ')">' + escHtml(t) + '</button>';
+      }).join('') + '</div>' +
+      '<button class="btn btn-primary sfd-check" id="gd-check-btn" disabled onclick="gdCheck()">Check</button>' +
+      '<div class="gd-take" id="gd-take" hidden></div>' +
+      '<div class="feedback-box" id="feedback-box"></div>';
+    return nfShell('Fill the grid', html, card);
+  }
+  function gdPaint() {
+    var st = window._gdState;
+    if (!st || st.done) return;
+    var m = st.m;
+    st.fill.forEach(function (f, k) {
+      var el = document.getElementById('gd-slot-' + k), b = m.blanks[k];
+      if (!el) return;
+      el.className = 'gd-slot' + (f !== null ? ' is-filled' : '') + (st.active === k ? ' is-active' : '');
+      /* No placeholder words: with columns sized to their content, words
+         in an empty blank widened its column and the table jumped. */
+      el.textContent = f !== null ? st.bank[f] : '';
+      el.setAttribute('aria-label', m.rows[b[0]] + ', ' + m.cols[b[1]] + ': ' + (f !== null ? st.bank[f] : 'blank'));
+    });
+    st.bank.forEach(function (t, j) {
+      var c = document.getElementById('gd-chip-' + j);
+      if (c) c.classList.toggle('is-used', st.fill.indexOf(j) !== -1);
+    });
+    var btn = document.getElementById('gd-check-btn');
+    if (btn) btn.disabled = st.fill.indexOf(null) !== -1;
+  }
+  function gdSlot(k) {
+    var st = window._gdState;
+    if (!st || st.done || currentAnswered || k < 0 || k >= st.fill.length) return;
+    /* Tapping the filled blank you are on empties it for a new pick. */
+    if (st.active === k && st.fill[k] !== null) st.fill[k] = null;
+    st.active = k;
+    gdPaint();
+  }
+  function gdChip(j) {
+    var st = window._gdState;
+    if (!st || st.done || currentAnswered || j < 0 || j >= st.bank.length) return;
+    var was = st.fill.indexOf(j);
+    if (was !== -1) st.fill[was] = null;
+    var k = st.active;
+    if (k == null || k < 0) k = st.fill.indexOf(null);
+    if (k < 0) return;
+    st.fill[k] = j;
+    var next = st.fill.indexOf(null, k + 1);
+    st.active = next !== -1 ? next : st.fill.indexOf(null);
+    gdPaint();
+  }
+  function gdCheck() {
+    var st = window._gdState;
+    if (!st || st.done || currentAnswered || st.fill.indexOf(null) !== -1) return;
+    st.done = true;
+    var m = st.m, right = 0;
+    m.blanks.forEach(function (b, k) {
+      var want = m.cells[b[0]][b[1]], got = st.bank[st.fill[k]], good = gdSame(want, got);
+      var el = document.getElementById('gd-slot-' + k);
+      if (good) right++;
+      if (!el) return;
+      el.disabled = true;
+      el.className = 'gd-slot is-filled ' + (good ? 'sel-right' : 'sel-wrong');
+      el.innerHTML = good ? escHtml(got) : '<s>' + escHtml(got) + '</s> ' + escHtml(want);
+    });
+    Array.prototype.forEach.call(document.querySelectorAll('.gd-chip'), function (c) { c.disabled = true; });
+    var ok = right === m.blanks.length;
+    var btn = document.getElementById('gd-check-btn');
+    if (btn) { btn.disabled = true; btn.textContent = ok ? 'All right' : right + ' of ' + m.blanks.length + ' right'; }
+    var take = document.getElementById('gd-take');
+    if (take && m.takeaway) { take.innerHTML = '<span class="sc-kick">What the grid shows</span>' + escHtml(m.takeaway); take.hidden = false; }
+    var said = m.blanks.map(function (b, k) { return m.rows[b[0]] + ', ' + m.cols[b[1]] + ': ' + st.bank[st.fill[k]]; }).join('; ');
+    dtFinish(ok, (ok ? '' : gdKeyText(m) + '. ') + fmStr(st.q.explanation), said);
+  }
+
+  function wsModel(q) {
+    if (!q) return null;
+    var problem = fmStr(q.problem).trim(), bad = false;
+    var steps = nfArr(q.steps).map(function (st) {
+      st = st || {};
+      var wl = nfArr(st.wrong).length ? nfArr(st.wrong) : [st.wrong1, st.wrong2];
+      var wrong = wl.map(function (w) { return fmStr(w).trim(); }).filter(Boolean).slice(0, 2);
+      var s = { line: fmStr(st.line).trim(), reason: fmStr(st.reason).trim(), wrong: wrong };
+      if (!s.line || !s.reason || wrong.length < 2) bad = true;
+      return s;
+    });
+    if (!problem || bad || steps.length < 2 || steps.length > 4) return null;
+    /* Options in a fixed order per step (the hash), so the right reason is
+       not always first and a retry shows the same order. */
+    steps.forEach(function (s) {
+      var o = [s.reason].concat(s.wrong), r = nfHash(s.line) % 3;
+      s.opts = o.slice(r).concat(o.slice(0, r));
+    });
+    return { problem: problem, steps: steps };
+  }
+  function wsKeyText(m) {
+    return m.steps.map(function (s, k) { return 'Step ' + (k + 1) + ': ' + s.reason; }).join(' ');
+  }
+  function renderWhyStep(q, card) {
+    var m = wsModel(q);
+    window._wsState = { q: q, m: m, pick: m.steps.map(function () { return null; }), at: 0, done: false };
+    var steps = m.steps.map(function (s, k) {
+      return '<li class="ws-step" id="ws-step-' + k + '"' + (k ? ' hidden' : '') + '>' +
+        '<div class="ws-line"><span class="ws-num">' + (k + 1) + '</span><span class="ws-text">' + escHtml(s.line) + '</span></div>' +
+        '<p class="ws-ask" id="ws-ask-' + k + '">Why does this step work?</p>' +
+        '<div class="ws-opts" role="group" aria-labelledby="ws-ask-' + k + '">' + s.opts.map(function (o, j) {
+          return '<button type="button" class="ws-opt" id="ws-opt-' + k + '-' + j + '" onclick="wsPick(' + k + ',' + j + ')">' + escHtml(o) + '</button>';
+        }).join('') + '</div></li>';
+    }).join('');
+    var html = nfMeta('Why this step', q) +
+      '<div class="q-text">' + escHtml(qText(q) || 'Why does each step work?') + '</div>' +
+      '<div class="ws-problem">' + escHtml(m.problem) + '</div>' +
+      '<ol class="ws-steps" aria-live="polite">' + steps + '</ol>' +
+      '<div class="feedback-box" id="feedback-box"></div>';
+    return nfShell('Why this step', html, card);
+  }
+  function wsPick(k, j) {
+    var st = window._wsState;
+    if (!st || st.done || currentAnswered || k !== st.at) return;
+    var s = st.m.steps[k];
+    if (!s || j < 0 || j >= s.opts.length) return;
+    /* Read before the buttons are disabled: a disabled button drops focus. */
+    var kb = !!(document.activeElement && document.activeElement.classList && document.activeElement.classList.contains('ws-opt'));
+    st.pick[k] = s.opts[j];
+    s.opts.forEach(function (o, n) {
+      var el = document.getElementById('ws-opt-' + k + '-' + n);
+      if (!el) return;
+      el.disabled = true;
+      if (o === s.reason) el.classList.add('sel-right');
+      else if (n === j) el.classList.add('sel-wrong');
+    });
+    var li = document.getElementById('ws-step-' + k);
+    if (li) li.classList.add('is-done');
+    st.at = k + 1;
+    if (st.at < st.m.steps.length) {
+      /* The next step arrives a beat later, so the mark on this one is seen
+         first; keyboard focus follows it. A timer, not an animation end: a
+         background tab runs no frames. */
+      setTimeout(function () {
+        if (window._wsState !== st) return;
+        var nx = document.getElementById('ws-step-' + st.at);
+        if (!nx) return;
+        nx.hidden = false;
+        var f = document.getElementById('ws-opt-' + st.at + '-0');
+        if (f && kb) f.focus();
+        if (nx.scrollIntoView) nx.scrollIntoView({ block: 'nearest' });
+      }, 280);
+      return;
+    }
+    st.done = true;
+    var right = 0;
+    st.m.steps.forEach(function (x, n) { if (st.pick[n] === x.reason) right++; });
+    var ok = right === st.m.steps.length;
+    var said = st.m.steps.map(function (x, n) { return 'Step ' + (n + 1) + ': ' + st.pick[n]; }).join(' ');
+    dtFinish(ok, (ok ? '' : wsKeyText(st.m) + ' ') + fmStr(st.q.explanation), said);
   }
 
   /* READ THE TABLE. After the answer the evidence lights up: on a "rise"
@@ -15152,6 +15436,8 @@
     if (t === 'twocases') { var tm = twoModel(q); return tm ? twoKeyText(tm) : ''; }
     if (t === 'ripple') { var rpm = ripModel(q); return rpm ? ripKeyText(rpm) : ''; }
     if (t === 'wordparts') { var wpm = wpModel(q); return wpm ? wpKeyText(wpm) : ''; }
+    if (t === 'grid') { var gdm = gdModel(q); return gdm ? gdKeyText(gdm) : ''; }
+    if (t === 'whystep') { var wsm = wsModel(q); return wsm ? wsKeyText(wsm) : ''; }
     if (t === 'whosright') {
       var wm = whoModel(q);
       if (!wm) return '';
@@ -15318,7 +15604,8 @@
         readthechart: 'readchart', chart: 'readchart', graphreading: 'readchart',
         controlofvariables: 'fairtest', experimentdesign: 'fairtest',
         comparecases: 'twocases', casecomparison: 'twocases',
-        whatchanges: 'ripple', ripples: 'ripple', breaktheword: 'wordparts', morphology: 'wordparts'
+        whatchanges: 'ripple', ripples: 'ripple', breaktheword: 'wordparts', morphology: 'wordparts',
+        fillthegrid: 'grid', comparisontable: 'grid', whythisstep: 'whystep'
       };
       q.type = TYPE_ALIAS[t] || t;
     }
@@ -24896,6 +25183,27 @@ var SFBoard = (function () {
         wpp.forEach(function (x) { ww.push({ label: clean(x.text), detail: clean(x.meaning) }); });
         if (clean(q.sentence)) ww.push({ label: 'Put together', detail: clean(q.sentence) });
         return { type: 'steps', title: title + ' — word parts', items: ww };
+      }
+    }
+    if (type === 'grid') {
+      var gR = list(q.rows).map(clean), gC = list(q.cols).map(clean), gX = list(q.cells);
+      if (gR.length >= 2 && gC.length >= 2) {
+        var gw = [];
+        gR.forEach(function (r, i) {
+          var row = list(gX[i]);
+          gw.push({ label: r, detail: gC.map(function (c, j) { return c + ': ' + clean(row[j]); }).join('; ') });
+        });
+        if (clean(q.takeaway)) gw.push({ label: 'The answer: what the grid shows', detail: clean(q.takeaway) });
+        else gw.push({ label: 'The answer', detail: gR.join(' / ') });
+        return { type: 'steps', title: title + ' — the grid', items: gw };
+      }
+    }
+    if (type === 'whystep') {
+      var wst = list(q.steps).filter(function (x) { return x && clean(x.line); });
+      if (wst.length >= 2) {
+        var sw = [{ label: 'The problem', detail: clean(q.problem) }];
+        wst.forEach(function (x) { sw.push({ label: clean(x.line), detail: 'The answer: ' + clean(x.reason) }); });
+        return { type: 'steps', title: title + ' — why each step works', items: sw, ordered: true };
       }
     }
     if (type === 'recall') {

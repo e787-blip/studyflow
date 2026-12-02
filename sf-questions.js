@@ -103,6 +103,14 @@
     /* Break the word: split a key term into its parts, then give each part
        its meaning. "parts" joined must spell "word". Dec 1. */
     if (type === 'wordparts')   return '{"type":"wordparts","question":"Break the word into its parts.","word":"","parts":[{"text":"","meaning":""},{"text":"","meaning":""}],"decoys":["",""],"sentence":"",' + tail;
+    /* Fill the grid: 2-4 things compared on 2-3 features. The app blanks
+       about half the cells and the learner taps word chips into them. Dec 2. */
+    if (type === 'grid')        return '{"type":"grid","question":"Fill in the grid.","rows":["",""],"cols":["","",""],"cells":[["","",""],["","",""]],"decoys":["",""],"takeaway":"",' + tail;
+    /* Why this step? A worked example shown one step at a time; for each
+       step the learner picks the reason it works from three. The two wrong
+       reasons are flat fields, not a list: with a list inside the steps
+       list, 2 of 5 real replies closed the brackets wrongly. Dec 2. */
+    if (type === 'whystep')     return '{"type":"whystep","question":"Why does each step work?","problem":"","steps":[{"line":"","reason":"","wrong1":"","wrong2":""},{"line":"","reason":"","wrong1":"","wrong2":""},{"line":"","reason":"","wrong1":"","wrong2":""}],' + tail;
     return '';
   }
 
@@ -141,7 +149,8 @@
                      recall:'Name them all', selfcheck:'Explain and check yourself',
                      conceptmap:'Concept map', whosright:'Who\'s right', readchart:'Read the chart',
                      fairtest:'Fair test', twocases:'Compare two cases',
-                     ripple:'What changes', wordparts:'Break the word' };
+                     ripple:'What changes', wordparts:'Break the word',
+                     grid:'Fill the grid', whystep:'Why this step' };
 
   /* The quota line the model reads is counted from the same list the schema is
      built from, so the two can no longer drift apart. They were two hand-kept
@@ -496,6 +505,96 @@
       q.word = lw; q.parts = parts; q.decoys = decoys;
       q.sentence = scText(q.sentence, 200);
       q.question = scText(q.question, 160) || 'Break the word into its parts.';
+      return true;
+    }
+
+    /* GRID - 2-4 rows, 2-3 columns, every cell a short answer. A column
+       where every row says the same thing teaches no difference and is
+       dropped; a card whose cells are all the same is refused. Decoys are
+       never a real cell (else two chips would fit one blank). Cells are
+       capped so a 3-column grid still fits a 320px phone. */
+    function sanitizeGrid(q) {
+      var rows = (Array.isArray(q.rows) ? q.rows : []).map(function (r) { return scText(r, 28); });
+      var cols = (Array.isArray(q.cols) ? q.cols : []).map(function (c) { return scText(c, 28); });
+      var cells = Array.isArray(q.cells) ? q.cells : [];
+      if (rows.length < 2 || rows.length > 4 || cols.length < 2 || cells.length !== rows.length) return false;
+      var seenR = {}, bad = false;
+      rows.forEach(function (r) { var k = r.toLowerCase(); if (!r || seenR[k]) bad = true; seenR[k] = 1; });
+      if (bad || cols.some(function (c) { return !c; })) return false;
+      var long = {};
+      var grid = cells.map(function (row) {
+        if (!Array.isArray(row) || row.length !== cols.length) { bad = true; return []; }
+        return row.map(function (c, k) {
+          var raw = String(c == null ? '' : c).trim();
+          if (!raw) bad = true;
+          /* A cell too long for a phone column costs its COLUMN, not the
+             card: real history grids wrote one long "Result" column. */
+          if (raw.length > 36) long[k] = 1;
+          return scText(raw, 36);
+        });
+      });
+      if (bad) return false;
+      var keep = [];
+      cols.forEach(function (c, k) {
+        var vals = {};
+        grid.forEach(function (row) { vals[row[k].toLowerCase()] = 1; });
+        if (!long[k] && Object.keys(vals).length > 1) keep.push(k);
+      });
+      keep = keep.slice(0, 3);
+      if (keep.length < 2) return false;
+      q.cols = keep.map(function (k) { return cols[k]; });
+      q.cells = grid.map(function (row) { return keep.map(function (k) { return row[k]; }); });
+      q.rows = rows;
+      var all = {};
+      q.cells.forEach(function (row) { row.forEach(function (c) { all[c.toLowerCase()] = 1; }); });
+      var decoys = [];
+      (Array.isArray(q.decoys) ? q.decoys : []).forEach(function (d) {
+        var t = scText(d, 30), k = t.toLowerCase();
+        if (t && !all[k]) { all[k] = 1; decoys.push(t); }
+      });
+      decoys = decoys.slice(0, 2);
+      if (!decoys.length) return false;
+      q.decoys = decoys;
+      q.takeaway = scText(q.takeaway, 200);
+      q.question = scText(q.question, 160) || 'Fill in the grid.';
+      return true;
+    }
+
+    /* WHYSTEP - a worked example (never school maths: invariant 1) of 2-4
+       steps, each with its right reason and two wrong ones. A wrong reason
+       that is the right one again, or a step with fewer than two wrong
+       reasons, is refused: a guess could pass it or the key is ambiguous. */
+    function sanitizeWhyStep(q) {
+      var problem = scText(q.problem, 260);
+      if (problem.length < 12) return false;
+      var steps = [], ok = true, longer = false, giveaway = 0;
+      (Array.isArray(q.steps) ? q.steps : []).forEach(function (st) {
+        if (!st) { ok = false; return; }
+        /* Never cut the working mid-word: a line too long to show whole
+           refuses the step (a real reply wrote a 150-character line). */
+        if (String(st.line == null ? '' : st.line).trim().length > 120) { ok = false; return; }
+        var line = scText(st.line, 120), reason = scText(st.reason, 140);
+        var seen = {}; seen[scWords(reason)] = 1;
+        var wl = Array.isArray(st.wrong) ? st.wrong : [st.wrong1, st.wrong2];
+        var wrong = wl.map(function (w) { return scText(w, 140); }).filter(function (w) {
+          var k = scWords(w);
+          if (w.length < 3 || seen[k]) return false;
+          seen[k] = 1; return true;
+        }).slice(0, 2);
+        if (line.length < 3 || reason.length < 6 || wrong.length < 2) { ok = false; return; }
+        var longest = Math.max(wrong[0].length, wrong[1].length);
+        if (reason.length > 24 && reason.length > longest * 1.6) longer = true;
+        if (reason.length > longest * 1.25) giveaway++;
+        steps.push({ line: line, reason: reason, wrong: wrong });
+      });
+      if (!ok || steps.length < 2 || steps.length > 4) return false;
+      /* "Pick the longest" must not pass the card: the first real replies
+         made the right reason the longest of three on most steps. More than
+         half the steps like that and the card is refused. */
+      if (giveaway * 2 > steps.length) return false;
+      if (longer) (q._lint = q._lint || []).indexOf('answer-longest') === -1 && q._lint.push('answer-longest');
+      q.problem = problem; q.steps = steps;
+      q.question = scText(q.question, 160) || 'Why does each step work?';
       return true;
     }
 
@@ -1006,6 +1105,8 @@
         if (q.type === 'twocases')   return sanitizeTwoCases(q);
         if (q.type === 'ripple')     return sanitizeRipple(q);
         if (q.type === 'wordparts')  return sanitizeWordParts(q);
+        if (q.type === 'grid')       return sanitizeGrid(q);
+        if (q.type === 'whystep')    return sanitizeWhyStep(q);
         // Unknown types — keep if they have question text
         return qText.length > 3;
       });
@@ -1161,6 +1262,10 @@
           ['Hidden link', 'include a quantity only reached through another one']],
     wordparts: [['Key term', 'the day\'s most important term built from roots'], ['Family of words', 'a term that shares a root with another key word'],
           ['Prefix that flips', 'a term whose prefix changes the meaning (endo-/exo-)']],
+    grid: [['Two look-alikes', 'two or three things learners mix up, on the features that tell them apart'],
+          ['Then and now', 'the same features for two times or places'], ['Types of one thing', 'the kinds the notes name, side by side']],
+    whystep: [['Worked calculation', 'a short calculation from the notes, each step with its rule'],
+          ['Run the procedure', 'a procedure or algorithm run on one small example'], ['Explain a result', 'a chain of reasoning from a cause to a result']],
     readchart: [['Most or least', 'tap the highest or lowest, then what it shows'], ['The trend', 'tap a point, then the overall pattern'],
           ['Compare two', 'tap one bar, then how it compares with another'], ['Explain a jump', 'tap a point, then what could explain it']]
   };

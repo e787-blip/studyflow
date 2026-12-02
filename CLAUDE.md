@@ -4257,6 +4257,40 @@ pre-test, no second picture. `test_ripple_words.js`.
   "across". Mixes: `science/physical`, `psychology/bioCog`, `health/clinical`.
 - Not in the teacher builder's lists (it needs an editor per type).
 
+## Fill the grid and Why this step (Dec 2, branch `daily-question-types`, not merged)
+
+Two more injected types, evidence in `docs/question-design.md` §15. Both in
+both `SPECIAL_TYPES` lists, grade themselves (`dtFinish`), never in the
+pre-test, no second picture. `test_grid_steps.js`.
+
+- **`grid`** ("Fill the grid") - 2-4 rows (things compared) x 2-3 columns
+  (features), a short answer per cell. The CODE blanks about half the cells
+  (`gdModel`: per row 1 of 2 columns, or 2 / 1 alternating of 3, placed by a
+  hash so a retry asks the same), every row keeps a shown cell. Tap a blank,
+  then a chip (blank answers + 1-2 decoys); Check; a wrong cell shows the pick
+  crossed out and the right answer; the takeaway shows after. Prefix `gd-`. A
+  real `<table>` (`th scope`), `table-layout:auto` so each column is as wide
+  as its longest word (fixed equal columns broke "Chromosomes" mid-word at
+  375px). The validator drops a column whose rows all say the same thing, or
+  that has a cell over 36 characters (real history replies wrote long
+  "Result" cells: the column goes, not the card), and refuses decoys that are
+  real cells. Mixes: `history/social`, `geography/human`, `cs/systems`;
+  `NEEDS` categories / cases / places.
+- **`whystep`** ("Why this step?") - a worked problem, then its 2-4 steps
+  one at a time; each step asks "Why does this step work?" with three
+  reasons (right + `wrong1` / `wrong2`, order fixed by a hash); the tap is
+  marked at once, the right reason shown, and the next step arrives 280ms
+  later (a timer) with keyboard focus carried over. Credit needs every step.
+  Prefix `ws-`. **The wrong reasons are flat fields, not a list**: with
+  `"wrong":["",""]` inside `steps`, 2 of 5 real replies closed the brackets
+  wrongly and `repairJSON` lost the whole question set. A card where the
+  right reason is clearly the longest (over 1.25x) on more than half the steps
+  is refused - the first real replies were guessable by length. A line over
+  120 characters refuses the card (never cut the working). Never maths
+  (invariant 1). Mixes: `science/physical` (replaced the trace table),
+  `economics/micro`, `cs/algorithms`; `NEEDS` calculation / procedure / code.
+- Not in the teacher builder's lists.
+
 ## Tables, charts and data questions — `sf-data.js` (Oct 2026, branch `data-cards`)
 
 The owner's idea, designed in `prototypes/data-cards.html` (on `main`,

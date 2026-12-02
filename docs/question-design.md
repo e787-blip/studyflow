@@ -634,6 +634,48 @@ is made for reading comprehension.
 trial found); ripple cards on climate notes (the real model made every row go
 the same way).
 
+## 15. Fill the grid, and why this step (Dec 2, 2026, third daily run)
+
+On branch `daily-question-types`, not merged. Evidence read as abstracts plus
+two full texts (Bisra et al. 2018; the 1999 conference version of Aleven &
+Koedinger). Notes with links: `docs/daily-question-types/research_notes/Grids and step reasons/`.
+
+**Fill the grid (`grid`).** The strongest support is quizzing in school
+classrooms: in 8th-grade science, spaced review quizzes raised unit-exam
+scores by 13-25%, lasting to semester and end-of-year exams (McDaniel et al.
+2011); a review of 50 classroom experiments from K-12 upward found 57% of
+effects medium or large (Agarwal, Nunes & Blunt 2021, no grade breakdown).
+Retrieving INTO a partly completed structure helped 4th graders recall far
+more than blank paper (Karpicke et al. 2014, concept maps, ages 9-10). Matrix
+notes beat outlines for learning how items relate, but every one of those
+studies used college students who STUDIED a finished matrix (Kiewra et al.
+1988, 1999; Robinson & Kiewra 1995). So the card is retrieval practice laid
+out so the comparison is visible; it is not a tested format in itself.
+
+**Why this step (`whystep`).** High school geometry students who picked the
+rule for each step from an on-screen glossary, with right/wrong feedback,
+improved more than an answer-only group, including on transfer questions
+(Aleven & Koedinger, 1999 conference study, one suburban school; 2002
+Cognitive Science paper, two classroom experiments). In a high school pilot,
+students asked to TYPE explanations without feedback gave reasonable ones
+under 10% of the time (Koedinger & Aleven 2007), which is the case for a
+graded menu. Fading worked examples plus prompts to name each step's
+principle gave medium-to-large transfer gains (Atkinson, Renkl & Merrill
+2003, probability). The self-explanation meta-analysis (Bisra et al. 2018,
+64 reports, g = .55; high school g = .43) **left out choose-the-rule studies
+on purpose**, and its two multiple-choice-explanation studies gave g = .24,
+not significant - so its headline number is not claimed for this card.
+
+**What this does not establish:** no study of either card at ages 11-18 in
+science, economics or computer science; chips and three options make both
+recognition tasks, and whether that loses some of the benefit of typing is
+untested; no evidence on spacing these particular cards.
+
+**Rejected today:** nothing new beyond the earlier list. Still rejected:
+sentence combining as a tap card, classifying new examples, answer-until-
+correct, confidence-based marking, odd one out, supply-and-demand shift
+prediction.
+
 ## What none of this establishes
 
 - **The specific counts.** That reading comprehension gets four passage

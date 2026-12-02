@@ -8,6 +8,125 @@
    optionsHtml, wireOptions, shuffle, insertAt, reduced. */
 window.SF_SCHEDULED = [
   {
+    date: '2026-12-02', id: 'grid', name: 'Fill the grid',
+    what: 'Two or three things you keep mixing up sit side by side in a small table. Some boxes are blank: tap a blank, then the answer that goes there.',
+    graded: 'On the phone: every blank has one right answer from the notes. A wrong box is crossed out and the right answer is written in. All must be right.',
+    subjects: 'History (comparing events), human geography, computer systems',
+    sample: {
+      chip: 'Fill the grid', lesson: 'Cell division', diff: 'Medium', stem: 'Fill in the grid.',
+      hint: 'Read across each row first. What do you already know about that one?',
+      why: 'Meiosis divides twice and makes four cells with half the chromosomes, so each sex cell is different.',
+      rows: ['Mitosis', 'Meiosis'], cols: ['Divisions', 'Cells made', 'Chromosomes'],
+      cells: [['One', 'Two', '46'], ['Two', 'Four', '23']],
+      blanks: [[0, 1], [0, 2], [1, 0]], decoys: ['Three', '92']
+    },
+    draw: function (card, s, t) {
+      var esc = t.esc, active = 0;
+      var want = s.blanks.map(function (b) { return s.cells[b[0]][b[1]]; });
+      var bank = t.shuffle(want.concat(s.decoys)), fill = want.map(function () { return null; });
+      var css = '<style>.gr-t{width:calc(100% + 8px);table-layout:auto;border-collapse:separate;border-spacing:4px;margin:0 -4px 12px}' +
+        '.gr-t th{text-align:left;overflow-wrap:break-word;-webkit-hyphens:auto;hyphens:auto}.gr-t thead th{font-size:.72rem;font-weight:600;color:var(--muted);padding:0 2px 2px;vertical-align:bottom}' +
+        '.gr-t tbody th{font-size:.86rem;font-weight:700;padding-right:5px}.gr-t td{padding:0;height:1px}' +
+        '.gr-c,.gr-t .tile{box-sizing:border-box;width:100%;height:100%;min-height:44px;display:flex;align-items:center;padding:6px 8px;border-radius:10px;font-size:.86rem;text-align:left;overflow-wrap:break-word;margin:0}' +
+        '.gr-c{background:var(--raised)}.gr-t .tile{border-style:dashed;color:var(--muted)}.gr-t .tile.on{border-style:solid;border-color:var(--blue);background:var(--blue-tint)}' +
+        '.gr-t .tile.full{border-style:solid;color:var(--ink)}.gr-t .tile.wrong{text-decoration:none}.gr-t .tile s{opacity:.7;margin-right:4px}' +
+        '.gr-b{display:flex;flex-wrap:wrap;gap:8px;margin:4px 0}.gr-b .tile{border-radius:999px}.gr-b .tile.used{opacity:.35}</style>';
+      function draw(done) {
+        var body = s.rows.map(function (r, i) {
+          return '<tr><th scope="row">' + esc(r) + '</th>' + s.cols.map(function (c, j) {
+            var k = -1;
+            s.blanks.forEach(function (b, n) { if (b[0] === i && b[1] === j) k = n; });
+            if (k < 0) return '<td><span class="gr-c">' + esc(s.cells[i][j]) + '</span></td>';
+            var f = fill[k], cls = 'tile' + (f !== null ? ' full' : '') + (!done && active === k ? ' on' : '');
+            var good = done && bank[f] === want[k];
+            if (done) cls += good ? ' right' : ' wrong';
+            var label = f !== null ? (done && !good ? '<s>' + esc(bank[f]) + '</s> ' + esc(want[k]) : esc(bank[f])) : '';
+            return '<td><button type="button" class="' + cls + '" data-k="' + k + '"' + (done ? ' disabled' : '') +
+              ' aria-label="' + esc(r + ', ' + c + ': ' + (f !== null ? bank[f] : 'blank')) + '">' + label + '</button></td>';
+          }).join('') + '</tr>';
+        }).join('');
+        card.body.innerHTML = css + '<table class="gr-t" lang="en"><thead><tr><td></td>' + s.cols.map(function (c) { return '<th scope="col">' + esc(c) + '</th>'; }).join('') +
+          '</tr></thead><tbody>' + body + '</tbody></table>' +
+          '<p class="sub" style="margin-top:0">Tap a blank, then the answer that goes there.</p>' +
+          '<div class="gr-b">' + bank.map(function (m, j) {
+            return '<button type="button" class="tile' + (fill.indexOf(j) !== -1 ? ' used' : '') + '" data-j="' + j + '"' + (done ? ' disabled' : '') + '>' + esc(m) + '</button>';
+          }).join('') + '</div>';
+        if (done) return;
+        t.$all('.gr-t .tile', card.body).forEach(function (b) {
+          b.addEventListener('click', function () { var k = +b.getAttribute('data-k'); if (active === k && fill[k] !== null) fill[k] = null; active = k; draw(); card.ready(fill.indexOf(null) === -1); });
+        });
+        t.$all('.gr-b .tile', card.body).forEach(function (b) {
+          b.addEventListener('click', function () {
+            var j = +b.getAttribute('data-j'), was = fill.indexOf(j);
+            if (was !== -1) fill[was] = null;
+            var k = active != null && active >= 0 ? active : fill.indexOf(null);
+            if (k < 0) return;
+            fill[k] = j;
+            var nx = fill.indexOf(null, k + 1); active = nx !== -1 ? nx : fill.indexOf(null);
+            draw(); card.ready(fill.indexOf(null) === -1);
+          });
+        });
+      }
+      draw();
+      card.needsCheck(function () {
+        var ok = want.every(function (w, k) { return bank[fill[k]] === w; });
+        draw(true);
+        card.grade(ok, s.blanks.map(function (b, k) { return s.rows[b[0]] + ', ' + s.cols[b[1]] + ': ' + want[k]; }).join('; '), s.why);
+      });
+    }
+  },
+  {
+    date: '2026-12-02', id: 'whystep', name: 'Why this step',
+    what: 'A worked example arrives one step at a time. For each step you tap the reason it works, out of three. Then the next step appears.',
+    graded: 'On the phone: each step has one right reason; your tap is marked at once and the right one shown. All steps must be right.',
+    subjects: 'Physical science (calculations), economics, algorithms. Never school maths',
+    sample: {
+      chip: 'Why this step', lesson: 'Energy', diff: 'Medium', stem: 'Why does each step work?',
+      hint: 'Ask what rule from the notes lets you write that line.',
+      why: 'Energy changes from one store to another but the total stays the same, so the stored energy at the top becomes movement energy at the bottom.',
+      problem: 'A 2 kg ball is dropped from 5 m. How much movement (kinetic) energy does it have just before it lands?',
+      steps: [
+        { line: 'Energy at the top: 2 x 10 x 5 = 100 J', reason: 'Stored energy from height is mass x g x height.',
+          wrong: ['Stored energy is mass x height, with no g needed.', 'Heavy things fall faster, so they store more.'] },
+        { line: 'Movement energy at the bottom = 100 J', reason: 'Energy is never used up; it only changes store.',
+          wrong: ['Some energy is used up, so it must be less.', 'Movement energy is always half the stored energy.'] }
+      ]
+    },
+    draw: function (card, s, t) {
+      var esc = t.esc, at = 0, right = 0;
+      var css = '<style>.ws-p{background:var(--blue-tint);border-radius:14px;padding:10px 12px;margin-bottom:14px;line-height:1.5}' +
+        '.ws-s{margin-bottom:14px}.ws-s.in{animation:wsIn .24s cubic-bezier(.23,1,.32,1) backwards}@keyframes wsIn{from{opacity:0;transform:translateY(5px)}}' +
+        '.ws-l{display:flex;gap:10px;align-items:baseline;margin-bottom:6px}.ws-l b{color:var(--blue-ink);font-size:.8rem}.ws-l span{font-family:var(--mono);font-size:.92rem}' +
+        '.ws-o{display:flex;flex-direction:column;gap:6px}.ws-o .tile{text-align:left;min-height:44px;margin:0}.ws-o .tile.wrong{text-decoration:none}' +
+        '.ws-o .tile:disabled:not(.right):not(.wrong){opacity:.45}@media (prefers-reduced-motion:reduce){.ws-s.in{animation:none}}</style>';
+      card.body.innerHTML = css + '<div class="ws-p">' + esc(s.problem) + '</div><div class="ws-list"></div>';
+      var list = t.$('.ws-list', card.body);
+      function show(k) {
+        var st = s.steps[k], opts = t.shuffle([st.reason].concat(st.wrong));
+        var el = document.createElement('div');
+        el.className = 'ws-s' + (t.reduced ? '' : ' in');
+        el.innerHTML = '<div class="ws-l"><b>' + (k + 1) + '</b><span>' + esc(st.line) + '</span></div><p class="sub" style="margin:0 0 6px">Why does this step work?</p>' +
+          '<div class="ws-o">' + opts.map(function (o, j) { return '<button type="button" class="tile" data-j="' + j + '">' + esc(o) + '</button>'; }).join('') + '</div>';
+        list.appendChild(el);
+        var btns = t.$all('.tile', el);
+        btns.forEach(function (b) {
+          b.addEventListener('click', function () {
+            var kb = document.activeElement === b, pick = opts[+b.getAttribute('data-j')];
+            btns.forEach(function (x, n) { x.disabled = true; if (opts[n] === st.reason) x.classList.add('right'); });
+            if (pick === st.reason) right++; else b.classList.add('wrong');
+            at = k + 1;
+            if (at < s.steps.length) {
+              setTimeout(function () { show(at); if (kb) { var f = t.$('.ws-s:last-child .tile', list); if (f) f.focus(); } }, 280);
+            } else {
+              card.grade(right === s.steps.length, s.steps.map(function (x, n) { return 'Step ' + (n + 1) + ': ' + x.reason; }).join(' '), s.why);
+            }
+          });
+        });
+      }
+      show(0);
+    }
+  },
+  {
     date: '2026-12-01', id: 'ripple', name: 'What changes',
     what: 'One thing changes in a food web. You read how the living things are linked, then say whether each one goes up, goes down or stays the same.',
     graded: 'On the phone: every row has one right answer, and all must be right. After you check, each row says why, in the order the change travels.',

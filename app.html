@@ -3007,6 +3007,22 @@
     '  each "meaning" is 1-3 plain words (photo = "light"). "decoys" are 2 plain meanings of OTHER common roots, written\n' +
     '  like the meanings ("water", "breaking down"), never "X means ...". "sentence" says what the whole word means,\n' +
     '  built from the parts. Never invent an origin you are unsure of.\n';
+  /* The two of Dec 2 (docs/question-design.md §15). */
+  NEW_FORMAT_GUIDE.grid = 'grid ("Fill the grid"): 2-4 "rows" are things the notes compare (mitosis / meiosis; three\n' +
+    '  revolutions), 2-3 "cols" are features they differ on. "cells" has one array per row, one SHORT answer per\n' +
+    '  column: at most 4 words and under 30 characters ("Two", "Taxes without a vote"), never a sentence; a longer\n' +
+    '  cell throws its column away. Every cell, row and column comes from the notes: never add a feature the notes\n' +
+    '  do not give for every row. Choose features where the rows really differ: no\n' +
+    '  column where every row has the same answer. Every cell must be clearly right from the notes. "decoys" are 1-2\n' +
+    '  short answers that fit a column but match no cell. "takeaway": one sentence on what the grid shows. The app\n' +
+    '  hides about half the cells; the learner fills them.\n';
+  NEW_FORMAT_GUIDE.whystep = 'whystep ("Why this step?"): "problem" is one short worked problem from the notes (a calculation,\n' +
+    '  a procedure run on one small example, or a chain from a cause to a result) - never school maths. "steps" are\n' +
+    '  2-4 steps in order; "line" is what was done in that step: the working only (under 90 characters), never the\n' +
+    '  name of the rule. "reason" is the rule or idea from the notes that makes the step right, one plain sentence\n' +
+    '  under 90 characters. "wrong1" and "wrong2" are 2 reasons a learner might really believe, each clearly NOT why the step\n' +
+    '  works, and each THE SAME LENGTH as "reason" (count the words): a learner must never be able to spot the right\n' +
+    '  reason because it is the longest or the most careful one.\n';
   function newFormatGuide(types) {
     var out = '', seen = {}, i, t;
     for (i = 0; i < types.length; i++) {
@@ -3059,7 +3075,7 @@
         visual:'a cycle or flow for a process, parts for a structure.' },
       { key:'physical', label:'Physical science',
         terms:['force','forces','motion','energy','atom','atoms','molecul','chemical','reaction','element','compound','physics','chemistry','electric','magnet','heat','thermal','wave','waves','light','sound','gravity','friction','momentum','acid','base','periodic'],
-        types:['twopart','estimate','tracetable','wordparts','fill','readchart','whosright','fairtest','write'],
+        types:['twopart','estimate','whystep','wordparts','fill','readchart','whosright','fairtest','write'],
         guide:'ASK: PREDICT FIRST. Make the twopart Part A a prediction - what happens to one quantity when another changes - and Part B the reason. Committing to a prediction before seeing the outcome is what shifts a misconception; being told the right answer does not. AVOID: recall of a definition with nothing to reason about. AVOID any question that is really arithmetic with science words on it. The whosright card is a classic misconception (heavier things fall faster); the readchart card plots one quantity against another from the notes.',
         visual:'a graph for a relationship, compare for two opposing cases.' },
       { key:'earth', label:'Earth and space science',
@@ -3109,7 +3125,7 @@
         visual:'a flow for how a process moves, hierarchy for who answers to whom.' },
       { key:'social', label:'Social and economic history',
         terms:['industrial','immigration','migration','labor','labour','slavery','civil rights','women','social','economic','trade','agricultur','urban','class','reform','movement','protest','population'],
-        types:['corroborate','twopart','passage:cause-effect','classify:change','whosright','write:claim','fill','highlight','passage:perspective'],
+        types:['corroborate','twopart','passage:cause-effect','classify:change','whosright','write:claim','fill','grid','passage:perspective'],
         guide:'ASK: what changed for ordinary people and why, and which groups experienced it differently. AVOID: a single national story with no one in it. The whosright card is a myth about how people lived then that students really believe.',
         visual:'compare before and after, or a bar chart when the notes carry real figures.' },
       { key:'era', label:'Events and eras',
@@ -3137,7 +3153,7 @@
         visual:'a cycle or flow for the process, map only for real named places.' },
       { key:'human', label:'Human geography',
         terms:['population','urban','city','cities','migration','settlement','development','economy','culture','resource','agriculture','industry','globali[sz]','density','trade','tourism'],
-        types:['twopart','scenario','estimate','classify','mcq','fill','write','readchart','twocases'],
+        types:['twopart','scenario','estimate','classify','grid','fill','write','readchart','twocases'],
         guide:'ASK: why people are where they are, and what happens when one pressure changes. AVOID: capital-city trivia unless the notes are about capitals. The readchart card is population, migration or development figures, and asks what explains the pattern.',
         visual:'compare two places, or a bar chart when the notes carry real figures.' },
       { key:'maps', label:'Maps and regions',
@@ -3179,7 +3195,7 @@
         visual:'a graph for a trend, flow for a causal chain.' },
       { key:'micro', label:'Microeconomics',
         fallback:true,
-        types:['twopart','estimate','wordproblem','scenario','conceptmap','mcq','fill','truefalse','write'],
+        types:['twopart','estimate','wordproblem','scenario','conceptmap','whystep','fill','truefalse','write'],
         guide:'ASK: what happens to price, quantity or incentives when one thing changes, and why. Direction of movement matters more than a number. AVOID: definition-only questions. The concept map links what moves price and quantity, each link a direction ("raises", "lowers").',
         visual:'a supply-demand template, or compare two market cases.' }
     ],
@@ -3191,7 +3207,7 @@
         visual:'a flow for control flow, compare for two versions of the code.' },
       { key:'algorithms', label:'Algorithms and data structures',
         terms:['algorithm','sort','sorting','search','recursion','recursive','complexity','big.o','stack','queue','tree','graph','hash','linked list','data structure','traversal','binary'],
-        types:['tracetable','twopart','estimate','sequence:parsons','readchart','mcq','truefalse','errorspot','matchpairs'],
+        types:['tracetable','twopart','estimate','sequence:parsons','readchart','whystep','truefalse','errorspot','matchpairs'],
         guide:'ASK: the order of steps on a concrete input, and which approach costs more as the input grows. AVOID: quoting a complexity without reasoning to it. The readchart card plots how the work grows with the input size, for one approach.',
         visual:'a flow for the steps, graph for how cost grows, compare for two approaches.' },
       { key:'systems', label:'Theory and systems',
@@ -3199,7 +3215,7 @@
         /* The trace table was an estimate, which made this mix identical to
            geography/maps's, type for type. Running a system's procedure by
            hand is what this material has that maps do not. */
-        types:['twopart','conceptmap','classify','mcq','truefalse','fill','write','tracetable','highlight'],
+        types:['twopart','conceptmap','classify','grid','truefalse','fill','write','tracetable','highlight'],
         guide:'ASK: how two things differ and when each is used. Use the trace table for a procedure the system runs - a binary conversion, a logic gate\'s outputs, a packet\'s hops. AVOID: acronym expansion as an end in itself. The concept map shows how the parts of the system connect, each link what one does to another.',
         visual:'a hierarchy for layered systems, compare for two designs.' }
     ],

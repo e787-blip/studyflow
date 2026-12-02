@@ -178,7 +178,8 @@
                 twopart: 1, corroborate: 1, highlight: 1, tracetable: 1,
                 matchpairs: 1, estimate: 1, readingset: 1, labeldiagram: 1,
                 dictation: 1, recall: 1, selfcheck: 1, conceptmap: 1, whosright: 1,
-                readchart: 1, fairtest: 1, twocases: 1, ripple: 1, wordparts: 1 };
+                readchart: 1, fairtest: 1, twocases: 1, ripple: 1, wordparts: 1,
+                grid: 1, whystep: 1 };
 
   /* Producing an answer vs choosing one - the same split as §7 of the
      research doc. A dictation is typed from what was heard. */
@@ -244,6 +245,10 @@
     readchart:           ['numbers'],
     /* Two cases to set side by side. */
     twocases:            ['cases', 'places', 'categories'],
+    /* A grid needs things to set side by side; a worked step needs a
+       worked procedure. Neither is in a family list: material lets them in. */
+    grid:                ['categories', 'cases', 'places'],
+    whystep:             ['calculation', 'procedure', 'code'],
     'selfcheck:code':    ['code'],
     classify:            ['categories']
   };
@@ -254,7 +259,7 @@
   var CAP = { labeldiagram: 1, corroborate: 1, tracetable: 1, sequence: 1,
               classify: 1, errorspot: 1, estimate: 1, wordproblem: 1,
               recall: 1, selfcheck: 1, conceptmap: 1, whosright: 1, readchart: 1,
-              fairtest: 1, twocases: 1, ripple: 1, wordparts: 1 };
+              fairtest: 1, twocases: 1, ripple: 1, wordparts: 1, grid: 1, whystep: 1 };
 
   /* The retrieval base for each kind, best first. Every list alone gives at
      least 3 producing formats in its first 9, so a part with no material at
