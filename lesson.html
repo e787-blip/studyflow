@@ -2260,6 +2260,7 @@
 <script src="/sf-shapes.js"></script>
 <script src="/sf-guide.js"></script>
 <script src="/sf-auth.js"></script>
+<script src="/sf-back.js"></script>
 <!-- Translate, in the ⋯ menu. On a language lesson the card is the test, so
      sf-translate.js leaves it alone. -->
 <script data-sf-boot>window.SF_TRANSLATE_HOLD = function () { return typeof resolveSubjectType === 'function' && !!plan && !!day && resolveSubjectType(plan, day) === 'language'; };</script>
@@ -13916,6 +13917,11 @@ window.SF_TRANSLATE_AHEAD = (function () {
     var open = typeof force === 'boolean' ? force : !chatOpen;
     if (open === chatOpen) return;
     chatOpen = open;
+    /* Back closes the tutor, not the lesson. */
+    if (window.SFBack) {
+      if (open) SFBack.open('chat', function () { toggleChat(false); });
+      else SFBack.closed('chat');
+    }
     var panel = chatEl('chat-panel'), fab = chatEl('chat-fab'), scrim = chatEl('chat-scrim');
     panel.classList.toggle('open', open);
     panel.setAttribute('aria-hidden', open ? 'false' : 'true');
@@ -14634,8 +14640,30 @@ window.SF_TRANSLATE_AHEAD = (function () {
     var allPlans = JSON.parse(SFStore.getItem('studyflow_plans') || '[]');
     var idx = allPlans.findIndex(function(p){ return String(p.id) === String(plan.id); });
     if (idx >= 0) { allPlans[idx] = plan; SFStore.setItem('studyflow_plans', JSON.stringify(allPlans)); }
+    sfLeaving = true;
     window.location.href = 'dashboard.html';
   }
+
+  /* Leaving mid-lesson loses the answers (reopening starts at the first card),
+     so say so first. Only once something has been answered. An assignment
+     sends each answer as it goes, so it needs no warning. */
+  var sfLeaving = false;
+  function sfWouldLose() { return !sfLeaving && sessionActive && !assignMode && totalAnswered > 0; }
+  function sfGuardLesson() {
+    setTimeout(function () {
+      if (!window.SFBack || !sfWouldLose()) return;
+      SFBack.open('lesson', function () {
+        if (sfWouldLose() && !window.confirm('Leave this lesson? Your answers will be lost.')) return false;
+        sfLeaving = true;
+        window.location.replace('dashboard.html');
+      });
+    }, 0);
+  }
+  document.addEventListener('click', sfGuardLesson);
+  document.addEventListener('keyup', sfGuardLesson);
+  window.addEventListener('beforeunload', function (e) {
+    if (sfWouldLose()) { e.preventDefault(); e.returnValue = ''; }
+  });
 
   function shareSession(pct, subject) {
     var text = 'Just scored ' + pct + '% studying ' + subject + ' with StudyFlow! Building my streak one day at a time. Try it free \u2192 ' + sfShareHost();

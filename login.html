@@ -465,7 +465,7 @@
     return false;
   }
   function smartRedirect(email) {
-    window.location.href = hasPlans(email) ? 'dashboard.html' : 'app.html';
+    window.location.replace(hasPlans(email) ? 'dashboard.html' : 'app.html');
   }
 
   /* Keep tier, class code and grade when the same account signs back in.
@@ -752,7 +752,7 @@
       .then(function (cred) { return updateProfile(cred.user, { displayName: name }).catch(function () {}).then(function () { return cred; }); })
       .then(function (cred) {
         var user = saveUser({ email: cred.user.email, displayName: name, uid: cred.user.uid }, { classCode: code || null, tier: 'free' });
-        if (!code) { window.location.href = 'app.html'; return; }
+        if (!code) { window.location.replace('app.html'); return; }
         var record = { name: name, email: cred.user.email, joinedAt: new Date().toISOString(), streak: 0, avgScore: null, lastActive: null };
         try {
           var classData = JSON.parse(readLS('studyflow_class_' + code) || '{"students":[]}');
@@ -765,7 +765,7 @@
           /* A timeout keeps the code: the keepalive request may still land.
              Anything else that is not a yes means they are NOT in the class,
              and the account must not say they are. */
-          if (res === 'ok' || res === 'timeout') { window.location.href = 'app.html'; return; }
+          if (res === 'ok' || res === 'timeout') { window.location.replace('app.html'); return; }
           user.classCode = null;
           writeLS('studyflow_user', JSON.stringify(user));
           setBusy(false);
@@ -773,7 +773,7 @@
                   : res === 'missing' ? 'there’s no class with the code ' + code + '. Check it with your teacher, then add it later.'
                   : 'we couldn’t add you to class ' + code + ' just now. You can add the code later from your dashboard.';
           showAlert('info', 'Your account is ready, but ' + why,
-                    { label: 'Continue to StudyFlow', run: function () { window.location.href = 'app.html'; } });
+                    { label: 'Continue to StudyFlow', run: function () { window.location.replace('app.html'); } });
         });
       })
       .catch(function (err) {

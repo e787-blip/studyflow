@@ -4858,3 +4858,14 @@ genuinely nothing.
 
 **Nov 25: find the mistake.** The step holding the mistake carries `data-error="1"`. It was found by searching each button's onclick source for "true", and the explanation is in that source, so "It is not true that..." turned every wrong step green. `test_errorspot.js`.
 
+
+## The Back button (`sf-back.js`, Dec 2026)
+
+A phone's Back (or edge swipe) must not throw work away silently.
+`SFBack.open(name, onBack)` adds one history entry and `SFBack.closed(name)`
+takes it out; call `open` from a tap. The tutor, the walkthrough sheet and the
+dashboard's layers close on Back. A lesson with an answer given, and a plan
+being built, ask before leaving (Back, reload, close). The lesson does not
+save its place: reopening starts at card 1, so the dashboard says "Start Day N
+again", never "Resume". Sign-in pages leave with `location.replace`. A new
+sheet or dialog should use `SFBack`.
