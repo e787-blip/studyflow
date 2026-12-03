@@ -2471,9 +2471,65 @@
 <script src="/sf-shapes.js"></script>
 <script src="/sf-guide.js"></script>
 <script src="/sf-auth.js"></script>
+<script src="/sf-back.js"></script>
 <!-- Translate, in the ⋯ menu. On a language lesson the card is the test, so
      sf-translate.js leaves it alone. -->
 <script data-sf-boot>window.SF_TRANSLATE_HOLD = function () { return typeof resolveSubjectType === 'function' && !!plan && !!day && resolveSubjectType(plan, day) === 'language'; };</script>
+<script data-sf-boot>
+/* What the learner is about to see, for sf-translate.js to translate before
+   they get there (only while a language is chosen), nearest first: the other
+   parts of the lesson that is open, the next card, the lesson page's own
+   labels, then the two cards after. The labels matter most: they are on every
+   new page, and each is translated once per language and kept. */
+window.SF_TRANSLATE_AHEAD = (function () {
+  var LABELS = ["Today's Lesson", 'The big idea', 'How it works', 'Key ideas', 'See the numbers', 'In the real world',
+    'How it works →', 'Key ideas →', 'Got it →', 'Next →', 'Before you practise', 'Know these, watch for these',
+    'A common mix-up', 'Key word', 'Actually', 'What it means', 'Tap to turn', 'Multiple Choice', 'True / False', 'True', 'False',
+    'Easy', 'Medium', 'Hard', 'How confident?', 'Sure', 'Not sure', 'Show hint', 'Flag', 'Correct!', 'Not quite',
+    'Fill in the Blank', 'Complete the answer', 'Check', 'Put in Order', 'Classify', 'Matching', 'Sentence Builder',
+    'Feynman Technique', 'Teach it back', 'Not scored', 'Get AI feedback →', 'Walkthrough', 'Review Question', '0 words'];
+  /* The only fields each kind of card prints. */
+  var FIELDS = { lesson: ['content', 'steps', 'concepts'], flashcards: ['keyTerms', 'misconceptions'] };
+  var HIDE = { type:1, mode:1, id:1, aid:1, svg:1, drawing:1, visual:1, subtopic:1, _lint:1, data:1 };
+  return function () {
+    if (!sessionCards || window.SF_TRANSLATE_HOLD()) return null;
+    var texts = [], html = [], i, n;
+    function walk(v, depth) {
+      if (depth > 4 || v == null || texts.length > 250) return;
+      if (typeof v === 'string') { texts.push(v); return; }
+      if (typeof v !== 'object') return;
+      Object.keys(v).forEach(function (k) { if (!HIDE[k]) walk(v[k], depth + 1); });
+    }
+    function card(c) {
+      if (!c) return;
+      if (c.q) {
+        walk(c.q, 0);
+        if (day && day.title) texts.push(day.title);
+        if (c.q.type === 'write' && plan) texts.push(getFeynmanTip(plan.subjectType));
+        return;
+      }
+      /* The lesson picture's name is printed above it. */
+      if (c.type === 'lesson') { try { texts.push(lessonArtTitle()); } catch (e) { /* no picture yet */ } }
+      (FIELDS[c.type] || []).forEach(function (k) { if (day) walk(day[k], 0); });
+    }
+    if (typeof sfLesson !== 'undefined' && sfLesson && document.getElementById('lp-viewport')) {
+      sfLesson.panes.forEach(function (p) { html.push(p.html); texts.push(p.label, p.label + ' →'); });
+    }
+    card(sessionCards[cardIndex]);
+    texts = texts.concat(LABELS);
+    for (n = 2; n <= 5; n++) for (i = 1; i <= n; i++) texts.push('Part ' + i + ' of ' + n);
+    if (day) {
+      texts.push('Day ' + (dayIndex + 1) + ' — Practice');
+      n = deckItems(day).length;
+      for (i = 1; i <= n; i++) texts.push('Card ' + i + ' of ' + n);
+    }
+    html.push('<div>Explain this concept <strong>in your own words</strong>, as if teaching it to a friend:</div>');
+    card(sessionCards[cardIndex + 1]);
+    card(sessionCards[cardIndex + 2]);
+    return { texts: texts, html: html };
+  };
+})();
+</script>
 <script src="/sf-translate.js"></script>
 <script src="/sf-owner.js"></script>
 <script src="/whiteboard.js"></script>
@@ -14772,6 +14828,11 @@
     var open = typeof force === 'boolean' ? force : !chatOpen;
     if (open === chatOpen) return;
     chatOpen = open;
+    /* Back closes the tutor, not the lesson. */
+    if (window.SFBack) {
+      if (open) SFBack.open('chat', function () { toggleChat(false); });
+      else SFBack.closed('chat');
+    }
     var panel = chatEl('chat-panel'), fab = chatEl('chat-fab'), scrim = chatEl('chat-scrim');
     panel.classList.toggle('open', open);
     panel.setAttribute('aria-hidden', open ? 'false' : 'true');
@@ -15496,8 +15557,30 @@
     var allPlans = JSON.parse(SFStore.getItem('studyflow_plans') || '[]');
     var idx = allPlans.findIndex(function(p){ return String(p.id) === String(plan.id); });
     if (idx >= 0) { allPlans[idx] = plan; SFStore.setItem('studyflow_plans', JSON.stringify(allPlans)); }
+    sfLeaving = true;
     window.location.href = 'dashboard.html';
   }
+
+  /* Leaving mid-lesson loses the answers (reopening starts at the first card),
+     so say so first. Only once something has been answered. An assignment
+     sends each answer as it goes, so it needs no warning. */
+  var sfLeaving = false;
+  function sfWouldLose() { return !sfLeaving && sessionActive && !assignMode && totalAnswered > 0; }
+  function sfGuardLesson() {
+    setTimeout(function () {
+      if (!window.SFBack || !sfWouldLose()) return;
+      SFBack.open('lesson', function () {
+        if (sfWouldLose() && !window.confirm('Leave this lesson? Your answers will be lost.')) return false;
+        sfLeaving = true;
+        window.location.replace('dashboard.html');
+      });
+    }, 0);
+  }
+  document.addEventListener('click', sfGuardLesson);
+  document.addEventListener('keyup', sfGuardLesson);
+  window.addEventListener('beforeunload', function (e) {
+    if (sfWouldLose()) { e.preventDefault(); e.returnValue = ''; }
+  });
 
   function shareSession(pct, subject) {
     var text = 'Just scored ' + pct + '% studying ' + subject + ' with StudyFlow! Building my streak one day at a time. Try it free \u2192 ' + sfShareHost();

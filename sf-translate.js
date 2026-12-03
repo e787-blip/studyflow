@@ -12,6 +12,11 @@
      their words change, and switching back restores them exactly.
    - A sentence with bold words or a blank in it is sent whole, with <0></0>
      tags marking the pieces, or the model translates half-sentences.
+   - Nobody waits for what has been read ahead. A saved translation is painted
+     before the browser draws the new page; the words on screen are asked for
+     in small calls side by side; and the pages coming next
+     (window.SF_TRANSLATE_AHEAD) are translated quietly in the background.
+     All of it only while a language is chosen.
    - Never translated: names and emails (translate="no"), pictures (SVG),
      equations, code, symbol and accent keys, the tutor, and - on a language
      lesson - the card itself, which would give the answers away.
@@ -39,7 +44,12 @@
   var lang = store(KEY) || '';
   if (!valid(lang)) lang = '';
   var units = new Map();          // element -> {nodes, texts, attrs, shown}
-  var observer = null, timer = null, inFlight = false, generation = 0, failed = false;
+  var observer = null, timer = null, generation = 0, failed = false;
+  var pending = {};               // asked for, not back yet
+  var queue = [], active = 0;     // calls for what is on screen
+  var aheadBusy = false, aheadOff = false;
+  var AT_ONCE = 3;
+  var worked = false;             // one call has come back since the choice
   var cache = {};
 
   function loadCache() {
@@ -153,20 +163,31 @@
   }
 
   /* ── find, ask, paint ─────────────────────────────────────────────── */
-  function collect() {
+  /* A sentence that is only wrapped in untouchable pieces (an option behind
+     its letter) is saved and asked for as the plain sentence, so a copy read
+     ahead from the lesson's data matches it on screen. */
+  function key(job) {
+    var m = /^((?:<\d+\/>\s*)*)([^<>]+?)((?:\s*<\d+\/>)*)$/.exec(job.src);
+    job.pre = ''; job.post = ''; job.key = job.src;
+    if (m && (m[1] || m[3]) && HAS_LETTER.test(m[2])) { job.pre = m[1]; job.key = m[2]; job.post = m[3]; }
+    return job;
+  }
+
+  function collect(root) {
+    root = root || document.body;
     var jobs = [], taken = new Set();
-    var all = document.body.getElementsByTagName('*');
+    var all = root.getElementsByTagName('*');
     for (var i = 0; i < all.length; i++) {
       var el = all[i];
       if (el.namespaceURI !== 'http://www.w3.org/1999/xhtml') continue;
       var ph = el.getAttribute('placeholder');
       if (ph && HAS_LETTER.test(ph) && !skipped(el.parentNode)) {
         var r = units.get(el);
-        if (!r || r.phShown !== ph) jobs.push({ el: el, ph: true, src: ph });
+        if (!r || r.phShown !== ph) jobs.push({ el: el, ph: true, src: ph, key: ph, pre: '', post: '' });
       }
       if (!directText(el) || !simple(el)) continue;
       var up = el.parentElement, inside = false;
-      for (; up && up !== document.body; up = up.parentElement) if (taken.has(up)) { inside = true; break; }
+      for (; up && up !== root; up = up.parentElement) if (taken.has(up)) { inside = true; break; }
       if (inside || skipped(el)) continue;
       var rec = units.get(el);
       if (rec && rec.shown === el.textContent) { taken.add(el); continue; }
@@ -175,12 +196,13 @@
       if (!job.src || job.src.length > 1500) continue;
       job.el = el;
       taken.add(el);
-      jobs.push(job);
+      jobs.push(key(job));
     }
     return jobs;
   }
 
   function paint(job, text) {
+    text = job.pre + text + job.post;
     if (job.ph) {
       var r = units.get(job.el) || {};
       r.ph = job.src; r.phShown = text;
@@ -197,7 +219,13 @@
     if (!observer) observer = new MutationObserver(function (muts) {
       for (var i = 0; i < muts.length; i++) {
         var t = muts[i].target.nodeType === 1 ? muts[i].target : muts[i].target.parentElement;
-        if (t && !t.closest('.time-label,.stat-pill,svg,.sft-pop,.sft-note')) { schedule(220); return; }
+        if (t && !t.closest('.time-label,.stat-pill,svg,.sft-pop,.sft-note')) {
+          /* This runs before the browser draws: a saved translation is on
+             the page from its first frame, with no flash of English. */
+          paintSaved();
+          schedule(60);
+          return;
+        }
       }
     });
     observer.observe(document.body, { subtree: true, childList: true, characterData: true, attributes: true, attributeFilter: ['placeholder'] });
@@ -212,10 +240,10 @@
     timer = setTimeout(run, ms);
   }
 
-  function batches(list) {
+  function batches(list, most, chars) {
     var out = [], cur = [], size = 0;
     list.forEach(function (s) {
-      if (cur.length && (cur.length >= 50 || size + s.length > 3500)) { out.push(cur); cur = []; size = 0; }
+      if (cur.length && (cur.length >= most || size + s.length > chars)) { out.push(cur); cur = []; size = 0; }
       cur.push(s); size += s.length;
     });
     if (cur.length) out.push(cur);
@@ -236,40 +264,116 @@
     });
   }
 
+  function saved(k) { return Object.prototype.hasOwnProperty.call(cache, k); }
+
+  /* Paint everything already translated. Returns what is still missing, the
+     words on screen first. */
+  function paintSaved() {
+    var here = [], below = [], seen = {};
+    if (!lang || !document.body) return here;
+    var jobs = collect();
+    var ready = [];
+    jobs.forEach(function (j) {
+      if (saved(j.key)) { ready.push(j); return; }
+      if (seen[j.key]) return;
+      seen[j.key] = 1;
+      var r = j.el.getBoundingClientRect();      // all measured before any word changes
+      (r.height && r.top < window.innerHeight && r.bottom > 0 ? here : below).push(j.key);
+    });
+    if (ready.length) hush(function () { ready.forEach(function (j) { paint(j, cache[j.key]); }); });
+    return here.concat(below);
+  }
+
+  function keep(batch, out) {
+    batch.forEach(function (s, i) { cache[s] = out[i]; delete pending[s]; });
+    saveCache();
+  }
+
+  /* What is on screen: up to AT_ONCE small calls side by side, none of them
+     waiting for the pages being read ahead. */
+  function pump() {
+    var mine = generation;
+    /* One call until one has worked: signed out or over the daily limit,
+       three side by side would all be refused and all be counted. */
+    while (active < (worked ? AT_ONCE : 1) && queue.length && !failed) {
+      (function (batch) {
+        active++;
+        ask(batch).then(function (out) {
+          if (mine !== generation) return;
+          active--;
+          worked = true;
+          keep(batch, out);
+          paintSaved();
+          if (queue.length) pump();
+          else if (!active) { busy(false); readAhead(); }
+        }).catch(function (e) {
+          if (mine !== generation) return;
+          active--;
+          batch.forEach(function (s) { delete pending[s]; });
+          queue.forEach(function (b) { b.forEach(function (s) { delete pending[s]; }); });
+          queue = [];
+          busy(false);
+          if (failed) return;
+          failed = true;
+          var s = e && e.status;
+          note(s === 401 ? 'Sign in again to translate.'
+            : s === 429 ? 'You have used today\'s AI limit. Translation is back tomorrow.'
+            : 'Couldn\'t translate just now.', s === 401 || s === 429 ? null : 'Try again');
+        });
+      })(queue.shift());
+    }
+  }
+
+  /* The words of the pages that are coming: {html:[], texts:[]} from the
+     page itself. Parsed in a separate document, so nothing in it runs. */
+  function aheadList() {
+    var src, out = [], seen = {};
+    try { src = window.SF_TRANSLATE_AHEAD && window.SF_TRANSLATE_AHEAD(); } catch (e) { return out; }
+    if (!src) return out;
+    function add(k) {
+      if (!k || seen[k] || saved(k) || pending[k] || k.length > 1500 || !HAS_LETTER.test(k)) return;
+      seen[k] = 1; out.push(k);
+    }
+    (src.html || []).forEach(function (h) {
+      collect(new DOMParser().parseFromString(h, 'text/html').body).forEach(function (j) { add(j.key); });
+    });
+    (src.texts || []).forEach(function (t) { add(String(t).replace(/\s+/g, ' ').trim()); });
+    return out;
+  }
+
+  /* One quiet call at a time. A failure here says nothing: the page the
+     learner is on will ask for itself, and say so if it cannot. */
+  function readAhead() {
+    if (!lang || failed || aheadOff || aheadBusy || active || queue.length) return;
+    var list = aheadList();
+    if (!list.length) return;
+    var batch = batches(list, 30, 2000)[0], mine = generation;
+    aheadBusy = true;
+    batch.forEach(function (s) { pending[s] = 1; });
+    ask(batch).then(function (out) {
+      if (mine !== generation) return;
+      aheadBusy = false;
+      worked = true;
+      keep(batch, out);
+      paintSaved();
+      readAhead();
+    }).catch(function () {
+      if (mine !== generation) return;
+      aheadBusy = false; aheadOff = true;
+      batch.forEach(function (s) { delete pending[s]; });
+      schedule(0);
+    });
+  }
+
   function run() {
     if (!lang || !document.body) return;
-    var jobs = collect(), missing = [], seen = {};
-    hush(function () {
-      jobs.forEach(function (j) {
-        if (Object.prototype.hasOwnProperty.call(cache, j.src)) paint(j, cache[j.src]);
-        else if (!seen[j.src]) { seen[j.src] = 1; missing.push(j.src); }
-      });
-    });
-    if (!missing.length || inFlight || failed) return;
-    inFlight = true;
-    var mine = generation;
+    var need = paintSaved().filter(function (s) { return !pending[s]; });
+    if (failed) return;
+    if (!need.length) { readAhead(); return; }
+    need.forEach(function (s) { pending[s] = 1; });
+    queue = queue.concat(batches(need, 30, 1800));
     busy(true);
-    var queue = batches(missing);
-    (function next() {
-      if (mine !== generation) return;
-      var batch = queue.shift();
-      if (!batch) { inFlight = false; busy(false); saveCache(); schedule(30); return; }
-      ask(batch).then(function (out) {
-        if (mine !== generation) return;
-        batch.forEach(function (s, i) { cache[s] = out[i]; });
-        hush(function () {
-          collect().forEach(function (j) { if (Object.prototype.hasOwnProperty.call(cache, j.src)) paint(j, cache[j.src]); });
-        });
-        next();
-      }).catch(function (e) {
-        if (mine !== generation) return;
-        inFlight = false; failed = true; busy(false);
-        var s = e && e.status;
-        note(s === 401 ? 'Sign in again to translate.'
-          : s === 429 ? 'You have used today\'s AI limit. Translation is back tomorrow.'
-          : 'Couldn\'t translate just now.', s === 401 || s === 429 ? null : 'Try again');
-      });
-    })();
+    pump();
   }
 
   /* ── the language list and the one-line note ──────────────────────── */
@@ -324,7 +428,7 @@
       var b = document.createElement('button');
       b.type = 'button';
       b.textContent = action;
-      b.onclick = function () { hideNote(); failed = false; schedule(0); };
+      b.onclick = function () { hideNote(); failed = false; aheadOff = false; schedule(0); };
       noteEl.appendChild(b);
     }
     document.body.appendChild(noteEl);
@@ -409,7 +513,8 @@
   function set(code) {
     if (!valid(code) || (code === lang && !failed)) return;
     generation++;
-    inFlight = false; failed = false;
+    failed = false; aheadOff = false; aheadBusy = false;
+    pending = {}; queue = []; active = 0; worked = false;
     clearTimeout(timer);
     hideNote();
     if (observer) observer.disconnect();

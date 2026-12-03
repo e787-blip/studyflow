@@ -4117,6 +4117,18 @@ A translate button in the dashboard's top bar and "Translate" in the lesson's
   has checked what the model writes. **Not seen from a real model at all**:
   try a lesson in two languages on the live site.
 - Labels inside pictures stay in English.
+- **No waiting on a new page (Dec 2).** It used to ask only once a page was
+  showing: about 2s on every page. Now saved words are painted inside the
+  MutationObserver (before the first frame), the words on screen go in small
+  calls side by side, and `window.SF_TRANSLATE_AHEAD` (lesson.html) hands
+  over what is coming: the open lesson's other parts, the next cards and the
+  page's fixed labels, translated one quiet call at a time. **Only while a
+  language is chosen.** One call goes alone until one has worked, so a 401
+  or 429 costs one call. **A new fixed label on the lesson page goes in
+  `LABELS`**, or the first page showing it waits. The first page after
+  choosing a language still waits. Costs about 50% more text sent (mock
+  lesson: 3.0k to 4.4k characters, 7 calls to 10). The dashboard has no
+  read-ahead.
 - `test_translate.js` covers it.
 
 ## Question lint, spaced review and pitch (Oct 2026)
@@ -4924,3 +4936,14 @@ genuinely nothing.
 
 **Nov 25: find the mistake.** The step holding the mistake carries `data-error="1"`. It was found by searching each button's onclick source for "true", and the explanation is in that source, so "It is not true that..." turned every wrong step green. `test_errorspot.js`.
 
+
+## The Back button (`sf-back.js`, Dec 2026)
+
+A phone's Back (or edge swipe) must not throw work away silently.
+`SFBack.open(name, onBack)` adds one history entry and `SFBack.closed(name)`
+takes it out; call `open` from a tap. The tutor, the walkthrough sheet and the
+dashboard's layers close on Back. A lesson with an answer given, and a plan
+being built, ask before leaving (Back, reload, close). The lesson does not
+save its place: reopening starts at card 1, so the dashboard says "Start Day N
+again", never "Resume". Sign-in pages leave with `location.replace`. A new
+sheet or dialog should use `SFBack`.
