@@ -167,22 +167,22 @@
     return !!m && same(fr(+m[1], m[2] ? +m[2] : 1), value(e));
   }
   function assign(cards, opts) {
-    var n = 0, done = { moves: 0, write: 0 }, next = (opts && opts.moves === false) ? 'write' : 'moves';
-    cards.forEach(function (c) {
+    var n = 0, at = [], done = { moves: 0, write: 0 }, taken = {};
+    cards.forEach(function (c, i) {
       if (!c || c.type !== 'bigequation' || c.isPretest || c.isReview || !c.q) return;
-      n++;
-      if (n <= 3 || n % 2) return;
+      if (++n <= 3) return;
       var e = parse(c.q.equation);
-      if (!e || !/solve/i.test(String(c.q.question)) || !agrees(e, c.q.answer)) return;
-      var order = next === 'moves' ? ['moves', 'write'] : ['write', 'moves'];
-      for (var i = 0; i < 2; i++) {
-        var k = order[i];
-        if (done[k] >= 2) continue;
-        if (k === 'moves' && ((opts && opts.moves === false) || moves(e) < 2)) continue;
-        if (k === 'write' && !story(e, c.q.equation)) continue;
-        c.mode = k; done[k]++; next = k === 'moves' ? 'write' : 'moves';
-        return;
-      }
+      if (e && /solve/i.test(String(c.q.question)) && agrees(e, c.q.answer)) at.push({ c: c, i: i, e: e });
+    });
+    /* Writing first: only px + q = r can carry it, so it takes its places
+       before the moves cards, which almost any equation can. */
+    ['write', 'moves'].forEach(function (k) {
+      if (k === 'moves' && opts && opts.moves === false) return;
+      at.forEach(function (x) {
+        if (done[k] >= 2 || x.c.mode || taken[x.i - 1] || taken[x.i] || taken[x.i + 1]) return; /* never two in a row */
+        if (k === 'moves' ? moves(x.e) < 2 : !story(x.e, x.c.q.equation)) return;
+        x.c.mode = k; taken[x.i] = true; done[k]++;
+      });
     });
     return done;
   }

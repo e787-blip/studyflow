@@ -59,6 +59,13 @@ for (let i = 0; i < 60; i++) {
   if (!M.judge(M.key(st), st) || /\$-|NaN|undefined/.test(st.text)) { ok(false, 'story ' + i + ' has a sound key: ' + (st && st.text)); break; }
 }
 
+// a real model day (claude-haiku-4-5, Dec 4): only every other position used to be looked at
+const real = ['x + 3 = 7|4','x - 2 = 5|7','2x = 8|4','x/3 = 2|6','2x + 1 = 9|4','3x - 2 = 10|4','5x + 3 = 23|4','x/2 - 1 = 3|8','4x - 7 = 25|8','2x + 5 = -3|-4','3x/2 + 1 = 7|4','-2x + 9 = 1|4']
+  .map(x => ({ type: 'bigequation', q: { question: 'Solve for x', equation: x.split('|')[0], answer: x.split('|')[1] } }));
+const got = M.assign(real, {});
+ok(got.moves === 2 && got.write === 2, 'a real day gets two of each ' + JSON.stringify(got));
+ok(real.every((c, i) => !(c.mode && (i < 3 || (real[i - 1] && real[i - 1].mode)))), 'never in the first three, never two in a row');
+
 // on a real session
 (async () => {
   const h = require('./harness'), fx = require('./fixture');
@@ -103,8 +110,9 @@ for (let i = 0; i < 60; i++) {
     // misses
     await show('moves'); await page.waitForTimeout(400);
     const w0 = await page.evaluate(() => wrongItems.length);
+    const want = await page.evaluate(() => 'x = ' + SFEqMoves.solution(SFEqMoves.parse(currentCard.q.equation)));
     await page.click('#em-giveup');
-    ok(await page.evaluate(w => wrongItems.length === w + 1 && /x = 3/.test(document.getElementById('feedback-box').textContent), w0), width + ': showing the steps counts as a miss and shows x = 3');
+    ok(await page.evaluate(([w, want]) => wrongItems.length === w + 1 && document.getElementById('feedback-box').textContent.includes(want), [w0, want]), width + ': showing the steps counts as a miss and shows ' + want);
     // a miss comes back as a plain equation, and the tutor sees the story, not the equation
     await show('write'); await page.waitForTimeout(400);
     const seen = await page.evaluate(() => ({ q: chatScene().question, story: _ewState.s.text, eq: currentCard.q.equation, html: document.querySelector('#session-card').textContent }));

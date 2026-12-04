@@ -1709,7 +1709,11 @@
   .ew-line.sel-right, .ew-line.sel-wrong { border-style:solid; }
   .ew-empty { font-size:.9rem; color:var(--muted); }
   .ew-bank { display:flex; flex-wrap:wrap; gap:.5rem; }
-  .ew-bank .ew-tile, .ew-line .ew-tile { min-width:48px; padding:0 .8rem; }
+  .ew-bank .ew-tile { min-width:48px; padding:0 .8rem; }
+  /* seven tiles stay on one line on a 375px phone */
+  .ew-line { gap:.25rem; padding:.5rem; }
+  .ew-line .ew-tile { min-width:40px; padding:0 .5rem; }
+  .ew-br { flex-basis:100%; height:0; margin-top:-.5rem; } /* numbers and x, then signs */
   .ew-tile:disabled { cursor:default; }
   .ew-bank .ew-tile:disabled { opacity:.35; }
   .ew-line .ew-tile:disabled { color:inherit; background:transparent; }
@@ -13714,7 +13718,7 @@ window.SF_TRANSLATE_AHEAD = (function () {
     if (!s) return renderBigEquation(q);
     window._ewState = { q: q, s: s, bank: SFEqMoves.tiles(s), placed: [], tries: 0, built: false, done: false };
     var bank = window._ewState.bank.map(function (t, i) {
-      return '<button type="button" class="ew-tile" data-t="' + t + '" data-i="' + i + '" onclick="ewPut(' + i + ')">' + t + '</button>';
+      return (i === 4 ? '<span class="ew-br"></span>' : '') + '<button type="button" class="ew-tile" data-t="' + t + '" data-i="' + i + '" onclick="ewPut(' + i + ')">' + t + '</button>';
     }).join('');
     var body = nfMeta('Write the equation', q) +
       '<div class="q-text">' + escHtml(s.text) + '</div>' +
