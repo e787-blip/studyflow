@@ -10,6 +10,8 @@ The Dec 3 run built two equation cards and was cut off (computer asleep)
 before committing. The Dec 4 run finished them and added no third: 8 are
 already waiting, and the owner should try them first.
 
+**Improved first:** none of the six earlier types were re-checked this run.
+
 **Added:** "Same to both sides" (8.EE.C.7, HSA.REI.A.1) and "Write the
 equation" (7.EE.B.4a). Modes of the maths equation card. Everyday uses in the
 stories: gym fees, taxi fares, tickets with a coupon, savings.
@@ -23,7 +25,7 @@ screen (an older bug, fixed here only, not on main).
 text but a SHORT hand-written prompt, not the app's full day prompt): 48
 equations, every stated answer the code could read matched its own. Moves
 cards were assigned on 4 of 4 days; writing cards only on the two-step day (2),
-because both-sides, bracket and negative-answer equations are declined. The
+because both-sides, bracket and negative-answer equations are declined. The app's real day prompt also asks for simplify, evaluate and factor forms; only "Solve" cards qualify, so on a real day many of these cards may come from the app's own generated equations (not measured). The
 cut-off run's own 6 calls were not saved, so they are not counted.
 
 **Still needs work:** brackets `p(x + q) = r` (the other half of 7.EE.B.4a);
