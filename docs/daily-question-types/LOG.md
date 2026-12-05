@@ -31,7 +31,11 @@ percent, unit-rate and rearrange-a-formula cards; not seen on a real phone;
 not in the teacher builder; the two walkthrough links sit tight on a phone
 (older, on every card).
 
-**Tests:** see the line at the end of this entry.
+**Tests:** `test_eq_moves.js` passes. Full suite: 11 failures. mix,
+school_net, language, languages, library, topics_rules, topics_page fail the
+same way on a clean copy of origin/main; app_predraw fails there too; zoom and
+translate passed when rerun alone; draw_on fails now and then on both copies.
+None found to be caused by this work.
 
 ## 2026-12-02
 
