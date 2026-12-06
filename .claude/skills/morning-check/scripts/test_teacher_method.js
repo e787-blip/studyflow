@@ -61,18 +61,21 @@ async function appPage(reply) {
   await page.waitForTimeout(700);
   return { b, page, calls, errors };
 }
-async function build(reply, turnOff) {
+async function build(reply, turnOff, opts) {
+  opts = opts || {};
   const { b, page, calls, errors } = await appPage(reply);
-  await page.evaluate(([notes]) => {
+  await page.evaluate(([notes, focus]) => {
     selectedGoal = 'Pass the exam'; selectedDifficulty = 'Medium';
     document.getElementById('notes-input').value = notes;
+    intake.focus = focus; document.getElementById('focus-input').value = focus;
     document.getElementById('subject-input').value = 'Algebra: two-step equations';
     document.querySelectorAll('.card').forEach(c => c.classList.remove('active'));
     document.getElementById('step-review').classList.add('active');
     renderReview();
-  }, [NOTES]);
+  }, [opts.notes || NOTES, opts.focus || '']);
   await page.waitForTimeout(900);
   const review = await page.evaluate(() => { const el = document.getElementById('method-row'); return el && !el.hidden ? el.textContent : ''; });
+  const box = await page.evaluate(() => ({ max: document.getElementById('focus-input').maxLength, count: document.getElementById('focus-count').textContent, starters: Array.from(document.querySelectorAll('#starters .starter')).map(s => s.getAttribute('data-text')) }));
   if (turnOff) await page.click('#method-use');
   await page.evaluate(() => startGeneration(document.getElementById('notes-input').value, 1, new Date(Date.now() + 86400000).toISOString().slice(0, 10), 'vip'));
   for (let i = 0; i < 200 && !/dashboard/.test(page.url()); i++) await page.waitForTimeout(250);
@@ -80,7 +83,7 @@ async function build(reply, turnOff) {
   await b.close();
   const q = calls.filter(p => /THIS CALL WRITES THE QUESTIONS ONLY/.test(p))[0] || '';
   const lesson = calls.filter(p => /THIS CALL WRITES THE LESSON ONLY/.test(p))[0] || '';
-  return { q, lesson, reads: calls.filter(p => READ.test(p)), review, saved, errors };
+  return { q, lesson, reads: calls.filter(p => READ.test(p)), review, saved, errors, box };
 }
 
 function mathPlan(method) {
@@ -187,6 +190,21 @@ async function session(method) {
   assert(!/THE TEACHER'S WAY/.test(off.q) && !off.saved.method, 'turned off on the review screen, it is not used');
   const none = await build({ methods: [] });
   assert(none.review === '' && !/THE TEACHER'S WAY/.test(none.q) && !none.saved.method, 'no method in the notes: nothing shown, nothing added');
+  // 2b. The extra instructions box is read too (Dec 2026).
+  const FACTS = 'Solving equations is a skill we practise in class. The test covers two-step equations and word problems.';
+  const TYPED = 'My teacher does it this way: draw a line down the middle through the equals sign, undo adding or subtracting under both sides, divide, box the answer.\n2x + 3 = 11\n    - 3   - 3\n2x = 8\n/2   /2\nx = 4';
+  const typedMethod = { methods: [Object.assign({}, METHOD, { quote: 'draw a line down the middle through the equals sign', example: ['2x + 3 = 11', '    - 3   - 3', '2x = 8', '/2   /2', 'x = 4'] })] };
+  const fx2 = await build(typedMethod, false, { notes: FACTS, focus: TYPED });
+  assert(fx2.reads.length === 1 && fx2.reads[0].includes('draw a line down the middle through the equals sign') && fx2.reads[0].includes('    - 3   - 3'), 'the method reader is given what was typed in the extra instructions, spacing kept');
+  assert(/Draw a line down the middle/.test(fx2.review), 'the review screen shows the teacher\'s way found there: ' + fx2.review.slice(0, 80));
+  assert(fx2.saved && fx2.saved.method && fx2.saved.method.methods.length === 1 && /THE TEACHER'S WAY/.test(fx2.q) && /THE TEACHER'S WAY/.test(fx2.lesson), 'saved on the plan and used by the lesson and questions');
+  const long = 'More word problems please. ' + 'My teacher wants every step shown. '.repeat(20) + 'Always box the answer at the end.';
+  const fx3 = await build({ methods: [] }, false, { notes: FACTS, focus: long });
+  assert(fx3.reads.length === 1 && fx3.reads[0].includes('Always box the answer at the end.') && fx3.review === '' && !fx3.saved.method, 'a long ask is read to its end; no method in it, nothing shown');
+  const plainAsk = await build({ methods: [] }, false, { notes: FACTS, focus: '' });
+  assert(plainAsk.reads.length === 1 && !/THE LEARNER ALSO TYPED/.test(plainAsk.reads[0]), 'an empty box adds nothing to the reader');
+  assert(fx2.box.max >= 1000 && /\/ 1000$/.test(fx2.box.count) && fx2.box.starters.some(t => /My teacher does it this way/.test(t)), 'the box takes 1000 characters and offers "My teacher does it this way": ' + fx2.box.max + ' ' + fx2.box.count);
+  assert(!/THE LEARNER ALSO TYPED/.test(fx2.q) && fx2.q.length < 60000, 'the plan prompt is not given the raw box twice (' + fx2.q.length + ')');
   const down = await build('down');
   assert(down.saved && down.saved.days.length === 1 && !down.saved.method, 'the reader being down never blocks a plan');
   assert([m, off, none, down].every(x => !x.errors.length), 'no page errors in the plan builder ' + [m, off, none, down].map(x => x.errors.join('|')).join(''));

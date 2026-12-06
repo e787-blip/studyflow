@@ -450,13 +450,14 @@
     <p class="card-sub">What did your teacher say will be on it? What keeps confusing you? Optional, but it makes the plan yours.</p>
     <div class="starters" id="starters">
       <button type="button" class="starter" data-text="My teacher said the test covers ">My teacher said the test covers…</button>
+      <button type="button" class="starter" data-text="My teacher does it this way: ">My teacher does it this way…</button>
       <button type="button" class="starter" data-text="I keep mixing up ">I keep mixing up…</button>
       <button type="button" class="starter" data-text="I don't get ">I don't get…</button>
       <button type="button" class="starter" data-text="There will be questions on ">There will be questions on…</button>
     </div>
     <label class="sr-only" for="focus-input">What to focus on</label>
-    <textarea id="focus-input" maxlength="400" placeholder="e.g. The test is mostly on the light reactions. I keep mixing up the stroma and the thylakoid." style="min-height:120px"></textarea>
-    <div class="notes-meta"><span></span><span id="focus-count">0 / 400</span></div>
+    <textarea id="focus-input" maxlength="1000" placeholder="e.g. The test is mostly on the light reactions. I keep mixing up the stroma and the thylakoid." style="min-height:120px"></textarea>
+    <div class="notes-meta"><span></span><span id="focus-count">0 / 1000</span></div>
     <div class="step-actions">
       <button type="button" class="btn btn-primary btn-block btn-next" data-next>Continue</button>
       <button type="button" class="btn btn-text btn-block" id="focus-skip">Skip this</button>
@@ -761,29 +762,37 @@
      particular way of working; the review screen shows it and the build writes
      to it. Cached on the notes, so the screen and the build cost one call. */
   var METHOD_TIMEOUT_MS = 30000, methodCache = {}, methodOff = false, methodRead = 0;
+  /* What the method reader looks at: the notes, and whatever was typed in the
+     extra instructions box (a learner may type how their teacher does it
+     instead of uploading it). The box keeps its line breaks and spacing; the
+     lesson's own focus line is the flattened 400-character version. */
+  function methodText(notes) {
+    var typed = String(intake.focus || '').replace(/[<>\r]/g, '').trim().substring(0, 1000);
+    return typed ? notes + '\n\nTHE LEARNER ALSO TYPED THIS IN THE EXTRA INSTRUCTIONS BOX:\n' + typed : notes;
+  }
   function readMethod() {
-    var notes = allNotes();
-    if (!window.SFMethod || notes.length < 40) return Promise.resolve(null);
-    if (!methodCache[notes]) {
-      methodCache[notes] = SFMethod.read({ subject: planSubject(notes).subject, notes: notes }, METHOD_TIMEOUT_MS).catch(function (e) {
+    var notes = allNotes(), text = methodText(notes);
+    if (!window.SFMethod || text.length < 40) return Promise.resolve(null);
+    if (!methodCache[text]) {
+      methodCache[text] = SFMethod.read({ subject: planSubject(notes).subject, notes: text }, METHOD_TIMEOUT_MS).catch(function (e) {
         console.warn('[method] not read:', e && e.message);
-        delete methodCache[notes];
+        delete methodCache[text];
         return null;
       }).then(function (m) {
         /* ionic compounds: the steps and example are worked out by code, and
            replace whatever a loose reading of handwriting made of them */
-        var ions = window.SFWay && SFWay.compound(notes);
+        var ions = window.SFWay && SFWay.compound(text);
         if (!ions) return m;
         return { methods: [ions].concat(((m && m.methods) || []).filter(function (x) { return x.kind === 'writing' || x.kind === 'presenting'; })) };
       });
     }
-    return methodCache[notes];
+    return methodCache[text];
   }
   function showMethod() {
     var row = document.getElementById('method-row'), mine = ++methodRead;
     if (!row) return;
     row.hidden = true; row.textContent = '';
-    if (!window.SFMethod || allNotes().length < 40) return;
+    if (!window.SFMethod || methodText(allNotes()).length < 40) return;
     row.hidden = false; row.textContent = 'Checking how your teacher does it\u2026';
     readMethod().then(function (m) {
       if (mine !== methodRead) return;
@@ -1069,7 +1078,7 @@
   /* ── Focus ── */
   function updateFocusCount() {
     var f = document.getElementById('focus-input');
-    document.getElementById('focus-count').textContent = f.value.length + ' / 400';
+    document.getElementById('focus-count').textContent = f.value.length + ' / 1000';
   }
 
   /* ── Review ── */

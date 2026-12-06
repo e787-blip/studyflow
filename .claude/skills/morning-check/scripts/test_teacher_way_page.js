@@ -209,7 +209,7 @@ const answers = lines => JSON.parse(JSON.stringify(W.blanks({ lines }))).map(b =
 
   // ── the plan builder ─────────────────────────────────────────────────
   const LINE_NOTES = 'Two-step equations. Draw a line, then undo and divide. Box your answer.\nExample:\n' + LINE.join('\n');
-  const build = async (notes, practiceReply, methodReply) => {
+  const build = async (notes, practiceReply, methodReply, focus) => {
     const b = await chromium.launch(); const ctx = await b.newContext({ viewport: { width: 390, height: 844 } }); await require('./fontroute')(ctx);
     const page = await ctx.newPage(); const asks = [], day = [], errors = [];
     page.on('pageerror', x => errors.push(x.message));
@@ -226,11 +226,12 @@ const answers = lines => JSON.parse(JSON.stringify(W.blanks({ lines }))).map(b =
     await page.goto(BASE + 'favicon.png');
     await page.evaluate(u => { localStorage.clear(); localStorage.setItem('studyflow_user', JSON.stringify(u)); localStorage.setItem('studyflow_onboarded', '1'); }, fx.user);
     await page.goto(BASE + 'app.html?cb=' + Date.now(), { waitUntil: 'load' }); await page.waitForTimeout(700);
-    await page.evaluate(([notes]) => {
+    await page.evaluate(([notes, focus]) => {
       selectedGoal = 'Pass the exam'; selectedDifficulty = 'Medium';
+      intake.focus = focus || ''; document.getElementById('focus-input').value = focus || '';
       document.getElementById('notes-input').value = notes; document.getElementById('subject-input').value = 'Science: ionic bonding';
       document.querySelectorAll('.card').forEach(c => c.classList.remove('active')); document.getElementById('step-review').classList.add('active'); renderReview();
-    }, [notes]);
+    }, [notes, focus]);
     await page.waitForTimeout(900);
     const review = await page.evaluate(() => (document.getElementById('method-row') || {}).textContent || '');
     await page.evaluate(() => startGeneration(document.getElementById('notes-input').value, 1, new Date(Date.now() + 86400000).toISOString().slice(0, 10), 'vip'));
@@ -249,6 +250,10 @@ const answers = lines => JSON.parse(JSON.stringify(W.blanks({ lines }))).map(b =
     assert(x.day.length >= 2 && x.day.every(q => /Do not shorten the formula: write Mg₂O₂, not MgO/.test(q)), name + ': the lesson and questions are told not to shorten');
     assert(x.errors.length === 0, 'no page errors in the builder ' + x.errors.join('|'));
   }
+  /* typed in the extra instructions box instead of the notes */
+  const TYPED_IONIC = 'Our way: Al . . . Te, then Al+3 Te-2, then Al2Te3, then Aluminum Telluride. Box the answer.';
+  const ionX = await build('Ionic compounds are made of positive and negative ions that attract each other and form a solid.', null, null, TYPED_IONIC);
+  assert(ionX.m && ionX.m.topic === 'Ionic bonding' && ionX.asks.length === 0 && ionX.m.problems && ionX.m.problems.length >= 20, 'ionic bonding typed in the extra instructions: the app writes the problems itself');
   const found = { methods: [{ topic: 'Two-step equations', kind: 'solving', steps: ['Draw a line', 'Divide'], rules: ['Box your answer'], example: LINE, quote: 'Draw a line, then undo and divide.' }] };
   let x = await build(LINE_NOTES, { problems: [{ lines: EQ }, { lines: EQ.map(l => l === 'x = 5' ? 'x = 6' : l) }] }, found);
   assert(x.asks.length === 1 && x.m && x.m.problems && x.m.problems.length === 1, 'equations: one call, only the proved problem saved (' + x.asks.length + ')');

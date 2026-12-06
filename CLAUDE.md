@@ -5078,6 +5078,12 @@ the teacher's way. Two sources of problems:
 - Drawn as the teacher draws it: raised valence and charge blanks, one box when
   the rules say box; for equations a line through the equals signs and a boxed
   answer only when asked; a bordered grid for the box method.
+- **The extra instructions box is read for the method too (Dec 6).** The reader
+  gets the notes plus what was typed there (`methodText` in app.html), with line
+  breaks and spacing kept; the box takes 1000 characters (the lesson's own focus
+  line is still the flattened first 400), and has a "My teacher does it this
+  way" starter. A learner can type the steps and a worked example, or
+  `Al . . . Te / Al2Te3 / Aluminum Telluride`, instead of uploading them.
 - Tests: `test_teacher_way.js` (the rules, Node) and
   `test_teacher_way_page.js`.
 - **Not seen from the real model (Dec 4):** the lesson and questions written
