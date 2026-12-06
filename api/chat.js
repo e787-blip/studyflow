@@ -46,7 +46,12 @@ function sanitizeContext(c) {
     yourAnswer:  c.answered === true ? short(c.yourAnswer, 160) : '',
     rightAnswer: c.answered === true ? short(c.rightAnswer, 200) : '',
     picture:     pic && pic.labels.length ? pic : null,
-    grade:       short(c.grade, 30)
+    grade:       short(c.grade, 30),
+    // A small JPEG of the picture on screen (lesson.html chatSnap). Anything
+    // that is not a plain base64 JPEG of sane size is dropped, never forwarded.
+    image: typeof c.image === 'string'
+      && /^data:image\/jpeg;base64,[A-Za-z0-9+/=]+$/.test(c.image)
+      && c.image.length < 350000 ? c.image.slice('data:image/jpeg;base64,'.length) : ''
   };
 }
 
@@ -88,6 +93,14 @@ module.exports = async function handler(req, res) {
   if (validMessages.length === 0)
     return res.status(400).json({ error: 'No valid messages' });
 
+  if (c.image && c.picture) {
+    const last = validMessages[validMessages.length - 1];
+    if (last.role === 'user') last.content = [
+      { type: 'image', source: { type: 'base64', media_type: 'image/jpeg', data: c.image } },
+      { type: 'text', text: last.content }
+    ];
+  }
+
   const systemLines = [
     'You are an expert AI study tutor built into StudyFlow helping a student during a live study session.',
     '',
@@ -118,6 +131,7 @@ module.exports = async function handler(req, res) {
     '7. If accuracy ≥ 80%, brief praise then answer.',
     '8. If the student has NOT answered the current question, never give, confirm or rule out its answer, even if asked. Give a hint or a guiding question instead.',
     '9. If a picture is showing, point to its parts by their labels when that helps.',
+    c.image && c.picture && '11. You can SEE the picture (attached to the student\'s latest message). Use it for shape, position and what points to what, and name parts by their labels so the app can highlight them. Trust the label list over blurry pixels, and say so if something is unclear. The picture never changes rule 8.',
     '10. FORMAT: plain sentences only. No Markdown: no asterisks, no bold, no pound-sign headings, no tables, no LaTeX. Write × and ÷ for maths. Steps go on their own lines as "1.", "2.", "3.".',
   ].filter(Boolean).join('\n');
 

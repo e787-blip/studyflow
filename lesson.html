@@ -1131,6 +1131,22 @@
   .chat-thinking { display:flex; gap:5px; align-items:center; padding:.8rem .95rem; }
   .chat-thinking span { width:7px; height:7px; border-radius:50%; background:var(--muted);
     animation:chatDot 1.1s ease-in-out infinite; }
+  /* The tutor looking at the picture: a thumbnail with a scan line sweeping it. */
+  .chat-thinking.is-looking { flex-wrap:wrap; }
+  .chat-look { position:relative; width:100%; height:84px; margin-bottom:.45rem; border-radius:12px; overflow:hidden;
+    background:#f4f6fb center/contain no-repeat; border:1px solid rgba(26,29,46,.08); }
+  .chat-look::after { content:''; position:absolute; top:0; bottom:0; width:38%; left:-40%;
+    background:linear-gradient(90deg, transparent, rgba(74,124,246,.28), transparent);
+    animation:chatScan 1.5s cubic-bezier(.45,0,.25,1) infinite; }
+  @keyframes chatScan { to { left:102%; } }
+  /* A part of the picture the tutor just named: a ring that draws in and fades. */
+  .sf-chat-ring { fill:rgba(74,124,246,.12); stroke:#4a7cf6; stroke-width:2.2; pointer-events:none;
+    transform-box:fill-box; transform-origin:center; animation:sfPing 3.2s cubic-bezier(.23,1,.32,1) forwards; }
+  @keyframes sfPing { 0% { opacity:0; transform:scale(1.5); } 12% { opacity:1; transform:scale(1); }
+    22% { transform:scale(1.07); } 34% { transform:scale(1); } 80% { opacity:1; } 100% { opacity:0; } }
+  @media (prefers-reduced-motion: reduce) { .chat-look::after { animation:none; display:none; }
+    .sf-chat-ring { animation:sfPingStill 3.2s linear forwards; transform:none; }
+    @keyframes sfPingStill { 0%,80% { opacity:1; } 100% { opacity:0; } } }
   .chat-thinking span:nth-child(2) { animation-delay:.15s; }
   .chat-thinking span:nth-child(3) { animation-delay:.3s; }
   @keyframes chatDot { 0%, 80%, 100% { opacity:.3; transform:scale(.85); } 40% { opacity:1; transform:none; } }
@@ -2218,6 +2234,7 @@
 <script src="/sf-illustrate.js"></script>
 <script src="/sf-draw.js"></script>
 <script src="/sf-questions.js"></script>
+<script src="/sf-request.js"></script>
 <script src="/sf-data.js"></script>
 <script src="/sf-mathgen.js"></script>
 <script src="/sf-guide.js"></script>
@@ -2885,6 +2902,17 @@
                  'twopart', 'corroborate', 'highlight', 'matchpairs', 'match', 'labeldiagram'],
     language:   ['sentence', 'dictation', 'mcq', 'truefalse', 'fill', 'twopart', 'highlight',
                  'matchpairs', 'write', 'match', 'labeldiagram'],
+    arts:       ['twopart', 'recall', 'classify', 'matchpairs', 'estimate', 'fill', 'mcq', 'whosright',
+                 'write', 'passage', 'highlight', 'corroborate', 'sequence', 'scenario', 'selfcheck',
+                 'truefalse', 'match', 'labeldiagram'],
+    health:     ['twopart', 'estimate', 'classify', 'whosright', 'recall', 'fill', 'mcq', 'truefalse',
+                 'write', 'scenario', 'sequence', 'selfcheck', 'matchpairs', 'match', 'labeldiagram'],
+    business:   ['tracetable', 'estimate', 'twopart', 'classify', 'fill', 'mcq', 'matchpairs', 'recall',
+                 'write', 'scenario', 'conceptmap', 'whosright', 'selfcheck', 'truefalse', 'match', 'labeldiagram'],
+    social:     ['twopart', 'scenario', 'classify', 'highlight', 'whosright', 'recall', 'fill', 'mcq',
+                 'write', 'selfcheck', 'conceptmap', 'matchpairs', 'corroborate', 'match', 'labeldiagram'],
+    practical:  ['scenario', 'classify', 'whosright', 'matchpairs', 'recall', 'sequence', 'mcq', 'fill',
+                 'truefalse', 'twopart', 'estimate', 'selfcheck', 'write', 'match', 'labeldiagram'],
     general:    ['mcq', 'truefalse', 'fill', 'write', 'twopart', 'highlight',
                  'matchpairs', 'estimate', 'match', 'labeldiagram']
   };
@@ -2969,6 +2997,7 @@
     /* And then held to the subject's own palette - see holdToPalette. This
        is what stops a word problem arriving on a biology day. */
     questions = holdToPalette(questions, resolveSubjectType(plan, day), day);
+    questions = sfDropUnwanted(questions, resolveSubjectType(plan, day));
     day.questions = questions;
 
     /* The whiteboard is built here but queued later - see below. Placing it at
@@ -3145,7 +3174,9 @@
           else mxEq.push(mxAuth[mxAi++]);
         }
         var mxOut = mxEq.slice();
-        mxWp.forEach(function (w, wi) { mxOut.splice(Math.round(mxOut.length * (wi + 1) / (mxWp.length + 1)) + wi, 0, w); });
+        /* spaced by the EQUATION count: measuring the growing list pushed the
+           last few of several word problems into a block at the end */
+        mxWp.forEach(function (w, wi) { mxOut.splice(Math.round(mxEq.length * (wi + 1) / (mxWp.length + 1)) + wi, 0, w); });
         shuffled = mxOut.concat(shuffled);
       } else if (coreFirst.length) {
         /* Alternate: solving, solving, one recognition question, repeat. That
@@ -3487,7 +3518,7 @@
        of the work must be solving. Excluding maths is the point of the fix;
        every other subject keeps the card exactly as before. */
     if (!isMath && day.keyTerms && day.keyTerms.length >= 4) {
-      var matchQ = buildMatchQuestion(day, subjectType);
+      var matchQ = sfNone('matchpairs') ? null : buildMatchQuestion(day, subjectType);
       if (matchQ) {
         var insertAt3 = injectSpread(0, 1, 3);
         sessionCards.splice(insertAt3, 0, { type: 'match', q: matchQ });
@@ -3573,7 +3604,7 @@
       });
     }
 
-    sessionCards = applyFeynmanOrder(sessionCards, day);
+    if (!sfNone('write')) sessionCards = applyFeynmanOrder(sessionCards, day);
 
     /* DATA CARDS (Oct 2026, sf-data.js). Built from the day's numbers, so
        every answer key is arithmetic on the learner's own figures. Placed by
@@ -3829,7 +3860,7 @@
        "Sort:", "Find the mistake:". feynmanConcept() now rewrites any type into
        something explainable, but a self-contained question still makes the
        better prompt, so prefer those and fall back to random. */
-    if (cardIndex % 5 === 0 && cardIndex > sessionCards.length) {
+    if (cardIndex % 5 === 0 && cardIndex > sessionCards.length && !sfNone('write')) {
       var GOOD_WRITE = { write:1, mcq:1, scenario:1, truefalse:1 };
       var preferred = [];
       for (var wi = 0; wi < questions.length; wi++) {
@@ -3941,6 +3972,22 @@
         '   if the topic has any order or grouping. Vary difficulty.\n'
     };
     var formatRule = FORMAT_RULES[lockType] || FORMAT_RULES.general;
+    if (lockType === 'math' && sfCountsEdited()) {
+      var wanted = SFRequest.mathCounts(sfEdits());
+      var wp10 = wanted.wp ? Math.max(1, Math.round(wanted.wp / 2)) : 0;
+      if (wanted.wp !== 1) {
+        formatRule =
+          '7. FORMAT (this rule outranks the others on question style): of 10 questions,\n' +
+          '   ' + (10 - wp10) + ' MUST be "bigequation"' + (wp10 ? ' and ' + wp10 + ' MUST be "wordproblem"' : ' and NONE "wordproblem"') +
+          ' - the learner asked for this.\n' +
+          '   - bigequation: an expression the learner solves, simplifies or evaluates, in\n' +
+          '     the "equation" field. Every one has different numbers.\n' +
+          (wp10 ? '   - wordproblem: a situation solved in 2-4 staged sub-steps, in "steps". Each\n' +
+                  '     step asks for ONE quantity; reference an earlier result with {1}. Every one\n' +
+                  '     has its own situation and its own question.\n' : '') +
+          '   ZERO mcq, truefalse or "fill".\n';
+      }
+    }
 
     var SCHEMAS = {
       math:
@@ -3972,6 +4019,7 @@
     else if (lgGrade === 'adult') learnerLine += 'Learner: an adult, not in school.\n';
     if (plan && plan.focus) learnerLine += 'They asked to focus on (only where it falls inside this topic): ' +
       String(plan.focus).replace(/[\r\n"]+/g, ' ').replace(/\s{2,}/g, ' ').trim().substring(0, 300) + '\n';
+    if (sfEdits()) learnerLine += SFRequest.lines(sfEdits());
 
     /* The part of the notes this day was built around, and what a good
        question on it asks - written by sf-topics.js when the plan was made.
@@ -4005,6 +4053,11 @@
       '5. Each question must cover a DIFFERENT concept or angle within the topic.\n' +
       '6. Do NOT repeat or closely resemble any of these already-used questions: ' + recentList + '\n' +
       formatRule +
+      /* the same angles the plan builder uses (sf-questions.js VERSIONS), a
+         different set each top-up */
+      (window.SFQuestions && SFQuestions.versionHint
+        ? SFQuestions.versionHint(['mcq', 'truefalse', 'fill', 'classify', 'sequence', 'estimate'].filter(function (t) {
+            return !(day && day.allowedTypes && day.allowedTypes.length) || day.allowedTypes.indexOf(t) !== -1; }), lockType, totalAnswered) : '') +
       sfLevelRule() +
       '8. Hints must be specific facts about this topic, not generic advice.\n' +
       '   Every mcq: exactly one right option; wrong options a real learner might pick, about as long as the right one; never "all of the above" or "none of the above".\n' +
@@ -4026,8 +4079,11 @@
         var newQs = JSON.parse(match[0]);
         // Filter out any that are too similar to existing questions
         var existingQs = (day.questions || []).map(function(q){ return (q.question || '').toLowerCase(); });
+        var sfBody = function (q) { return String(q.equation || q.scenario || '').toLowerCase().replace(/\s+/g, ''); };
+        var existingBodies = {};
+        (day.questions || []).forEach(function (q) { if (q && sfBody(q)) existingBodies[sfBody(q)] = 1; });
         newQs = newQs.filter(function(q) {
-          if (!q || !q.type) return false;
+          if (!q || !q.type || sfNone(q.type)) return false;
           var qt = (q.question || '').trim();
           if (qt.length < 5) return false;
           if (/^\[.*\]$/.test(qt)) return false;
@@ -4045,6 +4101,12 @@
           }
           if (q.type === 'truefalse') { normalizeQuestion(q);
             if (q.correct !== 'True' && q.correct !== 'False') return false; }
+          /* An equation or word problem is its maths, not its heading: every
+             one is headed "Solve for x" or "What is the answer?", so comparing
+             headings threw away every maths top-up as a repeat. */
+          if ((q.type === 'bigequation' || q.type === 'wordproblem') && (q.equation || q.scenario)) {
+            return !existingBodies[sfBody(q)];
+          }
           var qtl = qt.toLowerCase();
           return !existingQs.some(function(eq) {
             return eq && eq.includes(qtl.substring(0, 15));
@@ -8181,6 +8243,14 @@
     [/japanese|nihongo/, 'ja', 'ja-JP'], [/chinese|mandarin/, 'zh', 'zh-CN'],
     [/korean/, 'ko', 'ko-KR'], [/arabic/, 'ar', 'ar-SA'], [/russian/, 'ru', 'ru-RU'],
     [/hawaiian|[ʻ']?ōlelo/, 'haw', ''],
+    [/ukrainian/, 'uk', 'uk-UA'], [/czech/, 'cs', 'cs-CZ'], [/swedish/, 'sv', 'sv-SE'],
+    [/norwegian/, 'no', 'nb-NO'], [/danish/, 'da', 'da-DK'], [/finnish/, 'fi', 'fi-FI'],
+    [/hungarian/, 'hu', 'hu-HU'], [/romanian/, 'ro', 'ro-RO'], [/\bmaori\b/, 'mi', ''],
+    [/samoan/, 'sm', ''], [/tongan/, 'to', ''], [/nepali/, 'ne', 'ne-NP'], [/tamil/, 'ta', 'ta-IN'],
+    [/telugu/, 'te', 'te-IN'], [/punjabi/, 'pa', 'pa-IN'], [/malay\b/, 'ms', 'ms-MY'],
+    [/serbian/, 'sr', 'sr-RS'], [/croatian/, 'hr', 'hr-HR'], [/afrikaans/, 'af', 'af-ZA'],
+    [/catalan/, 'ca', 'ca-ES'], [/\bwelsh\b/, 'cy', 'cy-GB'], [/\birish\b|gaeilge/, 'ga', 'ga-IE'],
+    [/esperanto/, 'eo', ''],
     /* Oct 2026: these had no entry, so the plan was a language plan with no
        voice to read its dictation. */
     [/hindi/, 'hi', 'hi-IN'], [/vietnamese/, 'vi', 'vi-VN'], [/tagalog|filipino/, 'fil', 'fil-PH'],
@@ -10393,6 +10463,11 @@
       science:    'Describe the process step by step. Include cause and effect. Use specific names and terms.',
       history:    'Explain the who, what, when, and most importantly WHY it happened and what changed.',
       english:    'Identify the literary technique or theme and give a specific example from the text.',
+      arts:       'Name the technique or element, then point to where you can see or hear it in a piece.',
+      health:     'Say what happens in the body and why, then what a person should do. Use the terms from your notes.',
+      business:   'State the idea, then show it with one company or one set of figures. Say what it changes.',
+      social:     'State the rule or argument, then apply it to one short case and say what follows.',
+      practical:  'List the steps in order and say what goes wrong if one is skipped.',
       language:   'Give the meaning, use it in a sentence, and explain any grammar rules that apply.',
       psychology: 'Name the effect, then give a real example of it. Say what causes it and what it predicts.',
       geography:  'Say where it happens and why there. Link the physical cause to its human effect.',
@@ -13812,6 +13887,95 @@
     return { caption: cap, labels: labels };
   }
 
+  /* The biggest labelled picture on the card, as a small JPEG the tutor can
+     SEE (labels alone say nothing about shape, position or what points to
+     what). Drawn on paper, 640px wide; null on any failure - the labels still
+     go. Cached by the picture's own markup so a chat of ten questions rasterises
+     once. Our own markup only: nothing external is loaded into the canvas. */
+  var chatSnapCache = { key: '', url: null };
+  function chatPictureEl() {
+    var sc = chatEl('session-card');
+    if (!sc) return null;
+    var svgs = sc.querySelectorAll('svg'), best = null, bestA = 0, i;
+    for (i = 0; i < svgs.length; i++) {
+      var s = svgs[i];
+      if (s.closest('button') || s.closest('.chat-panel') || s.querySelectorAll('text').length < 2) continue;
+      var r = s.getBoundingClientRect(), a = r.width * r.height;
+      if (r.width < 120 || a <= bestA) continue;
+      best = s; bestA = a;
+    }
+    return best;
+  }
+  function chatSnap(svg, cb) {
+    try {
+      if (!svg) return cb(null);
+      var vb = (svg.getAttribute('viewBox') || '').split(/[\s,]+/).map(Number);
+      var vw = vb.length === 4 && vb[2] > 0 ? vb[2] : svg.getBoundingClientRect().width;
+      var vh = vb.length === 4 && vb[3] > 0 ? vb[3] : svg.getBoundingClientRect().height;
+      if (!(vw > 0 && vh > 0)) return cb(null);
+      var clone = svg.cloneNode(true);
+      [].forEach.call(clone.querySelectorAll('.sf-chat-ring,[class*="sfd-"]'), function (n) { if (/ring/.test(n.getAttribute('class') || '')) n.remove(); });
+      clone.setAttribute('xmlns', 'http://www.w3.org/2000/svg');
+      clone.setAttribute('width', vw); clone.setAttribute('height', vh);
+      clone.removeAttribute('style');
+      var xml = new XMLSerializer().serializeToString(clone);
+      if (xml.length > 400000) return cb(null);
+      if (chatSnapCache.key === xml) return cb(chatSnapCache.url);
+      var W = 640, H = Math.max(80, Math.min(900, Math.round(W * vh / vw)));
+      var img = new Image(), done = false;
+      var t = setTimeout(function () { if (!done) { done = true; cb(null); } }, 2500);
+      img.onload = function () {
+        if (done) return; done = true; clearTimeout(t);
+        try {
+          var cv = document.createElement('canvas'); cv.width = W; cv.height = H;
+          var g = cv.getContext('2d');
+          g.fillStyle = '#f7f9fe'; g.fillRect(0, 0, W, H);
+          g.drawImage(img, 0, 0, W, H);
+          var url = cv.toDataURL('image/jpeg', 0.72);
+          if (url.length > 330000) url = cv.toDataURL('image/jpeg', 0.5);
+          chatSnapCache = { key: xml, url: url.length < 330000 ? url : null };
+          cb(chatSnapCache.url);
+        } catch (e) { cb(null); }
+      };
+      img.onerror = function () { if (!done) { done = true; clearTimeout(t); cb(null); } };
+      img.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(xml);
+    } catch (e) { cb(null); }
+  }
+
+  /* The tutor named a part: ring it on the real picture. Elements are added
+     and removed again, so the drawing is handed back exactly as it was. */
+  function chatPing(reply) {
+    try {
+      var sc = chatScene();
+      if (sc.kind === 'question' && !sc.answered) return;   /* never mark a part before the answer */
+      var svg = chatPictureEl(), low = fmStr(reply).toLowerCase();
+      if (!svg || !low) return;
+      var NS = 'http://www.w3.org/2000/svg', texts = svg.querySelectorAll('text'), hit = [], j;
+      for (j = 0; j < texts.length && hit.length < 3; j++) {
+        if (/sf-credit/.test(texts[j].getAttribute('class') || '')) continue;
+        var spans = texts[j].querySelectorAll('tspan'), t = spans.length > 1
+          ? [].map.call(spans, function (sp) { return sp.textContent; }).join(' ') : (texts[j].textContent || '');
+        t = t.replace(/\s+/g, ' ').trim().toLowerCase();
+        if (t.length < 3 || t.length > 40) continue;
+        if (low.indexOf(t) >= 0) hit.push(texts[j]);
+      }
+      var rings = [];
+      hit.forEach(function (el, n) {
+        var b = el.getBBox(); if (!b || !b.width) return;
+        var p = 5, r = document.createElementNS(NS, 'rect');
+        r.setAttribute('class', 'sf-chat-ring');
+        r.setAttribute('x', b.x - p); r.setAttribute('y', b.y - p / 2);
+        r.setAttribute('width', b.width + p * 2); r.setAttribute('height', b.height + p);
+        r.setAttribute('rx', 6);
+        r.style.animationDelay = (n * 260) + 'ms';
+        var m = el.getAttribute('transform'); if (m) r.setAttribute('transform', m);
+        el.parentNode.insertBefore(r, el);
+        rings.push(r);
+      });
+      if (rings.length) setTimeout(function () { rings.forEach(function (r) { if (r.parentNode) r.remove(); }); }, 4200);
+    } catch (e) {}
+  }
+
   function chatScene() {
     var card = window.currentCard || null;
     var type = fmStr(card && card.type);
@@ -14091,6 +14255,7 @@
     };
     var thinking = addChatMsg('', 'thinking');
     var settled = false;
+    var picEl = sc.picture ? chatPictureEl() : null;
     function done(reply, failed) {
       if (settled) return;
       settled = true;
@@ -14103,11 +14268,26 @@
       } else {
         chatHistory.push({ role: 'assistant', content: reply });
         addChatMsg(reply, 'ai');
+        if (sc.picture) setTimeout(function () { chatPing(reply); }, 350);
       }
       chatInputSync();
       chatRefresh(false);
     }
     var timer = setTimeout(function () { done('', true); }, 25000);
+    chatSnap(picEl, function (image) {
+      if (settled) return;
+      if (image) {
+        thinking.classList.add('is-looking');
+        var lk = document.createElement('div'); lk.className = 'chat-look';
+        lk.style.backgroundImage = 'url("' + image + '")';
+        thinking.insertBefore(lk, thinking.firstChild);
+        thinking.setAttribute('aria-label', 'The tutor is looking at the picture');
+        chatScroll();
+        context.image = image;
+      }
+      chatFetch();
+    });
+    function chatFetch() {
     (window.SFAuth ? SFAuth.apiFetch : fetch)('api/chat', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
@@ -14130,6 +14310,7 @@
       else done('', true);
     })
     .catch(function () { clearTimeout(timer); done('', true); });
+    }
   }
 
   /* ── Drag the sheet down (phone) ──
@@ -14744,6 +14925,28 @@
     wordproblem: 0.05    /* one a day: still not a token, but no longer a tenth of the work */
   };
 
+  /* WHAT THE LEARNER ASKED FOR. The plan builder has the model read the
+     focus box (sf-request.js) and saves the edits on the plan; the session
+     applies them. Plans without edits behave exactly as before. */
+  function sfEdits() {
+    try {
+      var e = plan && plan.edits;
+      if (!e || typeof e !== 'object' || !window.SFRequest) return null;
+      return { counts: e.counts || {}, instructions: Object.prototype.toString.call(e.instructions) === '[object Array]' ? e.instructions : [],
+               difficulty: e.difficulty || '', mathTopic: e.mathTopic || '' };
+    } catch (x) { return null; }
+  }
+  /* "No writing", "no word problems": a count of nought. */
+  function sfNone(type) { var e = sfEdits(); return !!(e && e.counts[type] === 0); }
+  function sfCountsEdited() { var e = sfEdits(); return !!(e && Object.keys(e.counts).length); }
+  /* Drop what they asked to have none of - unless that would leave too little
+     to practise (maths can always be refilled by its generators). */
+  function sfDropUnwanted(list, qType) {
+    if (!sfEdits()) return list;
+    var kept = list.filter(function (q) { return !(q && sfNone(q.type)); });
+    return (kept.length >= 4 || qType === 'math') ? kept : list;
+  }
+
   /* Denominator for those shares, and the floor on a maths day's length. A day
      the model returned short is topped up to this before the shares are taken,
      so a thin day cannot satisfy the mix with two questions. Raise or lower
@@ -14922,6 +15125,16 @@
     history: 'history', socialstudies: 'history',
     geography: 'geography', economics: 'economics', econ: 'economics',
     psychology: 'psychology', psych: 'psychology',
+    arts: 'arts', art: 'arts', music: 'arts', drama: 'arts', theatre: 'arts', theater: 'arts',
+    film: 'arts', dance: 'arts', design: 'arts', photography: 'arts',
+    health: 'health', nutrition: 'health', nursing: 'health', medicine: 'health', fitness: 'health',
+    pe: 'health', physicaleducation: 'health', firstaid: 'health',
+    business: 'business', accounting: 'business', marketing: 'business', management: 'business',
+    entrepreneurship: 'business',
+    social: 'social', sociology: 'social', anthropology: 'social', philosophy: 'social', law: 'social',
+    ethics: 'social', religion: 'social', politicalscience: 'social',
+    practical: 'practical', cooking: 'practical', driving: 'practical', driversed: 'practical',
+    trades: 'practical',
     english: 'english', literature: 'english', ela: 'english',
     general: 'general'
   };
@@ -14955,6 +15168,14 @@
     if (/history|\bwar\b|revolution|empire|century|ancient|medieval|treaty|dynasty|constitution/.test(text)) return 'history';
     if (/literature|english|novel|poem|poetry|author|character|theme|metaphor|shakespeare/.test(text)) return 'english';
     if (/psycholog|\bbrain\b|cognit|behavio|memory|neuro/.test(text)) return 'psychology';
+    /* The five types added Nov 2026. Only read when the plan carries no saved
+       subjectType (a plan saved before it existed), so they sit after the
+       older subjects and never take a title those would have claimed. */
+    if (/\bmusic|theory of music|\bpainting|sculpt|photograph|cinema|\bfilm\b|theat(?:er|re)|choreograph|\bballet|orchestra|art history|graphic design/.test(text)) return 'arts';
+    if (/nutrition|\bcalorie|first aid|\bcpr\b|nursing|pharmacolog|medical terminology|mental health|public health|physical education/.test(text)) return 'health';
+    if (/accounting|bookkeeping|balance sheet|marketing|entrepreneur|business plan|management|\bbusiness\b/.test(text)) return 'business';
+    if (/philosoph|\bethics\b|sociolog|anthropolog|world religions|\blaw\b|\bcourts?\b|criminal|political science|human rights/.test(text)) return 'social';
+    if (/driver|driving|road sign|\brecipe|cooking|culinary|food safety|woodwork|carpentr|\bwelding|plumbing|gardening|citizenship test|\bpilot\b/.test(text)) return 'practical';
     if (/geograph|climate|\briver/.test(text) || /tectonic|biome|latitude|longitude|erosion|watershed|\bdelta\b|monsoon|\bglacier/.test(text)) return 'geography';
 
     if (/spanish|french|german|japanese|chinese|mandarin|korean|italian|portuguese|russian|arabic|hawaiian|hindi|conjugat|\bverb\b|translat|grammar/.test(text)) return 'language';
@@ -15231,7 +15452,12 @@
      maths day ended up as one shape repeated. The caller now says how many of
      each it needs. */
   function synthesizeSolvingQuestions(dayObj, needEq, needWp, existing) {
-    var gens = generatorsFor(dayObj && dayObj.title);
+    var asked = sfEdits(), topic = asked && asked.mathTopic;
+    var gens = null, topicWp = null;
+    if (topic === 'systems') gens = generatorsFor('systems of equations');
+    else if (topic && window.SFMathGen) gens = SFMathGen.equations(topic);
+    if (topic && window.SFMathGen) topicWp = SFMathGen.wordFor(topic);
+    if (!gens || !gens.length) gens = generatorsFor(dayObj && dayObj.title);
     var out = [], seen = {}, guard = 0, k;
     /* Seed the seen-set with what the day already has, so a generated equation
        can never duplicate one the model supplied - two identical "Solve for x"
@@ -15248,7 +15474,7 @@
        day needing a single word problem always got WORD_PROBLEM_GENS[0], so
        adding three more shapes changed nothing: every day of a plan still
        opened with the same taxi. The offset is what makes the variety real. */
-    var wpPool = wordPool(dayObj && dayObj.title);
+    var wpPool = (topicWp && topicWp.length) ? topicWp : wordPool(dayObj && dayObj.title);
     var wpOffset = randInt(0, wpPool.length - 1);
     var madeWp = 0;
     while (madeWp < (needWp || 0) && guard < 60) {
@@ -15332,6 +15558,10 @@
         var total = Math.max(list.length, MATH_DAY_QUESTIONS);
         var wantEq = Math.round(total * MATH_MIX.bigequation);
         var wantWp = Math.max(1, Math.round(total * MATH_MIX.wordproblem));
+        if (sfCountsEdited()) {
+          var mc = SFRequest.mathCounts(sfEdits());
+          wantEq = mc.eq; wantWp = mc.wp;
+        }
 
         var haveEq = 0, haveWp = 0;
         for (i = 0; i < list.length; i++) {
