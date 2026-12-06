@@ -40,6 +40,12 @@
     background: repeating-linear-gradient(to bottom, transparent 0, transparent 31px, var(--rule) 31px, var(--rule) 32px); }
   button, input, textarea { font: inherit; color: inherit; }
   :focus-visible { outline: 2.5px solid var(--blue); outline-offset: 3px; border-radius: 8px; }
+  .method-row { margin: .9rem 0 0; padding: .9rem 1rem; border: 1px solid rgba(74,124,246,.35); border-radius: 12px; text-align: left; font-size: .88rem; color: var(--muted); }
+  .method-head { margin: 0 0 .4rem; font-weight: 700; color: var(--ink); }
+  .method-topic { margin: .5rem 0 .2rem; font-weight: 600; color: var(--ink); }
+  .method-row ol { margin: 0; padding-left: 1.2rem; display: grid; gap: .2rem; }
+  .method-use { display: flex; align-items: center; gap: .5rem; margin-top: .7rem; min-height: 44px; color: var(--ink); font-weight: 600; cursor: pointer; }
+  .method-use input { width: 18px; height: 18px; accent-color: #3567e0; }
   [tabindex="-1"]:focus { outline: none; }
   .sr-only { position: absolute !important; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
 
@@ -463,6 +469,7 @@
     <h2 id="h-review" tabindex="-1">Here's your plan</h2>
     <p class="card-sub">Check it over, then we'll build it.</p>
     <ul class="review" id="review-list"></ul>
+    <div class="method-row" id="method-row" hidden aria-live="polite"></div>
     <div class="step-actions">
       <button type="button" class="btn btn-primary btn-block btn-next" id="build-btn" onclick="generatePlan()">Build my study plan</button>
     </div>
@@ -494,6 +501,9 @@
 <script src="/sf-auth.js"></script>
 <script src="/sf-owner.js"></script>
 <script src="/sf-questions.js"></script>
+<script src="/sf-request.js"></script>
+<script src="/sf-method.js"></script>
+<script src="/sf-teacherway.js"></script>
 <script src="/sf-mathgen.js"></script>
 <script src="/sf-data.js"></script>
 <script>
@@ -678,6 +688,132 @@
       '  to leave the notes: if it names something the notes do not contain, ignore that part.');
     if (!lines.length) return '';
     return '\nABOUT THIS LEARNER (pitch every question and explanation for them):\n' + lines.join('\n') + '\n';
+  }
+
+  /* A request for a KIND of question ("more word problems") changes the day's
+     counts, not only the wording of the prompt - sf-questions.js reads it.
+     `types` is what this subject can honour; `missed` is what it has no card
+     for, which the review screen says out loud rather than ignoring. */
+  /* The lesson's name: what the learner typed if it reads like a topic, else
+     what the notes say. */
+  function planSubject(notes) {
+    var subjectInput = document.getElementById('subject-input');
+    var typedSubject = (subjectInput ? (subjectInput.value || '').trim() : '').substring(0, 80);
+    var detectedSubject = detectSubject(notes, typedSubject);
+    // If the student typed something vague (or nothing), use the detected topic instead —
+    // "Geometry" produces a far tighter plan than "math".
+    var VAGUE_SUBJECT = /^(math|maths|mathematics|science|history|english|reading|writing|school|homework|study|studying|notes|test|exam|quiz|class|final|midterm|review)$/i;
+    /* A typed subject wins only if it is specific AND reads like a topic —
+       "idk", "stuff" and "my test tomorrow" get dropped in favour of what the
+       notes themselves say. */
+    var typedOk = typedSubject && !VAGUE_SUBJECT.test(typedSubject) &&
+                  isUsableSubjectPhrase(typedSubject);
+    var subject = typedOk ? typedSubject : detectedSubject;
+    return { typed: typedSubject, detected: detectedSubject, subject: subject };
+  }
+
+  /* WHAT THEY ASKED FOR (sf-request.js). One call reads the focus box and
+     answers with edits to the lesson; the review screen shows its reply and
+     the build applies it. Cached on the words and the lesson, so the two
+     cost one call. A failure is not cached, and never blocks a plan. */
+  var REQUEST_TIMEOUT_MS = 20000;
+  var requestCache = {}, reviewRead = 0;
+  function requestFacts(subjectType) {
+    var notes = allNotes(), subject = planSubject(notes).subject;
+    var maths = subjectType === 'math';
+    var types = subjectPalette(subjectType).filter(function (t) { return t !== 'match' && t !== 'labeldiagram'; });
+    var usualCounts = {}, mathTopics = [];
+    if (!maths) {
+      var first = resolveSubtopics(subjectType, subject, notes)[0];
+      ((first && first.types) || []).forEach(function (t) {
+        var base = String(t).split(':')[0];
+        usualCounts[base] = (usualCounts[base] || 0) + 1;
+      });
+    } else {
+      usualCounts = { wordproblem: 1, errorspot: 1 };
+    }
+    if (maths && window.SFMathGen) {
+      /* 'multistep' is a catch-all, not something a learner names */
+      mathTopics = Object.keys(SFMathGen.families()).filter(function (k) { return k !== 'multistep'; });
+      if (mathTopics.indexOf('systems') === -1) mathTopics.push('systems');
+    }
+    var days = planDaysFor(daysUntil(document.getElementById('deadline-input').value), userTier());
+    return { request: cleanFocus(intake.focus), subject: subject, subjectType: subjectType, days: days,
+             grade: intake.grade, maths: maths, types: types, usualCounts: usualCounts, mathTopics: mathTopics };
+  }
+  function readRequest(subjectType) {
+    if (!cleanFocus(intake.focus) || !window.SFRequest) return Promise.resolve(null);
+    var facts = requestFacts(subjectType);
+    var key = JSON.stringify([facts.request, facts.subject, facts.subjectType, facts.grade]);
+    if (!requestCache[key]) {
+      requestCache[key] = SFRequest.read(facts, REQUEST_TIMEOUT_MS).catch(function (e) {
+        console.warn('[request] not read:', e && e.message);
+        delete requestCache[key];
+        return null;
+      });
+    }
+    return requestCache[key];
+  }
+  /* The reply arrives after the review screen is drawn. A late one for words
+     since changed is ignored. */
+  /* HOW THEIR TEACHER DOES IT (sf-method.js). One call reads the notes for a
+     particular way of working; the review screen shows it and the build writes
+     to it. Cached on the notes, so the screen and the build cost one call. */
+  var METHOD_TIMEOUT_MS = 30000, methodCache = {}, methodOff = false, methodRead = 0;
+  function readMethod() {
+    var notes = allNotes();
+    if (!window.SFMethod || notes.length < 40) return Promise.resolve(null);
+    if (!methodCache[notes]) {
+      methodCache[notes] = SFMethod.read({ subject: planSubject(notes).subject, notes: notes }, METHOD_TIMEOUT_MS).catch(function (e) {
+        console.warn('[method] not read:', e && e.message);
+        delete methodCache[notes];
+        return null;
+      }).then(function (m) {
+        /* ionic compounds: the steps and example are worked out by code, and
+           replace whatever a loose reading of handwriting made of them */
+        var ions = window.SFWay && SFWay.compound(notes);
+        if (!ions) return m;
+        return { methods: [ions].concat(((m && m.methods) || []).filter(function (x) { return x.kind === 'writing' || x.kind === 'presenting'; })) };
+      });
+    }
+    return methodCache[notes];
+  }
+  function showMethod() {
+    var row = document.getElementById('method-row'), mine = ++methodRead;
+    if (!row) return;
+    row.hidden = true; row.textContent = '';
+    if (!window.SFMethod || allNotes().length < 40) return;
+    row.hidden = false; row.textContent = 'Checking how your teacher does it\u2026';
+    readMethod().then(function (m) {
+      if (mine !== methodRead) return;
+      var list = m ? SFMethod.list(m) : [];
+      row.textContent = '';
+      if (!list.length) { row.hidden = true; return; }
+      var head = document.createElement('p'); head.className = 'method-head'; head.textContent = 'Your teacher\u2019s way';
+      row.appendChild(head);
+      list.forEach(function (x) {
+        var t = document.createElement('p'); t.className = 'method-topic'; t.textContent = x.topic; row.appendChild(t);
+        var ol = document.createElement('ol');
+        (x.steps.length ? x.steps : x.rules).forEach(function (st) { var li = document.createElement('li'); li.textContent = st; ol.appendChild(li); });
+        row.appendChild(ol);
+      });
+      var label = document.createElement('label'); label.className = 'method-use';
+      var box = document.createElement('input'); box.type = 'checkbox'; box.id = 'method-use'; box.checked = !methodOff;
+      box.addEventListener('change', function () { methodOff = !box.checked; });
+      label.appendChild(box); label.appendChild(document.createTextNode(' Teach it this way'));
+      row.appendChild(label);
+    });
+  }
+
+  function showRequestReply(notes) {
+    var mine = ++reviewRead;
+    var subjectType = classifySubject(planSubject(notes).subject, notes);
+    readRequest(subjectType).then(function (edits) {
+      var el = document.getElementById('focus-reply');
+      if (!el || mine !== reviewRead) return;
+      el.textContent = edits ? edits.reply
+        : 'We couldn\u2019t read this just now. It will still be passed to the lesson writer.';
+    });
   }
 
   /* ── THE STEP ENGINE ────────────────────────────────────────────────────
@@ -975,8 +1111,10 @@
       row('You know', escHtml((choiceOf('known', selectedDifficulty) || {}).t || '—'), '', 'known') +
       row('Goal', escHtml((choiceOf('goal', selectedGoal) || {}).t || '—'), '', 'goal') +
       row('Grade', escHtml((choiceOf('grade', intake.grade) || {}).t || 'Not set'), '', 'grade') +
-      row('Focus', focus ? '“' + escHtml(focus) + '”' : '<span style="font-weight:400;color:var(--muted)">Nothing specific</span>', '', 'focus');
+      row('Focus', focus ? '“' + escHtml(focus) + '”' : '<span style="font-weight:400;color:var(--muted)">Nothing specific</span>', focus ? '<span id="focus-reply" aria-live="polite">Reading your request\u2026</span>' : '', 'focus');
     list.innerHTML = html;
+    if (focus) { try { showRequestReply(notes); } catch (e) { console.warn('[request]', e && e.message); } }
+    try { showMethod(); } catch (e) { console.warn('[method]', e && e.message); }
     var btn = document.getElementById('build-btn');
     btn.textContent = d === null ? 'Build my study plan' : 'Build my ' + n + '-day plan';
     var mins = Math.max(1, Math.round(n * 40 / 60));
@@ -1722,17 +1860,21 @@
             return Promise.all(pages.map(function(n) {
               return pdf.getPage(n).then(function(page) {
                 return page.getTextContent().then(function(tc) {
-                  return tc.items.map(function(item){ return item.str; }).join(' ');
+                  return window.SFMethod ? SFMethod.pdfLines(tc.items) : tc.items.map(function(item){ return item.str; }).join(' ');
                 });
               });
             }));
           })
           .then(function(pageTexts) {
-            var text = pageTexts.join('\n').replace(/[ \t]+/g,' ').replace(/\n{3,}/g,'\n\n').trim();
+            var text = pageTexts.join('\n').replace(/\n{3,}/g,'\n\n').trim();
             /* No text layer: it is a scan. Read the pages as images rather
                than telling the learner to photograph what they just gave us. */
-            if (text.length < 30) { ocrPdfPages(pdfDoc, file.name, buf, s); return; }
-            srcDone(s, text, pdfDoc.numPages + ' page' + (pdfDoc.numPages === 1 ? '' : 's'));
+            if (text.replace(/\s+/g, '').length < 30) { ocrPdfPages(pdfDoc, file.name, buf, s); return; }
+            var note = pdfDoc.numPages + ' page' + (pdfDoc.numPages === 1 ? '' : 's');
+            readPageLayouts(pdfDoc, pageTexts, file.name, s).then(function (layouts) {
+              if (s.removed) return;
+              srcDone(s, text + layouts, note + (layouts ? ' \u00b7 saw how the work is set out' : ''));
+            });
           })
           .catch(function() {
             if (pdfDoc) ocrPdfPages(pdfDoc, file.name, buf, s);
@@ -1743,6 +1885,53 @@
     };
     reader.onerror = function () { srcFail(s, 'Couldn’t open that file.'); };
     reader.readAsArrayBuffer(file);
+  }
+
+  /* A page drawn as a canvas, as the JPEG api/extract reads. */
+  function pageImage(pg) {
+    var base = pg.getViewport({ scale: 1 });
+    var targetW = Math.min(1500, Math.max(900, base.width * 1.6));
+    var vp = pg.getViewport({ scale: targetW / base.width });
+    var canvas = document.createElement('canvas');
+    canvas.width = Math.round(vp.width);
+    canvas.height = Math.round(vp.height);
+    var ctx = canvas.getContext('2d');
+    ctx.fillStyle = '#ffffff';
+    ctx.fillRect(0, 0, canvas.width, canvas.height);
+    return pg.render({ canvasContext: ctx, viewport: vp }).promise.then(function () {
+      return canvas.toDataURL('image/jpeg', 0.82).split(',')[1];
+    });
+  }
+
+  /* The words of a text PDF miss how the work is LAID OUT: a line down the
+     middle, boxes, a T-chart, a graph. Up to 4 pages that show work are looked
+     at, and what they show is added after the text. Any failure is skipped. */
+  function readPageLayouts(pdf, pageTexts, name, s) {
+    if (!window.SFMethod) return Promise.resolve('');
+    var all = pageTexts.map(function (t, i) { return i + 1; }).slice(0, 30);
+    return Promise.all(all.map(function (n) {
+      return pdf.getPage(n).then(function (pg) {
+        return pg.getOperatorList().then(function (ops) { return { n: n, text: pageTexts[n - 1], marks: ops.fnArray.length / 20 }; });
+      }).catch(function () { return { n: n, text: pageTexts[n - 1], marks: 0 }; });
+    })).then(function (pages) {
+      var pick = SFMethod.layoutPages(pages), out = '', done = 0;
+      return pick.reduce(function (chain, n) {
+        return chain.then(function () {
+          if (s.removed) return;
+          srcProgress(s, 'Looking at how page ' + n + ' sets out the work\u2026', done++, pick.length);
+          return pdf.getPage(n).then(pageImage).then(function (data) {
+            return (window.SFAuth ? SFAuth.apiFetch : fetch)('api/extract', {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({ imageData: data, mediaType: 'image/jpeg', filename: name + ' page ' + n, mode: 'layout' })
+            }).then(function (r) { return r.json(); }).then(function (d) {
+              var t = String((d && d.text) || '').trim();
+              if (t && !/^NONE\.?$/i.test(t)) out += '\n\n[Page ' + n + ' of ' + name + ']\n' + t.substring(0, 2000);
+            });
+          }).catch(function () {});
+        });
+      }, Promise.resolve()).then(function () { return out; });
+    }).catch(function () { return ''; });
   }
 
   /* ── SCANNED PDF -> AI VISION ─────────────────────────────────────────────
@@ -1916,14 +2105,28 @@
         if (s.removed) return;
         if (attempts <= 0) { srcFail(s, 'Couldn’t read this Word file. Paste the text instead.'); return; }
         if (!window.mammoth) { setTimeout(function(){ tryMammoth(attempts-1); }, 400); return; }
-        window.mammoth.extractRawText({ arrayBuffer: e.target.result })
-          .then(function(result) {
-            /* Keep paragraph breaks: they are where one idea ends. */
-            var text = String(result.value || '').replace(/[ \t]+/g, ' ').replace(/\n{3,}/g, '\n\n').trim();
-            if (!text) { srcFail(s, 'This document has no text in it.', false); return; }
-            srcDone(s, text, 'Word document');
-          })
-          .catch(function() { srcFail(s, 'Couldn’t read this Word file. Paste the text instead.'); });
+        var buf = e.target.result;
+        function plain() {
+          window.mammoth.extractRawText({ arrayBuffer: buf })
+            .then(function(result) {
+              /* Keep paragraph breaks: they are where one idea ends. And keep
+                 indentation: it is how worked steps are lined up. */
+              var text = String(result.value || '').replace(/\t/g, '    ').replace(/ {13,}/g, '            ').replace(/\n{3,}/g, '\n\n').trim();
+              if (!text) { srcFail(s, 'This document has no text in it.', false); return; }
+              srcDone(s, text, 'Word document');
+            })
+            .catch(function() { srcFail(s, 'Couldn’t read this Word file. Paste the text instead.'); });
+        }
+        /* mammoth drops Word equations altogether, so a document that has any is
+           read from its XML (sf-method.js). */
+        if (!window.JSZip || !window.SFMethod) { plain(); return; }
+        window.JSZip.loadAsync(buf).then(function (zip) {
+          var f = zip.file('word/document.xml');
+          return f ? f.async('string') : '';
+        }).then(function (xml) {
+          var text = /<m:oMath/.test(xml) ? SFMethod.docxText(xml) : '';
+          if (text) srcDone(s, text, 'Word document \u00b7 equations kept'); else plain();
+        }).catch(plain);
       };
       tryMammoth(15);
     };
@@ -2478,7 +2681,7 @@
                      'compost', 'sewing']],
                 [2, ['driving', 'license', 'licence', 'permit', 'traffic', 'cooking', 'baking',
                      'kitchen', 'ingredient', 'workshop', 'apprentice',
-                     'referee', 'rulebook', 'boating', 'safety rules', 'handbook']],
+                     'referee', 'rulebook', 'boating', 'handbook']],
                 [1, ['practical', 'hands-on', 'repair']]],
 
     /* Study skills are general's one subtopic, and nothing pointed at it:
@@ -2619,7 +2822,7 @@
       ['French', 4, ['french verb','passe compose','etre','avoir','le la les']],
 
       // ── MORE MATH ──
-      ['Linear Equations', 4, ['linear equation','two-step equation','one-step equation','solve for x','isolate the variable','inverse operation','slope-intercept','point-slope']],
+      ['Linear Equations', 5, ['linear equation','two-step equation','one-step equation','solve for x','isolate the variable','inverse operation','slope-intercept','point-slope']],
       ['Quadratics', 4, ['quadratic formula','parabola','completing the square','discriminant','vertex of the parabola','roots of','zeros of','standard form of a quadratic']],
       ['Exponents & Radicals', 4, ['exponent rule','scientific notation','square root','cube root','radical expression','power of a power','negative exponent','rationalize']],
       ['Functions & Graphing', 4, ['domain and range','function notation','vertical line test','x-intercept','linear function','piecewise','transformation of','inverse function']],
@@ -2628,7 +2831,7 @@
       ['Percentages & Decimals', 4, ['percent increase','percent decrease','percent of','decimal places','convert to a decimal','discount','sales tax','tip']],
       ['Integers & Number Sense', 4, ['negative number','absolute value','integer','number line','prime number','composite number','prime factor','even and odd']],
       ['Order of Operations', 4, ['pemdas','bodmas','order of operations','parentheses first','evaluate the expression']],
-      ['Polynomials & Factoring', 4, ['factor the polynomial','greatest common factor','difference of squares','trinomial','degree of the polynomial','multiply binomials','distributive property']],
+      ['Polynomials & Factoring', 5, ['factor the polynomial','greatest common factor','difference of squares','trinomial','degree of the polynomial','multiply binomials','distributive property']],
       ['Logarithms & Exponentials', 4, ['logarithm','natural log','exponential growth','exponential decay','half-life','compound growth','change of base']],
       ['Sequences & Series', 4, ['arithmetic sequence','geometric sequence','common ratio','common difference','sigma notation','nth term','partial sum']],
       ['Matrices & Linear Algebra', 4, ['matrix','determinant','eigenvalue','vector space','dot product','cross product','linear transformation','row reduction']],
@@ -2636,7 +2839,7 @@
       ['Differential Equations', 4, ['differential equation','separable equation','initial value problem','laplace','slope field']],
       ['Discrete Math & Logic', 4, ['truth table','combinatorics','permutation','combination','set theory','venn diagram','proof by induction','boolean algebra','graph theory']],
       ['Measurement & Units', 4, ['unit conversion','metric system','convert units','significant figures','dimensional analysis','customary units','estimate the length']],
-      ['Area & Volume', 4, ['surface area','volume of a','area of a','cylinder','prism','pyramid','sphere','cone']],
+      ['Area & Volume', 5, ['surface area','volume of a','area of a','cylinder','prism','pyramid','sphere','cone']],
       ['Coordinate Plane', 4, ['coordinate plane','ordered pair','quadrant','x-axis','y-axis','plot the point','reflection across']],
       ['Data & Graphs', 4, ['bar graph','line plot','box plot','stem and leaf','pictograph','mean median mode','scatter plot','data set']],
       ['Probability', 4, ['probability of','independent events','dependent events','sample space','tree diagram','expected value','compound event','at random']],
@@ -2665,7 +2868,7 @@
       ['Gravity & Orbits', 4, ['gravity','orbit','escape velocity','centripetal','kepler','free fall','weight and mass','universal gravitation']],
       ['Astronomy & Space', 4, ['solar system','galaxy','black hole','big bang','star life cycle','supernova','telescope','light-year','exoplanet','moon phases']],
       ['Rocks & Minerals', 4, ['igneous','sedimentary','metamorphic','rock cycle','mineral','crystal','mohs','weathering','erosion']],
-      ['Plate Tectonics', 4, ['plate tectonics','continental drift','subduction','fault line','earthquake','seismic wave','volcano','mid-ocean ridge','pangaea']],
+      ['Plate Tectonics', 5, ['plate tectonics','continental drift','subduction','fault line','earthquake','seismic wave','volcano','mid-ocean ridge','pangaea']],
       ['Weather & Climate', 4, ['weather','climate change','atmosphere','front','humidity','air pressure','hurricane','jet stream','greenhouse effect','precipitation']],
       ['Oceans & Water', 4, ['ocean current','tide','salinity','coral reef','water cycle','groundwater','aquifer','estuary','marine']],
       ['Environmental Science', 4, ['pollution','renewable energy','fossil fuel','conservation','sustainability','deforestation','carbon footprint','endangered species','biodiversity loss']],
@@ -2716,12 +2919,12 @@
       ['International Relations', 4, ['united nations','treaty','diplomacy','sanctions','foreign policy','world trade organization','nato','geneva convention']],
 
       // ── MORE GEOGRAPHY ──
-      ['Map Skills', 4, ['map key','compass rose','legend','map scale','cardinal direction','grid reference','political map','physical map','topographic']],
+      ['Map Skills', 5, ['latitude','longitude','prime meridian','map key','compass rose','legend','map scale','cardinal direction','grid reference','political map','physical map','topographic']],
       ['Continents & Countries', 4, ['continent','country','capital city','hemisphere','equator','prime meridian','europe','asia','africa','south america']],
       ['Landforms & Bodies of Water', 4, ['landform','plateau','peninsula','archipelago','delta','canyon','mountain range','island','strait','gulf']],
       ['Population & Migration', 4, ['population density','birth rate','death rate','migration','urban','rural','demographic','census','push and pull']],
       ['Natural Resources', 4, ['natural resource','renewable','nonrenewable','mining','agriculture','irrigation','timber','fishing industry','land use']],
-      ['World Cultures & Religions', 4, ['culture','tradition','religion','buddhism','hinduism','islam','christianity','judaism','festival','custom']],
+      ['World Cultures & Customs', 4, ['culture','tradition','festival','custom','cuisine','folk tale','national dress','holiday','ceremony','language and culture']],
       ['Climate Zones & Biomes', 4, ['tropical','temperate','polar','desert','tundra','taiga','savanna','rainforest','climate zone']],
       ['Economic Geography', 4, ['developed country','developing country','gdp per capita','trade partner','globalization','industrialization','import','export']],
       ['US States & Regions', 4, ['50 states','state capital','midwest','new england','southwest','pacific northwest','great plains','appalachia','region of the united states']],
@@ -2737,11 +2940,11 @@
       ['Sentence Structure', 4, ['simple sentence','compound sentence','complex sentence','independent clause','dependent clause','fragment','sentence structure','phrase','subject and predicate']],
       ['Shakespeare', 5, ['shakespeare','hamlet','macbeth','romeo and juliet','othello','a midsummer','king lear','iambic pentameter','soliloquy','the tempest']],
       ['Novels & Short Stories', 4, ['novel','short story','mockingbird','gatsby','of mice and men','lord of the flies','the giver','chapter','narrator','character development']],
-      ['Figurative Language', 4, ['metaphor','simile','personification','hyperbole','idiom','onomatopoeia','alliteration','oxymoron','imagery','symbolism']],
+      ['Figurative Language', 5, ['metaphor','simile','personification','hyperbole','idiom','onomatopoeia','alliteration','oxymoron','imagery','symbolism']],
       ['Research & Citations', 4, ['citation','mla','apa','works cited','plagiarism','primary source','secondary source','bibliography','credible source','paraphrase']],
       ['Public Speaking & Rhetoric', 4, ['public speaking','speech','delivery','eye contact','rhetorical','audience','rhetoric','debate','presentation']],
       ['Media Literacy', 4, ['media literacy','bias','propaganda','fake news','advertisement','news source','headline','social media','fact-check']],
-      ['Drama & Plays', 4, ['stage direction','playwright','scene','monologue','dramatic irony','cast','script']],
+      ['Drama & Plays', 6, ['stage direction','playwright','scene','monologue','dramatic irony','cast','script']],
       ['Mythology', 4, ['mythology','zeus','odyssey','iliad','norse','hercules','greek myth','titan','achilles','thor']],
 
       // ── MORE PSYCHOLOGY & SOCIAL SCIENCE ──
@@ -2765,7 +2968,7 @@
 
       // ── ECONOMICS & BUSINESS ──
       ['Personal Finance', 4, ['budget','savings account','credit score','credit card','compound interest','debt','mortgage','retirement','401k','emergency fund']],
-      ['Macroeconomics', 4, ['gdp','inflation','unemployment','recession','fiscal policy','monetary policy','federal reserve','national debt','business cycle']],
+      ['Macroeconomics', 5, ['gdp','inflation','unemployment','recession','fiscal policy','monetary policy','federal reserve','national debt','business cycle']],
       ['Microeconomics', 4, ['supply curve','demand curve','price elasticity','consumer surplus','monopoly','perfect competition','marginal revenue','market structure']],
       ['International Trade', 4, ['comparative advantage','tariff','trade deficit','exchange rate','free trade','import quota','balance of trade']],
       ['Stock Market & Investing', 4, ['stock market','bond','mutual fund','index fund','dividend','portfolio','diversification','shareholder','etf']],
@@ -2783,8 +2986,8 @@
       ['Java & Object-Oriented Programming', 4, ['java','object-oriented','inheritance','polymorphism','encapsulation','constructor','interface','method overriding']],
       ['HTML & CSS', 4, ['html','css','tag','selector','flexbox','div','stylesheet','margin and padding','semantic html']],
       ['Databases & SQL', 4, ['sql','select statement','database','primary key','foreign key','join','table','query','normalization']],
-      ['Data Structures', 4, ['data structure','linked list','stack','queue','binary tree','hash table','heap','graph traversal','array']],
-      ['Algorithms & Big O', 4, ['algorithm','big o','time complexity','sorting algorithm','binary search','recursion','dynamic programming','greedy','divide and conquer']],
+      ['Data Structures', 5, ['data structure','linked list','stack','queue','binary tree','hash table','heap','graph traversal','array']],
+      ['Algorithms & Big O', 5, ['algorithm','big o','time complexity','sorting algorithm','binary search','recursion','dynamic programming','greedy','divide and conquer']],
       ['Networking & the Internet', 4, ['ip address','dns','router','packet','http','tcp','protocol','bandwidth','web server','osi model']],
       ['Cybersecurity', 4, ['cybersecurity','encryption','phishing','malware','firewall','password security','two-factor','ransomware','public key']],
       ['Operating Systems', 4, ['operating system','process','thread','scheduling','memory management','file system','kernel','deadlock','virtual memory']],
@@ -2831,7 +3034,7 @@
       ['First Aid & CPR', 5, ['first aid','cpr','aed','choking','bleeding','burn','recovery position','emergency','bandage','rescue breathing']],
       ['Nursing Fundamentals', 5, ['nursing','patient','vital signs','nursing process','assessment','care plan','infection control','hand hygiene','charting']],
       ['Pharmacology', 5, ['pharmacology','dosage','medication','side effect','drug class','half-life','route of administration','contraindication','generic name']],
-      ['Medical Terminology', 5, ['medical terminology','prefix','suffix','root word','-itis','-ectomy','cardio','hepat','neuro']],
+      ['Medical Terminology', 5, ['medical terminology','-itis','-ectomy','-ology','hepat','nephr','cardio','neuro','gastr','-emia']],
       ['Substance Use & Prevention', 5, ['substance','alcohol','tobacco','vaping','addiction','drug abuse','peer pressure','prevention','overdose']],
       ['Sleep & Healthy Habits', 5, ['sleep','healthy habit','hygiene','screen time','routine','rest','hydration','sunscreen']],
       ['Public Health', 5, ['public health','epidemic','pandemic','vaccination','sanitation','epidemiology','outbreak','prevention','herd immunity']],
@@ -3559,18 +3762,8 @@
     var learnerBrief = buildLearnerBrief();
 
     // Classify from what user typed — no extra API call
-    var subjectInput = document.getElementById('subject-input');
-    var typedSubject = (subjectInput ? (subjectInput.value || '').trim() : '').substring(0, 80);
-    var detectedSubject = detectSubject(notes, typedSubject);
-    // If the student typed something vague (or nothing), use the detected topic instead —
-    // "Geometry" produces a far tighter plan than "math".
-    var VAGUE_SUBJECT = /^(math|maths|mathematics|science|history|english|reading|writing|school|homework|study|studying|notes|test|exam|quiz|class|final|midterm|review)$/i;
-    /* A typed subject wins only if it is specific AND reads like a topic —
-       "idk", "stuff" and "my test tomorrow" get dropped in favour of what the
-       notes themselves say. */
-    var typedOk = typedSubject && !VAGUE_SUBJECT.test(typedSubject) &&
-                  isUsableSubjectPhrase(typedSubject);
-    var subject = typedOk ? typedSubject : detectedSubject;
+    var named = planSubject(notes);
+    var typedSubject = named.typed, detectedSubject = named.detected, subject = named.subject;
     console.log('[StudyFlow] subject typed:', typedSubject || '(none)', '| detected:', detectedSubject, '| using:', subject);
     var subjectType = classifySubject(subject, notes);
     /* Persist the classification. lesson.html needs it to decide which question
@@ -3639,6 +3832,8 @@
           id: Date.now(), createdAt: new Date().toISOString(),
           subject: subject, goal: selectedGoal, deadline: deadline || '',
           purpose: intake.purpose, known: selectedDifficulty, grade: intake.grade, focus: cleanFocus(intake.focus),
+          edits: planEdits || undefined,
+          method: planMethod || undefined,
           subjectType: subjectType, topics: planTopics, days: allDays, _partial: allDays.length < numDays
         }));
       } catch(e) {}
@@ -3743,6 +3938,17 @@
          plan spanning two of them teaches both instead of repeating one. */
       var subs = (strategy && strategy.subtopics) || [];
       var sub = subs.length ? subs[(dayNum - 1) % subs.length] : null;
+      var edits = planEdits;
+      if (sub && edits && subjectType !== 'math' && Object.keys(edits.counts).length) {
+        var edited = {}, bk;
+        for (bk in sub) edited[bk] = sub[bk];
+        edited.types = SFRequest.applyMix(sub.types, edits.counts, subjectPalette(subjectType));
+        sub = edited;
+      }
+      /* Maths is ~90% equations (12, 1 error spot, 1 word problem asked for)
+         unless the learner asked for something else. */
+      var mc = window.SFRequest ? SFRequest.mathCounts(edits) : { eqAsk: 12, wpAsk: 1, esAsk: 1 };
+      var nEq = mc.eqAsk, nWp = mc.wpAsk, nEs = mc.esAsk;
       /* What the prompt calls the subject. "GENERAL" is the name of a
          fallback, not of anything a learner studies - "answerable by a person
          who knows no GENERAL at all" was the content lock on every music,
@@ -3780,7 +3986,7 @@
            to MATH_DAY_QUESTIONS with its generators, so 18 of 20 are equations),
            in a rotation of forms - what keeps repetition from being one shape -
            easy first and harder at the end. */
-        questionInstructions = '\n\nMATH: 12 bigequation (real equations: every one with different numbers, mixing solve, simplify, evaluate and expand or factor; start easy and get harder), 1 errorspot (EXACTLY 1 hasError:true), 1 wordproblem. All answers must be real values. Keep every hint to one short line.\n';
+        questionInstructions = '\n\nMATH: ' + nEq + ' bigequation (real equations: every one with different numbers, mixing solve, simplify, evaluate and expand or factor; start easy and get harder), ' + nEs + ' errorspot (EXACTLY 1 hasError:true), ' + nWp + ' wordproblem. All answers must be real values. Keep every hint to one short line.\n';
         var mathForms = ['Solve for x','Simplify','Evaluate','Solve for x','Expand or factor','Solve for x','Simplify','Solve for x','Evaluate','Expand or factor','Solve for x','Simplify'];
         /* A lesson ABOUT systems of equations (Nov 2026): every equation card is a
            pair of equations with an answer for each unknown. The four forms above
@@ -3788,30 +3994,40 @@
            card (lesson.html, sysSplit / sysAnswer) reads the two equations off one
            line and shows a box for each unknown. */
         var sysDay = false;
-        try { sysDay = /system|simultaneous|elimination|two equations|two unknowns|two variables/i.test(String(subject || '') + ' ' + String(allNotes() || '').substring(0, 3000)); } catch (eSys) { sysDay = false; }
+        try { sysDay = edits && edits.mathTopic ? edits.mathTopic === 'systems' : /system|simultaneous|elimination|two equations|two unknowns|two variables/i.test(String(subject || '') + ' ' + String(allNotes() || '').substring(0, 3000)); } catch (eSys) { sysDay = false; }
         if (sysDay) {
-          questionInstructions = '\n\nMATH (a lesson on SYSTEMS of equations): 12 bigequation and 1 errorspot and 1 wordproblem. The first 2 bigequation may be one-variable warm-ups (question "Solve for x"); the other 10 are SYSTEMS: question "Solve the system", equation = BOTH equations on one line separated by a semicolon (for example "x + y = 5; x - y = 1" or "y = 2x + 1; 3x + y = 11"), answer = EVERY unknown (for example "x = 3, y = 2"; whole numbers or simple fractions). Vary the method: adding or subtracting the equations, substitution, and elimination after multiplying. Different numbers every time; start easy and get harder. The explanation shows the method in two short steps. Keep every hint to one short line.\n';
+          questionInstructions = '\n\nMATH (a lesson on SYSTEMS of equations): ' + nEq + ' bigequation and ' + nEs + ' errorspot and ' + nWp + ' wordproblem. The first 2 bigequation may be one-variable warm-ups (question "Solve for x"); the other ' + (nEq - 2) + ' are SYSTEMS: question "Solve the system", equation = BOTH equations on one line separated by a semicolon (for example "x + y = 5; x - y = 1" or "y = 2x + 1; 3x + y = 11"), answer = EVERY unknown (for example "x = 3, y = 2"; whole numbers or simple fractions). Vary the method: adding or subtracting the equations, substitution, and elimination after multiplying. Different numbers every time; start easy and get harder. The explanation shows the method in two short steps. Keep every hint to one short line.\n';
           mathForms = mathForms.map(function (f, fi) { return fi < 2 ? 'Solve for x' : 'Solve the system'; });
         }
         /* A lesson on another named family (fractions, quadratics, inequalities,
            geometry, percent, statistics...): sf-mathgen.js says what to ask for. */
         if (!sysDay) {
           try {
-            var famKey = window.SFMathGen ? window.SFMathGen.topicFor(String(subject || '')) : '';
+            var famKey = (edits && edits.mathTopic) || (window.SFMathGen ? window.SFMathGen.topicFor(String(subject || '')) : '');
             var famPrompt = famKey && window.SFMathGen.promptFor ? window.SFMathGen.promptFor(famKey) : null;
             if (famPrompt) {
-              questionInstructions = '\n\nMATH (a lesson on ' + famKey + '): 12 bigequation and 1 errorspot and 1 wordproblem. ' + famPrompt.rule +
+              questionInstructions = '\n\nMATH (a lesson on ' + famKey + '): ' + nEq + ' bigequation and ' + nEs + ' errorspot and ' + nWp + ' wordproblem. ' + famPrompt.rule +
                 ' Different numbers every time; start easy and get harder. Keep every hint to one short line.\n';
               mathForms = famPrompt.forms;
             }
           } catch (eFam) { /* the usual four forms stand */ }
         }
+        /* Fewer equations: keep the rotation of forms (a systems day keeps its
+           two warm-ups, which are first). */
+        if (mathForms.length > nEq) {
+          mathForms = sysDay ? mathForms.slice(0, nEq) : mathForms.filter(function (f, fi) { return fi % 2 === 0; }).slice(0, nEq);
+        }
         var mathEqSchema = mathForms.map(function (f, ei) {
-          var ed = ei < 3 ? 'Easy' : (ei >= 9 ? (d === 'Easy' ? 'Medium' : 'Hard') : d);
+          var ed = ei < 3 ? 'Easy' : (ei >= nEq - 3 ? (d === 'Easy' ? 'Medium' : 'Hard') : d);
           var ansShape = f === 'Solve the system' ? '"x = , y = "' : '""';
           return '{"type":"bigequation","question":"' + f + '","equation":"","answer":' + ansShape + ',"hint":"","explanation":"","difficulty":"' + ed + '"}';
         }).join(',');
-        questionSchema = mathEqSchema + ',' + '{"type":"errorspot","question":"Find the mistake:","steps":[{"text":"","hasError":false},{"text":"","hasError":false},{"text":"","hasError":true}],"hint":"","explanation":"","difficulty":"'+d+'"},{"type":"wordproblem","scenario":"","question":"What is the answer?","steps":[{"prompt":"","answer":"","unit":"","hint":""},{"prompt":"Now use {1} to find...","answer":"","unit":""}],"answer":"","hint":"","explanation":"","difficulty":"'+d+'"}';
+        questionSchema = mathEqSchema;
+        var esShape = '{"type":"errorspot","question":"Find the mistake:","steps":[{"text":"","hasError":false},{"text":"","hasError":false},{"text":"","hasError":true}],"hint":"","explanation":"","difficulty":"'+d+'"}';
+        for (var xi = 0; xi < nEs; xi++) questionSchema += ',' + esShape;
+        var wpShape = '{"type":"wordproblem","scenario":"","question":"What is the answer?","steps":[{"prompt":"","answer":"","unit":"","hint":""},{"prompt":"Now use {1} to find...","answer":"","unit":""}],"answer":"","hint":"","explanation":"","difficulty":"'+d+'"}';
+        if (nWp > 1) wpShape = wpShape.replace('"question":"What is the answer?"', '"question":""');
+        for (var wi = 0; wi < nWp; wi++) questionSchema += ',' + wpShape;
       } else if (subjectType === 'science') {
         /* The sequence question replaces a third MCQ. lesson.html used to bolt a
            "put these in order" card onto every science day, built from the
@@ -3847,6 +4063,17 @@
         questionSchema = '{"type":"mcq","question":"","options":["","","",""],"correctIndex":0,"hint":"","explanation":"","difficulty":"'+d+'"},{"type":"mcq","question":"","options":["","","",""],"correctIndex":1,"hint":"","explanation":"","difficulty":"'+d+'"},{"type":"mcq","question":"","options":["","","",""],"correctIndex":2,"hint":"","explanation":"","difficulty":"'+d+'"},{"type":"truefalse","question":"","correct":"True","hint":"","explanation":"","difficulty":"'+d+'"},{"type":"truefalse","question":"","correct":"False","hint":"","explanation":"","difficulty":"'+d+'"},{"type":"fill","question":"","answer":"","hint":"","explanation":"","difficulty":"'+d+'"},{"type":"fill","question":"","answer":"","hint":"","explanation":"","difficulty":"'+d+'"},{"type":"write","question":"Explain a key concept from your notes.","modelAnswer":"","hint":"","explanation":"","difficulty":"'+d+'"}';
       }
 
+      var mathMandateText = strategy.formatMandate || '';
+      if (nEq !== 12 || nWp !== 1 || nEs !== 1) {
+        mathMandateText = mathMandateText
+          .replace('Of 14 questions, 13 must be', 'Of ' + (nEq + nWp + nEs) + ' questions, ' + (nEq + nWp) + ' must be')
+          .replace('about 90% equations', 'in the numbers below')
+          .replace('Aim for 12 of these', 'Aim for ' + nEq + ' of these')
+          .replace('Aim for 1.', 'Aim for ' + nWp + '.')
+          .replace('The remaining 1 may be', 'The remaining ' + nEs + ' may be')
+          .replace('12 solvable equations', nEq + ' solvable equations');
+      }
+
       var promptHead =
         'You are a careful teacher preparing a study day for a ' + (strategy.label||'General') + ' student.\n' +
         'Your job is to test what the notes actually say, at the level the notes are written.\n\n' +
@@ -3855,6 +4082,10 @@
         /* The intake answers: grade, what the test is, what they know,
            the goal spelled out, and their own words. ~400-1100 chars. */
         learnerBrief +
+        /* and the changes read out of those words (sf-request.js) */
+        (window.SFRequest ? SFRequest.lines(edits) : '') +
+        /* and the way their teacher works (sf-method.js) */
+        (window.SFMethod ? SFMethod.lines(planMethod) : '') +
         (isLast ? 'FINAL DAY \u2014 pull the whole topic together and test it as a connected whole. '
           + 'Harder means requiring more of the notes at once, NOT material beyond them.\n' : '') +
         '\nTOPIC LOCK (highest priority - this overrides every other instruction):\n' +
@@ -3964,7 +4195,7 @@
            mandates predate the subtopics and asked for counts their own
            palettes forbid (science's asked for word problems), which the
            model reads as licence to improvise; only maths keeps one. */
-        (subjectType === 'math' ? (strategy.formatMandate || '')
+        (subjectType === 'math' ? mathMandateText
           : ((sub && sub.mandate) ? sub.mandate + '\n' : '') + mixMandate(schemaTypes(questionSchema))) + '\n' +
         'A question whose format contradicts the quota above is a defect, not a\n' +
         'stylistic choice. Rewrite it before returning the JSON.\n' +
@@ -4856,6 +5087,8 @@
                 known: selectedDifficulty || '',
                 grade: intake.grade || '',
                 focus: cleanFocus(intake.focus),
+                edits: planEdits || undefined,
+                method: planMethod || undefined,
                 subjectType: subjectType,
                 days: allDays
               };
@@ -4952,6 +5185,8 @@
        (invariant 1), and it has no subtopics on purpose. */
     var TOPICS_TIMEOUT_MS = 20000;
     var planTopics = null;
+    var planEdits = null;
+    var planMethod = null;
 
     function mapTopicsThen(next) {
       /* A previous build's list (the learner went back and changed an
@@ -5013,7 +5248,38 @@
       } catch (e) {}
     }
 
-    mapTopicsThen(generateAllParallel);
+    function readRequestThen(next) {
+      if (!cleanFocus(intake.focus)) { next(); return; }
+      var went = false;
+      function go(edits) { if (!went) { went = true; planEdits = edits; next(); } }
+      setProgress('Reading what you asked for\u2026');
+      readRequest(subjectType).then(go, function () { go(null); });
+      setTimeout(function () { go(null); }, REQUEST_TIMEOUT_MS + 1500);
+    }
+
+    function readMethodThen(next) {
+      if (methodOff || !window.SFMethod) { next(); return; }
+      var went = false;
+      function go(m) { if (!went) { went = true; planMethod = m; writeWayThen(next); } }
+      setProgress('Looking at how your teacher does it\u2026');
+      readMethod().then(go, function () { go(null); });
+      setTimeout(function () { go(null); }, METHOD_TIMEOUT_MS + 1500);
+    }
+
+    /* Practice in the teacher's own layout (sf-teacherway.js). Only for a
+       format it can prove; a failed call just means no practice cards. */
+    function writeWayThen(next) {
+      var ways = (window.SFWay && planMethod) ? planMethod.methods.filter(SFWay.eligible).slice(0, 2) : [];
+      if (!ways.length) { next(); return; }
+      setProgress('Writing practice your teacher\u2019s way\u2026');
+      Promise.all(ways.map(function (m) {
+        return SFWay.read(m, subject, METHOD_TIMEOUT_MS).then(function (problems) {
+          if (problems.length) m.problems = problems; else delete m.problems;
+        }, function (e) { console.warn('[teacher way] no practice written:', e && e.message); });
+      })).then(next, next);
+    }
+
+    mapTopicsThen(function () { readRequestThen(function () { readMethodThen(generateAllParallel); }); });
   }
 
 

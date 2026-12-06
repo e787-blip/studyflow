@@ -108,12 +108,12 @@
 
   /* ── WHAT THE MODEL IS ASKED TO CHOOSE FROM ───────────────────────────── */
 
-  /* The ten families every downstream table in lesson.html is keyed on
+  /* The fifteen families every downstream table in lesson.html is keyed on
      (PALETTE_FALLBACK, getFeynmanTip, wordProblemHeading, QUANTITATIVE_
      SUBJECTS, the top-up's format rules). A new subject still has to land
      in one of them, and "general" is an honest answer. */
   var FAMILIES = {
-    science:    'natural science: biology, chemistry, physics, earth and space, the body and health',
+    science:    'natural science: biology, chemistry, physics, earth and space',
     history:    'history, and how government and civic institutions work',
     english:    'reading, writing and literature in English',
     language:   'learning another language: Spanish, French, Japanese and so on',
@@ -122,7 +122,12 @@
     economics:  'money, markets, business, personal finance and accounting',
     cs:         'programming, algorithms and how computers work',
     math:       'mathematics itself - not a subject that merely uses numbers',
-    general:    'anything else: music, art, cooking, sport, law, a trade, a licence test, a hobby'
+    arts:       'the arts: music, visual art, photography, film, theatre, dance, design',
+    health:     'health and medicine: nutrition, fitness, first aid, nursing, pharmacology, wellbeing',
+    business:   'business: accounting, marketing, management, entrepreneurship, operations',
+    social:     'law, philosophy, ethics, sociology, anthropology, religion, political science',
+    practical:  'practical skills: cooking, driving and other licence tests, trades, tools, sport rules',
+    general:    'anything else that fits none of the above: a hobby, a game, a one-off topic'
   };
 
   var KINDS = {

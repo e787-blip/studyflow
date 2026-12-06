@@ -27,7 +27,7 @@ for (const fam of Object.keys(SUBTOPICS)) for (const st of SUBTOPICS[fam]) {
   if (JSON.stringify(out) === JSON.stringify(st.types)) same++;
   else console.log('   ' + fam + '/' + st.key + '\n     was ' + st.types + '\n     now ' + out);
 }
-ok(same === total && total === 25, 'all ' + total + ' premade mixes survive inheritance unchanged (' + same + ')');
+ok(same === total && total === 41, 'all ' + total + ' premade mixes survive inheritance unchanged (' + same + ')');
 
 // 2. Every composition, exhaustively: 6 kinds x 8192 material sets x 5
 //    families, scratch and inherited. history and language are here for

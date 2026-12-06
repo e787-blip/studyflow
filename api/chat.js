@@ -46,7 +46,9 @@ function sanitizeContext(c) {
     yourAnswer:  c.answered === true ? short(c.yourAnswer, 160) : '',
     rightAnswer: c.answered === true ? short(c.rightAnswer, 200) : '',
     picture:     pic && pic.labels.length ? pic : null,
-    grade:       short(c.grade, 30)
+    grade:       short(c.grade, 30),
+    // How their teacher does it (sf-method.js), read from their own notes.
+    teacherWay:  short(c.teacherWay, 900)
   };
 }
 
@@ -96,6 +98,7 @@ module.exports = async function handler(req, res) {
     c.lessonTitle     && `Today\'s lesson: ${c.lessonTitle}`,
     c.lessonContent   && `Lesson content: ${c.lessonContent}`,
     c.grade           && `Student's grade: ${c.grade}`,
+    c.teacherWay      && `How their teacher does it, from their notes. Explain it this way and no other:\n${c.teacherWay}`,
     `On screen right now: ${c.screen === 'question' ? 'a practice question' : c.screen === 'results' ? 'the end-of-session results' : c.screen === 'flashcards' ? 'the key-term flashcards' : c.screen === 'walkthrough' ? 'a step-by-step walkthrough' : c.screen === 'lesson' ? 'the lesson card' : 'the session'}`,
     c.currentQuestion && `Current question: "${c.currentQuestion}"`,
     c.screen === 'question' && (c.answered

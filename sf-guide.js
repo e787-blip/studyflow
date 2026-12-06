@@ -82,7 +82,9 @@
       grade: clip(w.plan && w.plan.grade, 20),
       type: clip(q.type, 20), question: stemOf(q), answer: answerOf(q),
       they: wasCorrect ? '' : theyAnswered(q), correct: !!wasCorrect,
-      why: clip(q.explanation, 420), cell: isCellTopic(q)
+      why: clip(q.explanation, 420), cell: isCellTopic(q),
+      /* their teacher's way (sf-method.js) */
+      way: (window.SFMethod && w.plan && w.plan.method) ? SFMethod.lines(w.plan.method, 1500) : ''
     };
   }
 
@@ -99,6 +101,7 @@
       'RIGHT ANSWER: ' + f.answer,
       f.they ? 'THEY ANSWERED: ' + f.they : '',
       f.why ? 'EXPLANATION: ' + f.why : '',
+      f.way ? f.way : '',
       '',
       'RULES:',
       '- ' + (maths ? '3 to 5' : '3 or 4') + ' steps, in order. Each step is ONE small move of the reasoning that gets',

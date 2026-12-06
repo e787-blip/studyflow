@@ -345,7 +345,7 @@ Keep the two lists identical.
 
 ### Subject → question type matrix
 
-10 subject types, **24 question types**. Schemas live in `sf-questions.js`
+15 subject types (the original 10 plus arts, health, business, social, practical - see "More subjects" below), **24 question types**. Schemas live in `sf-questions.js`
 (moved out of `app.html` in Oct 2026; `app.html` calls them through wrappers
 of the same names).
 
@@ -453,7 +453,7 @@ a made subtopic can be generalised under (`like`).
 
 A subject is not one kind of knowledge, so the matrix above is the **fallback**,
 not the whole story. `SUBTOPICS` in `app.html` splits the nine non-maths
-subjects into 25 subtopics, each with its own mix, its own "ask this / avoid
+subjects into 40 subtopics (25 for the original nine, 15 for the five added Nov 2026), each with its own mix, its own "ask this / avoid
 that" guidance, and the diagram shape that suits the material:
 
 | Subject | Subtopics |
@@ -510,6 +510,45 @@ target automatically. Adding a question *type* is still the eight-place job
 described above, plus the mix tables in `sf-topics.js` if made subtopics should
 ever ask for it (`.claude/skills/subtopics/SKILL.md` §6).
 
+### More subjects (Nov 23, 2026)
+
+The classifier knew 10 broad types and the titler 29 named topics, so music,
+nursing, accounting, law and a driving test all fell into `general` and got the
+same 3 MCQ + 2 true/false day. Now:
+
+- **15 broad types.** New: `arts` (music, art, film, theatre, dance, design),
+  `health` (nutrition, fitness, first aid, nursing, pharmacology, wellbeing),
+  `business` (accounting, marketing, management, starting a business), `social`
+  (law, philosophy and ethics, sociology, anthropology, religion) and
+  `practical` (licence tests, cooking and food safety, trades and tools). Each
+  has terms in `SUBJECT_TERMS`, three premade subtopics in `SUBTOPICS` (one is
+  the `fallback`), a question guide, a strategy, a `PALETTE_FALLBACK` row, a
+  Feynman tip and `SUBJECT_ALIASES` / `resolveSubjectType` patterns in
+  `lesson.html`, a family in `sf-topics.js` `FAMILIES`, `api/class.js`
+  `SUBJECT_TYPES`, and a mix plus `FIELDS` entry in `teacher-build.html`. A type
+  with a made subtopic (the notes map) keeps the family the local classifier
+  chose, so these five now stand where `general` used to be upgraded.
+  `general` still answers a hobby, a game or a one-off topic.
+- **245 named topics in `detectSubject`** (was 29), in the same
+  `[label, weight, terms]` shape. **A term of 4 letters or fewer must stand
+  alone as a word, and every term must start at a word start (`termIn`)**:
+  with 245 topics, `tip` matched "multiple" and `dom` matched "kingdom".
+  `check_detect.js` (JSC or Node, no page) fails if a topic loses to another on
+  its own terms, a label repeats, or any of 39 realistic notes gets the wrong
+  label; it reads the list straight out of `app.html`.
+- More language names (`LANG_NAMES`, `LANG_TABLE`: Ukrainian, Czech, Swedish,
+  Norwegian, Danish, Finnish, Hungarian, Romanian, Samoan, Tongan, Maori,
+  Nepali, Tamil, Telugu, Punjabi, Malay, Serbian, Croatian, Afrikaans,
+  Catalan, Welsh, Irish, Esperanto, ASL).
+- `test_mix.js` has a case for every new subtopic; `check_topics.js` now
+  expects 41 premade mixes. `test_topics.js` used "Music theory" as its
+  unknown subject and now uses "Intervals and triads", which stays `general`.
+- **Not seen from a real model**: the five new families' mixes and guides have
+  been tested only against mocked replies. Generate one nursing, one cooking
+  and one music-theory plan and read the questions before trusting them. Health
+  plans carry "this is a study aid, never medical advice" in their guide; check
+  that the questions honour it.
+
 ### Subtopics made from the notes — `sf-topics.js`
 
 **The premade list could only recognise what someone thought to type into
@@ -540,7 +579,7 @@ real order (invariant 6), a labelling card a thing with parts, a word problem an
 economics plan (invariant 8), a Parsons problem code. A model that under-reports
 material costs a plainer day, never a broken one. Every mix keeps at least 3
 producing formats of 9 — or, when inherited, the premade list's own count, so
-cs/algorithms keeps its deliberate no-prose mix. With full material, all 25
+cs/algorithms keeps its deliberate no-prose mix. With full material, all 41
 premade mixes come back byte-identical: that is a test.
 
 **Generalising, in both directions:**
@@ -4924,3 +4963,146 @@ genuinely nothing.
 
 **Nov 25: find the mistake.** The step holding the mistake carries `data-error="1"`. It was found by searching each button's onclick source for "true", and the explanation is in that source, so "It is not true that..." turned every wrong step green. `test_errorspot.js`.
 
+**Nov 25-26 (the AI reads the focus box and edits the lesson, `sf-request.js`).**
+The owner asked whether "i need to work on more word problems" did anything: it
+did not (a "priority" line beside a quota fixed in code). A keyword version was
+rejected the same day ("make it so that the ai actually analyzes the requests and
+just edits the lesson"). Now **one extra call** (`SFRequest.read`) labels each part
+of what was typed, and the code turns the labels into edits: `counts` per question
+type, `instructions` for the writer, `difficulty`, a maths `mathTopic`.
+**The model never sets a number or writes what the learner is told** - tried on
+the real model (claude-haiku-4-5 with api/generate's system prompt), both failed:
+- Free to pick counts, "i dont get fractions" became 10 word problems a day and
+  removed the find-the-mistake card. Now each ask is labelled `question_kind` /
+  `topic` / `difficulty` / `theme_or_wording` / `impossible`; only a
+  `question_kind` ask changes a count, `more` / `fewer` / `none` decide the number
+  (`countFor`), and an ask must quote the learner's own words.
+- Its replies promised a 30-day plan, "2 word problems" beside a count of 6, and
+  scenario questions that were never added. The review line is written by
+  `summary()` from the edits; impossible asks are listed in the learner's words.
+- Its instructions repeated counts ("remove wordproblem questions"); such orders
+  are dropped.
+**Applied in both pages:** the plan builder changes the day's mix (`applyMix`,
+same length; maths `mathCounts`, always 20), puts `SFRequest.lines` after the
+learner brief and saves `plan.edits`; the lesson applies the counts (0 = none, no
+teach-it-back or match card for a banned kind), uses the maths topic for its
+filler and sends the same lines in the top-up. **A learner's request may override
+the 90% equations rule; nothing else may.** A failed read never blocks a plan.
+Also fixed: every maths top-up was thrown away for sharing the heading "Solve for
+x". `test_focus_edits.js`. Not handled: the notes map does not see the request;
+days and session length cannot change; a fractions request on a two-step lesson
+fills with plain fraction arithmetic. Checked on the real model with 26 sample
+requests and three whole lessons, through the local `claude` command - **not yet
+on the deployed site.**
+
+**Dec 2 (the teacher's way, `sf-method.js`).** The owner: notes with a specific way
+of doing things (an equation, graphing, presenting, representing) must be taught
+that way, "because the teacher did that". One call (`SFMethod.read`, up to 24k
+chars of notes) returns up to 3 methods: steps, rules, layout, the teacher's
+worked example, a quote. `judge` keeps a method only when the notes show it
+(quote or 2+ example lines found), keeps example lines only if they are in the
+notes (leading spaces and all), and drops rules that repeat a step. The review
+screen shows them with "Teach it this way" (on by default). Applied: a block in
+both day-prompt calls (`SFMethod.lines`), `plan.method`, a "Your teacher's way"
+lesson page, "Show steps" on equation cards (steps only, never the example), a
+panel after answers (writing/presenting methods show BEFORE a written answer),
+the top-up, the walkthrough and the tutor (`api/chat.js` teacherWay).
+**The uploads were losing the method:** Word equations were dropped by mammoth
+(now read from the XML, `docxText`); text PDFs were one long line per page (now
+rebuilt by position, `pdfLines`), and up to 4 pages that show work are looked at
+as images (`api/extract` `mode:'layout'`); photos are asked how work is set out.
+`test_teacher_method.js`. Real model (claude-haiku-4-5): 5 of 5 methods read
+correctly, none in a facts-only page, two whole lessons followed theirs. Not
+covered: the teacher builder, PowerPoint equations, graph drawing in the teacher's
+style (the steps are shown, the picture is not redrawn), and handwritten photos
+have not been tried.
+
+**Dec 2 and 4 (practice in the teacher's way, `sf-teacherway.js`).** The
+owner: showing the steps is not enough; the problems themselves must be done
+the teacher's way. Two sources of problems:
+- **Written by the model, then proved** (equations with operation lines,
+  substitution, the box method): one call per method (at most 2) asks for 8 new
+  problems laid out like the teacher's example; one is kept only if its shape
+  matches and every blank can be proved by arithmetic. Eligible only if the
+  teacher's own example proves.
+- **Written by the app: ionic compounds**, copied from a real notebook page of
+  the owner's (Dec 2): `Si ..... P` / valence electrons `Si4 P5` / charges
+  `Si4+ P3-` / swapped subscripts `Si3P4` / `Silicon Phosphide` / `7 atoms`, the
+  last three in one box, and "two positives/negatives cannot bond" asked as two
+  buttons. No model call for these. `SFWay.compound(notes)` only decides
+  whether the notes use this way (element pair joined by dots plus a correct
+  formula or name): three readings of the photo disagreed on dot counts and
+  small numbers, so its example lines are never trusted
+  (`fixtures_ionic_reads.json`). Its steps replace the model reader's.
+- **The owner's answers (Dec 4): the dots only separate the elements (they are
+  printed, never a blank), and formulas are NOT shortened** (Mg2O2, not MgO).
+  A rule line says so, which also reaches the lesson and question writers.
+  Notes that say simplify/reduce, or show a shortened formula for a pair joined
+  by dots, get only pairs that need no reducing. Textbooks write MgO; this is
+  the teacher's way on the owner's word.
+- Si-P is not really an ionic bond in textbook chemistry; kept because the
+  teacher teaches it. Silicon pairs only with N and P, only when the notes use Si.
+- An earlier version graded a made-up "element, dots, TC = total charge"
+  notation. It was a misreading of "Te" and is gone.
+- Card `teacherway` (not a `day.questions` type, like the data cards): the
+  2nd, 5th and 9th practice questions (placed BEFORE the data cards, which
+  keep 3rd and 6th), never the pre-test or an assignment, three a day cycling
+  through the plan's problems. Plumbing: `DIRECT`, `RECALL_NEVER`,
+  `MOMENT_NEVER`, dispatch, `submitControl`, `correctAnswerText`. No
+  walkthrough buttons on it.
+- Drawn as the teacher draws it: raised valence and charge blanks, one box when
+  the rules say box; for equations a line through the equals signs and a boxed
+  answer only when asked; a bordered grid for the box method.
+- Tests: `test_teacher_way.js` (the rules, Node) and
+  `test_teacher_way_page.js`.
+- **Not seen from the real model (Dec 4):** the lesson and questions written
+  for an ionic plan - check they do not shorten formulas. The local `claude`
+  sign-in had expired.
+- Not covered: writing and presenting formats, graphing, drawn Lewis
+  structures, polyatomic ions, transition metals: those only show the steps.
+  When the ionic method is found it replaces every other method the reader
+  found except writing and presenting ones, so a page that also teaches an
+  equation method loses that one.
+
+## Astryx: React code only
+
+**The Astryx block below does NOT apply to StudyFlow's existing pages.** The
+site is plain HTML, CSS and JavaScript with no build step (see "Stack"), and
+Astryx is a React 19 component library. Do not apply its rules ("no `<div>`",
+"start from a template", "no raw hex/px", themes) to any current page, script or
+stylesheet; the design system above still governs them. Its rules apply only to
+React code written with Astryx components, and there is none yet. Do not add
+React or a bundler to the site unless the owner asks.
+
+<!-- ASTRYX:START -->
+Astryx v0.7.17 · 174 components
+CLI: run every command as `npx astryx <cmd>` (shown below as `astryx ...`).
+
+SETUP (once, in app entry e.g. main.tsx) — without these, components render unstyled:
+  import "@astryxdesign/core/reset.css";
+  import "@astryxdesign/core/astryx.css";
+
+WORKFLOW — start every page from a template, never from scratch:
+1. `astryx build "<idea>"` — names the template to scaffold from and the parts it lacks.
+2. `astryx template <name> <path>` — scaffold it; keep its frame, gap and padding; replace the content.
+3. `astryx component <Name>` to read props before using one; `astryx template <Block>` prints a block example to read for a part it lacks. Astryx names differ from other libraries: buttons, badges, tokens and tabs take their text in `label` (Text, Heading and Link take children), booleans start with `is` or `has` (`isOpen`, `isDisabled`), and every input takes `value` and `onChange`.
+Changing an existing page? Keep it: skip step 2 and add components inside its sections; read a block example when it helps.
+Before you deliver a build, run `astryx doctor --built <dir>`; don't deliver it if it fails.
+
+RULES:
+- No <div> — components handle all layout and spacing.
+- Read `astryx docs layout` before changing a template's frame.
+- Dense data = rows (Table, List/Item), not Card-wrapped lists. Badge = counts only.
+- Style with component props first, then tokens (var(--color-*|--spacing-*|--radius-*)). No raw hex/px. No StyleX/Tailwind compiler here — don't use xstyle/utility classes directly. Some templates use StyleX and need a compiler plugin; see `astryx docs styling-overview`.
+- THEMES: palettes and custom colors go through the theme, never :root overrides; so does a denser or roomier app (`editor set <name> spacing tight`), never gap and padding changes page by page. A change to one kind of part (the sidebar, its selected item, the gaps in a form) is a theme change too, not props on one page: `editor how "<ask>"` names the `set … --on <part>` line. No app yet: `astryx experimental theme preview app <dir>` makes a starter app that shows the theme. To make or change a theme (colors, fonts, corners, spacing, a look from a picture), prefer the experimental theme editor over hand-written theme files: `astryx experimental theme editor new <name> --like neutral`, then `editor set <name> <thing> <value>` or `editor how "<what you want>"`; wire it with `astryx theme add <name>`; after each change look at it with `astryx experimental theme editor show <name> --png` (takes pictures of real components) and open the PNGs it writes; a theme change is not done until you have looked at the pictures. In code, extend an imported theme to customize it; `theme eject <slug>` only forks source. See `astryx docs theme`.
+- SELF-CHECK: re-read the file; replace any raw <div>/<span>, imported .css/@apply, or hardcoded #hex/px with the component or a token.
+
+`astryx help` lists every command. Key ones beyond the workflow:
+  search "<query>"   find any component / hook / doc / template
+  discover <words>   integrations you could add
+  docs <topic>       getting-started, principles, tokens, theme … (`astryx docs` lists all)
+  docs cli           commands and API reference
+  docs authoring     build an integration package, and every field it holds
+  upgrade --from <old version> --apply   run after a dependency bump
+To remove this block, run `astryx init --remove-agents`, which removes it from the agent files at the project root and in the folder you run it in; from any other file it leaves, delete everything from ASTRYX:START to ASTRYX:END.
+<!-- ASTRYX:END -->
