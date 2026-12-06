@@ -111,6 +111,25 @@ const ok = (c, m) => { console.log((c ? 'ok   ' : 'FAIL ') + m); if (!c) fails++
   ok(sel.back === 'Blood goes <strong>to the lungs</strong> first <span class="blank">______</span>.', 'and English restores the markup exactly: ' + sel.back);
   ok(!p.errors.length, 'no page errors ' + p.errors.join(' | '));
 
+  /* ── read ahead: only once a language is chosen, and then no waiting ── */
+  p = await open('lesson.html');
+  await p.evaluate(() => showNextCard()); await p.waitForTimeout(900);
+  ok(p.asked.length === 0, 'translate off: moving through the lesson sends nothing');
+  p = await open('lesson.html');
+  p.reply = async (r, b) => { await new Promise(z => setTimeout(z, 1200)); r.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ texts: b.texts.map(t => '«' + t + '»') }) }).catch(() => {}); };
+  await p.click('#fx-menu-btn'); await p.click('#translate-btn'); await p.click('.sft-pop button[data-lang="es"]');
+  await p.waitForTimeout(9000);
+  const next = await p.evaluate(async () => {
+    const i = sessionCards.findIndex((c, k) => k >= cardIndex && c.q && c.q.options && c.q.type === 'mcq');
+    cardIndex = i; showNextCard();
+    await new Promise(r => setTimeout(r, 9000));
+    const j = sessionCards.findIndex((c, k) => k >= cardIndex && c.q);
+    cardIndex = j; showNextCard();
+    await new Promise(r => setTimeout(r, 20));
+    return [...document.querySelectorAll('#session-card .q-text, #session-card .q-type-label')].map(e => e.textContent);
+  });
+  ok(next.length && next.every(t => t.includes('«')), 'the next card is already translated when it appears: ' + JSON.stringify(next).slice(0, 120));
+
   /* ── a language lesson keeps its questions ── */
   const lang = JSON.parse(JSON.stringify(fx.plan));
   lang.subject = 'Spanish: food'; lang.subjectType = 'language';

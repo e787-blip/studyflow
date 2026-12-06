@@ -480,6 +480,8 @@
           st: { y: 0, v: 0, raf: 0 }, i: 0, busy: false, map: null, k: key(q), f: facts(q, wasCorrect) };
     setHead('Let’s work through it', clip(stemOf(q), 160), 0);
     doc.body.classList.add('sg-open');
+    /* Back closes the sheet, not the lesson. */
+    if (w.SFBack) w.SFBack.open('guide', function () { close(); });
 
     /* Rise from the bottom edge - the way it will leave. */
     if (reduced()) {
@@ -767,6 +769,7 @@
     if (!S || S.closing) return;
     var me = S;
     me.closing = true;
+    if (w.SFBack) w.SFBack.closed('guide');
     w.removeEventListener('keydown', onKey, true);
     doc.body.classList.remove('sg-open');
     var over = false;

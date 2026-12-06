@@ -1050,6 +1050,7 @@
 <div class="toast" id="toast" role="status" aria-live="polite"><span id="toast-text"></span><button class="toast-act" id="toast-act" hidden></button></div>
 
 <script src="/sf-auth.js"></script>
+<script src="/sf-back.js"></script>
 <script src="/sf-translate.js"></script>
 <script src="/sf-owner.js"></script>
 <script>
@@ -1544,7 +1545,8 @@
     } else if (isResuming(i)) {
       m.mode = 'resume'; m.resume = true;
       m.eyebrow = 'In progress · Day ' + n + ' of ' + total;
-      m.button = 'Resume Day ' + n;
+      /* It starts from the first card; only the clock carries on. */
+      m.button = 'Start Day ' + n + ' again';
       var left = Math.ceil(parseInt(SFStore.getItem('studyflow_seconds_left') || '0', 10) / 60);
       m.facts.push({ t: plural(left, 'minute') + ' left', ico: 'clock' });
     } else if (day.isFinal) {
@@ -1661,7 +1663,7 @@
       } else if (i === st.next) {
         meta = isResuming(i) ? 'In progress' : 'Up next';
         var when = sch[i];
-        end = '<span class="pill blue">' + (when && dayDiff(today, when) === 1 ? 'Tomorrow' : (isResuming(i) ? 'Resume' : 'Today')) + '</span>';
+        end = '<span class="pill blue">' + (when && dayDiff(today, when) === 1 ? 'Tomorrow' : (isResuming(i) ? 'Started' : 'Today')) + '</span>';
       } else {
         var w2 = sch[i];
         meta = w2 ? (dayDiff(today, w2) === 1 ? 'Tomorrow' : fmtDate(w2, true)) : '';
@@ -2213,6 +2215,7 @@
       if (cur) close(true);
       kind = kind || (el.classList.contains('dialog') ? 'dialog' : (MQ_PHONE.matches ? 'sheet' : 'pop'));
       cur = { el: el, trigger: trigger || document.activeElement, kind: kind, sp: null };
+      if (window.SFBack) SFBack.open('layer', function () { close(); });
       setExpanded(cur.trigger, true);
       if (kind === 'dialog') {
         scrim.className = 'scrim on';
@@ -2259,6 +2262,7 @@
     function close(instant, velocity) {
       if (!cur) return;
       var c = cur; cur = null;
+      if (window.SFBack) SFBack.closed('layer');
       setExpanded(c.trigger, false);
       if (c.sp) c.sp.stop();
       var done = function () {
