@@ -2,7 +2,42 @@
 
 Branch `daily-question-types`. Nothing here is live until the owner says merge.
 
-## Waiting to be merged: 6 types (`fairtest`, `twocases`, `ripple`, `wordparts`, `grid`, `whystep`)
+## Waiting to be merged: 8 (`fairtest`, `twocases`, `ripple`, `wordparts`, `grid`, `whystep`, `eqmoves`, `eqwrite`)
+
+## 2026-12-03 and 12-04
+
+The Dec 3 run built two equation cards and was cut off (computer asleep)
+before committing. The Dec 4 run finished them and added no third: 8 are
+already waiting, and the owner should try them first.
+
+**Improved first:** none of the six earlier types were re-checked this run.
+
+**Added:** "Same to both sides" (8.EE.C.7, HSA.REI.A.1) and "Write the
+equation" (7.EE.B.4a). Modes of the maths equation card. Everyday uses in the
+stories: gym fees, taxi fares, tickets with a coupon, savings.
+
+**Fixed on the way:** "Write the equation" was almost never picked (only every
+other position was looked at: 0 of 4 real days); the tutor now sees the story
+on these cards; at 320px with a streak the lesson's menu button hung off the
+screen (an older bug, fixed here only, not on main).
+
+**Real model** (`claude-haiku-4-5`, 4 calls on Dec 4 with the app's system
+text but a SHORT hand-written prompt, not the app's full day prompt): 48
+equations, every stated answer the code could read matched its own. Moves
+cards were assigned on 4 of 4 days; writing cards only on the two-step day (2),
+because both-sides, bracket and negative-answer equations are declined. The app's real day prompt also asks for simplify, evaluate and factor forms; only "Solve" cards qualify, so on a real day many of these cards may come from the app's own generated equations (not measured). The
+cut-off run's own 6 calls were not saved, so they are not counted.
+
+**Still needs work:** brackets `p(x + q) = r` (the other half of 7.EE.B.4a);
+percent, unit-rate and rearrange-a-formula cards; not seen on a real phone;
+not in the teacher builder; the two walkthrough links sit tight on a phone
+(older, on every card).
+
+**Tests:** `test_eq_moves.js` passes. Full suite: 11 failures. mix,
+school_net, language, languages, library, topics_rules, topics_page fail the
+same way on a clean copy of origin/main; app_predraw fails there too; zoom and
+translate passed when rerun alone; draw_on fails now and then on both copies.
+None found to be caused by this work.
 
 ## 2026-12-02
 

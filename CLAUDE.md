@@ -4308,6 +4308,19 @@ pre-test, no second picture. `test_ripple_words.js`.
   "across". Mixes: `science/physical`, `psychology/bioCog`, `health/clinical`.
 - Not in the teacher builder's lists (it needs an editor per type).
 
+## Same to both sides and Write the equation (Dec 3-4, branch `daily-question-types`, not merged)
+
+Two ways of ASKING a `bigequation` card (`card.mode` = `moves` / `write`), not
+new question types: same question, same key, same count (invariant 1).
+`sf-eqmoves.js` is exact fraction arithmetic with no DOM; `SFEqMoves.assign`
+(end of `buildQueue`, maths only) gives up to two of each - never in the first
+three equations, never two in a row, writing placed first because only
+`px + q = r` with a whole answer above 0 can carry it. A card whose stated
+answer disagrees with the code's is left plain. A retry comes back plain. A
+plan with `plan.method` never gets `moves`. Brackets, decimals and powers are
+declined, so a multi-step or negative-number day may get no writing card.
+`test_eq_moves.js`. Evidence: `docs/question-design.md` §16.
+
 ## Fill the grid and Why this step (Dec 2, branch `daily-question-types`, not merged)
 
 Two more injected types, evidence in `docs/question-design.md` §15. Both in

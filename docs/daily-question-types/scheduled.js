@@ -8,6 +8,86 @@
    optionsHtml, wireOptions, shuffle, insertAt, reduced. */
 window.SF_SCHEDULED = [
   {
+    date: '2026-12-04', id: 'eqmoves', name: 'Same to both sides',
+    what: 'You solve an equation yourself, one move at a time: pick add, take away, times or divide, type the number, and the new line appears.',
+    graded: 'On the phone: the app does the arithmetic on both sides. Right when x is by itself within a few moves.',
+    subjects: 'Maths (linear equations, grade 8 and Algebra 1)',
+    sample: { chip: 'Same to both sides', lesson: 'Two-step equations', diff: 'Medium', stem: 'Get x by itself. Choose what to do to both sides.',
+      hint: 'Undo the number that is added first.', why: 'Doing the same thing to both sides keeps them equal.', a: 3, b: 5, c: 20 },
+    draw: function (card, s, t) {
+      var esc = t.esc, a = s.a, b = s.b, c = s.c, op = null, used = 0, done = false;
+      function sign(n) { return String(n).replace('-', '\u2212'); }
+      function show() { return (a === 1 ? '' : sign(+a.toFixed(3))) + 'x' + (b ? (b > 0 ? ' + ' : ' \u2212 ') + +Math.abs(b).toFixed(3) : '') + ' = ' + sign(+c.toFixed(3)); }
+      card.body.innerHTML = '<div class="panel em-l" aria-live="polite"><p style="margin:0;font-size:1.3rem">' + esc(show()) + '</p></div>' +
+        '<div class="em-o" style="display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:10px 0">' +
+        [['+','+'],['-','\u2212'],['*','\u00d7'],['/','\u00f7']].map(function (o) { return '<button type="button" class="tile" data-o="' + o[0] + '" aria-pressed="false">' + o[1] + '</button>'; }).join('') + '</div>' +
+        '<div style="display:flex;gap:8px"><input class="input" inputmode="decimal" placeholder="Number" aria-label="Number for the move" style="flex:1;min-width:0"><button type="button" class="tile em-go">Apply</button></div>' +
+        '<p class="sub em-n">Up to 5 moves.</p>';
+      var inp = t.$('input', card.body), note = t.$('.em-n', card.body);
+      t.$all('[data-o]', card.body).forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          op = btn.getAttribute('data-o');
+          t.$all('[data-o]', card.body).forEach(function (x) { x.setAttribute('aria-pressed', x === btn); x.classList.toggle('on', x === btn); x.style.borderColor = x === btn ? 'var(--blue)' : ''; });
+        });
+      });
+      function go() {
+        var v = Number(inp.value.trim());
+        if (done) return;
+        if (!op || !inp.value.trim() || !isFinite(v) || ((op === '*' || op === '/') && v === 0)) { note.textContent = 'Pick a move, then type a number.'; return; }
+        if (op === '+') { b += v; c += v; } else if (op === '-') { b -= v; c -= v; } else if (op === '*') { a *= v; b *= v; c *= v; } else { a /= v; b /= v; c /= v; }
+        used++; inp.value = '';
+        t.$('.em-l', card.body).insertAdjacentHTML('beforeend', '<p style="margin:6px 0 0;font-size:1.3rem">' + esc(show()) + '</p>');
+        var ok = Math.abs(a - 1) < 1e-9 && Math.abs(b) < 1e-9;
+        if (ok || used >= 5) { done = true; var x = (s.c - s.b) / s.a; card.grade(ok, 'x = ' + x, s.why); }
+        else note.textContent = (5 - used) + ' moves left.';
+      }
+      t.$('.em-go', card.body).addEventListener('click', go);
+      inp.addEventListener('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); e.stopPropagation(); go(); } });
+    }
+  },
+  {
+    date: '2026-12-04', id: 'eqwrite', name: 'Write the equation',
+    what: 'You read a real situation, build its equation from tiles, then solve it.',
+    graded: 'On the phone: any order that means the same thing is right. Then the number for x is checked.',
+    subjects: 'Maths (word problems that become px + q = r, grade 7)',
+    sample: { chip: 'Write the equation', lesson: 'Two-step equations', diff: 'Medium',
+      stem: 'A gym charges $5 to join and $4 for each month. Maya has paid $17 in total.',
+      hint: 'What happens once, and what happens every month?', why: '4x + 5 = 17, so x = 3 months.', x: 'the number of months', p: 4, q: 5, r: 17 },
+    draw: function (card, s, t) {
+      var esc = t.esc, tiles = [s.p, s.q, s.r].sort(function (m, n) { return m - n; }).map(String).concat(['x', '+', '\u2212', '\u00d7', '=']), placed = [], built = false;
+      card.body.innerHTML = '<p class="sub">Let x be ' + esc(s.x) + '.</p><div class="panel ew-l" style="display:flex;flex-wrap:wrap;gap:4px;min-height:60px"></div>' +
+        '<div class="ew-b" style="display:flex;flex-wrap:wrap;gap:8px;margin:10px 0">' + tiles.map(function (v, i) { return '<button type="button" class="tile" data-i="' + i + '">' + esc(v) + '</button>'; }).join('') + '</div><div class="ew-s"></div>';
+      var line = t.$('.ew-l', card.body);
+      function paint() {
+        line.innerHTML = placed.length ? placed.map(function (i, k) { return '<button type="button" class="tile" data-k="' + k + '"' + (built ? ' disabled' : '') + '>' + esc(tiles[i]) + '</button>'; }).join('') : '<span class="sub">Your equation</span>';
+        t.$all('[data-k]', line).forEach(function (b) { b.addEventListener('click', function () { placed.splice(+b.getAttribute('data-k'), 1); paint(); }); });
+        t.$all('.ew-b [data-i]', card.body).forEach(function (b) { var i = +b.getAttribute('data-i'); b.disabled = built || ((i < 3 || tiles[i] === 'x') && placed.indexOf(i) !== -1); });
+        card.ready(placed.length >= 3);
+      }
+      t.$all('.ew-b [data-i]', card.body).forEach(function (b) { b.addEventListener('click', function () { if (placed.length < 11) { placed.push(+b.getAttribute('data-i')); paint(); } }); });
+      paint();
+      function right() {
+        var str = placed.map(function (i) { return tiles[i]; }).join('').replace(/\u00d7/g, '');
+        var p = s.p + 'x', q = String(s.q), r = String(s.r);
+        return [p + '+' + q, q + '+' + p].some(function (side) { return str === side + '=' + r || str === r + '=' + side; }) ||
+          str === r + '\u2212' + q + '=' + p || str === p + '=' + r + '\u2212' + q;
+      }
+      card.needsCheck(function () {
+        if (!built) {
+          if (!right()) { card.grade(false, s.p + 'x + ' + s.q + ' = ' + s.r, s.why); return; }
+          built = true; paint(); card.ready(false);
+          t.$('.ew-s', card.body).innerHTML = '<p class="sub">That matches the story. Now solve it.</p><label>x = <input class="input" inputmode="decimal" style="width:8em"></label>';
+          var inp = t.$('.ew-s input', card.body);
+          inp.addEventListener('input', function () { card.ready(!!inp.value.trim()); });
+          inp.focus({ preventScroll: true });
+          return;
+        }
+        var x = (s.r - s.q) / s.p;
+        card.grade(Number(t.$('.ew-s input', card.body).value.trim()) === x, 'x = ' + x, s.why);
+      });
+    }
+  },
+  {
     date: '2026-12-02', id: 'grid', name: 'Fill the grid',
     what: 'Two or three things you keep mixing up sit side by side in a small table. Some boxes are blank: tap a blank, then the answer that goes there.',
     graded: 'On the phone: every blank has one right answer from the notes. A wrong box is crossed out and the right answer is written in. All must be right.',

@@ -1686,6 +1686,39 @@
      One blue; a setting's second value is slate, as the diagram kit's OTHER
      is, so "same or different" reads at a glance. Graded boxes reuse
      .sel-right / .sel-wrong. Tiles sink 2px and spring back, like answers. */
+  /* Same to both sides / Write the equation */
+  .em-lines { list-style:none; margin:0 0 1rem; padding:0; }
+  .em-line { display:grid; grid-template-columns:4.2rem minmax(0,1fr); align-items:baseline; gap:.6rem; padding:.45rem 0; border-bottom:1px solid var(--border); }
+  .em-line:last-child { border-bottom:0; }
+  .em-move { font-size:1rem; color:var(--muted); font-variant-numeric:tabular-nums; }
+  .em-eq { font-size:1.4rem; font-weight:500; letter-spacing:-.01em; color:var(--ink); font-variant-numeric:tabular-nums; overflow-wrap:anywhere; }
+  .em-sep { margin-top:.6rem; font-size:.82rem; font-weight:600; color:var(--muted); }
+  .em-line:not(:first-child) { transition:opacity .2s cubic-bezier(.23,1,.32,1), transform .2s cubic-bezier(.23,1,.32,1); }
+  @starting-style { .em-line:not(:first-child) { opacity:0; transform:translateY(-6px); } }
+  .em-ops { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:.5rem; margin-bottom:.6rem; }
+  .em-op, .ew-tile { min-height:48px; border:1.5px solid var(--border); border-radius:12px; background:var(--white); color:var(--ink); font:500 1.25rem var(--sans); cursor:pointer; touch-action:manipulation; }
+  .em-op[aria-pressed="true"] { border-color:var(--blue); background:var(--blue-light); }
+  .em-row { display:flex; align-items:center; gap:.5rem; }
+  .em-amt { flex:1; min-width:0; height:48px; padding:0 .9rem; border:1.5px solid var(--border); border-radius:12px; background:var(--white); color:var(--ink); font:500 1.1rem var(--sans); }
+  .em-amt:focus { border-color:var(--blue); outline:2px solid var(--blue); outline-offset:1px; }
+  .em-foot { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:.4rem; margin-top:.5rem; }
+  .em-note { font-size:.84rem; line-height:1.45; color:var(--muted); margin:.2rem 0 .6rem; }
+  .em-foot .em-note { margin:0; }
+  .ew-let { margin:.2rem 0 .7rem; font-size:.92rem; color:var(--muted); }
+  .ew-line { display:flex; flex-wrap:wrap; align-items:center; gap:.35rem; min-height:68px; padding:.6rem; margin-bottom:.8rem; border:1.5px dashed var(--border); border-radius:14px; }
+  .ew-line.sel-right, .ew-line.sel-wrong { border-style:solid; }
+  .ew-empty { font-size:.9rem; color:var(--muted); }
+  .ew-bank { display:flex; flex-wrap:wrap; gap:.5rem; }
+  .ew-bank .ew-tile { min-width:48px; padding:0 .8rem; }
+  /* seven tiles stay on one line on a 375px phone */
+  .ew-line { gap:.25rem; padding:.5rem; }
+  .ew-line .ew-tile { min-width:40px; padding:0 .5rem; }
+  .ew-br { flex-basis:100%; height:0; margin-top:-.5rem; } /* numbers and x, then signs */
+  .ew-tile:disabled { cursor:default; }
+  .ew-bank .ew-tile:disabled { opacity:.35; }
+  .ew-line .ew-tile:disabled { color:inherit; background:transparent; }
+  .ew-x { font-size:1.2rem; font-weight:500; white-space:nowrap; color:var(--ink); }
+  @media (prefers-reduced-motion: reduce) { .em-line { transition:none !important; transform:none !important; } }
   .fair-grid { display:flex; flex-direction:column; gap:.5rem; }
   .fair-head, .fair-row { display:grid; grid-template-columns:minmax(0,1.05fr) minmax(0,1fr) minmax(0,1fr); column-gap:.45rem; align-items:center; }
   .fair-head { font-size:.74rem; font-weight:700; color:var(--muted); text-align:center; }
@@ -2178,10 +2211,10 @@
   /* The answer TILES, chips and keys keep the 2px sink and spring back (a tile as wide as the
      card would shrink 19px at .97). The ACTION buttons (.btn) shrink to .97: sf-buttons.css. */
   body :is(.q-option, .tf-btn, .seq-item, .match-item, .sb-word, .conf-btn, .fc-arrow, .cm-chip, .accent-key, .mx-key,
-           .sf-recall-btn, .sf-moment-btn, .chat-send, .fx-icon) {
+           .sf-recall-btn, .sf-moment-btn, .chat-send, .fx-icon, .em-op, .ew-tile) {
     transition:var(--fx-press-out); }
   body :is(.q-option, .tf-btn, .seq-item, .match-item, .sb-word, .conf-btn, .fc-arrow, .cm-chip, .accent-key, .mx-key,
-           .sf-recall-btn, .sf-moment-btn, .chat-send, .fx-icon):active:not(:disabled) {
+           .sf-recall-btn, .sf-moment-btn, .chat-send, .fx-icon, .em-op, .ew-tile):active:not(:disabled) {
     transform:translateY(2px); transition:var(--fx-press-in); }
   body .who-bub { transition:var(--fx-press-out); }
   body .who-say:active:not(:disabled) .who-bub { transform:translateY(2px); transition:var(--fx-press-in); }
@@ -2190,7 +2223,7 @@
   body .classify-item:active { transform:translateY(2px) !important; transition:var(--fx-press-in) !important; }
   @media (prefers-reduced-motion:reduce) {
     body :is(.q-option, .tf-btn, .seq-item, .match-item, .sb-word, .classify-item, .conf-btn, .fc-arrow, .cm-chip,
-             .accent-key, .mx-key, .sf-recall-btn, .sf-moment-btn, .chat-send, .fx-icon, .who-bub):active { transform:none !important; }
+             .accent-key, .mx-key, .sf-recall-btn, .sf-moment-btn, .chat-send, .fx-icon, .who-bub, .em-op, .ew-tile):active { transform:none !important; }
   }
 
   @media (max-width:900px) {
@@ -2371,6 +2404,10 @@
   .tm-steps summary::after { content: ''; width: 7px; height: 7px; margin-left: auto; border-right: 2px solid var(--muted); border-bottom: 2px solid var(--muted); transform: rotate(45deg); }
   .tm-steps[open] summary::after { transform: rotate(-135deg); }
   .tm-steps[open] { padding-bottom: .9rem; }
+  /* At 320px with the streak showing, the menu button hung 8px off screen. */
+  @media (max-width:360px) {
+    .fx-nav-in { gap:6px; padding:0 8px; }
+  }
 </style>
 </head>
 <body>
@@ -2540,6 +2577,7 @@
 <script src="/sf-teacherway.js"></script>
 <script src="/sf-data.js"></script>
 <script src="/sf-mathgen.js"></script>
+<script src="/sf-eqmoves.js"></script>
 <script src="/sf-shapes.js"></script>
 <script src="/sf-guide.js"></script>
 <script src="/sf-auth.js"></script>
@@ -3989,6 +4027,13 @@ window.SF_TRANSLATE_AHEAD = (function () {
         sessionCards.splice(Math.min(i, sessionCards.length), 0, { type: 'teacherway', q: way[k] });
       });
     } catch (eWay) { /* nor for these */ }
+
+    /* Two equation cards the learner DOES (sf-eqmoves.js): a few of the day's
+       own equations are asked as "Same to both sides" or "Write the
+       equation". The card is still a bigequation - same question, same key,
+       same count (invariant 1) - and a retry comes back plain. A plan that
+       carries the teacher's method never lets the learner pick another. */
+    if (isMath && window.SFEqMoves) SFEqMoves.assign(sessionCards, { moves: !(plan && plan.method) });
 
     /* DATA CARDS (Oct 2026, sf-data.js). Built from the day's numbers, so
        every answer key is arithmetic on the learner's own figures. Placed by
@@ -8279,7 +8324,9 @@ window.SF_TRANSLATE_AHEAD = (function () {
       html = renderPassage(card.q);
     }
     else if (card.type === 'bigequation') {
-      html = renderBigEquation(card.q);
+      html = (card.mode && window.SFEqMoves)
+        ? (card.mode === 'moves' ? renderEqMoves(card.q, card) : renderEqWrite(card.q, card))
+        : renderBigEquation(card.q);
     }
     else if (card.type === 'wordproblem') {
       html = renderWordProblem(card.q);
@@ -13780,6 +13827,158 @@ window.SF_TRANSLATE_AHEAD = (function () {
     dtFinish(ok, (ok ? '' : gdKeyText(m) + '. ') + fmStr(st.q.explanation), said);
   }
 
+  /* ── SAME TO BOTH SIDES and WRITE THE EQUATION (Dec 3) ──────────────────
+     Evidence: docs/question-design.md §16. Every key is sf-eqmoves.js
+     arithmetic on the card's own equation. */
+  var EM_SIGN = { '+': '+', '-': '−', '×': '×', '÷': '÷' };
+  var EM_WORD = { '+': 'Add', '-': 'Subtract', '×': 'Multiply by', '÷': 'Divide by' };
+  function emLine(eqText, move) {
+    return '<li class="em-line"><span class="em-move">' + escHtml(move) + '</span><span class="em-eq">' + escHtml(eqText) + '</span></li>';
+  }
+  function renderEqMoves(q, card) {
+    var e = SFEqMoves.parse(q.equation);
+    var st = window._emState = { q: q, e: e, used: 0, max: SFEqMoves.moves(e) + 3, op: null, done: false, said: [] };
+    var ops = ['+', '-', '×', '÷'].map(function (o) {
+      return '<button type="button" class="em-op" data-op="' + o + '" aria-pressed="false" aria-label="' + EM_WORD[o] + '" onclick="emOp(this)">' + EM_SIGN[o] + '</button>';
+    }).join('');
+    var body = nfMeta('Same to both sides', q) +
+      '<div class="q-text">Get x by itself. Choose what to do to both sides.</div>' +
+      '<ol class="em-lines" id="em-lines" aria-live="polite">' + emLine(SFEqMoves.show(e), 'Start') + '</ol>' +
+      '<div id="em-tools"><div class="em-ops" role="group" aria-label="Move">' + ops + '</div>' +
+      '<div class="em-row"><input class="em-amt" id="em-amt" type="text" maxlength="9" aria-label="Number for the move" placeholder="Number" autocomplete="off" autocapitalize="off" spellcheck="false" data-sf-enter="self" onkeydown="if(event.key===\'Enter\'){event.preventDefault();emApply();}">' +
+      '<button type="button" class="btn btn-primary" onclick="emApply()">Apply</button></div>' +
+      '<div class="em-foot"><span class="em-note" id="em-note" role="status">Up to ' + st.max + ' moves.</span>' +
+      '<button type="button" class="btn btn-text btn-sm" id="em-giveup" onclick="emGiveUp()">Show the steps</button></div></div>' +
+      '<div class="feedback-box" id="feedback-box"></div>';
+    return nfShell('Equation', body, card);
+  }
+  function emOp(btn) {
+    var st = window._emState;
+    if (!st || st.done) return;
+    st.op = btn.getAttribute('data-op');
+    Array.prototype.forEach.call(document.querySelectorAll('.em-op'), function (b) { b.setAttribute('aria-pressed', b === btn ? 'true' : 'false'); });
+    var box = document.getElementById('em-amt');
+    if (box) box.focus({ preventScroll: true });
+  }
+  function emNote(t) { var n = document.getElementById('em-note'); if (n) n.textContent = t; }
+  function emApply() {
+    var st = window._emState, box = document.getElementById('em-amt');
+    if (!st || st.done || currentAnswered || !box) return;
+    if (!st.op) { emNote('Pick +, −, × or ÷ first.'); return; }
+    var amt = box.value.trim(), next = SFEqMoves.apply(st.e, st.op, amt);
+    if (!next) { emNote(amt ? 'That move cannot be used. Try a number, like 5, or 2x with + or −.' : 'Type the number for the move.'); return; }
+    var move = EM_SIGN[st.op] + ' ' + amt.replace(/-/g, '−');
+    st.e = next; st.used++; st.said.push(move);
+    var list = document.getElementById('em-lines');
+    if (list) list.insertAdjacentHTML('beforeend', emLine(SFEqMoves.show(next), move));
+    box.value = '';
+    if (SFEqMoves.solved(next)) { emFinish(true); return; }
+    if (st.used >= st.max) { emFinish(false); return; }
+    var left = st.max - st.used;
+    emNote(left + (left === 1 ? ' move left.' : ' moves left.'));
+  }
+  function emGiveUp() {
+    var st = window._emState;
+    if (st && !st.done && !currentAnswered) emFinish(false);
+  }
+  function emFinish(ok) {
+    var st = window._emState, list = document.getElementById('em-lines');
+    st.done = true;
+    var tools = document.getElementById('em-tools');
+    if (tools) tools.hidden = true;
+    if (!ok && list) {
+      /* From the start, so the shown solution is a clean one. */
+      var from = SFEqMoves.parse(st.q.equation);
+      list.insertAdjacentHTML('beforeend', '<li class="em-sep">One way to solve it</li>' +
+        SFEqMoves.path(from).map(function (s) { return emLine(s.after, EM_SIGN[s.op] + ' ' + s.amount.replace(/-/g, '−')); }).join(''));
+    }
+    dtFinish(ok, (ok ? '' : 'x = ' + SFEqMoves.solution(SFEqMoves.parse(st.q.equation)) + '. ') +
+      'Doing the same thing to both sides keeps them equal.', st.said.join(', ') || 'Asked for the steps');
+  }
+
+  function renderEqWrite(q, card) {
+    var s = SFEqMoves.story(SFEqMoves.parse(q.equation), q.equation);
+    if (!s) return renderBigEquation(q);
+    window._ewState = { q: q, s: s, bank: SFEqMoves.tiles(s), placed: [], tries: 0, built: false, done: false };
+    var bank = window._ewState.bank.map(function (t, i) {
+      return (i === 4 ? '<span class="ew-br"></span>' : '') + '<button type="button" class="ew-tile" data-t="' + t + '" data-i="' + i + '" onclick="ewPut(' + i + ')">' + t + '</button>';
+    }).join('');
+    var body = nfMeta('Write the equation', q) +
+      '<div class="q-text">' + escHtml(s.text) + '</div>' +
+      '<p class="ew-let">Let <i>x</i> be ' + escHtml(s.x) + '.</p>' +
+      '<div class="ew-line" id="ew-line" aria-live="polite" aria-label="Your equation"></div>' +
+      '<div id="ew-tools"><div class="ew-bank">' + bank + '</div>' +
+      '<p class="em-note" id="ew-note" role="status">Tap tiles to build it. Tap a placed tile to take it back.</p>' +
+      '<button type="button" class="btn btn-primary btn-block" id="ew-check" onclick="ewCheck()" disabled>Check equation</button></div>' +
+      '<div id="ew-solve" hidden></div>' +
+      '<div class="feedback-box" id="feedback-box"></div>';
+    setTimeout(ewPaint, 0);
+    return nfShell('Equation', body, card);
+  }
+  function ewPaint() {
+    var st = window._ewState, line = document.getElementById('ew-line');
+    if (!st || !line) return;
+    line.innerHTML = st.placed.length ? st.placed.map(function (i, k) {
+      return '<button type="button" class="ew-tile is-placed" ' + (st.built || st.done ? 'disabled ' : '') +
+        'onclick="ewTake(' + k + ')">' + st.bank[i] + '</button>';
+    }).join('') : '<span class="ew-empty">Your equation</span>';
+    Array.prototype.forEach.call(document.querySelectorAll('.ew-bank .ew-tile'), function (b) {
+      /* A number or x is used once; the signs stay available. */
+      b.disabled = /^(\d+|x)$/.test(b.getAttribute('data-t')) && st.placed.indexOf(+b.getAttribute('data-i')) !== -1;
+    });
+    var c = document.getElementById('ew-check');
+    if (c) c.disabled = st.placed.length < 3;
+  }
+  function ewPut(i) {
+    var st = window._ewState;
+    if (!st || st.built || st.done || st.placed.length >= 11) return;
+    st.placed.push(i); ewPaint();
+  }
+  function ewTake(k) {
+    var st = window._ewState;
+    if (!st || st.built || st.done) return;
+    st.placed.splice(k, 1); ewPaint();
+  }
+  function ewCheck() {
+    var st = window._ewState, line = document.getElementById('ew-line');
+    if (!st || st.built || st.done || currentAnswered || st.placed.length < 3) return;
+    var said = st.placed.map(function (i) { return st.bank[i]; });
+    if (SFEqMoves.judge(said, st.s)) {
+      st.built = true; ewPaint();
+      line.classList.add('sel-right');
+      document.getElementById('ew-tools').hidden = true;
+      var box = document.getElementById('ew-solve');
+      box.hidden = false;
+      box.innerHTML = '<p class="ew-let">That matches the story. Now solve it.</p>' +
+        '<div class="em-row"><label class="ew-x" for="ew-x"><i>x</i> =</label>' +
+        '<input class="em-amt" id="ew-x" type="text" maxlength="9" autocomplete="off" data-sf-enter="self" onkeydown="if(event.key===\'Enter\'){event.preventDefault();ewSolve();}">' +
+        '<button type="button" class="btn btn-primary" onclick="ewSolve()">Check</button></div>';
+      document.getElementById('ew-x').focus({ preventScroll: true });
+      return;
+    }
+    if (++st.tries < 2) {
+      document.getElementById('ew-note').textContent = 'Not yet. What is multiplied by x, and what is the total?';
+      return;
+    }
+    st.done = true; ewPaint();
+    line.classList.add('sel-wrong');
+    document.getElementById('ew-tools').hidden = true;
+    dtFinish(false, 'The equation is ' + ewKeyText(st.s) + ', so x = ' + st.s.answer + '.', said.join(' '));
+  }
+  function ewKeyText(s) { return s.p + 'x ' + (s.q > 0 ? '+ ' : '− ') + Math.abs(s.q) + ' = ' + s.r; }
+  function ewSolve() {
+    var st = window._ewState, box = document.getElementById('ew-x');
+    if (!st || !st.built || st.done || currentAnswered || !box) return;
+    var raw = box.value.trim().replace(/^x\s*=\s*/i, '').replace(/^\$/, '');
+    if (!raw) return;
+    st.done = true;
+    var ok = /^\d+(\.0+)?$/.test(raw) && Number(raw) === st.s.answer;
+    box.disabled = true;
+    box.classList.add(ok ? 'sel-right' : 'sel-wrong');
+    box.parentNode.querySelector('button').hidden = true;
+    dtFinish(ok, ewKeyText(st.s) + ', so x = ' + st.s.answer + ' (' + st.s.unit + ').', 'x = ' + raw);
+  }
+
   function wsModel(q) {
     if (!q) return null;
     var problem = fmStr(q.problem).trim(), bad = false;
@@ -15285,6 +15484,9 @@ window.SF_TRANSLATE_AHEAD = (function () {
     if (q && (q.question || q.prompt || q.text)) {
       sc.kind = 'question';
       sc.question = fmStr(q.question || q.prompt || q.text).replace(/\s+/g, ' ').slice(0, 400);
+      /* The two equation cards show more (or other) than the stem "Solve for x". */
+      if (card.mode === 'moves') sc.question = 'Solve by doing the same to both sides: ' + fmStr(q.equation);
+      else if (card.mode === 'write' && window._ewState) sc.question = 'Write an equation, then solve: ' + window._ewState.s.text + ' Let x be ' + window._ewState.s.x + '.';
       sc.answered = !!currentAnswered;
       sc.label = sc.answered ? 'Looking at your answer' : 'Looking at this question';
       if (sc.answered) {

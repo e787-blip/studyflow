@@ -676,6 +676,27 @@ sentence combining as a tap card, classifying new examples, answer-until-
 correct, confidence-based marking, odd one out, supply-and-demand shift
 prediction.
 
+## 16. Same to both sides, and write the equation (Dec 3-4, 2026)
+
+On branch `daily-question-types`, not merged. Both are ways of asking an
+equation card (`sf-eqmoves.js`), so a maths day keeps its count and mix.
+
+**Standards** (wording read on thecorestandards.org): 7.EE.B.4a, "Solve word
+problems leading to equations of the form px + q = r and p(x + q) = r" (Write
+the equation covers the first form only, with a whole answer above zero);
+8.EE.C.7, solve linear equations in one variable, and HSA.REI.A.1, "Explain
+each step in solving a simple equation" (Same to both sides makes the learner
+choose each step; it does not ask for an explanation).
+
+**Evidence:** these two are chosen from the standards, not from a study of
+either card. The IES algebra practice guide could not be read (the PDF came
+back unreadable), so none of its recommendations is claimed. The one trial
+page read, Namkung & Bricko 2021 (44 sixth graders with maths difficulties),
+found NO significant effect of its equation-solving programme.
+Notes: `docs/daily-question-types/research_notes/Equations/standards.md`.
+
+**What this does not establish:** that either card improves learning.
+
 ## What none of this establishes
 
 - **The specific counts.** That reading comprehension gets four passage
