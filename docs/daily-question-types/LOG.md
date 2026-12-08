@@ -2,7 +2,12 @@
 
 Branch `daily-question-types`. Nothing here is live until the owner says merge.
 
-## Waiting to be merged: 8 (`fairtest`, `twocases`, `ripple`, `wordparts`, `grid`, `whystep`, `eqmoves`, `eqwrite`)
+## Waiting to be merged: see the newest entry (the first 8 types are on main as of Dec 8)
+
+## 2026-12-08 (in progress)
+
+Finishing `sf-eqreal.js` (Price tag, Get it alone), left uncommitted by an
+earlier cut-off run. If this entry still says in progress, the run was cut off.
 
 ## 2026-12-03 and 12-04
 
