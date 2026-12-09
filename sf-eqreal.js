@@ -66,17 +66,18 @@
     { key: 'drt', show: 'd = r × t', vars: ['d', 'r', 't'], nums: [],
       truth: function (target, v) { return target === 'r' ? v.d / v.t : v.d / v.r; },
       shown: { r: 'r = d ÷ t', t: 't = d ÷ r' } },
-    { key: 'alw', show: 'A = l × w', vars: ['A', 'l', 'w'], nums: [],
-      truth: function (target, v) { return target === 'l' ? v.A / v.w : v.A / v.l; },
-      shown: { l: 'l = A ÷ w', w: 'w = A ÷ l' } },
-    { key: 'plw', show: 'P = 2l + 2w', vars: ['P', 'l', 'w'], nums: ['2'],
-      truth: function (target, v) { return target === 'w' ? (v.P - 2 * v.l) / 2 : (v.P - 2 * v.w) / 2; },
-      shown: { w: 'w = (P − 2l) ÷ 2', l: 'l = (P − 2w) ÷ 2' } },
+    /* Length and width are capitals: a lowercase l reads as a 1 or an I. */
+    { key: 'alw', show: 'A = L × W', vars: ['A', 'L', 'W'], nums: [],
+      truth: function (target, v) { return target === 'L' ? v.A / v.W : v.A / v.L; },
+      shown: { L: 'L = A ÷ W', W: 'W = A ÷ L' } },
+    { key: 'plw', show: 'P = 2L + 2W', vars: ['P', 'L', 'W'], nums: ['2'],
+      truth: function (target, v) { return target === 'W' ? (v.P - 2 * v.L) / 2 : (v.P - 2 * v.W) / 2; },
+      shown: { W: 'W = (P − 2L) ÷ 2', L: 'L = (P − 2W) ÷ 2' } },
     { key: 'fc', show: 'F = 9/5 × C + 32', vars: ['F', 'C'], nums: ['5', '9', '32'],
       truth: function (target, v) { return (v.F - 32) * 5 / 9; },
       shown: { C: 'C = (F − 32) × 5/9' } }
   ];
-  var PICK = [[0, 'r'], [0, 't'], [1, 'l'], [1, 'w'], [2, 'w'], [2, 'l'], [3, 'C']];
+  var PICK = [[0, 'r'], [0, 't'], [1, 'L'], [1, 'W'], [2, 'W'], [2, 'L'], [3, 'C']];
 
   /* A small safe reader for a formula: numbers, letters, + − × ÷ and
      brackets. No eval. Writing two things side by side ("2l", "5/9(F − 32)")
@@ -151,12 +152,12 @@
           story: 'A cyclist rides ' + r2 * t2 + ' miles in ' + t2 + ' hours. What is the speed in miles per hour?' };
       case 'alw':
         var l = 6 + a * 2, w = 3 + b;
-        if (target === 'l') return { v: { A: l * w, w: w }, ans: l, unit: 'feet', story: 'A rug covers ' + l * w + ' square feet and is ' + w + ' feet wide. How long is it?' };
-        return { v: { A: l * w, l: l }, ans: w, unit: 'feet', story: 'A garden bed covers ' + l * w + ' square feet and is ' + l + ' feet long. How wide is it?' };
+        if (target === 'L') return { v: { A: l * w, W: w }, ans: l, unit: 'feet', story: 'A rug covers ' + l * w + ' square feet and is ' + w + ' feet wide. How long is it?' };
+        return { v: { A: l * w, L: l }, ans: w, unit: 'feet', story: 'A garden bed covers ' + l * w + ' square feet and is ' + l + ' feet long. How wide is it?' };
       case 'plw':
         var L = 10 + a * 3, W = 4 + b * 2;
-        if (target === 'w') return { v: { P: 2 * L + 2 * W, l: L }, ans: W, unit: 'meters', story: 'A fence around a field is ' + (2 * L + 2 * W) + ' meters long. The field is ' + L + ' meters long. How wide is it?' };
-        return { v: { P: 2 * L + 2 * W, w: W }, ans: L, unit: 'meters', story: 'A picture frame has a perimeter of ' + (2 * L + 2 * W) + ' cm and is ' + W + ' cm wide. How long is it?' };
+        if (target === 'W') return { v: { P: 2 * L + 2 * W, L: L }, ans: W, unit: 'meters', story: 'A fence around a field is ' + (2 * L + 2 * W) + ' meters long. The field is ' + L + ' meters long. How wide is it?' };
+        return { v: { P: 2 * L + 2 * W, W: W }, ans: L, unit: 'meters', story: 'A picture frame has a perimeter of ' + (2 * L + 2 * W) + ' cm and is ' + W + ' cm wide. How long is it?' };
       case 'fc':
         var C = [-10, 0, 5, 10, 15, 20, 25, 30, 35, 40][(a + b * 3) % 10], F = C * 9 / 5 + 32;
         return { v: { F: F }, ans: C, unit: '°C', story: 'A weather app says it is ' + F + '°F. What is that in °C?' };
@@ -196,7 +197,7 @@
      kind to an off-topic one. */
   function kindsFor(title) {
     title = String(title || '').toLowerCase();
-    var topic = (typeof window !== 'undefined' && window.SFMathGen && SFMathGen.topicFor) ? SFMathGen.topicFor(title) : '';
+    var topic = (typeof window !== 'undefined' && window.SFMathGen && window.SFMathGen.topicFor) ? window.SFMathGen.topicFor(title) : '';
     var out = [];
     if (topic === 'percent' || /percent|discount|sales? tax|\btax\b|\btips?\b|gratuit|mark-?ups?|mark-?downs?|commission/.test(title)) out.push('price');
     if (/formula|literal|rearrang|isolat|subject of|perimeter|\barea\b|speed|distance|temperature|celsius|fahrenheit/.test(title)) out.push('alone');
