@@ -49,7 +49,13 @@ This time the tool took `scheduled.js` alone (`publish_files`, patch mode;
 index.html, app.js and style.css untouched).
 
 **Tests:** `test_eq_real.js` (90 checks; failed before the lesson wiring:
-SFEqReal not on the page). Full suite: SUITE_RESULTS
+SFEqReal not on the page). Full suite (ports 8801 and 8802; 8765
+was the main folder's server), on battery with a load near 20, so slow: 9
+failures. Rerun alone on the branch AND a clean copy of origin/main: edges,
+zoom and review_change passed (timeouts); app_predraw, school_net, language,
+languages and library fail the same on main; draw_on failed 3 of 3 on the
+branch and 2 of 3 on main, each time on a different timing check (animations
+still running). None found to be caused by this work.
 
 **Still needs work:** real model titles; simple interest (I = Prt) and
 "find the original price" (divide by the multiplier) cards; percent cards on
