@@ -2,12 +2,59 @@
 
 Branch `daily-question-types`. Nothing here is live until the owner says merge.
 
-## Waiting to be merged: see the newest entry (the first 8 types are on main as of Dec 8)
+## Waiting to be merged: Price tag and Get it alone (Dec 9). The first 8 types are on main as of Dec 8.
 
-## 2026-12-08 (in progress)
+## 2026-12-09
 
-Finishing `sf-eqreal.js` (Price tag, Get it alone), left uncommitted by an
-earlier cut-off run. If this entry still says in progress, the run was cut off.
+The Dec 8 run was cut off (the computer slept) after writing the rules in
+`sf-eqreal.js`; this run finished it. **2 new types, both equations people
+really use** (the owner's Dec 2 ask).
+
+**Added**
+
+- `pricetag`, "Price tag": a shopping story (sale, sales tax, tip, markup);
+  tap the ONE number the price is multiplied by, then type the new price.
+  Serves 7.EE.A.2 ("increase by 5% is the same as multiply by 1.05") and
+  7.RP.A.3 (tax, markups, gratuities, percent increase and decrease).
+- `getalone`, "Get it alone": a story and a formula (d = r × t, A = L × W,
+  P = 2L + 2W, °F to °C); build the formula for the letter asked from tiles,
+  then use it with the story's numbers. Serves HSA.CED.A.4 and 6.EE.A.2c;
+  everyday uses: speed and travel time, rugs and gardens, fences, weather.
+
+Both are made by code from a seed, take the place of the app's OWN made
+equations only on a percent or formulas day, and keep the day at 18
+equations (invariant 1). Neither uses a number the model wrote.
+
+**Improved first:** none of the earlier cards were re-opened this run; the
+time went to finishing the cut-off work. Two fixes on the new cards after
+looking at screenshots: lowercase l looked like I on the tiles (now L and
+W), and a wrong multiplier with a right total now says so.
+
+**Evidence:** `docs/question-design.md` §17. Standards read; percent studies
+read in full (Baratta et al. 2010, Burfitt 2013, Jitendra et al. 2019 via
+WWC); formula evidence thin (Susac et al. 2014). No study compares the
+one-multiplier method with the two-step method, and no trial of a
+formula-rearranging card was found. The deep-research report-writer step was
+skipped; the two notes in `research_notes/Percent multipliers and formulas 2/`
+are the record.
+
+**Real model: NOT checked.** The local `claude` command's login had expired,
+so 0 calls were made. These cards use no model text or numbers, so their
+keys do not depend on it; what is unknown is whether Haiku's day titles on a
+percent or formulas plan name the skill, so that the cards appear at all.
+
+**Artifact:** Scheduled section updated (version 1796847777-44de), both
+cards answered right and wrong in headless Chrome first, no page errors.
+This time the tool took `scheduled.js` alone (`publish_files`, patch mode;
+index.html, app.js and style.css untouched).
+
+**Tests:** `test_eq_real.js` (90 checks; failed before the lesson wiring:
+SFEqReal not on the page). Full suite: SUITE_RESULTS
+
+**Still needs work:** real model titles; simple interest (I = Prt) and
+"find the original price" (divide by the multiplier) cards; percent cards on
+a day titled "Ratios and proportions"; not in the teacher builder; not seen
+on a real phone.
 
 ## 2026-12-03 and 12-04
 

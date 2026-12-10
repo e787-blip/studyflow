@@ -697,6 +697,43 @@ Notes: `docs/daily-question-types/research_notes/Equations/standards.md`.
 
 **What this does not establish:** that either card improves learning.
 
+## 17. Price tag, and get it alone (Dec 9, 2026)
+
+On branch `daily-question-types`, not merged. Two equations people use
+outside school, both computed by code (`sf-eqreal.js`).
+
+**Standards** (wording read on thecorestandards.org through a page fetch):
+7.EE.A.2, "Understand that rewriting an expression in different forms in a
+problem context can shed light on the problem... a + 0.05a = 1.05a means that
+'increase by 5%' is the same as 'multiply by 1.05'" (Price tag is exactly
+this); 7.RP.A.3 lists "simple interest, tax, markups and markdowns,
+gratuities and commissions, fees, percent increase and decrease" (its
+stories). HSA.CED.A.4, "Rearrange formulas to highlight a quantity of
+interest, using the same reasoning as in solving equations", and 6.EE.A.2c,
+evaluating formulas from real-world problems (Get it alone's two halves).
+
+**Evidence on percent** (papers read in full): Baratta et al. 2010 (677
+Australian Year 8-9 students) - only 39% found 30% of 60, and only 38%
+accepted the decimal calculation 0.43 × 65 as right; Burfitt 2013 (489
+students, Years 7-9) - on 90 to 99, about half of Years 8-9 answered 10%, and
+the commonest wrong answer was 9% (the change, not the change over the
+start), the mistake Price tag's "percent alone" choice names. Jitendra et al.
+2019, a WWC-reviewed trial (1,411 grade 7 students), taught percent change
+with taxes, discounts and tips inside a whole programme and found gains; it
+does not show the shopping stories help on their own. **No study was found
+that compares the one-multiplier method with the two-step method.**
+
+**Evidence on formulas:** Susac et al. 2014 (311 students aged 13-17) -
+younger students were slower and less accurate with equations in letters than
+with the same equations in numbers, a gap gone by 16-17 (read through a fetch
+summary). Rittle-Johnson & Star 2007 (70 seventh graders) is about number
+equations; applying it to formulas is inference. **No trial of a
+formula-rearranging card was found.**
+
+Notes: `docs/daily-question-types/research_notes/Percent multipliers and formulas 2/`.
+
+**What this does not establish:** that either card improves learning.
+
 ## What none of this establishes
 
 - **The specific counts.** That reading comprehension gets four passage

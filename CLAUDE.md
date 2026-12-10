@@ -4308,6 +4308,40 @@ pre-test, no second picture. `test_ripple_words.js`.
   "across". Mixes: `science/physical`, `psychology/bioCog`, `health/clinical`.
 - Not in the teacher builder's lists (it needs an editor per type).
 
+## Price tag and Get it alone (Dec 9, branch `daily-question-types`, not merged)
+
+Two everyday equation cards, `sf-eqreal.js` (no DOM, no model number): the
+question carries only `{realKind, realSeed}` and the card is rebuilt from the
+seed every time, so a retry, review or reload draws the same problem.
+`SFEqReal.assign` runs after `SFEqMoves.assign` in `buildQueue` (maths only)
+and turns at most two of the app's OWN made equations (`_generated`) into one,
+never the model's, never in the first three, never next to another special
+equation card - so the day keeps its 18 equations (invariant 1). Only when
+the day's TITLE names the skill (`kindsFor`): percent, discount, tax, tips,
+markups -> **Price tag**; formula, literal, rearrange, area, perimeter,
+speed, distance, temperature -> **Get it alone**. A plan with `plan.method`
+gets no price tag (it teaches the multiplier method).
+
+- **Price tag** (7.EE.A.2, 7.RP.A.3): a shopping story; tap the ONE
+  multiplier (× 0.75 for 25% off; the three wrong ones are the percent alone,
+  the wrong direction and the percent as a whole number), then type the new
+  price. Credit needs both. Whole-dollar answers by construction; 50% left out
+  (× 0.5 would be both right and the "percent alone" mistake).
+- **Get it alone** (HSA.CED.A.4, 6.EE.A.2c): a story and a formula
+  (d = r × t, A = L × W, P = 2L + 2W, F = 9/5 × C + 32); build the formula for
+  the letter asked from tiles, then use it. `judgeRearr` evaluates the built
+  formula at six sets of numbers with a small reader (no eval), so ANY correct
+  form counts. Two tries, then the right form is shown and the number is
+  still asked; "Show me" is a miss. **Length and width are capitals** - a
+  lowercase l read as I or 1 on the tiles.
+
+Renderers `renderPriceTag` / `renderGetAlone` (prefixes `pt-`, `ga-`, reusing
+the `.em-` / `.ew-` parts), `correctAnswerText` and the tutor's `chatScene`
+know them. `test_eq_real.js`. Evidence: `docs/question-design.md` §17. **Not
+seen from a real model** (the local `claude` login had expired on Dec 9):
+whether Haiku's day titles on a percent or formulas plan name the skill, so
+that the cards appear at all.
+
 ## Same to both sides and Write the equation (Dec 3-4, branch `daily-question-types`, not merged)
 
 Two ways of ASKING a `bigequation` card (`card.mode` = `moves` / `write`), not

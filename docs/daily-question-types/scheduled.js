@@ -8,6 +8,98 @@
    optionsHtml, wireOptions, shuffle, insertAt, reduced. */
 window.SF_SCHEDULED = [
   {
+    date: '2026-12-09', id: 'pricetag', name: 'Price tag',
+    what: 'A shopping story (a sale, sales tax, a tip or a markup). First you pick the ONE number the price is multiplied by, like × 0.75 for 25% off, then you type the new price.',
+    graded: 'On the phone: every number is worked out by the app, never by the AI. Right only when both the multiplier and the price are right. The wrong choices are the usual mistakes (the percent by itself, the wrong direction, the percent as a whole number).',
+    subjects: 'Maths days about percent, discounts, tax, tips or markups (grade 7: 7.EE.A.2, 7.RP.A.3)',
+    sample: { chip: 'Price tag', lesson: 'Percent increase and decrease', diff: 'Medium',
+      stem: 'A jacket costs $60. This week it is 25% off. What is the sale price?',
+      hint: 'Write the new price as the old price times one number.', why: 'You pay what is left: 100% − 25% = 75%. So 60 × 0.75 = 45.',
+      n: 60, mult: 0.75, opts: [0.25, 1.25, 0.75, 25], answer: 45 },
+    draw: function (card, s, t) {
+      var esc = t.esc, pick = null;
+      card.body.innerHTML = '<p class="sub">The new price is $' + s.n + ' times ONE number. Which number?</p>' +
+        '<div class="pt-o" style="display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:8px 0 12px">' +
+        s.opts.map(function (v) { return '<button type="button" class="tile" data-v="' + v + '" style="min-height:48px;font-variant-numeric:tabular-nums">× ' + esc(String(v)) + '</button>'; }).join('') +
+        '</div><div class="pt-s"></div>';
+      t.$all('.pt-o [data-v]', card.body).forEach(function (b) {
+        b.addEventListener('click', function () {
+          if (pick !== null) return;
+          pick = +b.getAttribute('data-v');
+          t.$all('.pt-o [data-v]', card.body).forEach(function (x) {
+            x.disabled = true;
+            if (+x.getAttribute('data-v') === s.mult) x.style.borderColor = '#10b981';
+            else if (x === b) x.style.borderColor = '#ef4444';
+          });
+          t.$('.pt-s', card.body).innerHTML = '<p class="sub">' + (pick === s.mult ? 'Yes. Now work it out.' : 'Not that one. The one number is × ' + s.mult + '. Now work it out.') + '</p>' +
+            '<label>$' + s.n + ' × ' + s.mult + ' = $ <input class="input" inputmode="decimal" style="width:7em"></label>';
+          var inp = t.$('.pt-s input', card.body);
+          inp.addEventListener('input', function () { card.ready(!!inp.value.trim()); });
+          inp.focus({ preventScroll: true });
+        });
+      });
+      card.needsCheck(function () {
+        var v = Number(t.$('.pt-s input', card.body).value.replace(/[$,\s]/g, ''));
+        card.grade(pick === s.mult && v === s.answer, '× ' + s.mult + ', so $' + s.answer, s.why);
+      });
+    }
+  },
+  {
+    date: '2026-12-09', id: 'getalone', name: 'Get it alone',
+    what: 'A real story and a formula you already know (like P = 2L + 2W). First you build the formula for the letter the story asks about, from tiles, then you use it with the story\'s numbers.',
+    graded: 'On the phone: any correct way of writing it counts (the app tests it with six sets of numbers). Two tries at the formula, then the number. The keys are worked out by the app.',
+    subjects: 'Maths days about formulas, literal equations, area, perimeter, speed or temperature (Algebra 1: HSA.CED.A.4; grade 6: 6.EE.A.2c)',
+    sample: { chip: 'Get it alone', lesson: 'Rearranging formulas', diff: 'Medium',
+      stem: 'A fence around a field is 58 meters long. The field is 19 meters long. How wide is it?',
+      hint: 'Undo what is done to W, the same way on both sides.', why: 'W = (P − 2L) ÷ 2, so W = (58 − 38) ÷ 2 = 10 meters.',
+      formula: 'P = 2L + 2W', target: 'W', tiles: ['P', 'L', '2', '+', '−', '×', '÷', '(', ')'], answer: 10, unit: 'meters' },
+    draw: function (card, s, t) {
+      var esc = t.esc, placed = [], built = false, tries = 0, formOk = false;
+      function val(src, v) { /* numbers, P, L, + - * / and brackets; side by side multiplies */
+        var k = src.match(/\d+|[PL]|[-+*\/()]/g) || [], i = 0, bad = false;
+        function atom() { var x = k[i]; if (x === '(') { i++; var r = ex(); if (k[i] !== ')') bad = true; i++; return r; } if (x === '-') { i++; return -atom(); } if (x && /\d/.test(x)) { i++; return +x; } if (x === 'P' || x === 'L') { i++; return v[x]; } bad = true; return 0; }
+        function term() { var r = atom(); while (!bad) { var x = k[i]; if (x === '*' || x === '/') { i++; var a = atom(); r = x === '*' ? r * a : r / a; } else if (x && /^[\d(PL]/.test(x)) r *= atom(); else break; } return r; }
+        function ex() { var r = term(); while (!bad && (k[i] === '+' || k[i] === '-')) { var o = k[i++], a = term(); r = o === '+' ? r + a : r - a; } return r; }
+        var out = ex(); return bad || i !== k.length ? null : out;
+      }
+      function right(str) {
+        str = str.replace(/−/g, '-').replace(/×/g, '*').replace(/÷/g, '/');
+        for (var n = 0; n < 6; n++) { var v = { P: 40 + n * 7, L: 3 + n * 2 }, g = val(str, v); if (g === null || Math.abs(g - (v.P - 2 * v.L) / 2) > 1e-9) return false; }
+        return true;
+      }
+      card.body.innerHTML = '<p class="sub">Use <b>' + esc(s.formula) + '</b>. First get <i>' + esc(s.target) + '</i> alone.</p>' +
+        '<div class="panel ga-l" style="display:flex;flex-wrap:wrap;align-items:center;gap:4px;min-height:60px"></div>' +
+        '<div class="ga-b" style="display:flex;flex-wrap:wrap;gap:8px;margin:10px 0">' + s.tiles.map(function (v, i) { return '<button type="button" class="tile" data-i="' + i + '">' + esc(v) + '</button>'; }).join('') + '</div><p class="sub ga-n"></p><div class="ga-s"></div>';
+      var line = t.$('.ga-l', card.body);
+      function paint() {
+        line.innerHTML = '<span style="font-weight:500"><i>' + esc(s.target) + '</i> =</span>' + (placed.length ? placed.map(function (i, k) { return '<button type="button" class="tile" data-k="' + k + '"' + (built ? ' disabled' : '') + '>' + esc(s.tiles[i]) + '</button>'; }).join('') : ' <span class="sub">build it here</span>');
+        t.$all('[data-k]', line).forEach(function (b) { b.addEventListener('click', function () { placed.splice(+b.getAttribute('data-k'), 1); paint(); }); });
+        t.$all('.ga-b [data-i]', card.body).forEach(function (b) { b.disabled = built; });
+        if (!built) card.ready(placed.length >= 1);
+      }
+      t.$all('.ga-b [data-i]', card.body).forEach(function (b) { b.addEventListener('click', function () { if (!built && placed.length < 14) { placed.push(+b.getAttribute('data-i')); paint(); } }); });
+      paint();
+      function useIt(note) {
+        built = true; paint(); card.ready(false);
+        t.$('.ga-n', card.body).textContent = '';
+        t.$('.ga-s', card.body).innerHTML = '<p class="sub">' + note + ' Now use it with the numbers in the story.</p><label><i>' + esc(s.target) + '</i> = <input class="input" inputmode="decimal" style="width:6em"> ' + esc(s.unit) + '</label>';
+        var inp = t.$('.ga-s input', card.body);
+        inp.addEventListener('input', function () { card.ready(!!inp.value.trim()); });
+        inp.focus({ preventScroll: true });
+      }
+      card.needsCheck(function () {
+        if (!built) {
+          if (right(placed.map(function (i) { return s.tiles[i]; }).join(' '))) { formOk = true; useIt('That gets ' + esc(s.target) + ' alone.'); return; }
+          if (++tries < 2) { t.$('.ga-n', card.body).textContent = 'Not yet. What is done to W? Undo it, in the reverse order.'; return; }
+          useIt('One right way is <b>W = (P − 2L) ÷ 2</b>.');
+          return;
+        }
+        var v = Number(t.$('.ga-s input', card.body).value.trim());
+        card.grade(formOk && v === s.answer, 'W = (P − 2L) ÷ 2, so W = ' + s.answer + ' ' + s.unit, s.why);
+      });
+    }
+  },
+  {
     date: '2026-12-04', id: 'eqmoves', name: 'Same to both sides',
     what: 'You solve an equation yourself, one move at a time: pick add, take away, times or divide, type the number, and the new line appears.',
     graded: 'On the phone: the app does the arithmetic on both sides. Right when x is by itself within a few moves.',
