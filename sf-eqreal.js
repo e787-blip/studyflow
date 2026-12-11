@@ -182,11 +182,123 @@
     return Math.abs(parseFloat(s) - want) < 1e-9;
   }
 
+  /* ── Set up the proportion (Dec 10) ─────────────────────────────────── */
+  /* A story with two quantities that grow together. The learner puts the
+     three numbers and x into a frame whose ROWS are named by unit (cups on
+     top, loaves under), so like units sit across: 3/2 = x/8. Then solves.
+     The pair is built as (p·s1, q·s1) and (p·s2, q·s2) with p ≠ q coprime,
+     so the answer is whole and the "add the difference" mistake gives a
+     different number. CCSS 7.RP.A.2c, 7.RP.A.3, 6.RP.A.3b. */
+  var RATIO = [
+    { top: 'cups of flour', bot: 'loaves', ask: 'top',
+      text: function (a, b, c) { return 'A recipe uses ' + a + ' cups of flour for ' + b + ' loaves. How many cups for ' + c + ' loaves?'; } },
+    { top: 'cm on the map', bot: 'km', ask: 'bot',
+      text: function (a, b, c) { return 'On a map, ' + a + ' cm stands for ' + b + ' km. How many km does ' + c + ' cm stand for?'; } },
+    { top: 'dollars', bot: 'pounds', ask: 'top',
+      text: function (a, b, c) { return 'Apples cost $' + a + ' for ' + b + ' pounds. What do ' + c + ' pounds cost?'; } },
+    { top: 'miles', bot: 'hours', ask: 'top',
+      text: function (a, b, c) { return 'A bus goes ' + a + ' miles in ' + b + ' hours at a steady speed. How far does it go in ' + c + ' hours?'; } },
+    { top: 'cans of paint', bot: 'rooms', ask: 'bot',
+      text: function (a, b, c) { return 'Painters use ' + a + ' cans of paint for ' + b + ' rooms. How many rooms can ' + c + ' cans paint?'; } },
+    { top: 'cups of juice', bot: 'cups of water', ask: 'bot',
+      text: function (a, b, c) { return 'A drink mixes ' + a + ' cups of juice with ' + b + ' cups of water. How much water goes with ' + c + ' cups of juice?'; } }
+  ];
+  var PQ = [[1, 2], [2, 1], [1, 3], [3, 1], [2, 3], [3, 2], [3, 4], [4, 3], [2, 5], [5, 2], [3, 5], [5, 4]];
+  function proportion(seed) {
+    for (var k = 0; k < 40; k++) {
+      var h = hash(seed + (k ? '~' + k : '')), sc = RATIO[h % RATIO.length], pq = PQ[(h >> 3) % PQ.length];
+      var s1 = 2 + ((h >> 7) % 4), s2 = s1 + 1 + ((h >> 10) % 5);
+      if ((h >> 13) % 2) { var tmp = s1; s1 = s2; s2 = tmp; }
+      var top1 = pq[0] * s1, bot1 = pq[1] * s1, top2 = pq[0] * s2, bot2 = pq[1] * s2;
+      var known = sc.ask === 'top' ? bot2 : top2, answer = sc.ask === 'top' ? top2 : bot2;
+      /* the "add the same amount" mistake: answer = other + (known − its partner) */
+      var additive = sc.ask === 'top' ? top1 + (bot2 - bot1) : bot1 + (top2 - top1);
+      var nums = [top1, bot1, known];
+      if (nums[0] === nums[1] || nums[0] === nums[2] || nums[1] === nums[2] || additive === answer || answer > 200) continue;
+      return { top: sc.top, bot: sc.bot, ask: sc.ask, text: sc.text(top1, bot1, known),
+        top1: top1, bot1: bot1, top2: sc.ask === 'top' ? null : top2, bot2: sc.ask === 'top' ? bot2 : null,
+        known: known, answer: answer, additive: additive,
+        chips: [String(top1), String(bot1), String(known), 'x'] };
+    }
+    return null;
+  }
+  /* slots: [topL, botL, topR, botR], each a chip string. Right when each
+     column is one of the story's two situations and each row holds its
+     own unit: the given pair in one column, the known number and x in the
+     other, either column first. */
+  function judgeProportion(slots, t) {
+    if (!slots || slots.length !== 4 || slots.some(function (s) { return !s; })) return false;
+    var A = { top: String(t.top1), bot: String(t.bot1) };
+    var B = t.ask === 'top' ? { top: 'x', bot: String(t.known) } : { top: String(t.known), bot: 'x' };
+    function col(i, c) { return slots[i] === c.top && slots[i + 1] === c.bot; }
+    return (col(0, A) && col(2, B)) || (col(0, B) && col(2, A));
+  }
+  function whyProportion(t) {
+    var a = t.ask === 'top';
+    return 'Like units go across: ' + t.top1 + ' ' + t.top + ' / ' + t.bot1 + ' ' + t.bot + ' = ' +
+      (a ? 'x / ' + t.known : t.known + ' / x') + '. Cross-multiply: ' +
+      (a ? t.bot1 + 'x = ' + t.top1 + ' × ' + t.known : t.top1 + 'x = ' + t.bot1 + ' × ' + t.known) +
+      ', so x = ' + t.answer + '.';
+  }
+
+  /* ── Find the rule (Dec 10) ─────────────────────────────────────────── */
+  /* A table from everyday life, y = m·x + b, that does NOT start at x = 0
+     and steps x by 2 or 3: the two errors this card is for are taking the
+     first y as the start, and taking the change in y as the rate without
+     dividing by the change in x. The learner types m and b into
+     "y = __ × x + __", then uses the rule past the table. CCSS 8.F.B.4. */
+  var RULES = [
+    { x: 'Months', y: 'Total paid ($)', money: true, ms: [15, 20, 25, 30, 35], bs: [20, 30, 40, 50, 60],
+      say: 'A phone plan charges a sign-up fee, then the same amount each month.', ask: function (x) { return 'What is the total after ' + x + ' months?'; } },
+    { x: 'Miles', y: 'Fare ($)', money: true, ms: [2, 3, 4], bs: [3, 4, 5, 6],
+      say: 'A taxi charges a fee to start, then the same amount for each mile.', ask: function (x) { return 'What is the fare for ' + x + ' miles?'; } },
+    { x: 'Weeks', y: 'Saved ($)', money: true, ms: [5, 8, 10, 12, 15], bs: [10, 20, 25, 40],
+      say: 'Maya had some money saved, then added the same amount every week.', ask: function (x) { return 'How much will she have after ' + x + ' weeks?'; } },
+    { x: 'Hours', y: 'Height (cm)', money: false, ms: [-2, -3], bs: [40, 45, 50, 60],
+      say: 'A candle burns down the same amount every hour.', ask: function (x) { return 'How tall is it after ' + x + ' hours?'; } },
+    { x: 'Minutes', y: 'Water (liters)', money: false, ms: [-4, -5, -6], bs: [120, 150, 180],
+      say: 'A tank drains the same amount every minute.', ask: function (x) { return 'How much water is left after ' + x + ' minutes?'; } }
+  ];
+  function rule(seed) {
+    for (var k = 0; k < 40; k++) {
+      var h = hash(seed + (k ? '~' + k : '')), sc = RULES[h % RULES.length];
+      var m = sc.ms[(h >> 3) % sc.ms.length], b = sc.bs[(h >> 6) % sc.bs.length];
+      var x0 = 1 + ((h >> 9) % 3), dx = 2 + ((h >> 11) % 2), xs = [0, 1, 2, 3].map(function (i) { return x0 + i * dx; });
+      var xp = xs[3] + dx * (2 + ((h >> 13) % 3));
+      var ys = xs.map(function (x) { return m * x + b; }), yp = m * xp + b;
+      /* a falling quantity must still be there at the question's x */
+      if (yp <= 0 || ys[0] === b) continue;
+      return { xName: sc.x, yName: sc.y, money: sc.money, say: sc.say, ask: sc.ask(xp), xs: xs, ys: ys,
+        m: m, b: b, dx: dx, dy: m * dx, xp: xp, answer: yp };
+    }
+    return null;
+  }
+  /* What a wrong pair says about the slip, so the card can name it. */
+  function ruleSlip(mRaw, bRaw, r) {
+    var n = function (s) { s = String(s).replace(/[−–]/g, '-').replace(/[^0-9.\-]/g, ''); return /^-?\d+(\.\d+)?$/.test(s) ? parseFloat(s) : NaN; };
+    var m = n(mRaw), b = n(bRaw), out = [];
+    if (m === r.dy && r.dx !== 1) out.push('step');
+    if (b === r.ys[0]) out.push('first');
+    if (m === -r.m && m !== r.m) out.push('sign');
+    return { m: m === r.m, b: b === r.b, slips: out };
+  }
+  function whyRule(r) {
+    var unit = r.money ? '$' : '', sign = r.m < 0 ? '−' : '+';
+    return 'Each step of ' + r.dx + ' ' + r.xName.toLowerCase() + ' changes it by ' + sign + unit + Math.abs(r.dy) +
+      ', so each 1 changes it by ' + sign + unit + Math.abs(r.m) + '. Work back from ' + r.xs[0] + ' to 0' +
+      ': ' + unit + r.ys[0] + ' ' + (r.m < 0 ? '+ ' : '− ') + unit + Math.abs(r.m * r.xs[0]) + ' = ' + unit + r.b +
+      ' at 0. So y = ' + ruleText(r) + ', and at ' + r.xp + ': ' + String(r.m).replace('-', '−') + ' × ' + r.xp + ' + ' + r.b + ' = ' + r.answer + '.';
+  }
+  function ruleText(r) { return (r.m < 0 ? '−' : '') + Math.abs(r.m) + 'x + ' + r.b;
+  }
+
   /* The model for a question that carries {realKind, realSeed}. */
   function model(q) {
     if (!q || !q.realSeed) return null;
     if (q.realKind === 'price') return priceTag(q.realSeed);
     if (q.realKind === 'alone') return getItAlone(q.realSeed);
+    if (q.realKind === 'ratio') return proportion(q.realSeed);
+    if (q.realKind === 'rule') return rule(q.realSeed);
     return null;
   }
 
@@ -201,6 +313,11 @@
     var out = [];
     if (topic === 'percent' || /percent|discount|sales? tax|\btax\b|\btips?\b|gratuit|mark-?ups?|mark-?downs?|commission/.test(title)) out.push('price');
     if (/formula|literal|rearrang|isolat|subject of|perimeter|\barea\b|speed|distance|temperature|celsius|fahrenheit/.test(title)) out.push('alone');
+    /* A ratios day (or one that names proportions, unit rates, scale or
+       recipes) sets up proportions; a linear-functions day finds the rule. */
+    if (topic === 'ratios' || /proportion|\bratios?\b|unit rates?|scale (?:drawing|factor)|\bmap scale|recipe/.test(title)) out.push('ratio');
+    if (topic !== 'quadratics' && topic !== 'systems' && topic !== 'exponents' &&
+        (topic === 'lines' || /rate of change|linear (?:function|relationship|model|equation)|\bslope|intercept|y\s*=\s*mx|function table|input.output|initial value/.test(title))) out.push('rule');
     return out;
   }
   /* At most two cards a day, only in place of the app's own generated
@@ -210,7 +327,10 @@
      teacher's way, so no price tag (it teaches the multiplier method). */
   function assign(cards, opts) {
     opts = opts || {};
-    var kinds = kindsFor(opts.title).filter(function (k) { return !(k === 'price' && opts.method); });
+    /* The teacher's own method: no price tag (it teaches the multiplier) and
+       no proportion frame (it teaches one setup); a teacher may use unit
+       rates or a ratio table. Find the rule asks only for numbers. */
+    var kinds = kindsFor(opts.title).filter(function (k) { return !((k === 'price' || k === 'ratio') && opts.method); });
     if (!kinds.length) return 0;
     var n = 0, idx = [], done = 0;
     var special = function (c) { return !!(c && (c.mode || (c.q && c.q.realKind))); };
@@ -230,6 +350,20 @@
           realKind: 'price', realSeed: seed, _generated: true,
           hint: 'Write the new price as the old price times one number.',
           explanation: why(t) };
+      } else if (kind === 'ratio') {
+        var pr = proportion(seed);
+        if (!pr) return;
+        q = { type: 'bigequation', question: 'Set up the proportion', equation: pr.text, answer: String(pr.answer), difficulty: 'Medium',
+          realKind: 'ratio', realSeed: seed, _generated: true,
+          hint: 'Put like units across: ' + pr.top + ' on top, ' + pr.bot + ' underneath.',
+          explanation: whyProportion(pr) };
+      } else if (kind === 'rule') {
+        var ru = rule(seed);
+        if (!ru) return;
+        q = { type: 'bigequation', question: 'Find the rule', equation: ru.say + ' ' + ru.ask, answer: String(ru.answer), difficulty: 'Medium',
+          realKind: 'rule', realSeed: seed, _generated: true,
+          hint: 'How much does it change for each 1? Then work back to 0.',
+          explanation: whyRule(ru) };
       } else {
         var g = getItAlone(seed);
         if (!g) return;
@@ -245,6 +379,8 @@
 
   var api = { priceTag: priceTag, judgeMoney: judgeMoney, multText: multText, why: why, getItAlone: getItAlone,
     judgeRearr: judgeRearr, judgeNumber: judgeNumber, evalExpr: evalExpr, model: model, kindsFor: kindsFor,
-    assign: assign, money: money, FORMS: FORMS };
+    assign: assign, money: money, FORMS: FORMS,
+    proportion: proportion, judgeProportion: judgeProportion, whyProportion: whyProportion,
+    rule: rule, ruleSlip: ruleSlip, whyRule: whyRule, ruleText: ruleText };
   if (typeof window !== 'undefined') window.SFEqReal = api;
 })();
