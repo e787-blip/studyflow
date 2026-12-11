@@ -1730,7 +1730,7 @@
   #ga-line .ew-tile { min-width:34px; min-height:44px; padding:0 .4rem; }
   @media (prefers-reduced-motion: reduce) { .pt-price, #ga-use { transition:opacity .15s ease !important; transform:none !important; } }
   /* Set up the proportion (Dec 10): rows named by unit, two fractions. */
-  .rp-frame { display:grid; grid-template-columns:minmax(0,auto) 64px 28px 64px; grid-template-rows:auto 2px auto; align-items:center; column-gap:.6rem; row-gap:.4rem; justify-content:center; margin:.2rem 0 1rem; padding:.9rem .8rem; border:1.5px dashed var(--border); border-radius:14px; }
+  .rp-frame { display:grid; grid-template-columns:minmax(0,max-content) 64px 28px 64px; grid-template-rows:auto 2px auto; align-items:center; column-gap:.6rem; row-gap:.4rem; justify-content:center; margin:.2rem 0 1rem; padding:.9rem .8rem; border:1.5px dashed var(--border); border-radius:14px; }
   .rp-frame.sel-right, .rp-frame.sel-wrong { border-style:solid; }
   .rp-u { font-size:.88rem; color:var(--muted); text-align:right; line-height:1.25; }
   .rp-u1 { grid-area:1/1; } .rp-u2 { grid-area:3/1; }
@@ -1741,6 +1741,8 @@
   .rp-slot { height:52px; border:1.5px dashed var(--border); border-radius:12px; background:transparent; color:var(--ink); font:500 1.3rem var(--sans); font-variant-numeric:tabular-nums; cursor:pointer; touch-action:manipulation; }
   .rp-slot.is-full { border-style:solid; border-color:var(--blue); background:var(--blue-light); }
   .rp-slot:disabled { cursor:default; }
+  body.dark .rp-slot.is-full { background:rgba(74,124,246,.2); color:#eef2ff; }
+  body.dark .rp-bar { background:#e6e9f2; }
   .rp-slot.is-full span { display:inline-block; transition:opacity .16s cubic-bezier(.23,1,.32,1), transform .16s cubic-bezier(.23,1,.32,1); }
   @starting-style { .rp-slot.is-full span { opacity:0; transform:scale(.9); } }
   .rp-slot:focus-visible { outline:2px solid var(--blue); outline-offset:2px; }
@@ -1748,7 +1750,7 @@
   #rp-solve, #fr-use { margin-top:.9rem; }
   #rp-solve:not([hidden]), #fr-use:not([hidden]) { transition:opacity .2s cubic-bezier(.23,1,.32,1), transform .2s cubic-bezier(.23,1,.32,1); }
   @starting-style { #rp-solve:not([hidden]), #fr-use:not([hidden]) { opacity:0; transform:translateY(-6px); } }
-  @media (max-width:380px) { .rp-frame { grid-template-columns:minmax(0,1fr) 56px 22px 56px; column-gap:.45rem; padding:.7rem .5rem; } .rp-u { font-size:.8rem; } }
+  @media (max-width:380px) { .rp-frame { grid-template-columns:minmax(0,max-content) 56px 22px 56px; column-gap:.45rem; padding:.7rem .5rem; } .rp-u { font-size:.8rem; } }
   /* Find the rule (Dec 10): the table, then the change drawn under it. */
   .fr-wrap { overflow-x:auto; margin:.2rem 0 .9rem; }
   .fr-table { border-collapse:collapse; font-variant-numeric:tabular-nums; width:100%; }
@@ -14263,8 +14265,7 @@ window.SF_TRANSLATE_AHEAD = (function () {
     box.disabled = true;
     box.classList.add(numOk ? 'sel-right' : 'sel-wrong');
     box.parentNode.querySelector('button').hidden = true;
-    var lead = add ? 'That adds the same amount to both. A ratio grows by multiplying: ' + t.known + ' is ' +
-      (t.ask === 'top' ? SFEqReal.multText(t.known / t.bot1) + ' times ' + t.bot1 : SFEqReal.multText(t.known / t.top1) + ' times ' + t.top1) + '. ' : '';
+    var lead = add ? 'That adds the same amount to both numbers. A proportion keeps the RATIO the same, so the numbers multiply, not add. ' : '';
     dtFinish(numOk && st.setupOk, lead + SFEqReal.whyProportion(t), st.slots[0] + '/' + st.slots[1] + ' = ' + st.slots[2] + '/' + st.slots[3] + ', x = ' + box.value.trim());
   }
 
@@ -14311,7 +14312,7 @@ window.SF_TRANSLATE_AHEAD = (function () {
       if (sl.slips.indexOf('step') >= 0) say.push('The table goes up ' + r.dx + ' at a time, so that is the change for each ' + r.dx + '. Find the change for each 1.');
       else if (sl.slips.indexOf('sign') >= 0) say.push('It goes down, so the change for each 1 is negative.');
       else if (!sl.m) say.push('Check the change for each 1.');
-      if (sl.slips.indexOf('first') >= 0) say.push('That is y at ' + r.xs[0] + ', the first column, not at 0. Work back to 0.');
+      if (sl.slips.indexOf('first') >= 0) say.push((r.money ? '$' : '') + r.ys[0] + ' is y when x is ' + r.xs[0] + ' (the first column), not at 0. Work back to 0.');
       else if (!sl.b) say.push('Check the value at 0.');
       document.getElementById('fr-note').textContent = 'Not yet. ' + say.join(' ');
       frDeltas();
