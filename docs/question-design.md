@@ -734,6 +734,38 @@ Notes: `docs/daily-question-types/research_notes/Percent multipliers and formula
 
 **What this does not establish:** that either card improves learning.
 
+## 18. Set up the proportion, and find the rule (Dec 10, 2026)
+
+On branch `daily-question-types`, not merged. Two equations people use,
+computed by code (`sf-eqreal.js`). Notes:
+`docs/daily-question-types/research_notes/Proportions and rules from tables/`.
+
+**Standards** (read on thecorestandards.org through a page fetch): 7.RP.A.2c,
+"Represent proportional relationships by equations"; 6.RP.A.3b, "Solve unit
+rate problems including those involving unit pricing and constant speed" (the
+card's prices and speeds); 8.F.B.4, "Construct a function to model a linear
+relationship between two quantities. Determine the rate of change and initial
+value of the function from a description of a relationship" (the standard
+names a table as one source).
+
+**Evidence, and how thin it is.**
+- Proportions: schema-based instruction on ratio and proportion word problems
+  in grade 7 is a line of work by Jitendra and colleagues; one record read
+  (Jitendra, Harwell, Dupuis & Karl 2017, *Journal of Learning Disabilities*)
+  drew 806 seventh graders with mathematical difficulties from 1,999. Its
+  RESULT was not read, so no effect is claimed here. The "add the
+  difference" mistake is the classic proportion error in teaching materials;
+  the primary source (Hart 1981) was not opened this run.
+- Rules from tables: slope and intercept errors are documented for ages about
+  13-17 (Birgin 2012, 115 eighth graders: point order reversed, the x
+  coefficient read as the slope; Hattikudur et al. 2012, grades 6-8 found the
+  y-intercept harder than slope; both on graphs and equations, not tables).
+  **No study of the two table slips this card targets was found** (first y
+  taken as the start; change not divided by the step); they are named in
+  teaching materials (Albert.io, Bootstrap), so the card cites them as that.
+- Neither card has a trial of its own. They are built because the owner asked
+  for equations people need, and grade themselves exactly.
+
 ## What none of this establishes
 
 - **The specific counts.** That reading comprehension gets four passage

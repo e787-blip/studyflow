@@ -4308,6 +4308,40 @@ pre-test, no second picture. `test_ripple_words.js`.
   "across". Mixes: `science/physical`, `psychology/bioCog`, `health/clinical`.
 - Not in the teacher builder's lists (it needs an editor per type).
 
+## Set up the proportion and Find the rule (Dec 10, branch `daily-question-types`, not merged)
+
+Two more `realKind`s in `sf-eqreal.js`, placed by the same `SFEqReal.assign`
+(at most two a day, only in place of the app's OWN made equations, so the day
+keeps 18 equations). `kindsFor`: a ratios day (`SFMathGen.topicFor` =
+`ratios`, or the title names proportion, ratio, unit rate, scale or recipe)
+-> **Set up the proportion**; a lines day or a title naming rate of change,
+linear function, slope, intercept or initial value -> **Find the rule**.
+**"Rate of change" is NOT a ratios day** (`\brates?\b` in the ratios family
+matched it). A plan with `plan.method` gets no proportion frame (it teaches
+one setup); Find the rule asks only for numbers, so it stays.
+
+- **Set up the proportion** (7.RP.A.2c, 6.RP.A.3b): a story (recipe, map
+  scale, price per pound, steady speed, paint, a drink mix); tap the three
+  numbers and x into a frame whose ROWS are named by unit, so like units sit
+  across; Check setup (any column first; two tries, then the right setup is
+  shown); then type x. Built as (p·s1, q·s1) and (p·s2, q·s2), p ≠ q
+  coprime, so x is whole and the "add the difference" answer differs; typing
+  that answer is named ("That adds the same amount to both numbers...").
+- **Find the rule** (8.F.B.4): a table (phone plan, taxi, savings, a candle
+  or a tank going down) that never starts at x = 0 and steps by 2 or 3; type
+  m and b into `y = __ × x + __`, then use the rule past the table.
+  `ruleSlip` names the two table slips (the step's change taken as the rate;
+  the first y taken as the start) and a sign slip; the change row is drawn
+  under the table after a check. Two tries at the rule; credit needs both.
+
+Renderers `renderRatioSetup` / `renderFindRule` (prefixes `rp-`, `fr-`),
+`correctAnswerText` and `chatScene` know them. `test_eq_ratio_rule.js`.
+Evidence: `docs/question-design.md` §18. **Not seen from a real model** (the
+local `claude` login had expired again). **The harness can serve a folder from
+disk without a server** (`SF_DISK=<folder> SF_BASE=http://sf.disk/`): a
+worktree's tests when another checkout holds 8765. Tests that open a page
+without `harness.open` do not get the route.
+
 ## Price tag and Get it alone (Dec 9, branch `daily-question-types`, not merged)
 
 Two everyday equation cards, `sf-eqreal.js` (no DOM, no model number): the

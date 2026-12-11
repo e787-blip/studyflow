@@ -2,7 +2,53 @@
 
 Branch `daily-question-types`. Nothing here is live until the owner says merge.
 
-## Waiting to be merged: Price tag and Get it alone (Dec 9). The first 8 types are on main as of Dec 8.
+## Waiting to be merged: Price tag and Get it alone (Dec 9), Set up the proportion and Find the rule (Dec 10). The first 8 types are on main as of Dec 8.
+
+## 2026-12-10 (finished on Dec 11)
+
+The Mac slept several times during this run (both research helpers were cut
+off; one saved its notes). **2 new types, both equations people use.**
+
+**Added**
+
+- `ratiosetup`, "Set up the proportion": tap the story's numbers and x into a
+  frame whose rows are named by unit, then solve. Serves 7.RP.A.2c and
+  6.RP.A.3b; everyday uses: recipes, map scales, price per pound, steady
+  speed. Names the "add the difference" mistake when it is typed.
+- `findrule`, "Find the rule": a table that does not start at 0 and steps by
+  2 or 3; type m and b, then predict past the table. Serves 8.F.B.4; everyday
+  uses: phone plans, taxi fares, savings, a candle or tank going down. Names
+  the two table slips.
+
+**Improved first:** none of the earlier cards were changed this run (time went
+to the two new ones after the sleeps). Fixed on the new cards after
+screenshots: the proportion frame was lopsided; filled boxes were light on
+light in dark mode; the slip note read "That is y at 3", now "$65 is y when x
+is 1"; an "adds" note said "10 is 0.29 times 35", now plain words.
+
+**Evidence:** `docs/question-design.md` §18. Standards read. Rule-from-table
+research note saved; proportion research partly verified by a page fetch
+(Jitendra et al. 2017 sample only, result not read). The report-writer step
+was skipped.
+
+**Real model: NOT checked.** The local `claude` login has expired ("cannot be
+renewed"). 0 calls. These cards use no model text or numbers; what is unknown
+is whether Haiku's day titles name ratios or linear functions.
+
+**Tests:** `test_eq_ratio_rule.js` (52 checks). A local server for the
+worktree was refused by the permission check, so the harness now answers
+pages from disk inside the test (`SF_DISK`). With that: eq_ratio_rule,
+eq_real, eq_moves, math_day pass. Of 38 other harness page tests, see the
+results line below.
+
+**Artifact:** Scheduled section updated (version 1796993399-f15b), both cards
+answered in headless Chrome first at 375 and 1280, no page errors.
+
+**Still needs work:** real-model titles; "find the original price" (divide by
+the multiplier) as a Price tag kind; percent cards on a ratios day; neither
+new card is in the teacher builder; not seen on a real phone; the proportion
+chips could look more clearly used once placed.
+
 
 ## 2026-12-09
 

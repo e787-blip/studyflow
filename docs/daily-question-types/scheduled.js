@@ -8,6 +8,96 @@
    optionsHtml, wireOptions, shuffle, insertAt, reduced. */
 window.SF_SCHEDULED = [
   {
+    date: '2026-12-10', id: 'ratiosetup', name: 'Set up the proportion',
+    what: 'A real story where two amounts grow together (a recipe, a map scale, a price per pound, a steady speed). You put the numbers and x into a frame whose rows are named by unit, so like units sit across, then you solve for x.',
+    graded: 'On the phone: the setup is checked by rows and columns (either side first is fine), two tries, then you solve. Every number is made by the app. If you add instead of multiply (the most common mistake), the card says so.',
+    subjects: 'Maths days about ratios, proportions, unit rates, scale or recipes (grade 7: 7.RP.A.2c, 7.RP.A.3; grade 6: 6.RP.A.3b)',
+    sample: { chip: 'Set up the proportion', lesson: 'Ratios and proportions', diff: 'Medium',
+      stem: 'A recipe uses 6 cups of flour for 4 loaves. How many cups for 10 loaves?',
+      hint: 'Put like units across: cups of flour on top, loaves underneath.',
+      why: 'Like units go across: 6 / 4 = x / 10. Cross-multiply: 4x = 6 × 10, so x = 15.',
+      top: 'cups of flour', bot: 'loaves', chips: ['6', '4', '10', 'x'], key: ['6', '4', 'x', '10'], answer: 15, additive: 12 },
+    draw: function (card, s, t) {
+      var esc = t.esc, slots = [null, null, null, null], tries = 0, setOk = false, solving = false;
+      var box = function (i) { return '<button type="button" class="tile rq-s" data-i="' + i + '" style="height:52px;min-width:60px;font-size:1.2rem;border-style:dashed"></button>'; };
+      card.body.innerHTML = '<p class="sub">Put like units across. Each number goes in the next empty box.</p>' +
+        '<div style="display:grid;grid-template-columns:max-content 60px 24px 60px;grid-template-rows:auto 2px auto;gap:6px 10px;align-items:center;justify-content:center;margin:8px 0 12px">' +
+        '<span class="sub" style="grid-area:1/1;text-align:right;margin:0">' + esc(s.top) + '</span><span style="grid-area:1/2">' + box(0) + '</span>' +
+        '<span style="grid-area:1/3/4/4;text-align:center;font-size:1.3rem">=</span><span style="grid-area:1/4">' + box(2) + '</span>' +
+        '<span style="grid-area:2/2;height:2px;background:currentColor"></span><span style="grid-area:2/4;height:2px;background:currentColor"></span>' +
+        '<span class="sub" style="grid-area:3/1;text-align:right;margin:0">' + esc(s.bot) + '</span><span style="grid-area:3/2">' + box(1) + '</span><span style="grid-area:3/4">' + box(3) + '</span></div>' +
+        '<div class="rq-b" style="display:flex;gap:8px;flex-wrap:wrap">' + s.chips.map(function (c) { return '<button type="button" class="tile" data-c="' + esc(c) + '" style="min-width:52px;min-height:48px;font-size:1.15rem">' + esc(c) + '</button>'; }).join('') + '</div>' +
+        '<p class="sub rq-n">Tap a box to take its number back. Then Check.</p><div class="rq-x"></div>';
+      function paint() {
+        t.$all('.rq-s', card.body).forEach(function (b) { var c = slots[+b.getAttribute('data-i')]; b.textContent = c || ''; b.style.borderStyle = c ? 'solid' : 'dashed'; b.disabled = solving; });
+        t.$all('.rq-b [data-c]', card.body).forEach(function (b) { b.disabled = solving || slots.indexOf(b.getAttribute('data-c')) >= 0; });
+        card.ready(solving ? !!(t.$('.rq-x input', card.body) || {}).value : slots.indexOf(null) < 0);
+      }
+      t.$all('.rq-b [data-c]', card.body).forEach(function (b) { b.addEventListener('click', function () { var i = slots.indexOf(null); if (i >= 0 && !solving) { slots[i] = b.getAttribute('data-c'); paint(); } }); });
+      t.$all('.rq-s', card.body).forEach(function (b) { b.addEventListener('click', function () { if (!solving) { slots[+b.getAttribute('data-i')] = null; paint(); } }); });
+      function right() { var k = s.key, a = slots.join(), r1 = k.join(), r2 = [k[2], k[3], k[0], k[1]].join(); return a === r1 || a === r2; }
+      card.needsCheck(function () {
+        if (!solving) {
+          if (right()) setOk = true;
+          else if (++tries < 2) { t.$('.rq-n', card.body).textContent = 'Not yet. The top row is ' + s.top + ' only, the bottom row ' + s.bot + ' only.'; return; }
+          else slots = s.key.slice();
+          solving = true;
+          t.$('.rq-n', card.body).textContent = setOk ? 'Like units are across. Now solve for x.' : 'Here is one right setup. Now solve for x.';
+          t.$('.rq-x', card.body).innerHTML = '<label>x = <input class="input" inputmode="decimal" style="width:6em"> ' + esc(s.top) + '</label>';
+          var inp = t.$('.rq-x input', card.body);
+          inp.addEventListener('input', paint); paint(); inp.focus({ preventScroll: true });
+          return;
+        }
+        var v = Number(t.$('.rq-x input', card.body).value.trim());
+        card.grade(setOk && v === s.answer, 'x = ' + s.answer + ' ' + s.top,
+          (v === s.additive ? 'That adds the same amount to both numbers. A proportion keeps the ratio, so the numbers multiply. ' : '') + s.why);
+      });
+      paint();
+    }
+  },
+  {
+    date: '2026-12-10', id: 'findrule', name: 'Find the rule',
+    what: 'A table from real life (a phone plan, a taxi fare, savings, a candle burning down) that does not start at 0 and goes up 2 or 3 at a time. You type the change for each 1 and the value at 0 into y = __ × x + __, then use your rule to answer a question past the end of the table.',
+    graded: 'On the phone: two tries at the rule, then the number. If you take the first value in the table as the start, or forget to divide by the step, the card names that slip. Every number is made by the app.',
+    subjects: 'Maths days about linear functions, rate of change, slope or intercepts (grade 8: 8.F.B.4)',
+    sample: { chip: 'Find the rule', lesson: 'Linear functions', diff: 'Medium',
+      stem: 'A phone plan charges a sign-up fee, then the same amount each month.',
+      hint: 'How much does it change for each 1? Then work back to 0.',
+      why: 'Each step of 2 months adds $50, so each 1 adds $25. Work back from 1 to 0: $65 − $25 = $40 at 0. So y = 25x + 40, and at 12: 25 × 12 + 40 = 340.',
+      xName: 'Months', yName: 'Total paid ($)', xs: [1, 3, 5, 7], ys: [65, 115, 165, 215], m: 25, b: 40, dx: 2, dy: 50, xp: 12, answer: 340 },
+    draw: function (card, s, t) {
+      var esc = t.esc, tries = 0, ruleOk = false, using = false;
+      card.body.innerHTML = '<table style="width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums;margin:4px 0 12px">' +
+        '<tr><th class="sub" style="text-align:left;font-weight:500">' + esc(s.xName) + '</th>' + s.xs.map(function (x) { return '<td style="text-align:center;padding:8px">' + x + '</td>'; }).join('') + '</tr>' +
+        '<tr><th class="sub" style="text-align:left;font-weight:500">' + esc(s.yName) + '</th>' + s.ys.map(function (y) { return '<td style="text-align:center;padding:8px">$' + y + '</td>'; }).join('') + '</tr></table>' +
+        '<label style="display:flex;gap:8px;align-items:center;flex-wrap:wrap"><i>y</i> = <input class="input fq-m" style="width:5em;text-align:center"> × <i>x</i> + <input class="input fq-b" inputmode="decimal" style="width:5em;text-align:center"></label>' +
+        '<p class="sub fq-n">The first box is the change for each 1. The second is the value at 0.</p><div class="fq-u"></div>';
+      var mI = t.$('.fq-m', card.body), bI = t.$('.fq-b', card.body);
+      function upd() { card.ready(using ? !!t.$('.fq-u input', card.body).value.trim() : !!(mI.value.trim() && bI.value.trim())); }
+      mI.addEventListener('input', upd); bI.addEventListener('input', upd);
+      card.needsCheck(function () {
+        if (!using) {
+          var m = Number(mI.value.trim()), b = Number(bI.value.trim());
+          if (m === s.m && b === s.b) ruleOk = true;
+          else if (++tries < 2) {
+            var say = [];
+            if (m === s.dy) say.push('That is the change for each ' + s.dx + '. Find the change for each 1.'); else if (m !== s.m) say.push('Check the change for each 1.');
+            if (b === s.ys[0]) say.push('$' + s.ys[0] + ' is y when x is ' + s.xs[0] + ', not at 0. Work back to 0.'); else if (b !== s.b) say.push('Check the value at 0.');
+            t.$('.fq-n', card.body).textContent = 'Not yet. ' + say.join(' '); return;
+          }
+          using = true; mI.disabled = bI.disabled = true;
+          t.$('.fq-n', card.body).textContent = ruleOk ? 'That is the rule. Now use it.' : 'The rule is y = ' + s.m + 'x + ' + s.b + '. Now use it.';
+          t.$('.fq-u', card.body).innerHTML = '<label>After ' + s.xp + ' months, y = $ <input class="input" inputmode="decimal" style="width:6em"></label>';
+          var inp = t.$('.fq-u input', card.body); inp.addEventListener('input', upd); upd(); inp.focus({ preventScroll: true });
+          return;
+        }
+        var v = Number(t.$('.fq-u input', card.body).value.replace(/[$,\s]/g, ''));
+        card.grade(ruleOk && v === s.answer, 'y = ' + s.m + 'x + ' + s.b + ', so $' + s.answer, s.why);
+      });
+      upd();
+    }
+  },
+  {
     date: '2026-12-09', id: 'pricetag', name: 'Price tag',
     what: 'A shopping story (a sale, sales tax, a tip or a markup). First you pick the ONE number the price is multiplied by, like × 0.75 for 25% off, then you type the new price.',
     graded: 'On the phone: every number is worked out by the app, never by the AI. Right only when both the multiplier and the price are right. The wrong choices are the usual mistakes (the percent by itself, the wrong direction, the percent as a whole number).',
