@@ -24,19 +24,24 @@
     { kind: 'off', pcts: [15, 20, 25, 40], text: function (p, n) { return 'Headphones cost $' + n + ' and the store takes ' + p + '% off. What do you pay?'; } },
     { kind: 'tax', pcts: [5, 8, 10], text: function (p, n) { return 'A game costs $' + n + ' before ' + p + '% sales tax. What is the total at the register?'; } },
     { kind: 'tip', pcts: [15, 18, 20], text: function (p, n) { return 'Dinner costs $' + n + ' and you leave a ' + p + '% tip. What is the bill with the tip?'; } },
-    { kind: 'up', pcts: [10, 20, 25, 40], text: function (p, n) { return 'A shop buys a bike for $' + n + ' and marks the price up ' + p + '%. What is the new price?'; } }
+    { kind: 'up', pcts: [10, 20, 25, 40], text: function (p, n) { return 'A shop buys a bike for $' + n + ' and marks the price up ' + p + '%. What is the new price?'; } },
+    /* Dec 11: backwards. The sale price is known, the old one is asked:
+       old × 0.8 = 48, so old = 48 ÷ 0.8. The usual slip is adding the 20%
+       back on (48 × 1.2), which the card names. */
+    { kind: 'was', pcts: [10, 20, 25, 40], text: function (p, n) { return 'After ' + p + '% off, a pair of shoes costs $' + n + '. What was the price before the sale?'; } }
   ];
   /* A price whose answer comes out in whole dollars: n × m / 100 whole. */
-  function price(p, kind, h) {
+  function price(p, kind, h, max) {
     var m = kind === 'off' ? 100 - p : 100 + p, step = 100 / gcd(100, m), out = [];
-    for (var n = step; n <= 300; n += step) if (n >= 20) out.push(n);
+    for (var n = step; n <= (max || 300); n += step) if (n >= 20) out.push(n);
     return out[h % out.length];
   }
   function multText(v) { return String(Math.round(v * 100) / 100); }
   function priceTag(seed) {
     var h = hash(seed), s = SCEN[h % SCEN.length], p = s.pcts[(h >> 3) % s.pcts.length];
-    var n = price(p, s.kind, h >> 5), m = s.kind === 'off' ? 100 - p : 100 + p;
-    var opp = s.kind === 'off' ? 100 + p : 100 - p;
+    var down = s.kind === 'off' || s.kind === 'was';
+    var n = price(p, down ? 'off' : s.kind, h >> 5, s.kind === 'was' ? 160 : 0), m = down ? 100 - p : 100 + p;
+    var opp = down ? 100 + p : 100 - p;
     /* The wrong multipliers are the usual mistakes: the percent alone (the
        change, not the new price), the wrong direction, and the percent as a
        whole number. */
@@ -44,6 +49,12 @@
     var order = vals.map(function (v, i) { return { v: v, k: hash(seed + '#' + i) }; })
       .sort(function (a, b) { return a.k - b.k; }).map(function (o) { return o.v; });
     var cents = n * m;
+    if (s.kind === 'was') {
+      /* n is the OLD price here; the story gives the sale price. */
+      var sale = cents / 100;
+      return { kind: 'was', pct: p, n: sale, old: n, text: s.text(p, sale), mult: m / 100, opts: order,
+        cents: n * 100, answer: String(n), keep: m, addBack: money(Math.round(sale * (100 + p))) };
+    }
     return { kind: s.kind, pct: p, n: n, text: s.text(p, n), mult: m / 100, opts: order,
       cents: cents, answer: money(cents), keep: m };
   }
@@ -57,7 +68,9 @@
     var w = { off: 'You pay what is left: 100% − ' + t.pct + '% = ' + t.keep + '%.',
       tax: 'You pay the price plus the tax: 100% + ' + t.pct + '% = ' + t.keep + '%.',
       tip: 'You pay the bill plus the tip: 100% + ' + t.pct + '% = ' + t.keep + '%.',
-      up: 'The new price is the old one plus the markup: 100% + ' + t.pct + '% = ' + t.keep + '%.' }[t.kind];
+      up: 'The new price is the old one plus the markup: 100% + ' + t.pct + '% = ' + t.keep + '%.',
+      was: 'The sale price is what is left of the old price: 100% − ' + t.pct + '% = ' + t.keep + '%.' }[t.kind];
+    if (t.kind === 'was') return w + ' So old × ' + multText(t.mult) + ' = ' + t.n + ', and old = ' + t.n + ' ÷ ' + multText(t.mult) + ' = ' + t.answer + '.';
     return w + ' So ' + t.n + ' × ' + multText(t.mult) + ' = ' + t.answer + '.';
   }
 

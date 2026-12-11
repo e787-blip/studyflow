@@ -14046,7 +14046,7 @@ window.SF_TRANSLATE_AHEAD = (function () {
     }).join('');
     var body = nfMeta('Price tag', q) +
       '<div class="q-text">' + escHtml(t.text) + '</div>' +
-      '<p class="ew-let">The new price is $' + t.n + ' times ONE number. Which number?</p>' +
+      '<p class="ew-let">' + (t.kind === 'was' ? 'The sale price is the old price times ONE number. Which number?' : 'The new price is $' + t.n + ' times ONE number. Which number?') + '</p>' +
       '<div class="em-ops pt-mults" role="group" aria-label="Multiply by">' + opts + '</div>' +
       '<div id="pt-price" class="pt-price" hidden></div>' +
       '<div class="feedback-box" id="feedback-box"></div>';
@@ -14065,8 +14065,12 @@ window.SF_TRANSLATE_AHEAD = (function () {
     });
     var box = document.getElementById('pt-price');
     box.innerHTML = '<p class="ew-let">' + (right ? 'Yes. Now work it out.' : 'Not that one. The one number is × ' + SFEqReal.multText(st.t.mult) + '. Now work it out.') + '</p>' +
-      '<div class="em-row"><label class="ew-x" for="pt-amt">$' + st.t.n + ' × ' + SFEqReal.multText(st.t.mult) + ' = $</label>' +
-      '<input class="em-amt" id="pt-amt" type="text" inputmode="decimal" maxlength="9" autocomplete="off" data-sf-enter="self" aria-label="The new price in dollars" onkeydown="if(event.key===\'Enter\'){event.preventDefault();ptCheck();}">' +
+      (st.t.kind === 'was'
+        ? '<div class="em-row"><label class="ew-x" for="pt-amt">Old price $</label>' +
+          '<input class="em-amt" id="pt-amt" type="text" inputmode="decimal" maxlength="9" autocomplete="off" data-sf-enter="self" aria-label="The price before the sale, in dollars" onkeydown="if(event.key===\'Enter\'){event.preventDefault();ptCheck();}">' +
+          '<span class="ew-x">× ' + SFEqReal.multText(st.t.mult) + ' = $' + st.t.n + '</span>'
+        : '<div class="em-row"><label class="ew-x" for="pt-amt">$' + st.t.n + ' × ' + SFEqReal.multText(st.t.mult) + ' = $</label>' +
+          '<input class="em-amt" id="pt-amt" type="text" inputmode="decimal" maxlength="9" autocomplete="off" data-sf-enter="self" aria-label="The new price in dollars" onkeydown="if(event.key===\'Enter\'){event.preventDefault();ptCheck();}">') +
       '<button type="button" class="btn btn-primary" onclick="ptCheck()">Check</button></div>';
     box.hidden = false;
     var inp = document.getElementById('pt-amt');
@@ -14080,7 +14084,8 @@ window.SF_TRANSLATE_AHEAD = (function () {
     box.disabled = true;
     box.classList.add(priceOk ? 'sel-right' : 'sel-wrong');
     box.parentNode.querySelector('button').hidden = true;
-    dtFinish(ok, (priceOk && !st.multOk ? 'Your total is right. The one number to multiply by is × ' + SFEqReal.multText(st.t.mult) + '. ' : '') + SFEqReal.why(st.t), '× ' + SFEqReal.multText(st.pick) + ', $' + box.value.trim().replace(/^\$/, ''));
+    var addBack = !priceOk && st.t.kind === 'was' && SFEqReal.judgeMoney(box.value, { cents: Math.round(parseFloat(st.t.addBack) * 100) });
+    dtFinish(ok, (addBack ? 'That adds ' + st.t.pct + '% of the SALE price back on. The ' + st.t.pct + '% came off the OLD price, so divide: ' + st.t.n + ' ÷ ' + SFEqReal.multText(st.t.mult) + '. ' : '') + (priceOk && !st.multOk ? 'Your total is right. The one number to multiply by is × ' + SFEqReal.multText(st.t.mult) + '. ' : '') + SFEqReal.why(st.t), '× ' + SFEqReal.multText(st.pick) + ', $' + box.value.trim().replace(/^\$/, ''));
   }
 
   function renderGetAlone(q, card) {
