@@ -305,6 +305,175 @@
   function ruleText(r) { return (r.m < 0 ? '−' : '') + Math.abs(r.m) + 'x + ' + r.b;
   }
 
+
+  /* ── Shade the answer (Dec 11) ──────────────────────────────────────── */
+  /* A story that needs an inequality, CCSS 7.EE.B.4b ("graph the solution
+     set ... and interpret it in the context of the problem") and 6.EE.B.8.
+     Three steps: pick the sign the story's words call for ("at most" ≤,
+     "less than" <, "at least" ≥, "more than" >); mark x on a number line
+     (where, open or closed, which way); then say the answer in WHOLE
+     things. The form is q + p·x ⋈ r with x a count, so the boundary b is
+     whole and on a tick; p < 0 (a tank draining, a battery running down)
+     flips the sign when you divide, which is the classic slip. A strict
+     sign moves the whole-number answer one off the boundary, the second
+     slip. Every key is computed here. */
+  var SIGNS = ['≤', '≥', '<', '>'];
+  var FLIP = { '≤': '≥', '≥': '≤', '<': '>', '>': '<' };
+  var INEQ = [
+    { unit: 'rides', ask: 'most', qs: [5, 8, 10, 12], ps: [3, 4, 5, 6], bs: [4, 5, 6, 7, 8, 9],
+      words: { '≤': 'at most', '<': 'less than' },
+      text: function (q, p, r, w) { return 'A fair costs $' + q + ' to get in and $' + p + ' for each ride. Kai can spend ' + w + ' $' + r + '.'; },
+      q2: 'What is the most rides Kai can go on?' },
+    { unit: 'weeks', ask: 'fewest', qs: [20, 30, 40, 50], ps: [5, 10, 15], bs: [3, 4, 5, 6, 7, 8, 9],
+      words: { '≥': 'at least', '>': 'more than' },
+      text: function (q, p, r, w) { return 'Lena has $' + q + ' and saves $' + p + ' each week. She wants to have ' + w + ' $' + r + '.'; },
+      q2: 'What is the fewest whole weeks she needs?' },
+    { unit: 'boxes', ask: 'most', qs: [70, 80, 90], ps: [15, 20, 25], bs: [6, 7, 8, 9, 10, 11, 12],
+      words: { '≤': 'at most', '<': 'less than' },
+      text: function (q, p, r, w) { return 'A worker who weighs ' + q + ' kg rides a lift with boxes of ' + p + ' kg each. The lift must carry ' + w + ' ' + r + ' kg.'; },
+      q2: 'What is the most boxes that can go with the worker?' },
+    { unit: 'minutes', ask: 'fewest', qs: [100, 120, 150, 200], ps: [-4, -5, -8, -10], bs: [5, 6, 7, 8, 9, 10, 11, 12],
+      words: { '≤': 'at most', '<': 'less than' },
+      text: function (q, p, r, w) { return 'A tank holds ' + q + ' liters and drains ' + (-p) + ' liters each minute. We wait until it holds ' + w + ' ' + r + ' liters.'; },
+      q2: 'What is the fewest whole minutes to wait?' },
+    { unit: 'hours', ask: 'most', qs: [100], ps: [-5, -8, -10, -12], bs: [3, 4, 5, 6, 7],
+      words: { '≥': 'at least', '>': 'more than' },
+      text: function (q, p, r, w) { return 'A phone starts at ' + q + '% battery and uses ' + (-p) + '% each hour. Ana wants it to keep ' + w + ' ' + r + '%.'; },
+      q2: 'What is the most whole hours she can use it?' }
+  ];
+  function shade(seed) {
+    for (var k = 0; k < 40; k++) {
+      var h = hash(seed + (k ? '~' + k : '')), sc = INEQ[h % INEQ.length];
+      var q = sc.qs[(h >> 3) % sc.qs.length], p = sc.ps[(h >> 5) % sc.ps.length], b = sc.bs[(h >> 7) % sc.bs.length];
+      var r = q + p * b, signs = Object.keys(sc.words), sign = signs[(h >> 10) % signs.length];
+      if (r <= 0) continue;
+      var sol = p < 0 ? FLIP[sign] : sign;                 /* x ⋈ b after dividing by p */
+      var closed = sol === '≤' || sol === '≥', right = sol === '>' || sol === '≥';
+      var answer = right ? (closed ? b : b + 1) : (closed ? b : b - 1);
+      if (answer < 1) continue;
+      var lo = b - 1 - ((h >> 12) % 5);                    /* 7 ticks, b at index 1..5 */
+      return { unit: sc.unit, ask: sc.ask, q: q, p: p, r: r, b: b, sign: sign, sol: sol, closed: closed, right: right,
+        text: sc.text(q, p, r, sc.words[sign]), q2: sc.q2, answer: answer, ticks: [0, 1, 2, 3, 4, 5, 6].map(function (i) { return lo + i; }),
+        lhs: p > 0 ? q + ' + ' + p + 'x' : q + ' − ' + (-p) + 'x' };
+    }
+    return null;
+  }
+  /* Does whole x satisfy the story? (The test plugs the answer back in.) */
+  function shadeHolds(t, x) {
+    var v = t.q + t.p * x;
+    return t.sign === '≤' ? v <= t.r : t.sign === '<' ? v < t.r : t.sign === '≥' ? v >= t.r : v > t.r;
+  }
+  /* A marked line: {at, closed, right}. What is wrong with it, by name. */
+  function shadeSlips(line, t) {
+    var out = [];
+    if (!line || line.at == null) return ['none'];
+    if (line.at !== t.b) out.push('where');
+    if (line.closed !== t.closed) out.push('dot');
+    if (line.right !== t.right) out.push(t.p < 0 ? 'flip' : 'way');
+    return out;
+  }
+  function solText(t) { return 'x ' + t.sol + ' ' + t.b; }
+  function whyShade(t) {
+    var steps = t.lhs + ' ' + t.sign + ' ' + t.r + '. ';
+    steps += t.p > 0
+      ? 'Take away ' + t.q + ': ' + t.p + 'x ' + t.sign + ' ' + (t.r - t.q) + '. Divide by ' + t.p + ': ' + solText(t) + '. '
+      : 'Take away ' + t.q + ': −' + (-t.p) + 'x ' + t.sign + ' ' + (t.r - t.q) + '. Divide by −' + (-t.p) + ', and the sign flips: ' + solText(t) + '. ';
+    steps += (t.closed ? 'The dot is closed: ' + t.b + ' counts. ' : 'The dot is open: ' + t.b + ' itself does not count. ');
+    steps += 'So the ' + t.ask + ' whole ' + t.unit + ' is ' + t.answer + '.';
+    return steps;
+  }
+
+  /* ── Convert the units (Dec 11) ─────────────────────────────────────── */
+  /* CCSS 6.RP.A.3d ("use ratio reasoning to convert measurement units")
+     and N-Q.A.1 ("use units ... to guide the solution"). The learner builds
+     a chain of conversion fractions, each a true pair equal to 1 (5280 ft
+     = 1 mi), turning each so the unit it should cancel sits opposite, then
+     works out the number. One fraction in the bank is from another
+     measure. Every answer is whole, and checked in the test. */
+  var UNITS = { mi: 'mi', ft: 'ft', yd: 'yd', inch: 'in', h: 'h', min: 'min', s: 's', d: 'days', wk: 'weeks',
+    km: 'km', m: 'm', gal: 'gal', qt: 'qt', cup: 'cups', floz: 'fl oz', lb: 'lb', oz: 'oz', kg: 'kg', g: 'g', usd: '$', cent: '¢' };
+  var FACTS = {
+    mift: ['mi', 'ft', 5280], ftin: ['ft', 'inch', 12], ydft: ['yd', 'ft', 3], hmin: ['h', 'min', 60], mins: ['min', 's', 60],
+    dh: ['d', 'h', 24], wkd: ['wk', 'd', 7], kmm: ['km', 'm', 1000], galqt: ['gal', 'qt', 4], qtcup: ['qt', 'cup', 4],
+    cupfloz: ['cup', 'floz', 8], lboz: ['lb', 'oz', 16], kgg: ['kg', 'g', 1000], usdcent: ['usd', 'cent', 100]
+  };
+  var CONV = [
+    { from: ['mi'], to: ['ft'], path: ['mift'], odd: 'ydft', vals: [2, 3],
+      text: function (v) { return 'A hiking trail is ' + v + ' miles long. How many feet is that?'; } },
+    { from: ['inch'], to: ['ft'], path: ['ftin'], odd: 'ydft', vals: [36, 48, 60, 72, 96],
+      text: function (v) { return 'A shelf board is ' + v + ' inches long. How many feet is that?'; } },
+    { from: ['floz'], to: ['cup'], path: ['cupfloz'], odd: 'qtcup', vals: [24, 32, 40, 48, 56],
+      text: function (v) { return 'A pitcher holds ' + v + ' fluid ounces of lemonade. How many cups is that?'; } },
+    { from: ['oz'], to: ['lb'], path: ['lboz'], odd: 'kgg', vals: [32, 48, 64, 80],
+      text: function (v) { return 'A bag of flour weighs ' + v + ' ounces. How many pounds is that?'; } },
+    { from: ['h'], to: ['s'], path: ['hmin', 'mins'], odd: 'dh', vals: [2, 3],
+      text: function (v) { return 'A movie lasts ' + v + ' hours. How many seconds is that?'; } },
+    { from: ['gal'], to: ['cup'], path: ['galqt', 'qtcup'], odd: 'cupfloz', vals: [2, 3, 5],
+      text: function (v) { return 'A jug holds ' + v + ' gallons of milk. How many cups is that?'; } },
+    { from: ['wk'], to: ['h'], path: ['wkd', 'dh'], odd: 'hmin', vals: [2, 3],
+      text: function (v) { return 'Summer camp lasts ' + v + ' weeks. How many hours is that?'; } },
+    { from: ['km', 'h'], to: ['m', 'min'], path: ['kmm', 'hmin'], odd: 'mins', vals: [60, 72, 90, 120],
+      text: function (v) { return 'A train travels ' + v + ' kilometers per hour. How many meters per minute is that?'; } },
+    { from: ['usd', 'lb'], to: ['cent', 'oz'], path: ['usdcent', 'lboz'], odd: 'kgg', vals: [4, 8, 12, 16],
+      text: function (v) { return 'Grapes cost $' + v + ' per pound. How many cents per ounce is that?'; } }
+  ];
+  /* A tile: {f: fact key, up: true when the BIG number's unit is on top}. */
+  function tileParts(t) {
+    var f = FACTS[t.f];
+    return t.up ? { top: [f[2], f[1]], bot: [1, f[0]] } : { top: [1, f[0]], bot: [f[2], f[1]] };
+  }
+  function unitsOf(c, tiles) {
+    var net = {};
+    var add = function (u, d) { net[u] = (net[u] || 0) + d; if (!net[u]) delete net[u]; };
+    add(c.from[0], 1); if (c.from[1]) add(c.from[1], -1);
+    (tiles || []).forEach(function (t) { if (!t) return; var pp = tileParts(t); add(pp.top[1], 1); add(pp.bot[1], -1); });
+    return net;
+  }
+  function chainValue(c, tiles) {
+    var v = c.v;
+    tiles.forEach(function (t) { var pp = tileParts(t); v = v * pp.top[0] / pp.bot[0]; });
+    return v;
+  }
+  function convert(seed) {
+    var h = hash(seed), c = CONV[h % CONV.length], v = c.vals[(h >> 4) % c.vals.length];
+    var t = { from: c.from, to: c.to, v: v, text: c.text(v), path: c.path, odd: c.odd };
+    /* the right chain: each fact turned so the unit before it cancels */
+    var right = [], net = unitsOf(t, []);
+    c.path.forEach(function (k) { var f = FACTS[k], up = !!net[f[0]] && net[f[0]] > 0; var tl = { f: k, up: up }; right.push(tl); net = unitsOf(t, right); });
+    t.right = right; t.answer = chainValue(t, right);
+    /* the bank: every needed fact plus the odd one, each turned by the
+       seed (not always the right way), in a seeded order */
+    t.bank = c.path.concat([c.odd]).map(function (k, i) { return { f: k, up: !!((h >> (8 + i)) & 1), k: hash(seed + '#' + k) }; })
+      .sort(function (a, b) { return a.k - b.k; }).map(function (o) { return { f: o.f, up: o.up }; });
+    t.target = {}; t.target[c.to[0]] = 1; if (c.to[1]) t.target[c.to[1]] = -1;
+    return t;
+  }
+  function sameUnits(a, b) {
+    var ka = Object.keys(a), kb = Object.keys(b);
+    return ka.length === kb.length && ka.every(function (k) { return a[k] === b[k]; });
+  }
+  function judgeChain(tiles, t) {
+    return !!tiles && tiles.length === t.path.length && tiles.every(Boolean) && sameUnits(unitsOf(t, tiles), t.target);
+  }
+  /* Units left over that the answer should not have, in words. */
+  function chainLeft(tiles, t) {
+    var net = unitsOf(t, tiles), out = [];
+    Object.keys(net).forEach(function (u) {
+      if (t.target[u] === net[u]) return;
+      out.push(net[u] > 0 ? UNITS[u] + ' is still on top' : UNITS[u] + ' is still on the bottom');
+    });
+    return out;
+  }
+  function unitName(u) { return UNITS[u]; }
+  function convText(t) { return (t.from[0] === 'usd' ? '$' + t.v : t.v + ' ' + UNITS[t.from[0]]) + (t.from[1] ? ' per ' + UNITS[t.from[1]] : ''); }
+  function whyConvert(t) {
+    var parts = t.right.map(function (tl) { var pp = tileParts(tl); return pp.top[0] + ' ' + UNITS[pp.top[1]] + ' / ' + pp.bot[0] + ' ' + UNITS[pp.bot[1]]; });
+    var nums = t.right.map(function (tl) { var pp = tileParts(tl); return pp.top[0] === 1 ? '÷ ' + pp.bot[0] : '× ' + pp.top[0]; });
+    return 'Each fraction is two equal amounts, so it equals 1. Turn each one so the unit you want gone is across from itself: ' +
+      convText(t) + ' × ' + parts.join(' × ') + '. The units cancel and leave ' + UNITS[t.to[0]] + (t.to[1] ? ' per ' + UNITS[t.to[1]] : '') +
+      '. Then ' + t.v + ' ' + nums.join(' ') + ' = ' + t.answer + '.';
+  }
+
   /* The model for a question that carries {realKind, realSeed}. */
   function model(q) {
     if (!q || !q.realSeed) return null;
@@ -312,6 +481,8 @@
     if (q.realKind === 'alone') return getItAlone(q.realSeed);
     if (q.realKind === 'ratio') return proportion(q.realSeed);
     if (q.realKind === 'rule') return rule(q.realSeed);
+    if (q.realKind === 'shade') return shade(q.realSeed);
+    if (q.realKind === 'units') return convert(q.realSeed);
     return null;
   }
 
@@ -331,6 +502,14 @@
     if ((topic === 'ratios' && !/rate of change/.test(title)) || /proportion|\bratios?\b|unit rates?|scale (?:drawing|factor)|\bmap scale|recipe/.test(title)) out.push('ratio');
     if (topic !== 'quadratics' && topic !== 'systems' && topic !== 'exponents' &&
         (topic === 'lines' || /rate of change|linear (?:function|relationship|model|equation)|\bslope|intercept|y\s*=\s*mx|function table|input.output|initial value/.test(title))) out.push('rule');
+    /* Dec 11. An inequalities day shades the answer, but not a systems,
+       quadratic, compound or absolute-value day (one simple inequality would
+       stand in for a harder kind). A day about converting units or
+       measurement converts units; "unit rates" stays with the proportion. */
+    if (topic !== 'systems' && topic !== 'quadratics' && /inequalit/.test(title) &&
+        !/compound|absolute|system|quadratic|graphing linear inequalities in two|two variables/.test(title)) out.push('shade');
+    if (/convert|conversion|dimensional analysis|units? of measure|measurement units|metric|customary|\bunits\b(?! rates?)/.test(title) &&
+        !/unit rates?/.test(title)) out.push('units');
     return out;
   }
   /* At most two cards a day, only in place of the app's own generated
@@ -343,7 +522,9 @@
     /* The teacher's own method: no price tag (it teaches the multiplier) and
        no proportion frame (it teaches one setup); a teacher may use unit
        rates or a ratio table. Find the rule asks only for numbers. */
-    var kinds = kindsFor(opts.title).filter(function (k) { return !((k === 'price' || k === 'ratio') && opts.method); });
+    /* Dec 11: the number line (open and closed dots) and the factor-label
+       chain are one way each to show the work; a teacher's own method wins. */
+    var kinds = kindsFor(opts.title).filter(function (k) { return !((k === 'price' || k === 'ratio' || k === 'shade' || k === 'units') && opts.method); });
     if (!kinds.length) return 0;
     var n = 0, idx = [], done = 0;
     var special = function (c) { return !!(c && (c.mode || (c.q && c.q.realKind))); };
@@ -370,6 +551,19 @@
           realKind: 'ratio', realSeed: seed, _generated: true,
           hint: 'Put like units across: ' + pr.top + ' on top, ' + pr.bot + ' underneath.',
           explanation: whyProportion(pr) };
+      } else if (kind === 'shade') {
+        var sh = shade(seed);
+        if (!sh) return;
+        q = { type: 'bigequation', question: 'Shade the answer', equation: sh.text + ' ' + sh.q2, answer: String(sh.answer), difficulty: 'Medium',
+          realKind: 'shade', realSeed: seed, _generated: true,
+          hint: 'Solve it like an equation. If you divide by a negative, flip the sign.',
+          explanation: whyShade(sh) };
+      } else if (kind === 'units') {
+        var cv = convert(seed);
+        q = { type: 'bigequation', question: 'Convert the units', equation: cv.text, answer: String(cv.answer), difficulty: 'Medium',
+          realKind: 'units', realSeed: seed, _generated: true,
+          hint: 'Turn each fraction so the unit you want gone is across from itself.',
+          explanation: whyConvert(cv) };
       } else if (kind === 'rule') {
         var ru = rule(seed);
         if (!ru) return;
@@ -394,6 +588,9 @@
     judgeRearr: judgeRearr, judgeNumber: judgeNumber, evalExpr: evalExpr, model: model, kindsFor: kindsFor,
     assign: assign, money: money, FORMS: FORMS,
     proportion: proportion, judgeProportion: judgeProportion, whyProportion: whyProportion,
-    rule: rule, ruleSlip: ruleSlip, whyRule: whyRule, ruleText: ruleText };
+    rule: rule, ruleSlip: ruleSlip, whyRule: whyRule, ruleText: ruleText,
+    shade: shade, shadeHolds: shadeHolds, shadeSlips: shadeSlips, whyShade: whyShade, solText: solText, SIGNS: SIGNS,
+    convert: convert, tileParts: tileParts, unitsOf: unitsOf, chainValue: chainValue, judgeChain: judgeChain, chainLeft: chainLeft,
+    whyConvert: whyConvert, unitName: unitName, convText: convText, CONV: CONV, INEQ: INEQ };
   if (typeof window !== 'undefined') window.SFEqReal = api;
 })();
