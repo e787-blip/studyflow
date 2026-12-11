@@ -82,7 +82,9 @@
       grade: clip(w.plan && w.plan.grade, 20),
       type: clip(q.type, 20), question: stemOf(q), answer: answerOf(q),
       they: wasCorrect ? '' : theyAnswered(q), correct: !!wasCorrect,
-      why: clip(q.explanation, 420), cell: isCellTopic(q)
+      why: clip(q.explanation, 420), cell: isCellTopic(q),
+      /* their teacher's way (sf-method.js) */
+      way: (window.SFMethod && w.plan && w.plan.method) ? SFMethod.lines(w.plan.method, 1500) : ''
     };
   }
 
@@ -99,6 +101,7 @@
       'RIGHT ANSWER: ' + f.answer,
       f.they ? 'THEY ANSWERED: ' + f.they : '',
       f.why ? 'EXPLANATION: ' + f.why : '',
+      f.way ? f.way : '',
       '',
       'RULES:',
       '- ' + (maths ? '3 to 5' : '3 or 4') + ' steps, in order. Each step is ONE small move of the reasoning that gets',
@@ -477,6 +480,8 @@
           st: { y: 0, v: 0, raf: 0 }, i: 0, busy: false, map: null, k: key(q), f: facts(q, wasCorrect) };
     setHead('Let’s work through it', clip(stemOf(q), 160), 0);
     doc.body.classList.add('sg-open');
+    /* Back closes the sheet, not the lesson. */
+    if (w.SFBack) w.SFBack.open('guide', function () { close(); });
 
     /* Rise from the bottom edge - the way it will leave. */
     if (reduced()) {
@@ -749,7 +754,7 @@
     stage.innerHTML = '<div class="sg-done">' +
       '<svg width="64" height="64" viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="28" fill="#eef3ff"/>' +
       '<circle cx="32" cy="32" r="28" fill="none" stroke="#4a7cf6" stroke-width="4" stroke-dasharray="176" stroke-dashoffset="176" transform="rotate(-90 32 32)" style="animation:sgDraw .9s var(--spring,ease) forwards"/>' +
-      '<path d="M21 33l7 7 15-16" fill="none" stroke="#4a7cf6" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="40" stroke-dashoffset="40" style="animation:sgDraw .45s .7s ease forwards"/></svg>' +
+      '<path d="M21 33l7 7 15-16" fill="none" stroke="#4a7cf6" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="33 60" stroke-dashoffset="34" style="animation:sgDraw .45s .7s ease forwards"/></svg>' +
       '<h3>You worked it out</h3>' + (g.takeaway ? '<p>' + esc(g.takeaway) + '</p>' : '') +
       '<button class="sg-btn" type="button" data-act="back">Back to the question</button></div>';
     var back = stage.querySelector('[data-act=back]');
@@ -764,6 +769,7 @@
     if (!S || S.closing) return;
     var me = S;
     me.closing = true;
+    if (w.SFBack) w.SFBack.closed('guide');
     w.removeEventListener('keydown', onKey, true);
     doc.body.classList.remove('sg-open');
     var over = false;

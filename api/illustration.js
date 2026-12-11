@@ -42,7 +42,8 @@ const COMMONS_TIMEOUT_MS = 10000;
 const JUDGE_TIMEOUT_MS = 30000;
 const MODEL = 'claude-haiku-4-5-20251001';
 const SUBJECTS = { science: 1, math: 1, history: 1, english: 1, language: 1, geography: 1,
-                   psychology: 1, economics: 1, cs: 1, general: 1 };
+                   psychology: 1, economics: 1, cs: 1, arts: 1, health: 1, business: 1, social: 1, practical: 1,
+                   general: 1 };
 
 /* ── small helpers ──────────────────────────────────────────────────────── */
 

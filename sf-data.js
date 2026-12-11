@@ -40,7 +40,7 @@
   var TONES = [BRAND, SLATE, '#93aef5'];
   var DONUT = ['#2f5fe0', '#86a8fa', '#c9d8fd', '#9fb3d6', '#dbe5fb', '#5b7fe0'];
 
-  var SUBJECTS = { science: 1, economics: 1, geography: 1, psychology: 1, cs: 1, general: 1 };
+  var SUBJECTS = { science: 1, economics: 1, geography: 1, psychology: 1, cs: 1, health: 1, business: 1, general: 1 };
   var CHARTS = { line: 1, bars: 1, donut: 1, scatter: 1, none: 1 };
   var OPS = { divide: '÷', multiply: '×', add: '+', subtract: '−', percent: '÷' };
 

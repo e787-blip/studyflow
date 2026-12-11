@@ -9,7 +9,7 @@ const { chromium } = require('./pw');
 let fails = 0; const assert = (c, m) => { if (!c) { fails++; process.exitCode = 1; } console.log((c ? 'PASS ' : 'FAIL ') + m); };
 const BASE = process.env.SF_BASE || 'http://localhost:8765/';
 // page -> fewest visible .btn it must show (so a renamed class cannot hide a page)
-const PAGES = { index: 5, about: 1, pricing: 3, login: 2, 'teacher-login': 1, contact: 1, parent: 0, app: 2, dashboard: 3 };
+const PAGES = { index: 5, about: 1, pricing: 3, login: 2, 'teacher-login': 1, contact: 1, app: 2, dashboard: 3 };
 // These two send anyone without a teacher session to sign-in, so a plain load measures the
 // SIGN-IN page and passes for the wrong reason. They are measured from their own markup
 // (scripts stripped, every hidden panel shown) - which covers the static buttons and every

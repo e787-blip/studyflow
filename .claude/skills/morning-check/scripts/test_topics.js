@@ -8,7 +8,7 @@ const MAP = /^Map the study notes/;
 
 const MUSIC_NOTES = 'Intervals are the distance between two notes, counted in half steps. A major third is four half steps, a minor third three, a perfect fifth seven. ' +
   'Triads stack two thirds: root, third and fifth. A major triad has a major third below a minor third. ' +
-  'Time signatures: 4/4 means four quarter-note beats per measure, 3/4 three.';
+  'In common time four quarter-note beats fill each measure.';
 const MUSIC_MAP = { subject: 'Intervals, triads and time signatures', field: 'Music', family: 'general', tip: 'Name the interval or chord, then spell an example from a real note.',
   subtopics: [
     { name: 'Intervals', parent: 'Harmony', covers: ['half steps', 'major and minor thirds', 'perfect fifth'], kind: 'procedure', material: ['calculation', 'categories'], like: '', ask: 'Count the half steps between two named notes and name the interval', avoid: 'Defining interval with no notes to measure', picture: 'drawing' },
@@ -65,7 +65,7 @@ async function run(o) {
 
 (async () => {
   // A. A subject the app has no list for.
-  const a = await run({ notes: MUSIC_NOTES, subject: 'Music theory', days: 3, dayDelay: 1500, map: () => ({ json: { result: JSON.stringify(MUSIC_MAP) } }) });
+  const a = await run({ notes: MUSIC_NOTES, subject: 'Intervals and triads', days: 3, dayDelay: 1500, map: () => ({ json: { result: JSON.stringify(MUSIC_MAP) } }) });
   assert(a.reached && a.errors.length === 0, '[music] plan saved, no page errors ' + a.errors.join('|'));
   assert(a.maps.length === 1 && MAP.test(a.calls[0]), '[music] exactly one map call, and it comes before any day');
   assert(a.maps[0].indexOf('Intervals are the distance') >= 0 && /PLAN LENGTH: 3 days/.test(a.maps[0]) && /science\/life \(Life science\)/.test(a.maps[0]), '[music] the map prompt carries the notes, the plan length and the premade shapes');
@@ -94,24 +94,24 @@ async function run(o) {
   assert(b.plan && b.plan.days.every(d => d.allowedTypes.indexOf('labeldiagram') >= 0 && d.allowedTypes.indexOf('sequence') >= 0), '[astronomy] days carry the science palette');
 
   // C. The model may not turn a subject into maths.
-  const c = await run({ notes: MUSIC_NOTES, subject: 'Music theory', days: 1, map: () => ({ json: { result: JSON.stringify(Object.assign({}, MUSIC_MAP, { family: 'math' })) } }) });
+  const c = await run({ notes: MUSIC_NOTES, subject: 'Intervals and triads', days: 1, map: () => ({ json: { result: JSON.stringify(Object.assign({}, MUSIC_MAP, { family: 'math' })) } }) });
   assert(c.plan && c.plan.subjectType === 'general' && c.plan.topics && c.plan.topics.subtopics.length === 1 && !/TODAY'S PART/.test(c.days[0]), '[math claim] stays general; a 1-day plan merges every part into one, with no focus line');
 
   // D-F. Every way the map can fail leaves the plan exactly as before.
   const oldShape = d => /QUESTIONS: 3 MCQ, 2 True\/False, 2 Fill, 1 Write\./.test(d) && !/TODAY'S PART/.test(d) && /knows no GENERAL/.test(d);
-  const dd = await run({ notes: MUSIC_NOTES, subject: 'Music theory', days: 2, map: () => ({ abort: true }) });
+  const dd = await run({ notes: MUSIC_NOTES, subject: 'Intervals and triads', days: 2, map: () => ({ abort: true }) });
   assert(dd.reached && !dd.plan.topics && dd.days.length === 2 && dd.days.every(oldShape) && dd.errors.length === 0, '[network failure] plan saved the old way, nothing stored');
-  const e = await run({ notes: MUSIC_NOTES, subject: 'Music theory', days: 2, map: () => ({ json: { result: '{"title":"A day","questions":[]}' } }) });
+  const e = await run({ notes: MUSIC_NOTES, subject: 'Intervals and triads', days: 2, map: () => ({ json: { result: '{"title":"A day","questions":[]}' } }) });
   assert(e.reached && !e.plan.topics && e.days.every(oldShape), '[not a map] refused by the judge, plan saved the old way');
-  const e2 = await run({ notes: MUSIC_NOTES, subject: 'Music theory', days: 2, map: () => ({ status: 502, json: { error: 'AI service error: 529' } }) });
+  const e2 = await run({ notes: MUSIC_NOTES, subject: 'Intervals and triads', days: 2, map: () => ({ status: 502, json: { error: 'AI service error: 529' } }) });
   assert(e2.reached && !e2.plan.topics && e2.days.every(oldShape), '[502] plan saved the old way');
-  const f = await run({ notes: MUSIC_NOTES, subject: 'Music theory', days: 2, map: () => ({ delay: 30000, json: { result: JSON.stringify(MUSIC_MAP) } }) });
+  const f = await run({ notes: MUSIC_NOTES, subject: 'Intervals and triads', days: 2, map: () => ({ delay: 30000, json: { result: JSON.stringify(MUSIC_MAP) } }) });
   assert(f.reached && !f.plan.topics && f.days.every(oldShape) && f.mapToFirstDay > 18 && f.mapToFirstDay < 24, '[slow] abandoned at the cap (first day after ' + f.mapToFirstDay + 's); the late reply changes nothing');
-  const g = await run({ notes: MUSIC_NOTES, subject: 'Music theory', days: 2, block: true, map: () => ({ json: { result: JSON.stringify(MUSIC_MAP) } }) });
+  const g = await run({ notes: MUSIC_NOTES, subject: 'Intervals and triads', days: 2, block: true, map: () => ({ json: { result: JSON.stringify(MUSIC_MAP) } }) });
   assert(g.reached && g.maps.length === 0 && !g.plan.topics && g.errors.length === 0, '[sf-topics.js missing] no call, plan saved the old way');
 
   // G. Hostile names reach the screen as text.
-  const h = await run({ notes: MUSIC_NOTES, subject: 'Music theory', days: 3, dayDelay: 1500, map: () => ({ json: { result: JSON.stringify({ field: 'Music', subtopics: [
+  const h = await run({ notes: MUSIC_NOTES, subject: 'Intervals and triads', days: 3, dayDelay: 1500, map: () => ({ json: { result: JSON.stringify({ field: 'Music', subtopics: [
     { name: '<img src=x onerror="window.__pwned=1">Hack' }, { name: '<script>window.__pwned=1</script>Two' }, { name: 'Three', covers: ['<b>x</b>'] }] }) } }) });
   assert(h.reached && /^Your notes cover: .*Hack/.test(h.covers) && h.coversHtml.replace(/^<b>Your notes cover: <\/b>/, '').indexOf('<') < 0 && JSON.stringify(h.plan.topics).indexOf('<') < 0 && h.errors.length === 0, '[hostile] markup never reaches the build screen or the plan');
 
@@ -120,7 +120,7 @@ async function run(o) {
   assert(m.reached && m.maps.length === 0 && !m.plan.topics && m.plan.subjectType === 'math', '[maths] no map call; maths keeps its own mix');
 
   // I. The prompt budget, with every part of the day prompt at its longest.
-  const big = await run({ notes: (MUSIC_NOTES + ' ').repeat(120), subject: 'Music theory: harmony and rhythm for the AP exam', days: 3, focus: 'I keep mixing up '.repeat(30),
+  const big = await run({ notes: (MUSIC_NOTES + ' ').repeat(120), subject: 'Intervals and triads: harmony for the AP exam', days: 3, focus: 'I keep mixing up '.repeat(30),
     map: () => ({ json: { result: JSON.stringify({ field: 'Music', family: 'general', subtopics: [0, 1, 2].map(i => ({ name: 'Part number ' + i + ' of the harmony notes', parent: 'Harmony and voice leading', kind: 'procedure', like: 'cs/algorithms',
       material: Object.keys({ order: 1, dates: 1, parts: 1, numbers: 1, calculation: 1, procedure: 1, sources: 1, text: 1, categories: 1, cases: 1 }),
       covers: ['x'.repeat(44), 'y'.repeat(44), 'z'.repeat(44), 'w'.repeat(44), 'v'.repeat(44)], ask: 'a'.repeat(200), avoid: 'b'.repeat(200) })) }) } }) });

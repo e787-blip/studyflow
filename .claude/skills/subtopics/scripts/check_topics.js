@@ -8,7 +8,7 @@ const base = e => String(e).split(':')[0];
 const MATS = Object.keys(T.MATERIALS), KINDS = Object.keys(T.KINDS);
 const KNOWN = ['mcq','truefalse','fill','write','classify','sequence','sentence','passage','errorspot','scenario',
   'wordproblem','twopart','corroborate','highlight','tracetable','matchpairs','estimate','readingset','labeldiagram',
-  'dictation','recall','selfcheck','conceptmap','whosright','readchart'];
+  'dictation','recall','selfcheck','conceptmap','whosright','readchart','fairtest','twocases','ripple','wordparts','grid','whystep'];
 const CAP1 = ['labeldiagram','corroborate','tracetable','sequence','classify','errorspot','estimate','wordproblem',
   'recall','selfcheck','conceptmap','whosright','readchart'];
 const produce = l => l.filter(e => T.PRODUCE[base(e)]).length;
@@ -27,7 +27,7 @@ for (const fam of Object.keys(SUBTOPICS)) for (const st of SUBTOPICS[fam]) {
   if (JSON.stringify(out) === JSON.stringify(st.types)) same++;
   else console.log('   ' + fam + '/' + st.key + '\n     was ' + st.types + '\n     now ' + out);
 }
-ok(same === total && total === 25, 'all ' + total + ' premade mixes survive inheritance unchanged (' + same + ')');
+ok(same === total && total === 41, 'all ' + total + ' premade mixes survive inheritance unchanged (' + same + ')');
 
 // 2. Every composition, exhaustively: 6 kinds x 8192 material sets x 5
 //    families, scratch and inherited. history and language are here for

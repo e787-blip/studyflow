@@ -4,7 +4,9 @@
 <meta charset="UTF-8"/>
 <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
 <title>StudyFlow — Study Session</title>
-<link rel="icon" type="image/svg+xml" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAzMiAzMiI+CiAgPGRlZnM+CiAgICA8bGluZWFyR3JhZGllbnQgaWQ9ImciIHgxPSIwJSIgeTE9IjAlIiB4Mj0iMTAwJSIgeTI9IjEwMCUiPgogICAgICA8c3RvcCBvZmZzZXQ9IjAlIiBzdG9wLWNvbG9yPSIjNWI4ZGY4Ii8+CiAgICAgIDxzdG9wIG9mZnNldD0iMTAwJSIgc3RvcC1jb2xvcj0iIzI4NTFjOCIvPgogICAgPC9saW5lYXJHcmFkaWVudD4KICA8L2RlZnM+CiAgPHJlY3Qgd2lkdGg9IjMyIiBoZWlnaHQ9IjMyIiByeD0iNyIgZmlsbD0idXJsKCNnKSIvPgogIDxyZWN0IHg9IjciIHk9IjgiIHdpZHRoPSIxMyIgaGVpZ2h0PSIxNyIgcng9IjIuNSIgZmlsbD0id2hpdGUiIG9wYWNpdHk9IjAuMjUiLz4KICA8cmVjdCB4PSIxMCIgeT0iOCIgd2lkdGg9IjEzIiBoZWlnaHQ9IjE3IiByeD0iMi41IiBmaWxsPSJ3aGl0ZSIgb3BhY2l0eT0iMC45Ii8+CiAgPHJlY3QgeD0iMTMiIHk9IjEzIiB3aWR0aD0iNyIgaGVpZ2h0PSIxLjUiIHJ4PSIwLjc1IiBmaWxsPSIjMzU2N2UwIi8+CiAgPHJlY3QgeD0iMTMiIHk9IjE2LjUiIHdpZHRoPSI1IiBoZWlnaHQ9IjEuNSIgcng9IjAuNzUiIGZpbGw9IiMzNTY3ZTAiIG9wYWNpdHk9IjAuNyIvPgogIDxyZWN0IHg9IjEzIiB5PSIyMCIgd2lkdGg9IjYiIGhlaWdodD0iMS41IiByeD0iMC43NSIgZmlsbD0iIzRhN2NmNiIgb3BhY2l0eT0iMC41Ii8+Cjwvc3ZnPg=="/>
+<link rel="icon" href="favicon.ico" sizes="32x32">
+<link rel="icon" type="image/svg+xml" href="favicon.svg">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="stylesheet" href="/fonts/fonts.css">
 <link rel="stylesheet" href="/sf-buttons.css">
 <!-- Marked data-sf-boot on purpose: the tools find "block 1" as the FIRST
@@ -1680,6 +1682,250 @@
   .q-option.wrong-ans, .tf-btn.wrong-ans {
     --sf-mark:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.7' stroke-linecap='round'%3E%3Cpath d='M7 7l10 10M17 7L7 17'/%3E%3C/svg%3E"); }
   @keyframes sfMarkIn { from { clip-path:inset(0 100% 0 0); } to { clip-path:inset(0 0 0 0); } }
+  /* ── FAIR TEST (fair-) and COMPARE TWO CASES (tcs-), Nov 30 ───────────────
+     One blue; a setting's second value is slate, as the diagram kit's OTHER
+     is, so "same or different" reads at a glance. Graded boxes reuse
+     .sel-right / .sel-wrong. Tiles sink 2px and spring back, like answers. */
+  /* Same to both sides / Write the equation */
+  .em-lines { list-style:none; margin:0 0 1rem; padding:0; }
+  .em-line { display:grid; grid-template-columns:4.2rem minmax(0,1fr); align-items:baseline; gap:.6rem; padding:.45rem 0; border-bottom:1px solid var(--border); }
+  .em-line:last-child { border-bottom:0; }
+  .em-move { font-size:1rem; color:var(--muted); font-variant-numeric:tabular-nums; }
+  .em-eq { font-size:1.4rem; font-weight:500; letter-spacing:-.01em; color:var(--ink); font-variant-numeric:tabular-nums; overflow-wrap:anywhere; }
+  .em-sep { margin-top:.6rem; font-size:.82rem; font-weight:600; color:var(--muted); }
+  .em-line:not(:first-child) { transition:opacity .2s cubic-bezier(.23,1,.32,1), transform .2s cubic-bezier(.23,1,.32,1); }
+  @starting-style { .em-line:not(:first-child) { opacity:0; transform:translateY(-6px); } }
+  .em-ops { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:.5rem; margin-bottom:.6rem; }
+  .em-op, .ew-tile { min-height:48px; border:1.5px solid var(--border); border-radius:12px; background:var(--white); color:var(--ink); font:500 1.25rem var(--sans); cursor:pointer; touch-action:manipulation; }
+  .em-op[aria-pressed="true"] { border-color:var(--blue); background:var(--blue-light); }
+  .em-row { display:flex; align-items:center; gap:.5rem; }
+  .em-amt { flex:1; min-width:0; height:48px; padding:0 .9rem; border:1.5px solid var(--border); border-radius:12px; background:var(--white); color:var(--ink); font:500 1.1rem var(--sans); }
+  .em-amt:focus { border-color:var(--blue); outline:2px solid var(--blue); outline-offset:1px; }
+  .em-foot { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:.4rem; margin-top:.5rem; }
+  .em-note { font-size:.84rem; line-height:1.45; color:var(--muted); margin:.2rem 0 .6rem; }
+  .em-foot .em-note { margin:0; }
+  .ew-let { margin:.2rem 0 .7rem; font-size:.92rem; color:var(--muted); }
+  .ew-line { display:flex; flex-wrap:wrap; align-items:center; gap:.35rem; min-height:68px; padding:.6rem; margin-bottom:.8rem; border:1.5px dashed var(--border); border-radius:14px; }
+  .ew-line.sel-right, .ew-line.sel-wrong { border-style:solid; }
+  .ew-empty { font-size:.9rem; color:var(--muted); }
+  .ew-bank { display:flex; flex-wrap:wrap; gap:.5rem; }
+  .ew-bank .ew-tile { min-width:48px; padding:0 .8rem; }
+  /* seven tiles stay on one line on a 375px phone */
+  .ew-line { gap:.25rem; padding:.5rem; }
+  .ew-line .ew-tile { min-width:40px; padding:0 .5rem; }
+  .ew-br { flex-basis:100%; height:0; margin-top:-.5rem; } /* numbers and x, then signs */
+  .ew-tile:disabled { cursor:default; }
+  .ew-bank .ew-tile:disabled { opacity:.35; }
+  .ew-line .ew-tile:disabled { color:inherit; background:transparent; }
+  .ew-x { font-size:1.2rem; font-weight:500; white-space:nowrap; color:var(--ink); }
+  @media (prefers-reduced-motion: reduce) { .em-line { transition:none !important; transform:none !important; } }
+  .fair-grid { display:flex; flex-direction:column; gap:.5rem; }
+  .fair-head, .fair-row { display:grid; grid-template-columns:minmax(0,1.05fr) minmax(0,1fr) minmax(0,1fr); column-gap:.45rem; align-items:center; }
+  .fair-head { font-size:.74rem; font-weight:700; color:var(--muted); text-align:center; }
+  .fair-name { font-size:.86rem; font-weight:700; color:var(--ink); line-height:1.3; overflow-wrap:anywhere; }
+  .fair-range { display:block; font-size:.72rem; font-weight:500; color:var(--muted); margin-top:.1rem; }
+  .fair-cell { min-height:52px; width:100%; padding:.4rem .35rem; border-radius:12px; border:1.5px dashed var(--border); background:var(--white);
+    color:var(--muted); font-family:var(--sans); font-size:.84rem; font-weight:600; line-height:1.3; cursor:pointer; overflow-wrap:anywhere;
+    -webkit-tap-highlight-color:transparent; touch-action:manipulation;
+    transition:background-color .15s ease, border-color .15s ease, transform .16s cubic-bezier(.23,1,.32,1); }
+  .fair-cell:active:not(:disabled) { transform:translateY(2px); transition-duration:80ms; }
+  .fair-cell.is-a { border-style:solid; border-color:var(--blue); background:var(--blue-light); color:var(--ink); }
+  .fair-cell.is-b { border-style:solid; border-color:#64748b; background:#e2e8f0; color:#1a1d2e; }
+  .fair-cell:focus-visible, .tcs-seg button:focus-visible { outline:2px solid var(--blue); outline-offset:2px; }
+  .fair-cell:disabled { cursor:default; opacity:1; }
+  .fair-val { display:block; }
+  .fair-cell.is-new .fair-val { animation:fairIn .18s cubic-bezier(.23,1,.32,1); }
+  @keyframes fairIn { from { opacity:0; transform:translateY(5px); } to { opacity:1; transform:none; } }
+  .fair-why { grid-column:1 / -1; margin:.3rem 0 .15rem; font-size:.8rem; line-height:1.45; color:#991b1b; }
+  .fair-why:empty { display:none; }
+  body.dark .fair-why { color:#fca5a5; }
+  body.dark .fair-cell.is-b { border-color:#94a3b8; background:#2a3350; color:#e2e8f0; }
+  .fair-measure { font-size:.82rem; color:var(--muted); margin:.75rem 0 0; }
+  .fair-measure b { color:var(--ink); font-weight:700; }
+
+  .tcs-cases { display:grid; grid-template-columns:minmax(0,1fr); gap:.6rem; margin-bottom:1rem; }
+  @media (min-width:700px) { .tcs-cases { grid-template-columns:minmax(0,1fr) minmax(0,1fr); } }
+  .tcs-case { display:flex; gap:.6rem; align-items:flex-start; background:var(--soft); border-radius:14px; padding:.75rem .85rem; }
+  .tcs-letter { flex:0 0 26px; height:26px; border-radius:8px; display:flex; align-items:center; justify-content:center;
+    background:var(--blue-light); color:var(--blue); font-weight:800; font-size:.8rem; }
+  .tcs-title { display:block; font-size:.86rem; color:var(--ink); margin-bottom:.15rem; }
+  .tcs-case p { margin:0; font-size:.88rem; line-height:1.55; color:var(--ink); overflow-wrap:anywhere; }
+  .tcs-list { list-style:none; margin:0; padding:0; display:flex; flex-direction:column; gap:.7rem; }
+  .tcs-row { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:.45rem .8rem; }
+  .tcs-text { flex:1 1 200px; font-size:.9rem; font-weight:600; line-height:1.4; color:var(--ink); overflow-wrap:anywhere; }
+  .tcs-seg { display:flex; flex:0 0 auto; gap:3px; padding:3px; border-radius:12px; background:var(--soft); }
+  .tcs-seg button { min-width:52px; min-height:38px; padding:.3rem .65rem; border-radius:9px; border:1.5px solid transparent; background:transparent;
+    color:var(--muted); font-family:var(--sans); font-size:.82rem; font-weight:700; cursor:pointer; touch-action:manipulation;
+    -webkit-tap-highlight-color:transparent; transition:background-color .12s ease, color .12s ease, transform .16s cubic-bezier(.23,1,.32,1); }
+  .tcs-seg button:active:not(:disabled) { transform:translateY(2px); transition-duration:80ms; }
+  .tcs-seg button[aria-pressed="true"] { background:var(--white); border-color:var(--blue); color:var(--ink); }
+  .tcs-seg button:disabled { cursor:default; }
+  .tcs-principle { margin-top:.9rem; background:var(--blue-light); border-radius:14px; padding:.8rem .9rem; font-size:.9rem; line-height:1.6; color:var(--ink); }
+  .tcs-principle[hidden] { display:none; }
+  /* --soft and --blue-light do not separate from the dark page. */
+  body.dark .tcs-case, body.dark .tcs-seg { background:#171d2e; }
+  body.dark .tcs-letter { background:rgba(74,124,246,.22); color:#c7d7ff; }
+  body.dark .tcs-seg button { color:#aab4cc; }
+  body.dark .tcs-seg button[aria-pressed="true"] { background:#26304a; color:#eef2ff; }
+  body.dark .tcs-seg button.sel-right { background:rgba(16,185,129,.14); color:#6ee7b7; }
+  body.dark .tcs-seg button.sel-wrong { background:rgba(239,68,68,.14); color:#fca5a5; }
+  body.dark .tcs-principle { background:rgba(74,124,246,.16); color:#eef2ff; }
+  body.dark .fair-cell { background:#171d2e; border-color:#3a4562; color:#aab4cc; }
+  body.dark .fair-cell.is-a { background:rgba(74,124,246,.2); border-color:var(--blue); color:#eef2ff; }
+  body.dark .fair-cell.sel-right { color:#6ee7b7; }
+  body.dark .fair-cell.sel-wrong { color:#fca5a5; }
+  .tcs-principle:not([hidden]) { animation:fairIn .24s cubic-bezier(.23,1,.32,1) .08s backwards; }
+  .fair-why:not(:empty) { animation:fairIn .2s cubic-bezier(.23,1,.32,1) backwards; }
+  @media (prefers-reduced-motion:reduce) {
+    .fair-cell.is-new .fair-val, .tcs-principle:not([hidden]), .fair-why:not(:empty) { animation:none; }
+    .fair-cell:active:not(:disabled), .tcs-seg button:active:not(:disabled) { transform:none; }
+  }
+
+  /* ── WHAT CHANGES (rip-) and BREAK THE WORD (wp-), Dec 1 ─────────────────
+     One blue. Choices sink 2px and spring back like answer tiles. After the
+     check the reasons arrive one row after another, down the chain: the
+     motion IS the explanation (the change travels). Reduced motion: no
+     movement, the reasons simply appear. */
+  .rip-change { display:flex; gap:.6rem; align-items:flex-start; background:var(--blue-light); border-radius:14px; padding:.75rem .9rem; margin-bottom:.75rem; }
+  .rip-change b { font-size:.92rem; line-height:1.45; color:var(--ink); overflow-wrap:anywhere; }
+  .rip-kick { flex:0 0 auto; font-size:.72rem; font-weight:700; color:var(--blue); padding-top:.15rem; }
+  .rip-links { list-style:none; margin:0 0 1rem; padding:0; display:flex; flex-direction:column; gap:.3rem; }
+  .rip-links li { font-size:.86rem; line-height:1.5; color:var(--ink); padding-left:.9rem; position:relative; overflow-wrap:anywhere; }
+  .rip-links li::before { content:""; position:absolute; left:0; top:.6em; width:5px; height:5px; border-radius:50%; background:var(--muted); }
+  .rip-list { list-style:none; margin:0; padding:0; display:flex; flex-direction:column; gap:.7rem; }
+  .rip-row { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:.45rem .8rem; }
+  .rip-name { flex:1 1 140px; font-size:.95rem; font-weight:700; line-height:1.35; color:var(--ink); overflow-wrap:anywhere; }
+  .rip-seg { display:flex; flex:0 0 auto; gap:3px; padding:3px; border-radius:12px; background:var(--soft); }
+  .rip-seg button { min-width:58px; min-height:40px; padding:.3rem .6rem; border-radius:9px; border:1.5px solid transparent; background:transparent;
+    color:var(--muted); font-family:var(--sans); font-size:.84rem; font-weight:700; cursor:pointer; touch-action:manipulation;
+    -webkit-tap-highlight-color:transparent; transition:background-color .12s ease, color .12s ease, transform .16s cubic-bezier(.23,1,.32,1); }
+  .rip-seg button:active:not(:disabled) { transform:translateY(2px); transition-duration:80ms; }
+  .rip-seg button[aria-pressed="true"] { background:var(--white); border-color:var(--blue); color:var(--ink); }
+  .rip-seg button:disabled { cursor:default; }
+  .rip-seg button:focus-visible, .wp-gap:focus-visible, .wp-slot:focus-visible, .wp-chip:focus-visible { outline:2px solid var(--blue); outline-offset:2px; }
+  .rip-why { flex:1 0 100%; margin:0; font-size:.84rem; line-height:1.45; color:var(--muted); }
+  .rip-why[hidden] { display:none; }
+  .rip-why b { color:var(--ink); font-weight:700; }
+  .rip-why:not([hidden]) { animation:fairIn .24s cubic-bezier(.23,1,.32,1) backwards; animation-delay:calc(var(--i, 0) * 90ms); }
+
+  .wp-word { display:flex; justify-content:center; flex-wrap:nowrap; margin:.4rem 0 .3rem; padding:.9rem 0 .6rem;
+    font-family:'DM Mono', ui-monospace, monospace; font-weight:500; color:var(--ink); user-select:none; -webkit-user-select:none; }
+  .wp-let { position:relative; display:inline-block; line-height:1.2; transition:transform .2s cubic-bezier(.23,1,.32,1), color .15s ease; }
+  .wp-let.is-alt { color:var(--blue); }
+  .wp-gap { position:absolute; top:-12px; bottom:-12px; right:-50%; width:100%; z-index:1; padding:0; margin:0; border:0; background:transparent;
+    cursor:pointer; touch-action:manipulation; -webkit-tap-highlight-color:transparent; border-radius:8px; }
+  .wp-gap::before { content:""; position:absolute; left:50%; top:10px; bottom:10px; width:2.5px; margin-left:-1.25px; border-radius:2px;
+    background:var(--blue); transform:scaleY(.3); opacity:0; transition:transform .16s cubic-bezier(.23,1,.32,1), opacity .12s ease; }
+  .wp-gap[aria-pressed="true"]::before { transform:scaleY(1); opacity:1; }
+  .wp-gap:disabled { cursor:default; }
+  .wp-word.is-right .wp-gap[aria-pressed="true"]::before { background:#059669; }
+  .wp-word.is-fixed .wp-gap[aria-pressed="true"]::before { background:var(--ink); }
+  .wp-note { min-height:1.3em; text-align:center; font-size:.84rem; line-height:1.45; color:var(--muted); margin:0 0 .8rem; }
+  .wp-note.is-bad { color:#991b1b; }
+  body.dark .wp-note.is-bad { color:#fca5a5; }
+  .wp-step[hidden] { display:none; }
+  .wp-step:not([hidden]) { animation:fairIn .22s cubic-bezier(.23,1,.32,1) backwards; }
+  /* One grid for every row, so the meaning boxes line up in one column. */
+  .wp-rows { list-style:none; margin:0 0 .8rem; padding:0; display:grid; grid-template-columns:auto auto minmax(0,1fr); align-items:center; gap:.5rem .55rem; }
+  .wp-row { display:contents; }
+  .wp-part { font-family:'DM Mono', ui-monospace, monospace; font-weight:500; font-size:1rem; color:var(--ink); }
+  .wp-means { font-size:.8rem; color:var(--muted); }
+  .wp-slot { min-height:44px; width:100%; padding:.35rem .7rem; border-radius:12px; border:1.5px dashed var(--border); background:var(--white);
+    color:var(--muted); font-family:var(--sans); font-size:.88rem; font-weight:600; text-align:left; cursor:pointer; touch-action:manipulation;
+    -webkit-tap-highlight-color:transparent; overflow-wrap:anywhere; transition:border-color .15s ease, background-color .15s ease, transform .16s cubic-bezier(.23,1,.32,1); }
+  .wp-slot:active:not(:disabled) { transform:translateY(2px); transition-duration:80ms; }
+  .wp-slot.is-active { border-style:solid; border-color:var(--blue); }
+  .wp-slot.is-filled { border-style:solid; color:var(--ink); }
+  .wp-slot:disabled { cursor:default; }
+  .wp-bank { display:flex; flex-wrap:wrap; gap:.45rem; margin-bottom:.9rem; }
+  .wp-chip { min-height:40px; padding:.35rem .8rem; border-radius:999px; border:1.5px solid var(--border); background:var(--white); color:var(--ink);
+    font-family:var(--sans); font-size:.86rem; font-weight:600; cursor:pointer; touch-action:manipulation; -webkit-tap-highlight-color:transparent;
+    transition:opacity .15s ease, border-color .15s ease, transform .16s cubic-bezier(.23,1,.32,1); }
+  .wp-chip:active:not(:disabled) { transform:translateY(2px); transition-duration:80ms; }
+  .wp-chip.is-used { opacity:.38; }
+  .wp-chip:disabled { cursor:default; }
+  .wp-sentence { margin-top:.9rem; background:var(--blue-light); border-radius:14px; padding:.8rem .9rem; font-size:.9rem; line-height:1.6; color:var(--ink); }
+  .wp-sentence[hidden] { display:none; }
+  .wp-sentence:not([hidden]) { animation:fairIn .24s cubic-bezier(.23,1,.32,1) .08s backwards; }
+  body.dark .rip-change, body.dark .wp-sentence { background:rgba(74,124,246,.16); }
+  body.dark .rip-kick { color:#a9c1ff; }
+  body.dark .rip-seg { background:#171d2e; }
+  body.dark .rip-seg button { color:#aab4cc; }
+  body.dark .rip-seg button[aria-pressed="true"] { background:#26304a; color:#eef2ff; }
+  body.dark .rip-seg button.sel-right { background:rgba(16,185,129,.14); color:#6ee7b7; }
+  body.dark .rip-seg button.sel-wrong { background:rgba(239,68,68,.14); color:#fca5a5; }
+  body.dark .wp-let.is-alt { color:#8fb0ff; }
+  body.dark .wp-slot, body.dark .wp-chip { background:#171d2e; border-color:#3a4562; }
+  body.dark .wp-slot.is-active { border-color:var(--blue); }
+  body.dark .wp-slot.sel-right { color:#6ee7b7; }
+  body.dark .wp-slot.sel-wrong { color:#fca5a5; }
+  @media (prefers-reduced-motion:reduce) {
+    .rip-why:not([hidden]), .wp-step:not([hidden]), .wp-sentence:not([hidden]) { animation:none; }
+    .wp-let { transition:color .15s ease; }
+    .rip-seg button:active:not(:disabled), .wp-slot:active:not(:disabled), .wp-chip:active:not(:disabled) { transform:none; }
+  }
+
+  /* ── FILL THE GRID (gd-) and WHY THIS STEP (ws-), Dec 2 ──────────────────
+     One blue. Blanks, chips and reasons sink 2px and spring back like answer
+     tiles. The grid is a real table (screen readers read the row and the
+     column), sized so three columns fit a 320px phone. Steps arrive one at a
+     time with the card's own fairIn: the motion is the example being worked.
+     Reduced motion: they simply appear. */
+  .gd-wrap { margin:.2rem 0 .9rem; overflow-x:auto; }
+  .gd-table { width:calc(100% + 8px); table-layout:auto; border-collapse:separate; border-spacing:4px; margin:0 -4px; }
+  .gd-table th { font-family:var(--sans); text-align:left; overflow-wrap:break-word; -webkit-hyphens:auto; hyphens:auto; }
+  .gd-table thead th { font-size:.72rem; font-weight:600; color:var(--muted); padding:0 .15rem .15rem; line-height:1.3; vertical-align:bottom; }
+  /* Columns size to their longest word: equal fixed columns broke
+     "Chromosomes" mid-word at 375px. */
+  .gd-table tbody th { font-size:.84rem; font-weight:700; color:var(--ink); padding:.3rem .3rem .3rem 0; vertical-align:middle; line-height:1.3; }
+  .gd-table td { padding:0; height:1px; }
+  .gd-cell, .gd-slot { box-sizing:border-box; width:100%; height:100%; min-height:44px; display:flex; align-items:center; padding:.4rem .5rem;
+    border-radius:10px; font-family:var(--sans); font-size:.84rem; line-height:1.3; overflow-wrap:break-word; text-align:left; }
+  .gd-cell { background:var(--soft); color:var(--ink); }
+  .gd-slot { border:1.5px dashed var(--border); background:var(--white); color:var(--muted); font-weight:600; cursor:pointer; touch-action:manipulation;
+    -webkit-tap-highlight-color:transparent; transition:border-color .15s ease, background-color .15s ease, color .15s ease, transform .16s cubic-bezier(.23,1,.32,1); }
+  .gd-slot:active:not(:disabled) { transform:translateY(2px); transition-duration:80ms; }
+  .gd-slot.is-active { border-style:solid; border-color:var(--blue); background:var(--blue-light); }
+  .gd-slot.is-filled { border-style:solid; color:var(--ink); }
+  .gd-slot:disabled { cursor:default; }
+  .gd-slot s { opacity:.7; margin-right:.3em; }
+  .gd-bank { display:flex; flex-wrap:wrap; gap:.45rem; margin-bottom:.9rem; }
+  .gd-chip { min-height:40px; padding:.35rem .8rem; border-radius:999px; border:1.5px solid var(--border); background:var(--white); color:var(--ink);
+    font-family:var(--sans); font-size:.86rem; font-weight:600; cursor:pointer; touch-action:manipulation; -webkit-tap-highlight-color:transparent;
+    transition:opacity .15s ease, border-color .15s ease, transform .16s cubic-bezier(.23,1,.32,1); }
+  .gd-chip:active:not(:disabled) { transform:translateY(2px); transition-duration:80ms; }
+  .gd-chip.is-used { opacity:.38; }
+  .gd-chip:disabled { cursor:default; }
+  .gd-slot:focus-visible, .gd-chip:focus-visible, .ws-opt:focus-visible { outline:2px solid var(--blue); outline-offset:2px; }
+  .gd-take { margin-top:.9rem; background:var(--blue-light); border-radius:14px; padding:.8rem .9rem; font-size:.9rem; line-height:1.6; color:var(--ink); }
+  .gd-take[hidden] { display:none; }
+  .gd-take:not([hidden]) { animation:fairIn .24s cubic-bezier(.23,1,.32,1) .08s backwards; }
+
+  .ws-problem { background:var(--blue-light); border-radius:14px; padding:.75rem .9rem; margin-bottom:1rem; font-size:.92rem; line-height:1.5; color:var(--ink); overflow-wrap:anywhere; }
+  .ws-steps { list-style:none; margin:0; padding:0; display:flex; flex-direction:column; gap:1.1rem; }
+  .ws-step[hidden] { display:none; }
+  .ws-step:not([hidden]) { animation:fairIn .24s cubic-bezier(.23,1,.32,1) backwards; }
+  .ws-line { display:flex; gap:.6rem; align-items:baseline; margin-bottom:.45rem; }
+  .ws-num { flex:0 0 auto; font-size:.78rem; font-weight:700; color:var(--blue); font-variant-numeric:tabular-nums; }
+  .ws-text { font-family:'DM Mono', ui-monospace, monospace; font-size:.92rem; line-height:1.45; color:var(--ink); overflow-wrap:anywhere; }
+  .ws-ask { font-size:.8rem; color:var(--muted); margin:0 0 .4rem; }
+  .ws-opts { display:flex; flex-direction:column; gap:.4rem; }
+  .ws-opt { width:100%; min-height:44px; padding:.55rem .8rem; border-radius:12px; border:1.5px solid var(--border); background:var(--white); color:var(--ink);
+    font-family:var(--sans); font-size:.88rem; line-height:1.4; text-align:left; cursor:pointer; touch-action:manipulation; -webkit-tap-highlight-color:transparent;
+    overflow-wrap:anywhere; transition:border-color .15s ease, background-color .15s ease, opacity .15s ease, transform .16s cubic-bezier(.23,1,.32,1); }
+  .ws-opt:active:not(:disabled) { transform:translateY(2px); transition-duration:80ms; }
+  .ws-opt:disabled { cursor:default; }
+  .ws-step.is-done .ws-opt:disabled:not(.sel-right):not(.sel-wrong) { opacity:.45; }
+  body.dark .gd-take, body.dark .ws-problem { background:rgba(74,124,246,.16); }
+  body.dark .gd-cell { background:#1b2236; }
+  body.dark .gd-slot, body.dark .gd-chip, body.dark .ws-opt { background:#171d2e; border-color:#3a4562; }
+  body.dark .gd-slot.is-active { border-color:var(--blue); background:rgba(74,124,246,.16); }
+  body.dark .ws-num { color:#8fb0ff; }
+  @media (prefers-reduced-motion:reduce) {
+    .gd-take:not([hidden]), .ws-step:not([hidden]) { animation:none; }
+    .gd-slot:active:not(:disabled), .gd-chip:active:not(:disabled), .ws-opt:active:not(:disabled) { transform:none; }
+  }
+
   /* Here, after .who-bub's own rule, so the press is a spring and not a jump. */
   .who-bub { transition:border-color .18s ease, background .18s ease, transform var(--spring-fast-ms) var(--spring-fast); }
   .who-say:active:not(:disabled) .who-bub { transform:scale(.985); transition-duration:80ms; }
@@ -1920,6 +2166,9 @@
      Wrong is red, right is green, a note is blue. The next button takes the
      verdict's colour too. ── */
   body .session-card .feedback-box.show {
+    /* Room for the sticky Next bar when the box is scrolled into view (Nov 30
+       2026: on a phone the end of the explanation sat under it). */
+    scroll-margin-bottom:calc(var(--fx-bar-h, 76px) + 16px); scroll-margin-top:72px;
     position:static; margin:18px 0 0; padding:14px 18px 15px; max-height:none; overflow:visible;
     border:2px solid var(--blue); border-radius:16px; background:var(--blue-tint);
     scroll-margin:90px 0 110px; animation:fxVerdict .38s var(--fx-ease) both; }
@@ -1962,10 +2211,10 @@
   /* The answer TILES, chips and keys keep the 2px sink and spring back (a tile as wide as the
      card would shrink 19px at .97). The ACTION buttons (.btn) shrink to .97: sf-buttons.css. */
   body :is(.q-option, .tf-btn, .seq-item, .match-item, .sb-word, .conf-btn, .fc-arrow, .cm-chip, .accent-key, .mx-key,
-           .sf-recall-btn, .sf-moment-btn, .chat-send, .fx-icon) {
+           .sf-recall-btn, .sf-moment-btn, .chat-send, .fx-icon, .em-op, .ew-tile) {
     transition:var(--fx-press-out); }
   body :is(.q-option, .tf-btn, .seq-item, .match-item, .sb-word, .conf-btn, .fc-arrow, .cm-chip, .accent-key, .mx-key,
-           .sf-recall-btn, .sf-moment-btn, .chat-send, .fx-icon):active:not(:disabled) {
+           .sf-recall-btn, .sf-moment-btn, .chat-send, .fx-icon, .em-op, .ew-tile):active:not(:disabled) {
     transform:translateY(2px); transition:var(--fx-press-in); }
   body .who-bub { transition:var(--fx-press-out); }
   body .who-say:active:not(:disabled) .who-bub { transform:translateY(2px); transition:var(--fx-press-in); }
@@ -1974,7 +2223,7 @@
   body .classify-item:active { transform:translateY(2px) !important; transition:var(--fx-press-in) !important; }
   @media (prefers-reduced-motion:reduce) {
     body :is(.q-option, .tf-btn, .seq-item, .match-item, .sb-word, .classify-item, .conf-btn, .fc-arrow, .cm-chip,
-             .accent-key, .mx-key, .sf-recall-btn, .sf-moment-btn, .chat-send, .fx-icon, .who-bub):active { transform:none !important; }
+             .accent-key, .mx-key, .sf-recall-btn, .sf-moment-btn, .chat-send, .fx-icon, .who-bub, .em-op, .ew-tile):active { transform:none !important; }
   }
 
   @media (max-width:900px) {
@@ -2061,6 +2310,104 @@
   #session-card [style*="font-size:.6"]:not(svg *), #session-card [style*="font-size:.7"]:not(svg *) { font-size:12.5px !important; }
   #session-card .tt-in, #session-card .classify-item, #session-card .cm-chip, #session-card .mp-sel { min-height:44px; }
   #session-card .accent-key, #session-card .mx-key { min-height:44px; min-width:44px; }
+
+  /* ═══ ZOOMED IN / SHORT SCREENS ═══
+     A laptop at 150% browser zoom is about 853x433: wide, and so short that
+     the bar, the card's padding and the footer left under 300px for the
+     question. Everything vertical gives some back, and the footer fades what
+     is under it, so a sliced picture reads as "there is more", not as broken.
+     Pictures keep their size on purpose: somebody zoomed in to see them. */
+  @media (min-width:601px) and (max-height:640px) {
+    .fx-nav-in { height:46px; }
+    body .container { padding-top:6px; padding-bottom:20px; }
+    body .session-card { padding-top:4px; }
+    body .session-card .card-header { padding-top:.6rem; padding-bottom:.5rem; }
+    body .q-text { font-size:24px; margin-bottom:12px; }
+    body .q-text.fx-long { font-size:21px; }
+    body .session-card > .card-footer { margin-top:12px; padding:8px 0 calc(8px + env(safe-area-inset-bottom)); }
+    body .session-card > .card-footer::before {
+      content:''; position:absolute; left:0; right:0; bottom:100%; height:22px; pointer-events:none;
+      background:linear-gradient(to top, var(--fx-page), transparent); }
+    /* The tutor stands beside its button and takes the whole height. */
+    .chat-panel { right:calc(1.5rem + 66px); bottom:12px; height:calc(100vh - 70px); height:calc(100dvh - 70px);
+      transform-origin:calc(100% + 40px) calc(100% - 27px); }
+    .chat-head { padding-top:.6rem; padding-bottom:.4rem; }
+    .chat-panel.is-empty .chat-sugg { flex-direction:row; align-items:center; overflow-x:auto; }
+    .chat-panel.is-empty .chat-chip { white-space:nowrap; }
+  }
+
+  /* The teacher's way (sf-method.js) */
+  .tm-method + .tm-method { margin-top: 1.1rem; }
+  .tm-topic { font-weight: 700; color: var(--ink); margin: 0 0 .45rem; }
+  .tm-ol { margin: 0 0 .6rem; padding-left: 1.35rem; display: grid; gap: .35rem; color: var(--ink); line-height: 1.5; }
+  .tm-rules { margin: 0 0 .6rem; padding-left: 1.35rem; color: var(--ink); }
+  .tm-layout { margin: 0 0 .6rem; color: var(--muted); font-size: .9rem; }
+  /* the problem set out the teacher's way (sf-teacherway.js): paper, spacing
+     kept; a line too long for a phone wraps between a blank and the next words */
+  .tw-card { margin: .9rem 0 0; padding: .6rem .9rem; border-radius: 12px; background: var(--soft); color: var(--ink); text-align: left; overflow-x: auto;
+    font: 500 .98rem/1.4 'DM Mono', ui-monospace, Menlo, monospace; }
+  .tw-line { display: flex; flex-wrap: wrap; align-items: center; row-gap: .35rem; min-height: 2.9rem; }
+  .tw-text { white-space: pre; }
+  /* the teacher's line down through the equals sign, and their box */
+  .tw-sides { border-collapse: collapse; margin: 0; }
+  .tw-sides td { padding: 3px 0; height: 2.9rem; vertical-align: middle; white-space: nowrap; }
+  .tw-sides .tw-left { text-align: right; }
+  .tw-sides .tw-right { text-align: left; }
+  .tw-sides .tw-full { white-space: normal; }
+  .tw-sides .tw-mid { width: 1.9rem; text-align: center; position: relative; }
+  .tw-sides .tw-mid::before { content: ''; position: absolute; top: 0; bottom: 0; left: calc(50% - 1px); width: 2px; background: var(--ink); }
+  .tw-sides .tw-mid span { position: relative; background: var(--soft); padding: .1rem 0; }
+  tr.tw-answer td { border-top: 2px solid var(--ink); border-bottom: 2px solid var(--ink); padding: 6px 0; }
+  tr.tw-answer td:first-child { border-left: 2px solid var(--ink); padding-left: 6px; }
+  tr.tw-answer td:last-child { border-right: 2px solid var(--ink); padding-right: 6px; }
+  .tw-line.tw-answer { display: inline-flex; border: 2px solid var(--ink); border-radius: 4px; padding: 0 .5rem; margin: .2rem 0; }
+  /* ionic problems: small numbers written up high beside the symbol, one box
+     round the formula, name and count, two buttons for "can they bond" */
+  .tw-line.tw-raise { align-items: flex-end; min-height: 4rem; }
+  .tw-raise .tw-text { padding-bottom: .1rem; }
+  .tw-raise .tw-cell { margin-bottom: .75rem; }
+  .tw-in.tw-up { width: 4.5ch; }
+  .tw-box { display: inline-block; box-sizing: border-box; min-width: 15rem; max-width: 100%; margin: .6rem 0 .2rem; padding: .35rem .8rem; border: 2px solid var(--ink); border-radius: 14px; }
+  .tw-choices { display: flex; flex-wrap: wrap; gap: .6rem; }
+  .tw-choice { min-height: 48px; padding: 0 1rem; border: 1.5px solid var(--border); border-radius: 12px; background: var(--white, #fff); color: var(--ink);
+    font: 600 1rem/1.2 var(--sans); cursor: pointer; touch-action: manipulation; transition: border-color .15s ease, background-color .15s ease, transform .15s ease; }
+  .tw-choice[aria-pressed="true"] { border-color: var(--blue); background: rgba(74,124,246,.12); }
+  .tw-choice:active:not(:disabled) { transform: translateY(2px); }
+  .tw-choice:focus-visible { outline: 2px solid var(--blue); outline-offset: 2px; }
+  .tw-choice:disabled { cursor: default; }
+  .tw-choice.sel-right { border-color: #10b981; background: rgba(16,185,129,.12); }
+  .tw-choice.sel-wrong { border-color: #ef4444; background: rgba(239,68,68,.1); }
+  body.dark .tw-choice:not([aria-pressed="true"]):not(.sel-right):not(.sel-wrong) { background: #141827; }
+  @media (prefers-reduced-motion: reduce) { .tw-choice { transition: none; } .tw-choice:active:not(:disabled) { transform: none; } }
+  .tw-grid { border-collapse: collapse; margin: .2rem 0 .5rem; }
+  .tw-grid td { padding: 4px; text-align: center; }
+  .tw-grid tr:not(:first-child) td:not(:first-child) { border: 1.5px solid var(--muted); }
+  .tw-grid .tw-cell { flex-direction: column; gap: .15rem; }
+  .tw-grid .tw-in { width: 5ch; }
+  .tw-ex summary { cursor: pointer; min-height: 44px; display: flex; align-items: center; font-weight: 600; color: var(--blue); list-style: none; }
+  .tw-ex summary::-webkit-details-marker { display: none; }
+  .tm-steps[open] .tw-ex:not([open]) summary::after { transform: rotate(45deg); }
+  .tw-cell { display: inline-flex; align-items: center; gap: .35rem; }
+  .tw-in { width: 6ch; min-height: 44px; padding: 0 .35rem; border: 1.5px solid var(--border); border-radius: 10px; background: var(--white, #fff);
+    color: var(--ink); font: inherit; font-size: 16px; text-align: center; transition: border-color .15s ease, background-color .15s ease; }
+  .tw-in[data-kind="dots"] { width: 10ch; }
+  .tw-in:focus { outline: none; border-color: var(--blue); }
+  body.dark .tw-in { background: #141827; }
+  .tw-fix { color: #12703f; font-weight: 700; white-space: pre; }
+  body.dark .tw-fix { color: #5fd39a; }
+  .tw-card + .mx-keys { margin-top: .7rem; }
+  .tm-label { margin: .4rem 0 .3rem; font-size: .78rem; font-weight: 700; color: var(--muted); }
+  .tm-example { margin: 0; padding: .8rem 1rem; border-radius: 12px; background: var(--soft); font: 500 .95rem/1.65 'DM Mono', ui-monospace, Menlo, monospace; white-space: pre; overflow-x: auto; color: var(--ink); text-align: left; }
+  .tm-steps { margin: .8rem 0 0; border: 1px solid rgba(74,124,246,.35); border-radius: 12px; padding: 0 .9rem; text-align: left; font-size: .92rem; }
+  .tm-steps summary { cursor: pointer; font-weight: 700; color: var(--ink); min-height: 44px; display: flex; align-items: center; gap: .5rem; list-style: none; }
+  .tm-steps summary::-webkit-details-marker { display: none; }
+  .tm-steps summary::after { content: ''; width: 7px; height: 7px; margin-left: auto; border-right: 2px solid var(--muted); border-bottom: 2px solid var(--muted); transform: rotate(45deg); }
+  .tm-steps[open] summary::after { transform: rotate(-135deg); }
+  .tm-steps[open] { padding-bottom: .9rem; }
+  /* At 320px with the streak showing, the menu button hung 8px off screen. */
+  @media (max-width:360px) {
+    .fx-nav-in { gap:6px; padding:0 8px; }
+  }
 </style>
 </head>
 <body>
@@ -2104,6 +2451,9 @@
               <path d="M12 1.5v2.2M12 20.3v2.2M1.5 12h2.2M20.3 12h2.2M4.6 4.6l1.5 1.5M17.9 17.9l1.5 1.5M4.6 19.4l1.5-1.5M17.9 6.1l1.5-1.5"/>
             </g>
           </svg><span class="fx-when-light">Dark mode</span><span class="fx-when-dark">Light mode</span>
+        </button>
+        <button type="button" role="menuitem" class="fx-menu-item" id="translate-btn" onclick="event.stopPropagation();sfFxMenu(false);if(window.SFTranslate)SFTranslate.open(document.getElementById('fx-menu-btn'))">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 8 6 6M4 14l6-6 2-3M2 5h12M7 2h1M22 22l-5-10-5 10M14 18h6"/></svg>Translate
         </button>
         <a role="menuitem" class="fx-menu-item" href="dashboard.html">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 11.5 12 5l8 6.5V20h-5.5v-5h-5v5H4Z"/></svg>Dashboard
@@ -2159,7 +2509,7 @@
 <!-- VIP AI CHAT -->
 <button class="chat-fab" id="chat-fab" onclick="toggleChat()" aria-label="Study tutor" aria-expanded="false" aria-controls="chat-panel" title="Study tutor (VIP)">
   <span class="cf-mark" aria-hidden="true">
-    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 40 40" width="28" height="28">
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 -5 40 40" width="28" height="28">
       <rect x="5" y="5" width="17" height="22" rx="3" fill="rgba(255,255,255,0.25)"/>
       <rect x="8" y="5" width="17" height="22" rx="3" fill="rgba(255,255,255,0.4)"/>
       <rect x="11" y="5" width="17" height="22" rx="3" fill="white"/>
@@ -2178,7 +2528,7 @@
   <div class="chat-head" id="chat-head">
     <div class="chat-grab" aria-hidden="true"></div>
     <div class="chat-avatar" aria-hidden="true">
-      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 40 40" width="22" height="22">
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 -5 40 40" width="22" height="22">
         <rect x="5" y="5" width="17" height="22" rx="3" fill="rgba(255,255,255,0.3)"/>
         <rect x="8" y="5" width="17" height="22" rx="3" fill="rgba(255,255,255,0.5)"/>
         <rect x="11" y="5" width="17" height="22" rx="3" fill="white"/>
@@ -2222,11 +2572,75 @@
 <script src="/sf-illustrate.js"></script>
 <script src="/sf-draw.js"></script>
 <script src="/sf-questions.js"></script>
+<script src="/sf-request.js"></script>
+<script src="/sf-method.js"></script>
+<script src="/sf-teacherway.js"></script>
 <script src="/sf-data.js"></script>
 <script src="/sf-mathgen.js"></script>
+<script src="/sf-eqmoves.js"></script>
 <script src="/sf-shapes.js"></script>
 <script src="/sf-guide.js"></script>
 <script src="/sf-auth.js"></script>
+<script src="/sf-back.js"></script>
+<!-- Translate, in the ⋯ menu. On a language lesson the card is the test, so
+     sf-translate.js leaves it alone. -->
+<script data-sf-boot>window.SF_TRANSLATE_HOLD = function () { return typeof resolveSubjectType === 'function' && !!plan && !!day && resolveSubjectType(plan, day) === 'language'; };</script>
+<script data-sf-boot>
+/* What the learner is about to see, for sf-translate.js to translate before
+   they get there (only while a language is chosen), nearest first: the other
+   parts of the lesson that is open, the next card, the lesson page's own
+   labels, then the two cards after. The labels matter most: they are on every
+   new page, and each is translated once per language and kept. */
+window.SF_TRANSLATE_AHEAD = (function () {
+  var LABELS = ["Today's Lesson", 'The big idea', 'How it works', 'Key ideas', 'See the numbers', 'In the real world',
+    'How it works →', 'Key ideas →', 'Got it →', 'Next →', 'Before you practise', 'Know these, watch for these',
+    'A common mix-up', 'Key word', 'Actually', 'What it means', 'Tap to turn', 'Multiple Choice', 'True / False', 'True', 'False',
+    'Easy', 'Medium', 'Hard', 'How confident?', 'Sure', 'Not sure', 'Show hint', 'Flag', 'Correct!', 'Not quite',
+    'Fill in the Blank', 'Complete the answer', 'Check', 'Put in Order', 'Classify', 'Matching', 'Sentence Builder',
+    'Feynman Technique', 'Teach it back', 'Not scored', 'Get AI feedback →', 'Walkthrough', 'Review Question', '0 words'];
+  /* The only fields each kind of card prints. */
+  var FIELDS = { lesson: ['content', 'steps', 'concepts'], flashcards: ['keyTerms', 'misconceptions'] };
+  var HIDE = { type:1, mode:1, id:1, aid:1, svg:1, drawing:1, visual:1, subtopic:1, _lint:1, data:1 };
+  return function () {
+    if (!sessionCards || window.SF_TRANSLATE_HOLD()) return null;
+    var texts = [], html = [], i, n;
+    function walk(v, depth) {
+      if (depth > 4 || v == null || texts.length > 250) return;
+      if (typeof v === 'string') { texts.push(v); return; }
+      if (typeof v !== 'object') return;
+      Object.keys(v).forEach(function (k) { if (!HIDE[k]) walk(v[k], depth + 1); });
+    }
+    function card(c) {
+      if (!c) return;
+      if (c.q) {
+        walk(c.q, 0);
+        if (day && day.title) texts.push(day.title);
+        if (c.q.type === 'write' && plan) texts.push(getFeynmanTip(plan.subjectType));
+        return;
+      }
+      /* The lesson picture's name is printed above it. */
+      if (c.type === 'lesson') { try { texts.push(lessonArtTitle()); } catch (e) { /* no picture yet */ } }
+      (FIELDS[c.type] || []).forEach(function (k) { if (day) walk(day[k], 0); });
+    }
+    if (typeof sfLesson !== 'undefined' && sfLesson && document.getElementById('lp-viewport')) {
+      sfLesson.panes.forEach(function (p) { html.push(p.html); texts.push(p.label, p.label + ' →'); });
+    }
+    card(sessionCards[cardIndex]);
+    texts = texts.concat(LABELS);
+    for (n = 2; n <= 5; n++) for (i = 1; i <= n; i++) texts.push('Part ' + i + ' of ' + n);
+    if (day) {
+      texts.push('Day ' + (dayIndex + 1) + ' — Practice');
+      n = deckItems(day).length;
+      for (i = 1; i <= n; i++) texts.push('Card ' + i + ' of ' + n);
+    }
+    html.push('<div>Explain this concept <strong>in your own words</strong>, as if teaching it to a friend:</div>');
+    card(sessionCards[cardIndex + 1]);
+    card(sessionCards[cardIndex + 2]);
+    return { texts: texts, html: html };
+  };
+})();
+</script>
+<script src="/sf-translate.js"></script>
 <script src="/sf-owner.js"></script>
 <script src="/sf-explore.js"></script>
 <script src="/whiteboard.js"></script>
@@ -2455,7 +2869,8 @@
      their own card: no teach-it-back, no lesson-picture labelling card, no
      reading set. */
   var DUE_TYPES = { mcq:1, truefalse:1, fill:1, scenario:1, whosright:1, recall:1, classify:1,
-                    sequence:1, estimate:1, bigequation:1, wordproblem:1, errorspot:1, matchpairs:1 };
+                    sequence:1, estimate:1, bigequation:1, wordproblem:1, errorspot:1, matchpairs:1,
+                    fairtest:1, twocases:1, ripple:1, wordparts:1, grid:1, whystep:1 };
   /* -- PICTURES TO WATCH, LEARN AND FIND (sf-explore.js) -------------------
      A lesson whose title names one of the hand-drawn pictures gets, on a
      paid plan: "See how it works" on the lesson card, and a Find it game
@@ -2661,11 +3076,11 @@
              boundary; it is the only thing that should reach these prompts. */
           question: pass === 1
             ? 'Before you practise: explain ' +
-              (feynmanTopic(dayObj) || 'today\u2019s topic') +
+              (feynmanMid(feynmanTopic(dayObj)) || 'today\u2019s topic') +
               ' in your own words, as if to someone who has never seen it. ' +
               'Wherever you get stuck is what this session is for.'
             : 'Now explain ' +
-              (feynmanTopic(dayObj) || 'it') +
+              (feynmanMid(feynmanTopic(dayObj)) || 'it') +
               ' again, in plainer words than before. What can you say now that ' +
               'you could not say at the start?',
           modelAnswer: fmStr(dayObj && dayObj.content).slice(0, 400),
@@ -2918,6 +3333,17 @@
                  'twopart', 'corroborate', 'highlight', 'matchpairs', 'match', 'labeldiagram'],
     language:   ['sentence', 'dictation', 'mcq', 'truefalse', 'fill', 'twopart', 'highlight',
                  'matchpairs', 'write', 'match', 'labeldiagram'],
+    arts:       ['twopart', 'recall', 'classify', 'matchpairs', 'estimate', 'fill', 'mcq', 'whosright',
+                 'write', 'passage', 'highlight', 'corroborate', 'sequence', 'scenario', 'selfcheck',
+                 'truefalse', 'match', 'labeldiagram'],
+    health:     ['twopart', 'estimate', 'classify', 'whosright', 'recall', 'fill', 'mcq', 'truefalse',
+                 'write', 'scenario', 'sequence', 'selfcheck', 'matchpairs', 'match', 'labeldiagram'],
+    business:   ['tracetable', 'estimate', 'twopart', 'classify', 'fill', 'mcq', 'matchpairs', 'recall',
+                 'write', 'scenario', 'conceptmap', 'whosright', 'selfcheck', 'truefalse', 'match', 'labeldiagram'],
+    social:     ['twopart', 'scenario', 'classify', 'highlight', 'whosright', 'recall', 'fill', 'mcq',
+                 'write', 'selfcheck', 'conceptmap', 'matchpairs', 'corroborate', 'match', 'labeldiagram'],
+    practical:  ['scenario', 'classify', 'whosright', 'matchpairs', 'recall', 'sequence', 'mcq', 'fill',
+                 'truefalse', 'twopart', 'estimate', 'selfcheck', 'write', 'match', 'labeldiagram'],
     general:    ['mcq', 'truefalse', 'fill', 'write', 'twopart', 'highlight',
                  'matchpairs', 'estimate', 'match', 'labeldiagram']
   };
@@ -3002,6 +3428,7 @@
     /* And then held to the subject's own palette - see holdToPalette. This
        is what stops a word problem arriving on a biology day. */
     questions = holdToPalette(questions, resolveSubjectType(plan, day), day);
+    questions = sfDropUnwanted(questions, resolveSubjectType(plan, day));
     day.questions = questions;
 
     /* The whiteboard is built here but queued later - see below. Placing it at
@@ -3019,7 +3446,7 @@
     // every other type has its own dedicated renderer and must be excluded here.
     /* Kept in sync with SPECIAL_TYPES below - a sequence question drawn into
        the pre-test would still be spliced in later by its own injector. */
-    var SPECIAL_TYPES_PRETEST = { fill:1, bigequation:1, wordproblem:1, errorspot:1, passage:1, sentence:1, write:1, classify:1, scenario:1, sequence:1, twopart:1, corroborate:1, highlight:1, tracetable:1, matchpairs:1, estimate:1, readingset:1, labeldiagram:1, dictation:1, recall:1, selfcheck:1, conceptmap:1, readchart:1 };
+    var SPECIAL_TYPES_PRETEST = { fill:1, bigequation:1, wordproblem:1, errorspot:1, passage:1, sentence:1, write:1, classify:1, scenario:1, sequence:1, twopart:1, corroborate:1, highlight:1, tracetable:1, matchpairs:1, estimate:1, readingset:1, labeldiagram:1, dictation:1, recall:1, selfcheck:1, conceptmap:1, readchart:1, fairtest:1, twocases:1, ripple:1, wordparts:1, grid:1, whystep:1 };
     var simpleQuestions = questions.filter(function(q){ return !SPECIAL_TYPES_PRETEST[q.type]; });
     var shuffled = simpleQuestions.slice().sort(function(){ return Math.random() - 0.5; });
 
@@ -3139,7 +3566,7 @@
        main loop queued it once and the injector spliced the very same question
        in again - every history and geography day showed its "order these
        events" question twice. Every type with its own injector belongs here. */
-    var SPECIAL_TYPES = { fill:1, bigequation:1, wordproblem:1, errorspot:1, passage:1, sentence:1, write:1, classify:1, scenario:1, sequence:1, twopart:1, corroborate:1, highlight:1, tracetable:1, matchpairs:1, estimate:1, readingset:1, labeldiagram:1, dictation:1, recall:1, selfcheck:1, conceptmap:1, readchart:1 };
+    var SPECIAL_TYPES = { fill:1, bigequation:1, wordproblem:1, errorspot:1, passage:1, sentence:1, write:1, classify:1, scenario:1, sequence:1, twopart:1, corroborate:1, highlight:1, tracetable:1, matchpairs:1, estimate:1, readingset:1, labeldiagram:1, dictation:1, recall:1, selfcheck:1, conceptmap:1, readchart:1, fairtest:1, twocases:1, ripple:1, wordparts:1, grid:1, whystep:1 };
     var fillQuestions = questions.filter(function(q){ return q.type === 'fill'; });
     var regularQuestions = questions.filter(function(q){ return !SPECIAL_TYPES[q.type]; });
     var shuffled = regularQuestions.slice().sort(function(){ return Math.random() - 0.5; });
@@ -3178,7 +3605,9 @@
           else mxEq.push(mxAuth[mxAi++]);
         }
         var mxOut = mxEq.slice();
-        mxWp.forEach(function (w, wi) { mxOut.splice(Math.round(mxOut.length * (wi + 1) / (mxWp.length + 1)) + wi, 0, w); });
+        /* spaced by the EQUATION count: measuring the growing list pushed the
+           last few of several word problems into a block at the end */
+        mxWp.forEach(function (w, wi) { mxOut.splice(Math.round(mxEq.length * (wi + 1) / (mxWp.length + 1)) + wi, 0, w); });
         shuffled = mxOut.concat(shuffled);
       } else if (coreFirst.length) {
         /* Alternate: solving, solving, one recognition question, repeat. That
@@ -3483,7 +3912,8 @@
        and asked again after it is the concept-cartoon method itself. */
     [['twopart', 0], ['corroborate', 1], ['highlight', 1],
      ['tracetable', 0], ['matchpairs', 2], ['estimate', 0], ['dictation', 1],
-     ['recall', 2], ['selfcheck', -1], ['conceptmap', 3], ['readchart', 1]].forEach(function (pair) {
+     ['recall', 2], ['selfcheck', -1], ['conceptmap', 3], ['readchart', 1],
+     ['fairtest', 0], ['twocases', 1], ['ripple', 1], ['wordparts', 0], ['grid', 2], ['whystep', 1]].forEach(function (pair) {
       var t = pair[0];
       var qs = (day.questions || []).filter(function (q) { return q.type === t; });
       qs.forEach(function (q, i) {
@@ -3520,7 +3950,7 @@
        of the work must be solving. Excluding maths is the point of the fix;
        every other subject keeps the card exactly as before. */
     if (!isMath && day.keyTerms && day.keyTerms.length >= 4) {
-      var matchQ = buildMatchQuestion(day, subjectType);
+      var matchQ = sfNone('matchpairs') ? null : buildMatchQuestion(day, subjectType);
       if (matchQ) {
         var insertAt3 = injectSpread(0, 1, 3);
         sessionCards.splice(insertAt3, 0, { type: 'match', q: matchQ });
@@ -3618,7 +4048,32 @@
       });
     }
 
-    sessionCards = applyFeynmanOrder(sessionCards, day);
+    if (!sfNone('write')) sessionCards = applyFeynmanOrder(sessionCards, day);
+
+    /* THE TEACHER'S OWN PROBLEMS (Dec 2026, sf-teacherway.js): from the 2nd
+       practice question, spread out. Placed BEFORE the data cards, which
+       count these and so keep their own 3rd and 6th places. Never in the
+       pre-test or an assignment. */
+    try {
+      var way = assignMode ? [] : sfTeacherProblems();
+      [2, 5, 9].forEach(function (n, k) {
+        if (!way[k]) return;
+        var seen = 0, i;
+        for (i = practiceStart; i < sessionCards.length; i++) {
+          var c = sessionCards[i];
+          if (c && c.q && !c.isPretest && ++seen === n) break;
+        }
+        while (i < sessionCards.length && sessionCards[i] && sessionCards[i].q && sessionCards[i].q.collapsePassage) i++;
+        sessionCards.splice(Math.min(i, sessionCards.length), 0, { type: 'teacherway', q: way[k] });
+      });
+    } catch (eWay) { /* nor for these */ }
+
+    /* Two equation cards the learner DOES (sf-eqmoves.js): a few of the day's
+       own equations are asked as "Same to both sides" or "Write the
+       equation". The card is still a bigequation - same question, same key,
+       same count (invariant 1) - and a retry comes back plain. A plan that
+       carries the teacher's method never lets the learner pick another. */
+    if (isMath && window.SFEqMoves) SFEqMoves.assign(sessionCards, { moves: !(plan && plan.method) });
 
     /* DATA CARDS (Oct 2026, sf-data.js). Built from the day's numbers, so
        every answer key is arithmetic on the learner's own figures. Placed by
@@ -3656,7 +4111,34 @@
         }
       }
     } catch (eData) { /* the session never pays for its data cards */ }
+
 }
+
+  /* Up to three of the plan's proved problems for this day. Each is proved
+     again here: a stored plan is only as good as whatever wrote it. */
+  function sfTeacherProblems() {
+    var methods = window.SFWay && window.SFMethod && plan && plan.method && plan.method.methods;
+    if (!Array.isArray(methods)) return [];
+    var all = [];
+    methods.slice(0, 3).forEach(function (raw) {
+      var m = SFMethod.list({ methods: [raw] })[0];
+      if (!m) return;
+      SFWay.keep(raw.problems, m).forEach(function (p) { all.push({ m: m, lines: p.lines }); });
+    });
+    var out = [], n = all.length, k;
+    for (k = 0; k < Math.min(3, n); k++) {
+      var x = all[(dayIndex * 3 + k) % n], topic = x.m.topic.replace(/[<>]/g, '');
+      /* The stored question is the problem with its blanks empty - the line
+         itself would be the answer. */
+      var asked = SFWay.parts({ lines: x.lines }).map(function (l) {
+        return l.map(function (s) { return s.blank === undefined ? s.text : '___'; }).join('').replace(/\s+/g, ' ').trim();
+      });
+      out.push({ type: 'teacherway', question: topic + ': ' + asked[0] + (asked.length > 1 ? ' \u2026' : ''), lines: x.lines,
+        topic: topic, method: { kind: x.m.kind, topic: topic, steps: x.m.steps, rules: x.m.rules, layout: x.m.layout, example: x.m.example },
+        explanation: 'Check each blank against your teacher\u2019s steps.', difficulty: 'Medium' });
+    }
+    return out;
+  }
 
   // Build a graph question from day content (works generically for linear function topics)
   function buildGraphQuestion(day) {
@@ -3816,7 +4298,8 @@
       twopart: 1, corroborate: 1, highlight: 1, tracetable: 1, matchpairs: 1,
       estimate: 1, readingset: 1, dictation: 1,
       recall: 1, selfcheck: 1, conceptmap: 1, whosright: 1, readchart: 1,
-      readtable: 1, filltable: 1, badgraph: 1
+      fairtest: 1, twocases: 1, ripple: 1, wordparts: 1, grid: 1, whystep: 1,
+      readtable: 1, filltable: 1, badgraph: 1, teacherway: 1
     };
     if (DIRECT[t]) {
       /* A fill question that is really a calculation belongs on the equation
@@ -3874,7 +4357,7 @@
        "Sort:", "Find the mistake:". feynmanConcept() now rewrites any type into
        something explainable, but a self-contained question still makes the
        better prompt, so prefer those and fall back to random. */
-    if (cardIndex % 5 === 0 && cardIndex > sessionCards.length) {
+    if (cardIndex % 5 === 0 && cardIndex > sessionCards.length && !sfNone('write')) {
       var GOOD_WRITE = { write:1, mcq:1, scenario:1, truefalse:1 };
       var preferred = [];
       for (var wi = 0; wi < questions.length; wi++) {
@@ -3986,6 +4469,22 @@
         '   if the topic has any order or grouping. Vary difficulty.\n'
     };
     var formatRule = FORMAT_RULES[lockType] || FORMAT_RULES.general;
+    if (lockType === 'math' && sfCountsEdited()) {
+      var wanted = SFRequest.mathCounts(sfEdits());
+      var wp10 = wanted.wp ? Math.max(1, Math.round(wanted.wp / 2)) : 0;
+      if (wanted.wp !== 1) {
+        formatRule =
+          '7. FORMAT (this rule outranks the others on question style): of 10 questions,\n' +
+          '   ' + (10 - wp10) + ' MUST be "bigequation"' + (wp10 ? ' and ' + wp10 + ' MUST be "wordproblem"' : ' and NONE "wordproblem"') +
+          ' - the learner asked for this.\n' +
+          '   - bigequation: an expression the learner solves, simplifies or evaluates, in\n' +
+          '     the "equation" field. Every one has different numbers.\n' +
+          (wp10 ? '   - wordproblem: a situation solved in 2-4 staged sub-steps, in "steps". Each\n' +
+                  '     step asks for ONE quantity; reference an earlier result with {1}. Every one\n' +
+                  '     has its own situation and its own question.\n' : '') +
+          '   ZERO mcq, truefalse or "fill".\n';
+      }
+    }
 
     var SCHEMAS = {
       math:
@@ -4017,6 +4516,8 @@
     else if (lgGrade === 'adult') learnerLine += 'Learner: an adult, not in school.\n';
     if (plan && plan.focus) learnerLine += 'They asked to focus on (only where it falls inside this topic): ' +
       String(plan.focus).replace(/[\r\n"]+/g, ' ').replace(/\s{2,}/g, ' ').trim().substring(0, 300) + '\n';
+    if (sfEdits()) learnerLine += SFRequest.lines(sfEdits());
+    if (window.SFMethod && plan && plan.method) learnerLine += SFMethod.lines(plan.method, 2000);
 
     /* The part of the notes this day was built around, and what a good
        question on it asks - written by sf-topics.js when the plan was made.
@@ -4076,8 +4577,11 @@
         var newQs = JSON.parse(match[0]);
         // Filter out any that are too similar to existing questions
         var existingQs = (day.questions || []).map(function(q){ return (q.question || '').toLowerCase(); });
+        var sfBody = function (q) { return String(q.equation || q.scenario || '').toLowerCase().replace(/\s+/g, ''); };
+        var existingBodies = {};
+        (day.questions || []).forEach(function (q) { if (q && sfBody(q)) existingBodies[sfBody(q)] = 1; });
         newQs = newQs.filter(function(q) {
-          if (!q || !q.type) return false;
+          if (!q || !q.type || sfNone(q.type)) return false;
           var qt = (q.question || '').trim();
           if (qt.length < 5) return false;
           if (/^\[.*\]$/.test(qt)) return false;
@@ -4095,6 +4599,12 @@
           }
           if (q.type === 'truefalse') { normalizeQuestion(q);
             if (q.correct !== 'True' && q.correct !== 'False') return false; }
+          /* An equation or word problem is its maths, not its heading: every
+             one is headed "Solve for x" or "What is the answer?", so comparing
+             headings threw away every maths top-up as a repeat. */
+          if ((q.type === 'bigequation' || q.type === 'wordproblem') && (q.equation || q.scenario)) {
+            return !existingBodies[sfBody(q)];
+          }
           var qtl = qt.toLowerCase();
           return !existingQs.some(function(eq) {
             return eq && eq.includes(qtl.substring(0, 15));
@@ -4141,7 +4651,9 @@
     var ids = ['fill-btn', 'seq-check-btn', 'classify-check-btn', 'write-submit',
                'graph-check-btn', 'match-check-btn',
                'mp-check-btn', 'tt-check-btn', 'est-check-btn', 'ld-check-btn', 'sb-check-btn',
-               'rc-check-btn', 'sc-check-btn', 'sc-done-btn', 'cm-check-btn', 'ft-check-btn'];
+               'rc-check-btn', 'sc-check-btn', 'sc-done-btn', 'cm-check-btn', 'ft-check-btn',
+               'fair-check-btn', 'tcs-check-btn', 'rip-check-btn', 'wp-check-btn', 'gd-check-btn',
+               'tw-check-btn'];
     var i, el;
     for (i = 0; i < ids.length; i++) {
       el = document.getElementById(ids[i]);
@@ -4445,7 +4957,7 @@
         type: 'write', feynmanPass: 2, asgClosing: true,
         q: {
           type: 'write',
-          question: 'To finish: explain ' + (feynmanTopic(day) || 'what you practised') +
+          question: 'To finish: explain ' + (feynmanMid(feynmanTopic(day)) || 'what you practised') +
             ' in your own words, as if to a classmate who missed the lesson.',
           modelAnswer: fmStr(day && day.content).slice(0, 400),
           hint: 'Use the simplest words you can. If you still need jargon, that part is not finished.'
@@ -4731,7 +5243,7 @@
     try {
       var el = document.querySelector('#session-card > .session-card');
       if (!el || !card) return;
-      var q = !!card.q || /^(question|fill|bigequation|wordproblem|errorspot|passage|sentence|write|classify|scenario|sequence|match|matchpairs|tracetable|estimate|labeldiagram|graph|recall|selfcheck|conceptmap|whosright|readchart|readtable|filltable|badgraph|twopart|corroborate|highlight|dictation)$/.test(card.type || '');
+      var q = !!card.q || /^(question|fill|bigequation|wordproblem|errorspot|passage|sentence|write|classify|scenario|sequence|match|matchpairs|tracetable|estimate|labeldiagram|graph|recall|selfcheck|conceptmap|whosright|readchart|fairtest|twocases|ripple|wordparts|grid|whystep|readtable|filltable|badgraph|teacherway|twopart|corroborate|highlight|dictation)$/.test(card.type || '');
       el.setAttribute('data-fx', q ? 'q' : (card.type || 'card'));
       el.setAttribute('data-fx-type', (card.q && card.q.type) || card.type || '');
       /* A long question gets a size down, or a passage-length stem fills a phone. */
@@ -4762,12 +5274,14 @@
          view once per showing (scroll-margin on the box leaves the footer's
          room). */
       var fbShown = sc ? sc.querySelector('.feedback-box.show') : null;
+      /* The bar's height is set BEFORE scrolling: the box's scroll-margin reads
+         it, or the verdict scrolled to the screen's edge, under the Next bar. */
+      document.body.style.setProperty('--fx-pad', Math.round(h) + 'px');
+      document.body.style.setProperty('--fx-bar-h', Math.round(h - ((fbShown && getComputedStyle(fbShown).position === 'fixed') ? fbShown.getBoundingClientRect().height : 0)) + 'px');
       if (fbShown && fbShown !== sfFxLastFb) {
         sfFxLastFb = fbShown;
         try { fbShown.scrollIntoView({ block: 'nearest', behavior: 'smooth' }); } catch (e) { /* old browsers */ }
       } else if (!fbShown) { sfFxLastFb = null; }
-      document.body.style.setProperty('--fx-pad', Math.round(h) + 'px');
-      document.body.style.setProperty('--fx-bar-h', Math.round(h - ((sc && sc.querySelector('.feedback-box.show')) ? sc.querySelector('.feedback-box.show').getBoundingClientRect().height : 0)) + 'px');
       sfFxProgress();
     }, 16);
   }
@@ -5986,7 +6500,8 @@
                        errorspot: 1, tracetable: 1, sentence: 1, dictation: 1, recall: 1 };
   /* The concept map and the chart are drawings already: one picture a card. */
   var RECALL_NEVER = { write: 1, labeldiagram: 1, graph: 1, readingset: 1, match: 1,
-                       conceptmap: 1, readchart: 1, readtable: 1, filltable: 1, badgraph: 1, findit: 1 };
+                       conceptmap: 1, readchart: 1, readtable: 1, filltable: 1, badgraph: 1, teacherway: 1,
+                       fairtest: 1, twocases: 1, ripple: 1, wordparts: 1, grid: 1, whystep: 1, findit: 1 };
 
   function recallWords(s) {
     var out = [], seen = {}, w = String(s == null ? '' : s).toLowerCase()
@@ -6559,7 +7074,8 @@
      a teach-it-back, a list of pairs). */
   var MOMENT_NEVER = { write: 1, labeldiagram: 1, graph: 1, bigequation: 1, sentence: 1,
                        tracetable: 1, match: 1, matchpairs: 1, readingset: 1, dictation: 1,
-                       conceptmap: 1, readchart: 1, readtable: 1, filltable: 1, badgraph: 1, findit: 1 };
+                       conceptmap: 1, readchart: 1, readtable: 1, filltable: 1, badgraph: 1, teacherway: 1,
+                       fairtest: 1, twocases: 1, ripple: 1, wordparts: 1, grid: 1, whystep: 1, findit: 1 };
 
   function momentStr(v, n) {
     return fmStr(v).replace(/<[^>]*>/g, ' ').replace(/&nbsp;/g, ' ')
@@ -6574,6 +7090,12 @@
      because "correctIndex: 1" means nothing without its options. */
   function momentAnswer(q) {
     var t = fmStr(q.type).toLowerCase(), i, bits;
+    if (t === 'fairtest') { var fm = fairModel(q); return fm ? fairKeyText(fm) : ''; }
+    if (t === 'twocases') { var tm = twoModel(q); return tm ? momentStr(tm.principle, 240) : ''; }
+    if (t === 'ripple') { var rm = ripModel(q); return rm ? momentStr(ripKeyText(rm), 240) : ''; }
+    if (t === 'wordparts') { var wm2 = wpModel(q); return wm2 ? momentStr(wpKeyText(wm2), 240) : ''; }
+    if (t === 'grid') { var gm2 = gdModel(q); return gm2 ? momentStr(gdKeyText(gm2), 240) : ''; }
+    if (t === 'whystep') { var sm2 = wsModel(q); return sm2 ? momentStr(wsKeyText(sm2), 240) : ''; }
     if (t === 'truefalse') return q.correct != null && q.correct !== '' ? 'The statement is ' + fmStr(q.correct).toLowerCase() : '';
     if (t === 'errorspot') {
       var st = ldArr(q.steps);
@@ -7584,15 +8106,16 @@
     swpState = null;   // a previous scaffold must not leak into this card
     sfLesson = null;   // and neither must a previous lesson's parts
     sfDeck = null;     // nor a previous day's flashcards
+    setTimeout(function () { if (card && card.type === 'write') sfTeacherBefore(); }, 0);
 
     if (card.type === 'pretest-intro') {
-      html = buildCard('Quick Check', 'Before we start — test yourself!', false,
-        '<p class="content-text" style="text-align:center;">We\'re going to show you ' + (card.count || 3) + ' question' + ((card.count || 3) === 1 ? '' : 's') + ' <strong>before</strong> the lesson. Don\'t worry if you don\'t know the answers — this actually helps you learn better. It\'s backed by science! </p>',
-        'Takes 2 minutes', 'Let\'s try →', false);
+      html = buildCard('Quick check', 'A few questions before the lesson', false,
+        '<p class="content-text" style="text-align:center;">' + (card.count || 3) + ' question' + ((card.count || 3) === 1 ? '' : 's') + ' on today\'s topic, <strong>before</strong> you are taught it. Guess if you don\'t know: trying first makes the lesson easier to remember.</p>',
+        'About 2 minutes', 'Start →', false);
     }
     else if (card.type === 'pretest-done') {
-      html = buildCard('Nice work!', 'Now let\'s learn the material', false,
-        '<p class="content-text" style="text-align:center;">Struggling with those questions is completely normal — and it actually primes your brain to absorb the lesson much better. Keep going!</p>',
+      html = buildCard('Quick check done', 'Now the lesson', false,
+        '<p class="content-text" style="text-align:center;">The lesson covers what those questions asked.</p>',
         '', 'Start the lesson →', false);
     }
     else if (card.type === 'review-intro') {
@@ -7608,9 +8131,9 @@
     else if (card.type === 'interleave-intro') {
       sfReviewStart(card.block);
       var mixMath = resolveSubjectType(plan, day) === 'math';
-      html = buildCard(' Mixed Review', 'Questions from all your previous days', false,
-        '<p class="content-text" style="text-align:center;">' + (mixMath ? 'A few from your earlier days, mixed in. You\'ll see ' : 'Today is an <strong>interleaved review day</strong>. Research shows mixing questions from different days is one of the most powerful ways to build lasting memory. You\'ll see ') + card.count + ' question' + (card.count > 1 ? 's' : '') + ' from earlier sessions.</p>',
-        mixMath ? '' : 'Science-backed technique', 'Let\'s mix it up →', false);
+      html = buildCard('Mixed review', 'Questions from all your previous days', false,
+        '<p class="content-text" style="text-align:center;">' + (mixMath ? 'A few from your earlier days, mixed in. You\'ll see ' : 'Questions from earlier days, mixed together, so you have to work out which idea each one needs. You\'ll see ') + card.count + ' question' + (card.count > 1 ? 's' : '') + ' from earlier sessions.</p>',
+        '', 'Start →', false);
     }
     else if (card.type === 'elaboration') {
       var q = card.q;
@@ -7699,6 +8222,12 @@
                    html: dgmHtml +
                          '<div class="content-text" style="margin-top:' + (dgmHtml ? '1rem' : '0') + ';">' +
                          formatContent(day.content) + '</div>' });
+
+      /* HOW THEIR TEACHER DOES IT (sf-method.js): the steps and the teacher's
+         own worked example, copied from the notes, so it is shown exactly even
+         if the model's lesson drifts. */
+      var teacherPage = (window.SFMethod && plan && plan.method) ? SFMethod.pageHtml(plan.method) : '';
+      if (teacherPage) panes.push({ label: 'Your teacher\u2019s way', html: teacherPage });
 
       // Steps (procedural topics)
       if (day.steps && day.steps.length > 0) {
@@ -7846,7 +8375,9 @@
       html = renderPassage(card.q);
     }
     else if (card.type === 'bigequation') {
-      html = renderBigEquation(card.q);
+      html = (card.mode && window.SFEqMoves)
+        ? (card.mode === 'moves' ? renderEqMoves(card.q, card) : renderEqWrite(card.q, card))
+        : renderBigEquation(card.q);
     }
     else if (card.type === 'wordproblem') {
       html = renderWordProblem(card.q);
@@ -7908,9 +8439,16 @@
       else if (card.type === 'filltable') html = renderFillTable(card.q, card);
       else                                html = renderBadGraph(card.q, card);
     }
+    else if (card.type === 'teacherway') {
+      if (!window.SFWay || !card.q || !SFWay.blanks(card.q).length) { showNextCard(); return; }
+      html = renderTeacherWay(card.q, card);
+    }
     else if (card.type === 'dictation')   { html = renderDictation(card.q); }
     else if (card.type === 'recall' || card.type === 'selfcheck' || card.type === 'conceptmap' ||
-             card.type === 'whosright' || card.type === 'readchart') {
+             card.type === 'whosright' || card.type === 'readchart' ||
+             card.type === 'fairtest' || card.type === 'twocases' ||
+             card.type === 'ripple' || card.type === 'wordparts' ||
+             card.type === 'grid' || card.type === 'whystep') {
       /* A card that cannot be graded is skipped, as the labelling card skips
          when it has no picture - see nfUsable. */
       if (!nfUsable(card.type, card.q)) { showNextCard(); return; }
@@ -7918,6 +8456,12 @@
       else if (card.type === 'selfcheck')  html = renderSelfCheck(card.q, card);
       else if (card.type === 'conceptmap') html = renderConceptMap(card.q, card);
       else if (card.type === 'whosright')  html = renderWhosRight(card.q, card);
+      else if (card.type === 'fairtest')   html = renderFairTest(card.q, card);
+      else if (card.type === 'twocases')   html = renderTwoCases(card.q, card);
+      else if (card.type === 'ripple')     html = renderRipple(card.q, card);
+      else if (card.type === 'wordparts')  html = renderWordParts(card.q, card);
+      else if (card.type === 'grid')       html = renderGrid(card.q, card);
+      else if (card.type === 'whystep')    html = renderWhyStep(card.q, card);
       else                                 html = renderReadChart(card.q, card);
     }
     else if (card.type === 'done') {
@@ -8247,6 +8791,14 @@
     [/japanese|nihongo/, 'ja', 'ja-JP'], [/chinese|mandarin/, 'zh', 'zh-CN'],
     [/korean/, 'ko', 'ko-KR'], [/arabic/, 'ar', 'ar-SA'], [/russian/, 'ru', 'ru-RU'],
     [/hawaiian|[ʻ']?ōlelo/, 'haw', ''],
+    [/ukrainian/, 'uk', 'uk-UA'], [/czech/, 'cs', 'cs-CZ'], [/swedish/, 'sv', 'sv-SE'],
+    [/norwegian/, 'no', 'nb-NO'], [/danish/, 'da', 'da-DK'], [/finnish/, 'fi', 'fi-FI'],
+    [/hungarian/, 'hu', 'hu-HU'], [/romanian/, 'ro', 'ro-RO'], [/\bmaori\b/, 'mi', ''],
+    [/samoan/, 'sm', ''], [/tongan/, 'to', ''], [/nepali/, 'ne', 'ne-NP'], [/tamil/, 'ta', 'ta-IN'],
+    [/telugu/, 'te', 'te-IN'], [/punjabi/, 'pa', 'pa-IN'], [/malay\b/, 'ms', 'ms-MY'],
+    [/serbian/, 'sr', 'sr-RS'], [/croatian/, 'hr', 'hr-HR'], [/afrikaans/, 'af', 'af-ZA'],
+    [/catalan/, 'ca', 'ca-ES'], [/\bwelsh\b/, 'cy', 'cy-GB'], [/\birish\b|gaeilge/, 'ga', 'ga-IE'],
+    [/esperanto/, 'eo', ''],
     /* Oct 2026: these had no entry, so the plan was a language plan with no
        voice to read its dictation. */
     [/hindi/, 'hi', 'hi-IN'], [/vietnamese/, 'vi', 'vi-VN'], [/tagalog|filipino/, 'fil', 'fil-PH'],
@@ -9014,7 +9566,7 @@
       inputsHtml +
       (shapeFirst ? '' : shape) +
       '<div class="hint-row"><button class="btn btn-text btn-sm hint-btn" onclick="toggleHint()">Show steps</button>' +
-      '<div class="hint-box" id="hint-box">' + escHtml(hint) + '</div></div>' +
+      '<div class="hint-box" id="hint-box">' + ((window.SFMethod && plan && plan.method && SFMethod.hintHtml(plan.method)) || escHtml(hint)) + '</div></div>' +
       '<div class="feedback-box" id="feedback-box"></div>';
 
     var card = '<div class="session-card">' +
@@ -10094,7 +10646,7 @@
       });
       fb.className = 'feedback-box show wrong-fb';
       fb.innerHTML = '<div class="feedback-label">Not this one</div><div class="feedback-text">' + (explanation || 'The correct step is highlighted in green.') + '</div>';
-      recordMiss(btn ? fmStr(btn.textContent).slice(0, 60) : '', explanation);
+      recordMiss(btn ? fmStr(sfOrig(btn)).slice(0, 60) : '', explanation);
       flashCard(false);
     }
     enableNext();
@@ -10387,7 +10939,7 @@
     if (isCorrect) {
       correctCount++; currentStreak++; recordRight();
       fb.className = 'feedback-box show correct-fb';
-      fb.innerHTML = '<div class="feedback-label">Perfect order!</div><div class="feedback-text">' + (window._seqState.explanation || 'Great work.') + '</div>';
+      fb.innerHTML = '<div class="feedback-label">Right order</div><div class="feedback-text">' + (window._seqState.explanation || 'Great work.') + '</div>';
       spawnConfetti();
       flashCard(true);
     } else {
@@ -10501,6 +11053,11 @@
       science:    'Describe the process step by step. Include cause and effect. Use specific names and terms.',
       history:    'Explain the who, what, when, and most importantly WHY it happened and what changed.',
       english:    'Identify the literary technique or theme and give a specific example from the text.',
+      arts:       'Name the technique or element, then point to where you can see or hear it in a piece.',
+      health:     'Say what happens in the body and why, then what a person should do. Use the terms from your notes.',
+      business:   'State the idea, then show it with one company or one set of figures. Say what it changes.',
+      social:     'State the rule or argument, then apply it to one short case and say what follows.',
+      practical:  'List the steps in order and say what goes wrong if one is skipped.',
       language:   'Give the meaning, use it in a sentence, and explain any grammar rules that apply.',
       psychology: 'Name the effect, then give a real example of it. Say what causes it and what it predicts.',
       geography:  'Say where it happens and why there. Link the physical cause to its human effect.',
@@ -10593,6 +11150,18 @@
     return t;
   }
 
+  /* A topic placed in the middle of a sentence ("explain how blood moves").
+     Titles arrive in title or sentence case, and "explain How blood moves"
+     read as a typo. Only a sentence-case phrase is lowered: if any later
+     word is capitalised it is a name ("The French Revolution") and stays. */
+  function feynmanMid(t) {
+    t = String(t || '');
+    var w = t.split(' ');
+    if (w.length < 2 || !/^[A-Z][a-z]/.test(w[0])) return t;
+    for (var i = 1; i < w.length; i++) if (/^[A-Z]/.test(w[i])) return t;
+    return t.charAt(0).toLowerCase() + t.slice(1);
+  }
+
   /* A taught term to hang a definition prompt on. */
   function feynmanTerm() {
     var d = (typeof day !== 'undefined' && day) ? day : {};
@@ -10614,7 +11183,7 @@
 
   function feynmanConceptRaw(q) {
     q = q || {};
-    var topic = feynmanTopic();
+    var topic = feynmanMid(feynmanTopic());
     var stem  = String(q.question || '').replace(/\s+/g, ' ').trim();
     var type  = q.type;
     function trim(v, n) {
@@ -10668,6 +11237,30 @@
     if (type === 'conceptmap') {
       var hub = trim(nfArr(q.nodes)[0], 40);
       return hub ? 'How ' + hub + ' connects to the ideas around it' : 'How the ideas in ' + topic + ' connect';
+    }
+    /* Never "change one thing": that is the answer, and this card can come first. */
+    if (type === 'fairtest')    return topic ? ('How to set up a fair test in ' + topic) : 'How to set up a fair test';
+    /* Never the direction of any row: that is the answer. */
+    if (type === 'ripple') {
+      var rc = trim(q.change, 70);
+      return rc ? ('How one change spreads: ' + rc) : ('How a change spreads through ' + topic);
+    }
+    /* Never a cell, never a reason: those are the answers. */
+    if (type === 'grid') {
+      var gr = nfArr(q.rows).map(function (r) { return trim(r, 24); }).filter(Boolean);
+      return gr.length >= 2 ? ('How ' + gr.slice(0, -1).join(', ') + ' and ' + gr[gr.length - 1] + ' differ') : ('How the things in ' + topic + ' differ');
+    }
+    if (type === 'whystep') {
+      var wp0 = trim(q.problem, 90);
+      return wp0 ? ('Walk through this, saying why each step works: ' + wp0) : ('Why each step of ' + topic + ' works');
+    }
+    if (type === 'wordparts') {
+      var ww = trim(q.word, 24);
+      return ww ? ('What the word "' + ww + '" is built from, and what it means') : ('The word parts in ' + topic);
+    }
+    if (type === 'twocases') {
+      var ta = trim(q.caseA && q.caseA.title, 30), tb = trim(q.caseB && q.caseB.title, 30);
+      return (ta && tb) ? ('What "' + ta + '" and "' + tb + '" have in common') : 'What the two cases about ' + topic + ' have in common';
     }
     if (type === 'whosright')   return trim(stem, 90) || ('The common mistake about ' + topic + ', and what is actually true');
     if (type === 'readchart') {
@@ -10773,7 +11366,7 @@
       var words = el.value.trim() ? el.value.trim().split(/\s+/).length : 0;
       foot.textContent = words
         ? words + (words === 1 ? ' word' : ' words')
-        : 'Writing is the strongest memory';
+        : '0 words';
     }
   }
   window.autoGrowWrite = autoGrowWrite;
@@ -10851,7 +11444,7 @@
     return '<div class="session-card">' +
       '<div class="card-header"><div class="card-badge">Feynman Technique</div><h2>Teach it back</h2></div>' +
       '<div class="card-body">' + body + '</div>' +
-      '<div class="card-footer"><span class="footer-left">Writing is the strongest memory</span>' +
+      '<div class="card-footer"><span class="footer-left">0 words</span>' +
       '<button class="btn btn-primary btn-next" id="btn-next" disabled onclick="showNextCard()">Next →</button></div></div>';
   }
 
@@ -11013,7 +11606,7 @@
       '<div style="background:var(--soft);border-left:3px solid #3563e9;border-radius:0 12px 12px 0;padding:1rem 1.1rem 1.1rem;margin-bottom:.9rem;font-size:0.92rem;line-height:1.85;color:var(--ink);">' +
       esc(q.passage || '') + '</div>' +
       '<p class="content-text" style="text-align:center;font-size:.84rem;color:var(--muted);">' +
-      n + ' question' + (n === 1 ? '' : 's') + ' follow. You can re-open the passage on each one.</p>';
+      (n === 1 ? 'One question follows' : n + ' questions follow') + '. You can reopen the passage on each one.</p>';
     return buildCard('Reading', q.title ? String(q.title) : 'Read the passage', false,
       body, 'About ' + mins + ' min read', 'I\'ve read it →', false);
   }
@@ -11114,7 +11707,7 @@
     function srcBlock(s, tone) {
       return '<div style="flex:1 1 200px;min-width:0;background:' + tone.bg + ';border:1px solid ' + tone.br +
         ';border-radius:12px;padding:.75rem .85rem;">' +
-        '<div style="font-size:.68rem;font-weight:700;text-transform:uppercase;letter-spacing:.05em;color:' + tone.fg + ';margin-bottom:.35rem;">' + esc(s.label || 'Source') + '</div>' +
+        '<div style="font-size:.85rem;font-weight:700;color:' + tone.fg + ';margin-bottom:.35rem;">' + esc(s.label || 'Source') + '</div>' +
         '<div style="font-size:.84rem;line-height:1.65;">' + esc(s.text || '') + '</div></div>';
     }
     var optHtml = (q.options || []).map(function (opt, i) {
@@ -11127,7 +11720,7 @@
       '<span class="q-difficulty ' + (q.difficulty || 'medium').toLowerCase() + '">' + (q.difficulty || 'Medium') + '</span></div>' +
       '<div style="display:flex;gap:.6rem;flex-wrap:wrap;margin-bottom:.9rem;">' +
       srcBlock(A, { bg: '#eff6ff', br: '#bfdbfe', fg: '#1d4ed8' }) +
-      srcBlock(B, { bg: '#fdf4ff', br: '#f0abfc', fg: '#a21caf' }) + '</div>' +
+      srcBlock(B, { bg: '#f1f4f9', br: '#cbd3e1', fg: '#3b4363' }) + '</div>' +
       '<div class="q-text" style="margin-bottom:.7rem;">' + esc(q.question) + '</div>' +
       '<div class="q-options">' + optHtml + '</div>' +
       '<div class="hint-row"><button class="btn btn-text btn-sm hint-btn" onclick="toggleHint()">Show hint</button>' +
@@ -11740,6 +12333,12 @@
     if (type === 'conceptmap') return !!cmModel(q);
     if (type === 'whosright') return !!whoModel(q);
     if (type === 'readchart') return !!rchModel(q);
+    if (type === 'fairtest') return !!fairModel(q);
+    if (type === 'twocases') return !!twoModel(q);
+    if (type === 'ripple') return !!ripModel(q);
+    if (type === 'wordparts') return !!wpModel(q);
+    if (type === 'grid') return !!gdModel(q);
+    if (type === 'whystep') return !!wsModel(q);
     return true;
   }
 
@@ -12768,6 +13367,807 @@
     enableNext();
   }
 
+  /* ── FAIR TEST and COMPARE TWO CASES (Nov 30) ───────────────────────────
+     Evidence: docs/question-design.md §13. Both grade themselves from the
+     card's own key. Model text goes in through escHtml only. */
+  function fairModel(q) {
+    if (!q) return null;
+    var vars = nfArr(q.variables).map(function (v) {
+      v = v || {};
+      return { name: fmStr(v.name).trim(), a: fmStr(v.a).trim(), b: fmStr(v.b).trim() };
+    }).filter(function (v) { return v.name && v.a && v.b && v.a !== v.b; });
+    var test = parseInt(q.test, 10);
+    if (vars.length < 3 || vars.length !== nfArr(q.variables).length || vars.length > 4) return null;
+    if (!(test >= 0 && test < vars.length) || !qText(q).trim()) return null;
+    return { vars: vars, test: test, measure: fmStr(q.measure).trim() };
+  }
+  /* "Light each day" mid-sentence is "light each day"; "pH" and "CO2" keep theirs. */
+  function fairLc(s) {
+    return /^[A-Z][a-z]/.test(s) ? s.charAt(0).toLowerCase() + s.slice(1) : s;
+  }
+  function turned(n, key) {
+    var start = nfHash(key) % n, out = [], i;
+    for (i = 0; i < n; i++) out.push((start + i) % n);
+    return out;
+  }
+  function fairKeyText(m) {
+    return 'Only ' + fairLc(m.vars[m.test].name) + ' differs between the two tests; everything else stays the same';
+  }
+  function renderFairTest(q, card) {
+    var m = fairModel(q);
+    var blank = function () { return m.vars.map(function () { return null; }); };
+    window._fairState = { q: q, m: m, pick: [blank(), blank()], done: false };
+    var cell = function (s, r) {
+      return '<button type="button" class="fair-cell" id="fair-s' + s + '-r' + r + '" ' +
+        'aria-label="' + escHtml('Test ' + (s + 1) + ', ' + m.vars[r].name + ': not chosen') + '" ' +
+        'onclick="fairFlip(' + s + ',' + r + ',event)"><span class="fair-val">Tap</span></button>';
+    };
+    /* The model lists the tested factor first nearly every time (it copies the
+       schema's "test":0), so the ROWS start somewhere else, chosen by the
+       question. Ids and grading keep the card's own numbering. */
+    var rows = turned(m.vars.length, qText(q)).map(function (r) {
+      var v = m.vars[r];
+      return '<div class="fair-row" id="fair-row-' + r + '"><span class="fair-name">' + escHtml(v.name) +
+        '<span class="fair-range">' + escHtml(v.a) + ' or ' + escHtml(v.b) + '</span></span>' +
+        cell(0, r) + cell(1, r) + '<p class="fair-why" id="fair-why-' + r + '"></p></div>';
+    }).join('');
+    var body = nfMeta('Fair test', q) +
+      '<div class="q-text">' + escHtml(qText(q)) + '</div>' +
+      '<p class="nf-sub">Set up two tests that would answer this. Tap a box to switch between its two settings.</p>' +
+      '<div class="fair-grid" role="group" aria-label="Your two tests">' +
+        '<div class="fair-head" aria-hidden="true"><span></span><span>Test 1</span><span>Test 2</span></div>' + rows +
+      '</div>' +
+      (m.measure ? '<p class="fair-measure">In both tests you measure <b>' + escHtml(fairLc(m.measure)) + '</b>.</p>' : '') +
+      '<button class="btn btn-primary sfd-check" id="fair-check-btn" disabled onclick="fairCheck()">Check</button>' +
+      '<div class="feedback-box" id="feedback-box"></div>';
+    return nfShell('Fair test', body, card);
+  }
+  /* A tap goes empty -> first setting -> second -> first. A key press changes
+     it without the little rise: motion answers a finger, not a keyboard. */
+  function fairFlip(s, r, ev) {
+    var st = window._fairState;
+    if (!st || st.done || currentAnswered) return;
+    var v = st.m.vars[r], now = st.pick[s][r] === 0 ? 1 : 0;
+    st.pick[s][r] = now;
+    var el = document.getElementById('fair-s' + s + '-r' + r);
+    if (el) {
+      el.classList.remove('is-a', 'is-b', 'is-new');
+      el.classList.add(now ? 'is-b' : 'is-a');
+      el.firstChild.textContent = now ? v.b : v.a;
+      el.setAttribute('aria-label', 'Test ' + (s + 1) + ', ' + v.name + ': ' + (now ? v.b : v.a));
+      if (ev && ev.detail > 0) { void el.offsetWidth; el.classList.add('is-new'); }
+    }
+    var all = st.pick.every(function (side) { return side.every(function (x) { return x !== null; }); });
+    var b = document.getElementById('fair-check-btn');
+    if (b) b.disabled = !all;
+  }
+  function fairCheck() {
+    var st = window._fairState;
+    if (!st || st.done || currentAnswered) return;
+    var m = st.m, p = st.pick;
+    if (p[0].concat(p[1]).indexOf(null) !== -1) return;
+    st.done = true;
+    var testDiffers = p[0][m.test] !== p[1][m.test], ok = true;
+    m.vars.forEach(function (v, r) {
+      var differs = p[0][r] !== p[1][r], good = r === m.test ? differs : !differs, why = '';
+      if (!good) {
+        ok = false;
+        if (r === m.test) why = 'This is the same in both tests, so they can’t show what it does.';
+        else if (testDiffers) why = 'This also differs. You couldn’t tell which one made the difference.';
+        else why = 'This differs, so a change in the results could come from this instead.';
+      }
+      var row = document.getElementById('fair-row-' + r), note = document.getElementById('fair-why-' + r);
+      if (row) row.classList.add(good ? 'is-good' : 'is-bad');
+      if (note) note.textContent = why;
+      [0, 1].forEach(function (s) {
+        var el = document.getElementById('fair-s' + s + '-r' + r);
+        if (el) { el.disabled = true; el.classList.remove('is-new'); el.classList.add(good ? 'sel-right' : 'sel-wrong'); }
+      });
+    });
+    var btn = document.getElementById('fair-check-btn');
+    if (btn) { btn.disabled = true; btn.textContent = ok ? 'A fair test' : 'Not a fair test yet'; }
+    var said = p.map(function (side, s) {
+      return 'Test ' + (s + 1) + ': ' + side.map(function (x, r) { return x ? m.vars[r].b : m.vars[r].a; }).join(', ');
+    }).join('; ');
+    dtFinish(ok, (ok ? '' : fairKeyText(m) + '. ') + fmStr(st.q.explanation), said);
+  }
+
+  function twoModel(q) {
+    if (!q) return null;
+    var a = q.caseA || {}, b = q.caseB || {};
+    var feats = nfArr(q.features).filter(function (f) {
+      return f && fmStr(f.text).trim() && (f.where === 'a' || f.where === 'b' || f.where === 'both');
+    });
+    if (!fmStr(a.text).trim() || !fmStr(b.text).trim() || feats.length < 3 || feats.length !== nfArr(q.features).length) return null;
+    return { a: { title: fmStr(a.title) || 'Case A', text: fmStr(a.text) },
+             b: { title: fmStr(b.title) || 'Case B', text: fmStr(b.text) },
+             features: feats, principle: fmStr(q.principle).trim() };
+  }
+  var TCS_WORD = { a: 'Only A', both: 'Both', b: 'Only B' };
+  function twoKeyText(m) {
+    return ['both', 'a', 'b'].map(function (w) {
+      var list = m.features.filter(function (f) { return f.where === w; }).map(function (f) { return fmStr(f.text); });
+      return list.length ? TCS_WORD[w] + ': ' + list.join('; ') : '';
+    }).filter(Boolean).join('. ');
+  }
+  function renderTwoCases(q, card) {
+    var m = twoModel(q);
+    window._tcsState = { q: q, m: m, pick: m.features.map(function () { return null; }), done: false };
+    var one = function (c, letter) {
+      return '<div class="tcs-case"><span class="tcs-letter">' + letter + '</span><div><b class="tcs-title">' + escHtml(c.title) +
+        '</b><p>' + escHtml(c.text) + '</p></div></div>';
+    };
+    var order = turned(m.features.length, m.a.text + m.b.text);
+    window._tcsState.order = order;
+    var rows = order.map(function (i) {
+      var f = m.features[i];
+      return '<li class="tcs-row" id="tcs-row-' + i + '"><span class="tcs-text" id="tcs-text-' + i + '">' + escHtml(f.text) + '</span>' +
+        '<span class="tcs-seg" role="group" aria-labelledby="tcs-text-' + i + '">' +
+        ['a', 'both', 'b'].map(function (w) {
+          return '<button type="button" id="tcs-' + i + '-' + w + '" aria-pressed="false" onclick="tcsPick(' + i + ',\'' + w + '\')">' +
+            (w === 'both' ? 'Both' : w.toUpperCase()) + '</button>';
+        }).join('') + '</span></li>';
+    }).join('');
+    var body = nfMeta('Compare two cases', q) +
+      '<div class="q-text">' + escHtml(qText(q) || 'Compare these two cases.') + '</div>' +
+      '<div class="tcs-cases">' + one(m.a, 'A') + one(m.b, 'B') + '</div>' +
+      '<p class="nf-sub">Which case is each statement true of?</p>' +
+      '<ul class="tcs-list">' + rows + '</ul>' +
+      '<button class="btn btn-primary sfd-check" id="tcs-check-btn" disabled onclick="tcsCheck()">Check</button>' +
+      '<div class="tcs-principle" id="tcs-principle" hidden></div>' +
+      '<div class="feedback-box" id="feedback-box"></div>';
+    return nfShell('Compare two cases', body, card);
+  }
+  function tcsPick(i, w) {
+    var st = window._tcsState;
+    if (!st || st.done || currentAnswered) return;
+    st.pick[i] = w;
+    ['a', 'both', 'b'].forEach(function (x) {
+      var el = document.getElementById('tcs-' + i + '-' + x);
+      if (el) el.setAttribute('aria-pressed', x === w ? 'true' : 'false');
+    });
+    var b = document.getElementById('tcs-check-btn');
+    if (b) b.disabled = st.pick.indexOf(null) !== -1;
+  }
+  function tcsCheck() {
+    var st = window._tcsState;
+    if (!st || st.done || currentAnswered || st.pick.indexOf(null) !== -1) return;
+    st.done = true;
+    var m = st.m, right = 0;
+    m.features.forEach(function (f, i) {
+      var good = st.pick[i] === f.where, row = document.getElementById('tcs-row-' + i);
+      if (good) right++;
+      if (row) row.classList.add(good ? 'is-good' : 'is-bad');
+      ['a', 'both', 'b'].forEach(function (x) {
+        var el = document.getElementById('tcs-' + i + '-' + x);
+        if (!el) return;
+        el.disabled = true;
+        if (x === f.where) el.classList.add('sel-right');
+        else if (x === st.pick[i]) el.classList.add('sel-wrong');
+      });
+    });
+    var ok = right === m.features.length;
+    var btn = document.getElementById('tcs-check-btn');
+    if (btn) { btn.disabled = true; btn.textContent = ok ? 'All right' : right + ' of ' + m.features.length + ' right'; }
+    var pr = document.getElementById('tcs-principle');
+    if (pr && m.principle) {
+      pr.innerHTML = '<span class="sc-kick">What the two cases share</span>' + escHtml(m.principle);
+      pr.hidden = false;
+    }
+    var said = st.order.map(function (i, n) { return (n + 1) + ' ' + TCS_WORD[st.pick[i]]; }).join(', ');
+    dtFinish(ok, st.q.explanation || '', said);
+  }
+
+  /* ── WHAT CHANGES and BREAK THE WORD (Dec 1) ────────────────────────────
+     Evidence: docs/question-design.md §14. Both grade themselves from the
+     card's own key; model text goes in through escHtml only. */
+  var RIP_WORD = { up: 'Up', down: 'Down', same: 'Same' };
+  function ripModel(q) {
+    if (!q) return null;
+    var items = nfArr(q.items).filter(function (it) {
+      return it && fmStr(it.name).trim() && RIP_WORD[it.effect];
+    }).map(function (it) { return { name: fmStr(it.name).trim(), effect: it.effect, because: fmStr(it.because).trim() }; });
+    var links = nfArr(q.links).map(function (l) { return fmStr(l).trim(); }).filter(Boolean);
+    if (items.length < 2 || items.length > 4 || items.length !== nfArr(q.items).length) return null;
+    if (!fmStr(q.change).trim() || !links.length) return null;
+    return { change: fmStr(q.change).trim(), links: links, items: items };
+  }
+  function ripKeyText(m) {
+    return m.items.map(function (it) { return it.name + ': ' + RIP_WORD[it.effect].toLowerCase(); }).join('; ');
+  }
+  function renderRipple(q, card) {
+    var m = ripModel(q);
+    window._ripState = { q: q, m: m, pick: m.items.map(function () { return null; }), done: false };
+    /* Rows stay in the model's order: it is the order the change travels,
+       and the reasons arriving down that order are the explanation. */
+    var rows = m.items.map(function (it, i) {
+      return '<li class="rip-row" id="rip-row-' + i + '"><span class="rip-name" id="rip-name-' + i + '">' + escHtml(it.name) + '</span>' +
+        '<span class="rip-seg" role="group" aria-labelledby="rip-name-' + i + '">' +
+        ['up', 'down', 'same'].map(function (w) {
+          return '<button type="button" id="rip-' + i + '-' + w + '" aria-pressed="false" onclick="ripPick(' + i + ',\'' + w + '\')">' + RIP_WORD[w] + '</button>';
+        }).join('') + '</span><p class="rip-why" id="rip-why-' + i + '" style="--i:' + i + '" hidden></p></li>';
+    }).join('');
+    var body = nfMeta('What changes', q) +
+      '<div class="q-text">' + escHtml(qText(q) || 'What happens next?') + '</div>' +
+      '<div class="rip-change"><span class="rip-kick">Change</span><b>' + escHtml(m.change) + '</b></div>' +
+      '<ul class="rip-links" aria-label="How the parts are linked">' + m.links.map(function (l) { return '<li>' + escHtml(l) + '</li>'; }).join('') + '</ul>' +
+      '<p class="nf-sub" style="margin-top:0">Does each of these go up, go down, or stay the same?</p>' +
+      '<ul class="rip-list">' + rows + '</ul>' +
+      '<button class="btn btn-primary sfd-check" id="rip-check-btn" disabled onclick="ripCheck()">Check</button>' +
+      '<div class="feedback-box" id="feedback-box"></div>';
+    return nfShell('What changes', body, card);
+  }
+  function ripPick(i, w) {
+    var st = window._ripState;
+    if (!st || st.done || currentAnswered || !RIP_WORD[w]) return;
+    st.pick[i] = w;
+    ['up', 'down', 'same'].forEach(function (x) {
+      var el = document.getElementById('rip-' + i + '-' + x);
+      if (el) el.setAttribute('aria-pressed', x === w ? 'true' : 'false');
+    });
+    var b = document.getElementById('rip-check-btn');
+    if (b) b.disabled = st.pick.indexOf(null) !== -1;
+  }
+  function ripCheck() {
+    var st = window._ripState;
+    if (!st || st.done || currentAnswered || st.pick.indexOf(null) !== -1) return;
+    st.done = true;
+    var m = st.m, right = 0;
+    m.items.forEach(function (it, i) {
+      var good = st.pick[i] === it.effect, row = document.getElementById('rip-row-' + i);
+      if (good) right++;
+      if (row) row.classList.add(good ? 'is-good' : 'is-bad');
+      ['up', 'down', 'same'].forEach(function (x) {
+        var el = document.getElementById('rip-' + i + '-' + x);
+        if (!el) return;
+        el.disabled = true;
+        if (x === it.effect) el.classList.add('sel-right');
+        else if (x === st.pick[i]) el.classList.add('sel-wrong');
+      });
+      var why = document.getElementById('rip-why-' + i);
+      if (why) {
+        why.innerHTML = '<b>' + escHtml(RIP_WORD[it.effect]) + '.</b> ' + escHtml(it.because || '');
+        why.hidden = false;
+      }
+    });
+    var ok = right === m.items.length;
+    var btn = document.getElementById('rip-check-btn');
+    if (btn) { btn.disabled = true; btn.textContent = ok ? 'All right' : right + ' of ' + m.items.length + ' right'; }
+    var said = m.items.map(function (it, i) { return it.name + ': ' + RIP_WORD[st.pick[i]].toLowerCase(); }).join('; ');
+    dtFinish(ok, (ok ? '' : ripKeyText(m) + '. ') + fmStr(st.q.explanation), said);
+  }
+
+  function wpModel(q) {
+    if (!q) return null;
+    var word = fmStr(q.word).toLowerCase();
+    var parts = nfArr(q.parts).map(function (p) {
+      p = p || {};
+      return { text: fmStr(p.text).toLowerCase().replace(/[^a-z]/g, ''), meaning: fmStr(p.meaning).trim() };
+    });
+    if (!/^[a-z]{5,22}$/.test(word) || parts.length < 2 || parts.length > 4) return null;
+    if (parts.some(function (p) { return p.text.length < 2 || !p.meaning; })) return null;
+    if (parts.map(function (p) { return p.text; }).join('') !== word) return null;
+    var decoys = nfArr(q.decoys).map(function (d) { return fmStr(d).trim(); }).filter(Boolean);
+    if (!decoys.length) return null;
+    var cuts = [], at = 0;
+    parts.forEach(function (p, k) { at += p.text.length; if (k < parts.length - 1) cuts.push(at); });
+    return { word: word, parts: parts, decoys: decoys, cuts: cuts, sentence: fmStr(q.sentence).trim() };
+  }
+  function wpKeyText(m) {
+    return m.parts.map(function (p) { return p.text; }).join(' + ') + ': ' +
+      m.parts.map(function (p) { return p.text + ' = ' + p.meaning; }).join(', ');
+  }
+  function renderWordParts(q, card) {
+    var m = wpModel(q), n = m.word.length;
+    /* The bank is fixed per question (the hash), so a retry shows the same
+       order and a real answer is never always first. */
+    var bank = m.parts.map(function (p) { return p.meaning; }).concat(m.decoys), h = nfHash(m.word), out = [];
+    while (bank.length) out.push(bank.splice(h % bank.length, 1)[0]);
+    window._wpState = { q: q, m: m, cuts: {}, stage: 'split', splitOk: false, fill: m.parts.map(function () { return null; }), active: 0, bank: out, done: false };
+    var letters = m.word.split('').map(function (ch, i) {
+      var gap = i < n - 1 ? '<button type="button" class="wp-gap" id="wp-gap-' + (i + 1) + '" aria-pressed="false" ' +
+        'aria-label="' + escHtml('Split after ' + m.word.slice(0, i + 1)) + '" onclick="wpCut(' + (i + 1) + ')"></button>' : '';
+      return '<span class="wp-let" id="wp-let-' + i + '">' + escHtml(ch) + gap + '</span>';
+    }).join('');
+    /* Sized so the longest allowed word fits a 320px phone: DM Mono is
+       0.6em a letter. */
+    var size = 'font-size:min(2.1rem, calc((100vw - 5rem) / ' + (n * 0.6 + 1.2).toFixed(2) + '))';
+    var body = nfMeta('Break the word', q) +
+      '<div class="q-text">' + escHtml(qText(q) || 'Break the word into its parts.') + '</div>' +
+      '<div class="wp-word" id="wp-word" role="group" aria-label="' + escHtml(m.word) + '" style="' + size + '">' + letters + '</div>' +
+      '<p class="wp-note" id="wp-note">Tap between two letters to split the word.</p>' +
+      '<div class="wp-step" id="wp-step2" hidden>' +
+        '<p class="nf-sub" style="margin-top:0">What does each part mean? Tap a box, then a meaning.</p>' +
+        '<ul class="wp-rows" id="wp-rows"></ul>' +
+        '<div class="wp-bank" id="wp-bank" role="group" aria-label="Meanings">' + out.map(function (t, k) {
+          return '<button type="button" class="wp-chip" id="wp-chip-' + k + '" onclick="wpChip(' + k + ')">' + escHtml(t) + '</button>';
+        }).join('') + '</div>' +
+      '</div>' +
+      '<button class="btn btn-primary sfd-check" id="wp-check-btn" disabled onclick="wpCheck()">Check the split</button>' +
+      '<div class="wp-sentence" id="wp-sentence" hidden></div>' +
+      '<div class="feedback-box" id="feedback-box"></div>';
+    return nfShell('Break the word', body, card);
+  }
+  /* Letters after each cut slide right a little, so the word comes apart
+     where it was cut; the parts alternate ink and blue. */
+  function wpPaint() {
+    var st = window._wpState, n = st.m.word.length, k = 0, i, el;
+    for (i = 0; i < n; i++) {
+      if (i > 0 && st.cuts[i]) k++;
+      el = document.getElementById('wp-let-' + i);
+      if (!el) continue;
+      el.style.transform = k ? 'translateX(' + (k * 0.32) + 'em)' : '';
+      el.classList.toggle('is-alt', k % 2 === 1);
+    }
+    for (i = 1; i < n; i++) {
+      el = document.getElementById('wp-gap-' + i);
+      if (el) el.setAttribute('aria-pressed', st.cuts[i] ? 'true' : 'false');
+    }
+    /* The word is wider by the gaps; shift it back left so it stays centred. */
+    var w = document.getElementById('wp-word');
+    if (w) w.style.paddingRight = (k * 0.32) + 'em';
+  }
+  function wpCut(i) {
+    var st = window._wpState;
+    if (!st || st.stage !== 'split' || currentAnswered) return;
+    if (st.cuts[i]) delete st.cuts[i]; else st.cuts[i] = 1;
+    wpPaint();
+    var b = document.getElementById('wp-check-btn');
+    if (b) b.disabled = !Object.keys(st.cuts).length;
+  }
+  function wpRows() {
+    var st = window._wpState, m = st.m;
+    var html = m.parts.map(function (p, k) {
+      var f = st.fill[k];
+      return '<li class="wp-row"><span class="wp-part">' + escHtml(p.text) + '</span><span class="wp-means">means</span>' +
+        '<button type="button" class="wp-slot' + (f !== null ? ' is-filled' : '') + (st.active === k ? ' is-active' : '') + '" id="wp-slot-' + k + '" ' +
+        'aria-label="' + escHtml('Meaning of ' + p.text + ': ' + (f !== null ? st.bank[f] : 'empty')) + '" onclick="wpSlot(' + k + ')">' +
+        (f !== null ? escHtml(st.bank[f]) : 'Tap a meaning') + '</button></li>';
+    }).join('');
+    var rows = document.getElementById('wp-rows');
+    if (rows) rows.innerHTML = html;
+    st.bank.forEach(function (t, j) {
+      var c = document.getElementById('wp-chip-' + j);
+      if (c) c.classList.toggle('is-used', st.fill.indexOf(j) !== -1);
+    });
+    var b = document.getElementById('wp-check-btn');
+    if (b && st.stage === 'mean') b.disabled = st.fill.indexOf(null) !== -1;
+  }
+  function wpSlot(k) {
+    var st = window._wpState;
+    if (!st || st.stage !== 'mean' || currentAnswered) return;
+    /* Tapping a filled box empties it and makes it the one to fill. */
+    if (st.active === k && st.fill[k] !== null) st.fill[k] = null;
+    st.active = k;
+    wpRows();
+    var s = document.getElementById('wp-slot-' + k);
+    if (s) s.focus();
+  }
+  function wpChip(j) {
+    var st = window._wpState;
+    if (!st || st.stage !== 'mean' || currentAnswered) return;
+    var was = st.fill.indexOf(j);
+    if (was !== -1) st.fill[was] = null;
+    var k = st.active;
+    if (k == null || k < 0) k = st.fill.indexOf(null);
+    if (k < 0) return;
+    st.fill[k] = j;
+    var next = st.fill.indexOf(null, k + 1);
+    st.active = next !== -1 ? next : st.fill.indexOf(null);
+    wpRows();
+  }
+  function wpCheck() {
+    var st = window._wpState;
+    if (!st || st.done || currentAnswered) return;
+    var m = st.m, b = document.getElementById('wp-check-btn'), note = document.getElementById('wp-note');
+    var word = document.getElementById('wp-word');
+    if (st.stage === 'split') {
+      var mine = Object.keys(st.cuts).map(Number).sort(function (a, c) { return a - c; });
+      st.splitOk = mine.join(',') === m.cuts.join(',');
+      st.splitSaid = m.word.split('').map(function (ch, i) { return (i && st.cuts[i] ? '|' : '') + ch; }).join('');
+      /* A wrong split is shown corrected, so the meanings are asked about
+         the real parts; the card's credit still needs both steps right. */
+      st.cuts = {};
+      m.cuts.forEach(function (c) { st.cuts[c] = 1; });
+      wpPaint();
+      Array.prototype.forEach.call(document.querySelectorAll('.wp-gap'), function (g) { g.disabled = true; });
+      if (word) word.classList.add(st.splitOk ? 'is-right' : 'is-fixed');
+      if (note) {
+        note.className = 'wp-note' + (st.splitOk ? '' : ' is-bad');
+        note.textContent = st.splitOk ? 'Right: ' + m.parts.map(function (p) { return p.text; }).join(' + ') + '.'
+          : 'Not quite. The parts are ' + m.parts.map(function (p) { return p.text; }).join(' + ') + '.';
+      }
+      st.stage = 'mean';
+      var s2 = document.getElementById('wp-step2');
+      if (s2) s2.hidden = false;
+      if (b) b.textContent = 'Check';
+      wpRows();
+      return;
+    }
+    if (st.fill.indexOf(null) !== -1) return;
+    st.done = true; st.stage = 'done';
+    var right = 0;
+    m.parts.forEach(function (p, k) {
+      var good = st.bank[st.fill[k]] === p.meaning, s = document.getElementById('wp-slot-' + k);
+      if (good) right++;
+      if (s) {
+        s.disabled = true;
+        s.classList.remove('is-active');
+        s.classList.add(good ? 'sel-right' : 'sel-wrong');
+        if (!good) s.innerHTML = '<s>' + escHtml(st.bank[st.fill[k]]) + '</s> ' + escHtml(p.meaning);
+      }
+    });
+    Array.prototype.forEach.call(document.querySelectorAll('.wp-chip'), function (c) { c.disabled = true; });
+    var ok = st.splitOk && right === m.parts.length;
+    if (b) { b.disabled = true; b.textContent = ok ? 'All right' : 'Not quite'; }
+    var sen = document.getElementById('wp-sentence');
+    if (sen && m.sentence) {
+      sen.innerHTML = '<span class="sc-kick">Put together</span>' + escHtml(m.sentence);
+      sen.hidden = false;
+    }
+    var said = st.splitSaid + '; ' + m.parts.map(function (p, k) { return p.text + ' = ' + st.bank[st.fill[k]]; }).join(', ');
+    dtFinish(ok, (ok ? '' : wpKeyText(m) + '. ') + fmStr(st.q.explanation), said);
+  }
+
+  /* ── FILL THE GRID and WHY THIS STEP (Dec 2) ────────────────────────────
+     Evidence: docs/question-design.md §15. Both grade themselves from the
+     card's own key; model text goes in through escHtml only. */
+  function gdModel(q) {
+    if (!q) return null;
+    var rows = nfArr(q.rows).map(function (r) { return fmStr(r).trim(); });
+    var cols = nfArr(q.cols).map(function (c) { return fmStr(c).trim(); });
+    var cells = nfArr(q.cells);
+    if (rows.length < 2 || rows.length > 4 || cols.length < 2 || cols.length > 3 || cells.length !== rows.length) return null;
+    if (rows.some(function (r) { return !r; }) || cols.some(function (c) { return !c; })) return null;
+    var bad = false;
+    cells = cells.map(function (row) {
+      row = nfArr(row);
+      if (row.length !== cols.length) bad = true;
+      return row.map(function (c) { var t = fmStr(c).trim(); if (!t) bad = true; return t; });
+    });
+    var decoys = nfArr(q.decoys).map(function (d) { return fmStr(d).trim(); }).filter(Boolean);
+    if (bad || !decoys.length) return null;
+    /* About half the cells are blank, and every row keeps at least one
+       shown cell to read the rest against. Which ones is fixed per card
+       (the hash), so a retry asks the same blanks. */
+    var h = nfHash(rows.join('|') + '#' + cols.join('|')), blanks = [];
+    rows.forEach(function (r, i) {
+      var k = cols.length === 2 ? 1 : (i % 2 === 0 ? 2 : 1), o = (h + i * 2) % cols.length, j;
+      for (j = 0; j < k; j++) blanks.push([i, (o + j) % cols.length]);
+    });
+    blanks.sort(function (a, b) { return a[0] - b[0] || a[1] - b[1]; });
+    return { rows: rows, cols: cols, cells: cells, decoys: decoys, blanks: blanks, takeaway: fmStr(q.takeaway).trim() };
+  }
+  function gdKeyText(m) {
+    return m.blanks.map(function (b) { return m.rows[b[0]] + ', ' + m.cols[b[1]] + ': ' + m.cells[b[0]][b[1]]; }).join('; ');
+  }
+  function gdSame(a, b) { return fmStr(a).trim().toLowerCase() === fmStr(b).trim().toLowerCase(); }
+  function renderGrid(q, card) {
+    var m = gdModel(q);
+    var bank = m.blanks.map(function (b) { return m.cells[b[0]][b[1]]; }).concat(m.decoys), h = nfHash(m.rows.join('/')), out = [];
+    while (bank.length) out.push(bank.splice(h % bank.length, 1)[0]);
+    window._gdState = { q: q, m: m, bank: out, fill: m.blanks.map(function () { return null; }), active: 0, done: false };
+    var head = '<thead><tr><td aria-hidden="true"></td>' + m.cols.map(function (c) { return '<th scope="col">' + escHtml(c) + '</th>'; }).join('') + '</tr></thead>';
+    var body = '<tbody>' + m.rows.map(function (r, i) {
+      return '<tr><th scope="row">' + escHtml(r) + '</th>' + m.cols.map(function (c, j) {
+        var k = -1;
+        m.blanks.forEach(function (b, n) { if (b[0] === i && b[1] === j) k = n; });
+        if (k < 0) return '<td><span class="gd-cell">' + escHtml(m.cells[i][j]) + '</span></td>';
+        return '<td><button type="button" class="gd-slot' + (k === 0 ? ' is-active' : '') + '" id="gd-slot-' + k + '" ' +
+          'aria-label="' + escHtml(r + ', ' + c + ': blank') + '" onclick="gdSlot(' + k + ')"></button></td>';
+      }).join('') + '</tr>';
+    }).join('') + '</tbody>';
+    var html = nfMeta('Fill the grid', q) +
+      '<div class="q-text">' + escHtml(qText(q) || 'Fill in the grid.') + '</div>' +
+      '<div class="gd-wrap"><table class="gd-table" lang="en">' + head + body + '</table></div>' +
+      '<p class="nf-sub" style="margin-top:0">Tap a blank, then the answer that goes there.</p>' +
+      '<div class="gd-bank" role="group" aria-label="Answers">' + out.map(function (t, j) {
+        return '<button type="button" class="gd-chip" id="gd-chip-' + j + '" onclick="gdChip(' + j + ')">' + escHtml(t) + '</button>';
+      }).join('') + '</div>' +
+      '<button class="btn btn-primary sfd-check" id="gd-check-btn" disabled onclick="gdCheck()">Check</button>' +
+      '<div class="gd-take" id="gd-take" hidden></div>' +
+      '<div class="feedback-box" id="feedback-box"></div>';
+    return nfShell('Fill the grid', html, card);
+  }
+  function gdPaint() {
+    var st = window._gdState;
+    if (!st || st.done) return;
+    var m = st.m;
+    st.fill.forEach(function (f, k) {
+      var el = document.getElementById('gd-slot-' + k), b = m.blanks[k];
+      if (!el) return;
+      el.className = 'gd-slot' + (f !== null ? ' is-filled' : '') + (st.active === k ? ' is-active' : '');
+      /* No placeholder words: with columns sized to their content, words
+         in an empty blank widened its column and the table jumped. */
+      el.textContent = f !== null ? st.bank[f] : '';
+      el.setAttribute('aria-label', m.rows[b[0]] + ', ' + m.cols[b[1]] + ': ' + (f !== null ? st.bank[f] : 'blank'));
+    });
+    st.bank.forEach(function (t, j) {
+      var c = document.getElementById('gd-chip-' + j);
+      if (c) c.classList.toggle('is-used', st.fill.indexOf(j) !== -1);
+    });
+    var btn = document.getElementById('gd-check-btn');
+    if (btn) btn.disabled = st.fill.indexOf(null) !== -1;
+  }
+  function gdSlot(k) {
+    var st = window._gdState;
+    if (!st || st.done || currentAnswered || k < 0 || k >= st.fill.length) return;
+    /* Tapping the filled blank you are on empties it for a new pick. */
+    if (st.active === k && st.fill[k] !== null) st.fill[k] = null;
+    st.active = k;
+    gdPaint();
+  }
+  function gdChip(j) {
+    var st = window._gdState;
+    if (!st || st.done || currentAnswered || j < 0 || j >= st.bank.length) return;
+    var was = st.fill.indexOf(j);
+    if (was !== -1) st.fill[was] = null;
+    var k = st.active;
+    if (k == null || k < 0) k = st.fill.indexOf(null);
+    if (k < 0) return;
+    st.fill[k] = j;
+    var next = st.fill.indexOf(null, k + 1);
+    st.active = next !== -1 ? next : st.fill.indexOf(null);
+    gdPaint();
+  }
+  function gdCheck() {
+    var st = window._gdState;
+    if (!st || st.done || currentAnswered || st.fill.indexOf(null) !== -1) return;
+    st.done = true;
+    var m = st.m, right = 0;
+    m.blanks.forEach(function (b, k) {
+      var want = m.cells[b[0]][b[1]], got = st.bank[st.fill[k]], good = gdSame(want, got);
+      var el = document.getElementById('gd-slot-' + k);
+      if (good) right++;
+      if (!el) return;
+      el.disabled = true;
+      el.className = 'gd-slot is-filled ' + (good ? 'sel-right' : 'sel-wrong');
+      el.innerHTML = good ? escHtml(got) : '<s>' + escHtml(got) + '</s> ' + escHtml(want);
+    });
+    Array.prototype.forEach.call(document.querySelectorAll('.gd-chip'), function (c) { c.disabled = true; });
+    var ok = right === m.blanks.length;
+    var btn = document.getElementById('gd-check-btn');
+    if (btn) { btn.disabled = true; btn.textContent = ok ? 'All right' : right + ' of ' + m.blanks.length + ' right'; }
+    var take = document.getElementById('gd-take');
+    if (take && m.takeaway) { take.innerHTML = '<span class="sc-kick">What the grid shows</span>' + escHtml(m.takeaway); take.hidden = false; }
+    var said = m.blanks.map(function (b, k) { return m.rows[b[0]] + ', ' + m.cols[b[1]] + ': ' + st.bank[st.fill[k]]; }).join('; ');
+    dtFinish(ok, (ok ? '' : gdKeyText(m) + '. ') + fmStr(st.q.explanation), said);
+  }
+
+  /* ── SAME TO BOTH SIDES and WRITE THE EQUATION (Dec 3) ──────────────────
+     Evidence: docs/question-design.md §16. Every key is sf-eqmoves.js
+     arithmetic on the card's own equation. */
+  var EM_SIGN = { '+': '+', '-': '−', '×': '×', '÷': '÷' };
+  var EM_WORD = { '+': 'Add', '-': 'Subtract', '×': 'Multiply by', '÷': 'Divide by' };
+  function emLine(eqText, move) {
+    return '<li class="em-line"><span class="em-move">' + escHtml(move) + '</span><span class="em-eq">' + escHtml(eqText) + '</span></li>';
+  }
+  function renderEqMoves(q, card) {
+    var e = SFEqMoves.parse(q.equation);
+    var st = window._emState = { q: q, e: e, used: 0, max: SFEqMoves.moves(e) + 3, op: null, done: false, said: [] };
+    var ops = ['+', '-', '×', '÷'].map(function (o) {
+      return '<button type="button" class="em-op" data-op="' + o + '" aria-pressed="false" aria-label="' + EM_WORD[o] + '" onclick="emOp(this)">' + EM_SIGN[o] + '</button>';
+    }).join('');
+    var body = nfMeta('Same to both sides', q) +
+      '<div class="q-text">Get x by itself. Choose what to do to both sides.</div>' +
+      '<ol class="em-lines" id="em-lines" aria-live="polite">' + emLine(SFEqMoves.show(e), 'Start') + '</ol>' +
+      '<div id="em-tools"><div class="em-ops" role="group" aria-label="Move">' + ops + '</div>' +
+      '<div class="em-row"><input class="em-amt" id="em-amt" type="text" maxlength="9" aria-label="Number for the move" placeholder="Number" autocomplete="off" autocapitalize="off" spellcheck="false" data-sf-enter="self" onkeydown="if(event.key===\'Enter\'){event.preventDefault();emApply();}">' +
+      '<button type="button" class="btn btn-primary" onclick="emApply()">Apply</button></div>' +
+      '<div class="em-foot"><span class="em-note" id="em-note" role="status">Up to ' + st.max + ' moves.</span>' +
+      '<button type="button" class="btn btn-text btn-sm" id="em-giveup" onclick="emGiveUp()">Show the steps</button></div></div>' +
+      '<div class="feedback-box" id="feedback-box"></div>';
+    return nfShell('Equation', body, card);
+  }
+  function emOp(btn) {
+    var st = window._emState;
+    if (!st || st.done) return;
+    st.op = btn.getAttribute('data-op');
+    Array.prototype.forEach.call(document.querySelectorAll('.em-op'), function (b) { b.setAttribute('aria-pressed', b === btn ? 'true' : 'false'); });
+    var box = document.getElementById('em-amt');
+    if (box) box.focus({ preventScroll: true });
+  }
+  function emNote(t) { var n = document.getElementById('em-note'); if (n) n.textContent = t; }
+  function emApply() {
+    var st = window._emState, box = document.getElementById('em-amt');
+    if (!st || st.done || currentAnswered || !box) return;
+    if (!st.op) { emNote('Pick +, −, × or ÷ first.'); return; }
+    var amt = box.value.trim(), next = SFEqMoves.apply(st.e, st.op, amt);
+    if (!next) { emNote(amt ? 'That move cannot be used. Try a number, like 5, or 2x with + or −.' : 'Type the number for the move.'); return; }
+    var move = EM_SIGN[st.op] + ' ' + amt.replace(/-/g, '−');
+    st.e = next; st.used++; st.said.push(move);
+    var list = document.getElementById('em-lines');
+    if (list) list.insertAdjacentHTML('beforeend', emLine(SFEqMoves.show(next), move));
+    box.value = '';
+    if (SFEqMoves.solved(next)) { emFinish(true); return; }
+    if (st.used >= st.max) { emFinish(false); return; }
+    var left = st.max - st.used;
+    emNote(left + (left === 1 ? ' move left.' : ' moves left.'));
+  }
+  function emGiveUp() {
+    var st = window._emState;
+    if (st && !st.done && !currentAnswered) emFinish(false);
+  }
+  function emFinish(ok) {
+    var st = window._emState, list = document.getElementById('em-lines');
+    st.done = true;
+    var tools = document.getElementById('em-tools');
+    if (tools) tools.hidden = true;
+    if (!ok && list) {
+      /* From the start, so the shown solution is a clean one. */
+      var from = SFEqMoves.parse(st.q.equation);
+      list.insertAdjacentHTML('beforeend', '<li class="em-sep">One way to solve it</li>' +
+        SFEqMoves.path(from).map(function (s) { return emLine(s.after, EM_SIGN[s.op] + ' ' + s.amount.replace(/-/g, '−')); }).join(''));
+    }
+    dtFinish(ok, (ok ? '' : 'x = ' + SFEqMoves.solution(SFEqMoves.parse(st.q.equation)) + '. ') +
+      'Doing the same thing to both sides keeps them equal.', st.said.join(', ') || 'Asked for the steps');
+  }
+
+  function renderEqWrite(q, card) {
+    var s = SFEqMoves.story(SFEqMoves.parse(q.equation), q.equation);
+    if (!s) return renderBigEquation(q);
+    window._ewState = { q: q, s: s, bank: SFEqMoves.tiles(s), placed: [], tries: 0, built: false, done: false };
+    var bank = window._ewState.bank.map(function (t, i) {
+      return (i === 4 ? '<span class="ew-br"></span>' : '') + '<button type="button" class="ew-tile" data-t="' + t + '" data-i="' + i + '" onclick="ewPut(' + i + ')">' + t + '</button>';
+    }).join('');
+    var body = nfMeta('Write the equation', q) +
+      '<div class="q-text">' + escHtml(s.text) + '</div>' +
+      '<p class="ew-let">Let <i>x</i> be ' + escHtml(s.x) + '.</p>' +
+      '<div class="ew-line" id="ew-line" aria-live="polite" aria-label="Your equation"></div>' +
+      '<div id="ew-tools"><div class="ew-bank">' + bank + '</div>' +
+      '<p class="em-note" id="ew-note" role="status">Tap tiles to build it. Tap a placed tile to take it back.</p>' +
+      '<button type="button" class="btn btn-primary btn-block" id="ew-check" onclick="ewCheck()" disabled>Check equation</button></div>' +
+      '<div id="ew-solve" hidden></div>' +
+      '<div class="feedback-box" id="feedback-box"></div>';
+    setTimeout(ewPaint, 0);
+    return nfShell('Equation', body, card);
+  }
+  function ewPaint() {
+    var st = window._ewState, line = document.getElementById('ew-line');
+    if (!st || !line) return;
+    line.innerHTML = st.placed.length ? st.placed.map(function (i, k) {
+      return '<button type="button" class="ew-tile is-placed" ' + (st.built || st.done ? 'disabled ' : '') +
+        'onclick="ewTake(' + k + ')">' + st.bank[i] + '</button>';
+    }).join('') : '<span class="ew-empty">Your equation</span>';
+    Array.prototype.forEach.call(document.querySelectorAll('.ew-bank .ew-tile'), function (b) {
+      /* A number or x is used once; the signs stay available. */
+      b.disabled = /^(\d+|x)$/.test(b.getAttribute('data-t')) && st.placed.indexOf(+b.getAttribute('data-i')) !== -1;
+    });
+    var c = document.getElementById('ew-check');
+    if (c) c.disabled = st.placed.length < 3;
+  }
+  function ewPut(i) {
+    var st = window._ewState;
+    if (!st || st.built || st.done || st.placed.length >= 11) return;
+    st.placed.push(i); ewPaint();
+  }
+  function ewTake(k) {
+    var st = window._ewState;
+    if (!st || st.built || st.done) return;
+    st.placed.splice(k, 1); ewPaint();
+  }
+  function ewCheck() {
+    var st = window._ewState, line = document.getElementById('ew-line');
+    if (!st || st.built || st.done || currentAnswered || st.placed.length < 3) return;
+    var said = st.placed.map(function (i) { return st.bank[i]; });
+    if (SFEqMoves.judge(said, st.s)) {
+      st.built = true; ewPaint();
+      line.classList.add('sel-right');
+      document.getElementById('ew-tools').hidden = true;
+      var box = document.getElementById('ew-solve');
+      box.hidden = false;
+      box.innerHTML = '<p class="ew-let">That matches the story. Now solve it.</p>' +
+        '<div class="em-row"><label class="ew-x" for="ew-x"><i>x</i> =</label>' +
+        '<input class="em-amt" id="ew-x" type="text" maxlength="9" autocomplete="off" data-sf-enter="self" onkeydown="if(event.key===\'Enter\'){event.preventDefault();ewSolve();}">' +
+        '<button type="button" class="btn btn-primary" onclick="ewSolve()">Check</button></div>';
+      document.getElementById('ew-x').focus({ preventScroll: true });
+      return;
+    }
+    if (++st.tries < 2) {
+      document.getElementById('ew-note').textContent = 'Not yet. What is multiplied by x, and what is the total?';
+      return;
+    }
+    st.done = true; ewPaint();
+    line.classList.add('sel-wrong');
+    document.getElementById('ew-tools').hidden = true;
+    dtFinish(false, 'The equation is ' + ewKeyText(st.s) + ', so x = ' + st.s.answer + '.', said.join(' '));
+  }
+  function ewKeyText(s) { return s.p + 'x ' + (s.q > 0 ? '+ ' : '− ') + Math.abs(s.q) + ' = ' + s.r; }
+  function ewSolve() {
+    var st = window._ewState, box = document.getElementById('ew-x');
+    if (!st || !st.built || st.done || currentAnswered || !box) return;
+    var raw = box.value.trim().replace(/^x\s*=\s*/i, '').replace(/^\$/, '');
+    if (!raw) return;
+    st.done = true;
+    var ok = /^\d+(\.0+)?$/.test(raw) && Number(raw) === st.s.answer;
+    box.disabled = true;
+    box.classList.add(ok ? 'sel-right' : 'sel-wrong');
+    box.parentNode.querySelector('button').hidden = true;
+    dtFinish(ok, ewKeyText(st.s) + ', so x = ' + st.s.answer + ' (' + st.s.unit + ').', 'x = ' + raw);
+  }
+
+  function wsModel(q) {
+    if (!q) return null;
+    var problem = fmStr(q.problem).trim(), bad = false;
+    var steps = nfArr(q.steps).map(function (st) {
+      st = st || {};
+      var wl = nfArr(st.wrong).length ? nfArr(st.wrong) : [st.wrong1, st.wrong2];
+      var wrong = wl.map(function (w) { return fmStr(w).trim(); }).filter(Boolean).slice(0, 2);
+      var s = { line: fmStr(st.line).trim(), reason: fmStr(st.reason).trim(), wrong: wrong };
+      if (!s.line || !s.reason || wrong.length < 2) bad = true;
+      return s;
+    });
+    if (!problem || bad || steps.length < 2 || steps.length > 4) return null;
+    /* Options in a fixed order per step (the hash), so the right reason is
+       not always first and a retry shows the same order. */
+    steps.forEach(function (s) {
+      var o = [s.reason].concat(s.wrong), r = nfHash(s.line) % 3;
+      s.opts = o.slice(r).concat(o.slice(0, r));
+    });
+    return { problem: problem, steps: steps };
+  }
+  function wsKeyText(m) {
+    return m.steps.map(function (s, k) { return 'Step ' + (k + 1) + ': ' + s.reason; }).join(' ');
+  }
+  function renderWhyStep(q, card) {
+    var m = wsModel(q);
+    window._wsState = { q: q, m: m, pick: m.steps.map(function () { return null; }), at: 0, done: false };
+    var steps = m.steps.map(function (s, k) {
+      return '<li class="ws-step" id="ws-step-' + k + '"' + (k ? ' hidden' : '') + '>' +
+        '<div class="ws-line"><span class="ws-num">' + (k + 1) + '</span><span class="ws-text">' + escHtml(s.line) + '</span></div>' +
+        '<p class="ws-ask" id="ws-ask-' + k + '">Why does this step work?</p>' +
+        '<div class="ws-opts" role="group" aria-labelledby="ws-ask-' + k + '">' + s.opts.map(function (o, j) {
+          return '<button type="button" class="ws-opt" id="ws-opt-' + k + '-' + j + '" onclick="wsPick(' + k + ',' + j + ')">' + escHtml(o) + '</button>';
+        }).join('') + '</div></li>';
+    }).join('');
+    var html = nfMeta('Why this step', q) +
+      '<div class="q-text">' + escHtml(qText(q) || 'Why does each step work?') + '</div>' +
+      '<div class="ws-problem">' + escHtml(m.problem) + '</div>' +
+      '<ol class="ws-steps" aria-live="polite">' + steps + '</ol>' +
+      '<div class="feedback-box" id="feedback-box"></div>';
+    return nfShell('Why this step', html, card);
+  }
+  function wsPick(k, j) {
+    var st = window._wsState;
+    if (!st || st.done || currentAnswered || k !== st.at) return;
+    var s = st.m.steps[k];
+    if (!s || j < 0 || j >= s.opts.length) return;
+    /* Read before the buttons are disabled: a disabled button drops focus. */
+    var kb = !!(document.activeElement && document.activeElement.classList && document.activeElement.classList.contains('ws-opt'));
+    st.pick[k] = s.opts[j];
+    s.opts.forEach(function (o, n) {
+      var el = document.getElementById('ws-opt-' + k + '-' + n);
+      if (!el) return;
+      el.disabled = true;
+      if (o === s.reason) el.classList.add('sel-right');
+      else if (n === j) el.classList.add('sel-wrong');
+    });
+    var li = document.getElementById('ws-step-' + k);
+    if (li) li.classList.add('is-done');
+    st.at = k + 1;
+    if (st.at < st.m.steps.length) {
+      /* The next step arrives a beat later, so the mark on this one is seen
+         first; keyboard focus follows it. A timer, not an animation end: a
+         background tab runs no frames. */
+      setTimeout(function () {
+        if (window._wsState !== st) return;
+        var nx = document.getElementById('ws-step-' + st.at);
+        if (!nx) return;
+        nx.hidden = false;
+        var f = document.getElementById('ws-opt-' + st.at + '-0');
+        if (f && kb) f.focus();
+        if (nx.scrollIntoView) nx.scrollIntoView({ block: 'nearest' });
+      }, 280);
+      return;
+    }
+    st.done = true;
+    var right = 0;
+    st.m.steps.forEach(function (x, n) { if (st.pick[n] === x.reason) right++; });
+    var ok = right === st.m.steps.length;
+    var said = st.m.steps.map(function (x, n) { return 'Step ' + (n + 1) + ': ' + st.pick[n]; }).join(' ');
+    dtFinish(ok, (ok ? '' : wsKeyText(st.m) + ' ') + fmStr(st.q.explanation), said);
+  }
+
   /* READ THE TABLE. After the answer the evidence lights up: on a "rise"
      question a Change column arrives beside the data, the rows that prove
      it stay bright and the rest step back. */
@@ -12862,6 +14262,171 @@
     dtFinish(allOk, (allOk ? '' : 'Use the rule ' + rule.text + ': ') + 'the answers are ' + want.join(' and ') + '.', said.join(', '));
   }
 
+  /* THE TEACHER'S WAY, as practice (Dec 2026). The teacher's layout line for
+     line, with blanks the learner fills; sf-teacherway.js proved every answer
+     before the problem got here. Every blank of a kind is the same width, so a
+     box never says how many dots or digits go in it. */
+  function renderTeacherWay(q, card) {
+    var parts = SFWay.parts(q), blanks = SFWay.blanks(q), kinds = {}, word = { dots: 'dots', op: 'step', charge: 'charge', number: 'number', formula: 'formula', name: 'name', bond: 'can they bond' };
+    window._twState = { blanks: blanks, done: false, last: 0 };
+    /* An ionic problem (sf-teacherway.js) says what each of its lines is. */
+    var roles = SFWay.roles(q), ions = roles.length > 0, bond = roles[1] === 'bond';
+    function cell(k, n) {
+      var b = blanks[k];
+      kinds[b.kind] = true;
+      if (b.kind === 'bond') {
+        return '<span class="tw-choices" role="group" aria-label="Your answer">' + ['Can bond', 'Cannot bond'].map(function (v) {
+          return '<button type="button" class="tw-choice" data-v="' + v + '" aria-pressed="false" onclick="twPick(this)">' + v + '</button>';
+        }).join('') + '<input type="hidden" class="tw-in" id="tw-in-' + k + '" data-k="' + k + '" data-kind="bond"></span>';
+      }
+      var wide = b.kind === 'name' ? 'placeholder="name" style="width:22ch;max-width:100%" ' : b.kind === 'formula' ? 'placeholder="formula" style="width:11ch" ' : '';
+      return '<span class="tw-cell"><input type="text" class="tw-in' + (b.up ? ' tw-up' : '') + '" id="tw-in-' + k + '" data-k="' + k + '" data-kind="' + b.kind + '" ' +
+        'inputmode="' + (b.kind === 'number' && !/^[-+−]/.test(b.answer) ? 'decimal' : 'text') + '" autocomplete="off" autocapitalize="off" ' +
+        'spellcheck="false" ' + wide + 'data-sf-enter="next" onfocus="window._twState.last=' + k + '" oninput="' + (b.kind === 'formula' ? 'twSubs(this);' : '') + 'twInput()" ' +
+        'aria-label="Blank ' + (k + 1) + ' of ' + blanks.length + ', ' + word[b.kind] + ', line ' + (n + 1) + '"></span>';
+    }
+    /* Two or more lines that are nothing but blanks are a grid the teacher
+       drew (the box method): kept as one, so the columns line up. */
+    function bare(l) { return !!l && l.every(function (s) { return s.blank !== undefined || !s.text.trim(); }); }
+    function text(t) { return t ? '<span class="tw-text">' + escHtml(t.replace(/ {5,}/g, '    ')) + '</span>' : ''; }
+    function run(segs, n) { return segs.map(function (s) { return s.blank === undefined ? text(s.text) : cell(s.blank, n); }).join(''); }
+    /* The teacher's own marks on the page, drawn only when they asked. */
+    var how = nfArr((q.method || {}).steps).concat(nfArr((q.method || {}).rules), [(q.method || {}).layout || '']).join('. ');
+    var lineDown = /line down the middle|line[^.]{0,40}(down|through)[^.]{0,40}(equals|=)/i.test(how);
+    var boxIt = /\bbox\b[^.]{0,25}answer/i.test(how);
+    function isAnswer(l) { return boxIt && !!l[0] && /^\s*[a-z]\s*=/i.test(l[0].text || ''); }
+    /* A line split at the teacher's line: [left, middle, right], or null. */
+    function sides(l) {
+      var i, at, first = (l[0] && l[0].text) || '';
+      if (/^\s*[A-Za-z]{2,8}:/.test(first)) return null;
+      for (i = 0; i < l.length; i++) {
+        if (l[i].blank !== undefined || (at = l[i].text.indexOf('=')) === -1) continue;
+        return [l.slice(0, i).concat({ text: l[i].text.slice(0, at).trim() }), '=', [{ text: l[i].text.slice(at + 1).trim() }].concat(l.slice(i + 1))];
+      }
+      var holes = [];
+      for (i = 0; i < l.length; i++) {
+        if (l[i].blank !== undefined) holes.push(i);
+        else if (!/^[\s\/\u00f7]*$/.test(l[i].text)) return null;
+      }
+      if (holes.length !== 2) return null;
+      var trim = function (a) { return a.map(function (s) { return s.blank === undefined ? { text: s.text.trim() } : s; }); };
+      return [trim(l.slice(0, holes[0] + 1)), '', trim(l.slice(holes[0] + 1))];
+    }
+    var work = '', n, m, cols;
+    if (ions) {
+      /* the teacher boxed the formula, name and atom count together */
+      var from = -1, i;
+      if (/\bbox\b/i.test(how)) for (i = roles.length - 1; i > 0; i--) if (/^(formula|name|count)$/.test(roles[i])) from = i;
+      work = parts.map(function (l, at) {
+        var raised = l.some(function (s) { return s.blank !== undefined && blanks[s.blank].up; });
+        return (at === from ? '<div class="tw-box">' : '') + '<div class="tw-line' + (raised ? ' tw-raise' : '') + '">' + run(l, at) + '</div>';
+      }).join('') + (from > -1 ? '</div>' : '');
+    } else if (lineDown && parts.some(function (l) { return sides(l); })) {
+      work = '<table class="tw-sides">' + parts.map(function (l, i) {
+        var two = sides(l);
+        if (!two) return '<tr><td colspan="3" class="tw-full"><div class="tw-line">' + run(l, i) + '</div></td></tr>';
+        return '<tr' + (isAnswer(l) ? ' class="tw-answer"' : '') + '><td class="tw-left">' + run(two[0], i) + '</td><td class="tw-mid">' +
+          (two[1] ? '<span>=</span>' : '') + '</td><td class="tw-right">' + run(two[2], i) + '</td></tr>';
+      }).join('') + '</table>';
+    } else for (n = 0; n < parts.length; n = m) {
+      for (m = n; bare(parts[m]); m++) {}
+      if (m - n >= 2) {
+        var rows = parts.slice(n, m).map(function (l) { return l.filter(function (s) { return s.blank !== undefined; }); });
+        cols = Math.max.apply(null, rows.map(function (r) { return r.length; }));
+        work += '<table class="tw-grid">' + rows.map(function (r, i) {
+          var tds = '', c;
+          for (c = r.length; c < cols; c++) tds += '<td></td>';
+          return '<tr>' + tds + r.map(function (s) { return '<td>' + cell(s.blank, n + i) + '</td>'; }).join('') + '</tr>';
+        }).join('') + '</table>';
+        continue;
+      }
+      m = n + 1;
+      work += '<div class="tw-line' + (isAnswer(parts[n]) ? ' tw-answer' : '') + '">' + run(parts[n], n) + '</div>';
+    }
+    var keys = [];
+    if (kinds.dots) keys.push(['.', '\u2022', 'Add a dot']);
+    if (kinds.op || kinds.charge || blanks.some(function (b) { return /^[-+\u2212]/.test(b.answer); })) keys.push(['+', '+', 'Plus'], ['-', '\u2212', 'Minus']);
+    var body = nfMeta('Your teacher\u2019s way', q) +
+      '<div class="q-text">' + (bond ? 'Can these two make an ionic bond?' : 'Fill in the blanks the way your teacher does it.') + '</div>' +
+      twSteps(q.method || {}) +
+      '<div class="tw-card">' + work + '</div>' +
+      (keys.length ? '<div class="mx-keys" role="group" aria-label="Symbols for this problem">' + keys.map(function (k) {
+        return '<button type="button" class="mx-key" data-v="' + k[0] + '" aria-label="' + k[2] + '" onmousedown="event.preventDefault()" onclick="twKey(this)">' + k[1] + '</button>';
+      }).join('') + '</div>' : '') +
+      '<button class="btn btn-primary sfd-check" id="tw-check-btn" disabled onclick="twCheck()">Check</button>' +
+      '<div class="feedback-box" id="feedback-box"></div>';
+    return nfShell('Your teacher\u2019s way', body, card);
+  }
+  /* The teacher's steps stay open beside the problem; their worked example is
+     one tap away, so it does not push the problem off the screen. */
+  function twSteps(m) {
+    var items = function (a) { return nfArr(a).map(function (s) { return '<li>' + escHtml(s) + '</li>'; }).join(''); };
+    var ex = nfArr(m.example);
+    return '<details class="tm-steps" open><summary>Your teacher\u2019s steps</summary>' +
+      (nfArr(m.steps).length ? '<ol class="tm-ol">' + items(m.steps) + '</ol>' : '') +
+      (nfArr(m.rules).length ? '<ul class="tm-rules">' + items(m.rules) + '</ul>' : '') +
+      (ex.length ? '<details class="tw-ex"><summary>Your teacher\u2019s example</summary><pre class="tm-example">' + escHtml(ex.join('\n')) + '</pre></details>' : '') +
+      '</details>';
+  }
+  function twPick(btn) {
+    var st = window._twState;
+    if (!st || st.done) return;
+    var all = btn.parentNode.querySelectorAll('.tw-choice'), k;
+    for (k = 0; k < all.length; k++) all[k].setAttribute('aria-pressed', all[k] === btn ? 'true' : 'false');
+    btn.parentNode.querySelector('.tw-in').value = btn.getAttribute('data-v');
+    twInput();
+  }
+  /* Numbers in a formula are written low, as on paper: Mg\u2082O\u2082. Same length,
+     so the caret stays where it was. */
+  function twSubs(el) {
+    var at = el.selectionStart, v = el.value.replace(/\d/g, function (d) { return String.fromCharCode(0x2080 + +d); });
+    if (v === el.value) return;
+    el.value = v;
+    try { el.setSelectionRange(at, at); } catch (e) { /* old browsers */ }
+  }
+  function twInput() {
+    var ins = document.querySelectorAll('#session-card .tw-in'), all = true, k;
+    for (k = 0; k < ins.length; k++) if (!ins[k].value.trim()) all = false;
+    var b = document.getElementById('tw-check-btn');
+    if (b) b.disabled = !all;
+  }
+  function twKey(btn) {
+    var st = window._twState;
+    if (!st || st.done) return;
+    btn.setAttribute('data-t', 'tw-in-' + st.last);
+    insertAccent(btn);
+  }
+  function twCheck() {
+    var st = window._twState;
+    if (!st || st.done || currentAnswered) return;
+    st.done = true;
+    var ins = document.querySelectorAll('#session-card .tw-in'), right = 0, said = [], k;
+    for (k = 0; k < ins.length; k++) {
+      var b = st.blanks[+ins[k].getAttribute('data-k')], ok = SFWay.grade(b, ins[k].value);
+      said.push(ins[k].value.trim());
+      ins[k].disabled = true;
+      if (ok) right++;
+      if (b.kind === 'bond') {
+        var picks = ins[k].parentNode.querySelectorAll('.tw-choice'), c, v;
+        for (c = 0; c < picks.length; c++) {
+          v = picks[c].getAttribute('data-v');
+          picks[c].disabled = true;
+          if (v === b.answer) picks[c].classList.add('sel-right');
+          else if (v === ins[k].value) picks[c].classList.add('sel-wrong');
+        }
+        continue;
+      }
+      ins[k].classList.add(ok ? 'sel-right' : 'sel-wrong');
+      if (!ok) ins[k].parentNode.insertAdjacentHTML('beforeend', '<span class="tw-fix">' + escHtml(b.answer) + '</span>');
+    }
+    var all = right === ins.length && ins.length > 0;
+    var go = document.getElementById('tw-check-btn');
+    if (go) { go.disabled = true; go.textContent = all ? (ins.length > 1 ? 'All right' : 'Right') : ins.length > 1 ? right + ' of ' + ins.length + ' right' : 'Not that one'; }
+    var isBond = st.blanks[0] && st.blanks[0].kind === 'bond';
+    dtFinish(all, isBond ? 'Two positives or two negatives cannot bond. A positive and a negative can.' :
+      all ? 'That is your teacher\u2019s way, start to finish.' : 'The answer is beside each blank that was off. Check it against your teacher\u2019s steps.', said.join(', '));
+  }
+
   /* SPOT THE BAD GRAPH. The day's own bars with one known distortion - the
      axis cut under the smallest value. After the answer the card FIXES the
      graph in front of the learner: the axis falls to zero and the "huge"
@@ -12907,24 +14472,27 @@
 
   function renderScenario(q) {
     // Scenario questions have: question (the scenario text), options[], correctIndex
-    var optHtml = (q.options || []).map(function(opt, i) {
+    /* Nov 30 2026 (unslop): the options sat loose, so each button was only as
+       wide as its words (ragged, short tiles); they need the .q-options column.
+       The scenario was an italic box with a gradient and a left rule, and the
+       model's text went in unescaped. */
+    var optHtml = '<div class="q-options">' + (q.options || []).map(function(opt, i) {
       return '<button class="q-option option-btn" onclick="answerMCQ(this,' + i + ',' + q.correctIndex + ',\'' + esc(q.explanation) + '\')">' +
         '<span class="opt-letter">' + String.fromCharCode(65+i) + '</span>' +
-        '<span class="opt-text">' + opt + '</span></button>';
-    }).join('');
+        '<span class="opt-text">' + escHtml(opt) + '</span></button>';
+    }).join('') + '</div>';
 
-    var body = '<div class="q-meta"><span class="q-type-label">Real Scenario</span>' +
-      '<span class="q-difficulty ' + (q.difficulty||'medium').toLowerCase() + '">' + (q.difficulty||'Medium') + '</span></div>' +
-      '<div style="background:linear-gradient(135deg,#f5f8ff,#eef3ff);border-left:4px solid #3563e9;border-radius:0 14px 14px 0;padding:.9rem 1.1rem;margin-bottom:.85rem;font-size:0.9rem;line-height:1.75;color:var(--ink);font-style:italic;">' +
-      q.question + '</div>' +
-      '<div style="font-size:0.78rem;font-weight:600;color:var(--muted);margin-bottom:.6rem;">Which concept BEST explains this?</div>' +
+    var body = '<div class="q-meta"><span class="q-type-label">Real scenario</span>' +
+      '<span class="q-difficulty ' + escHtml((q.difficulty||'medium').toLowerCase()) + '">' + escHtml(q.difficulty||'Medium') + '</span></div>' +
+      '<div class="q-text">' + escHtml(q.question) + '</div>' +
+      '<div style="font-size:0.95rem;font-weight:500;color:var(--ink-2, var(--ink));margin:-.4rem 0 .8rem;">Which idea explains this best?</div>' +
       optHtml +
       '<div class="hint-row"><button class="btn btn-text btn-sm hint-btn" onclick="toggleHint()">Show hint</button>' +
-      '<div class="hint-box" id="hint-box">' + (q.hint || 'Think about what psychological/economic/geographic concept applies here.') + '</div></div>' +
+      '<div class="hint-box" id="hint-box">' + escHtml(q.hint || 'Ask yourself which idea from today\u2019s lesson would make this happen.') + '</div></div>' +
       '<div class="feedback-box" id="feedback-box"></div>';
 
     return '<div class="session-card">' +
-      '<div class="card-header"><div class="card-badge">Real Scenario</div><h2>' + (day.title||'Apply your knowledge') + '</h2></div>' +
+      '<div class="card-header"><div class="card-badge">Real scenario</div><h2>' + escHtml(day.title||'Apply your knowledge') + '</h2></div>' +
       '<div class="card-body">' + body + '</div>' +
       '<div class="card-footer"><span class="footer-left">' + correctCount + '/' + totalAnswered + '</span>' +
       '<button class="btn btn-primary btn-next" id="btn-next" disabled onclick="showNextCard()">Next →</button></div></div>';
@@ -12980,7 +14548,7 @@
       b.disabled = true;
       if (b === btn) {
         b.classList.add(isCorrect ? 'correct-ans' : 'wrong-ans');
-      } else if (b.textContent.trim() === correct && !isCorrect) {
+      } else if (sfOrig(b).trim() === correct && !isCorrect) {
         setTimeout(function(){ b.classList.add('correct-ans'); }, 250);
       } else {
         b.classList.add('dimmed');
@@ -13399,22 +14967,24 @@
       flashCard(true);
     } else {
       fb.innerHTML = '<div class="feedback-label">Not quite</div>' +
-        '<div class="feedback-text">The answer is <strong style="font-size:1.1em;color:#dc2626;">' + correct + '</strong></div>' +
-        '<div class="feedback-growth">Missing it builds a stronger memory — you\'ll remember it next time.</div>';
+        '<div class="feedback-text">The answer is <strong style="font-size:1.1em;color:#dc2626;">' + correct + '</strong></div>';
       flashCard(false);
     }
 
     handleResult(isCorrect, explanation, null);
     // handleResult -> showFeedback overwrites feedback-box, wiping the answer we just
-    // showed. Re-insert it at the top so the student always SEES the correct answer.
-    if (isCorrect && closeNote) {
-      var fbC = document.getElementById('feedback-box');
-      if (fbC) fbC.insertAdjacentHTML('afterbegin', closeNote);
+    // showed. Re-insert it so the student always SEES the correct answer: right
+    // under the verdict ("Not quite"), not above it (Nov 30 2026: it sat on top).
+    function sfUnderVerdict(html) {
+      var box = document.getElementById('feedback-box');
+      if (!box) return;
+      var label = box.querySelector('.feedback-label');
+      if (label) label.insertAdjacentHTML('afterend', html);
+      else box.insertAdjacentHTML('afterbegin', html);
     }
+    if (isCorrect && closeNote) sfUnderVerdict(closeNote);
     if (!isCorrect) {
-      var fbA = document.getElementById('feedback-box');
-      if (fbA) fbA.insertAdjacentHTML('afterbegin',
-        '<div class="feedback-text" style="margin-bottom:.45rem;">The answer is ' +
+      sfUnderVerdict('<div class="feedback-text" style="margin-bottom:.45rem;">The answer is ' +
         '<strong style="font-size:1.15em;color:#dc2626;">' + correct + '</strong></div>');
     }
     enableNext();
@@ -13433,6 +15003,7 @@
 
      Call this wherever a self-scoring grader decides the answer was wrong. */
   function recordMiss(userAns, explanation) {
+    setTimeout(function () { sfTeacherAfter(true); }, 0);
     var q = sessionCards[cardIndex - 1] ? sessionCards[cardIndex - 1].q : null;
     wrongItems.push({
       q: q || { question: 'Question', explanation: explanation || '' },
@@ -13457,7 +15028,30 @@
      classify). They bumped correctCount and stopped there, so SM-2 only ever
      heard about their MISSES: a sequence got right never earned a longer
      interval, and one never missed was never scheduled at all. */
+  function chatMethod() {
+    return (window.SFMethod && plan && plan.method) ? SFMethod.lines(plan.method, 900) : '';
+  }
+
+  /* Their teacher's way beside the answer (sf-method.js): after answering, the
+     solving or graphing steps; before writing, the writing rules. */
+  function sfTeacherAfter(wrong) {
+    if (!window.SFMethod || !plan || !plan.method) return;
+    var sc = document.getElementById('session-card');
+    var at = sc && (document.getElementById('feedback-box') || sc.querySelector('.session-card'));
+    if (!at || sc.querySelector('.tm-steps.is-after, .tw-card')) return;
+    var html = SFMethod.cardHtml(plan.method, false, wrong);
+    if (!html) return;
+    at.insertAdjacentHTML('afterend', html.replace('class="tm-steps"', 'class="tm-steps is-after"'));
+  }
+  function sfTeacherBefore() {
+    if (!window.SFMethod || !plan || !plan.method) return;
+    var area = document.querySelector('#session-card .write-area, #session-card textarea');
+    if (!area || document.querySelector('#session-card .tm-steps')) return;
+    area.insertAdjacentHTML('beforebegin', SFMethod.cardHtml(plan.method, true, true));
+  }
+
   function recordRight() {
+    setTimeout(function () { sfTeacherAfter(false); }, 0);
     recentWrong = 0;
     var q = sessionCards[cardIndex - 1] ? sessionCards[cardIndex - 1].q : null;
     if (q) { try { updateSM2(q, true); } catch (e) { /* never cost the grade */ } }
@@ -13468,9 +15062,15 @@
      "ATo speed blood up" - and so did the drawing prompt. */
   function answerTextOf(el) {
     if (!el || el.nodeType !== 1) return fmStr(el);
-    var c = el.cloneNode(true), lt = c.querySelector('.opt-letter');
-    if (lt) lt.parentNode.removeChild(lt);
-    return c.textContent.replace(/\s+/g, ' ').trim();
+    var lt = el.querySelector('.opt-letter'), all = sfOrig(el);
+    if (lt && all.indexOf(lt.textContent) >= 0) all = all.replace(lt.textContent, '');
+    return all.replace(/\s+/g, ' ').trim();
+  }
+
+  /* An element's words as the page wrote them. With Translate on, textContent
+     is the translation - never compare or record that. */
+  function sfOrig(el) {
+    return window.SFTranslate ? SFTranslate.original(el) : (el ? el.textContent : '');
   }
 
   /* What the learner actually answered, for "Your answer" on the results
@@ -13480,7 +15080,7 @@
      for every fill-in, whose grader passes nothing. Read the card instead. */
   function isCheckButton(el) {
     return !!el && el.nodeType === 1 && el.tagName === 'BUTTON' &&
-      (/check|submit/i.test(el.id || '') || /^\s*(check|submit)/i.test(el.textContent || ''));
+      (/check|submit/i.test(el.id || '') || /^\s*(check|submit)/i.test(sfOrig(el)));
   }
   function answerFromCard() {
     var sc = document.getElementById('session-card');
@@ -13493,7 +15093,7 @@
     var sels = sc.querySelectorAll('select');
     for (i = 0; i < sels.length; i++) {
       var o = sels[i].options[sels[i].selectedIndex];
-      out.push(o && sels[i].value ? o.textContent.replace(/\s*\u2190 correct\s*$/, '') : '(blank)');
+      out.push(o && sels[i].value ? sfOrig(o).replace(/\s*\u2190 correct\s*$/, '') : '(blank)');
     }
     if (out.length) return out.join(', ');
     var ins = sc.querySelectorAll('input[type=text], input[type=number], input:not([type])');
@@ -13506,6 +15106,7 @@
   }
 
   function handleResult(isCorrect, explanation, wrongEl) {
+    setTimeout(function () { sfTeacherAfter(!isCorrect); }, 0);
     if (isCorrect) {
       correctCount++;
       currentStreak++;
@@ -13906,6 +15507,11 @@
     var open = typeof force === 'boolean' ? force : !chatOpen;
     if (open === chatOpen) return;
     chatOpen = open;
+    /* Back closes the tutor, not the lesson. */
+    if (window.SFBack) {
+      if (open) SFBack.open('chat', function () { toggleChat(false); });
+      else SFBack.closed('chat');
+    }
     var panel = chatEl('chat-panel'), fab = chatEl('chat-fab'), scrim = chatEl('chat-scrim');
     panel.classList.toggle('open', open);
     panel.setAttribute('aria-hidden', open ? 'false' : 'true');
@@ -13985,6 +15591,9 @@
     if (q && (q.question || q.prompt || q.text)) {
       sc.kind = 'question';
       sc.question = fmStr(q.question || q.prompt || q.text).replace(/\s+/g, ' ').slice(0, 400);
+      /* The two equation cards show more (or other) than the stem "Solve for x". */
+      if (card.mode === 'moves') sc.question = 'Solve by doing the same to both sides: ' + fmStr(q.equation);
+      else if (card.mode === 'write' && window._ewState) sc.question = 'Write an equation, then solve: ' + window._ewState.s.text + ' Let x be ' + window._ewState.s.x + '.';
       sc.answered = !!currentAnswered;
       sc.label = sc.answered ? 'Looking at your answer' : 'Looking at this question';
       if (sc.answered) {
@@ -14246,7 +15855,8 @@
       yourAnswer: sc.yours || null,
       rightAnswer: sc.answered ? (sc.right || null) : null,
       picture: sc.picture,
-      grade: (plan && plan.grade) || null
+      grade: (plan && plan.grade) || null,
+      teacherWay: chatMethod()
     };
     var thinking = addChatMsg('', 'thinking');
     var settled = false;
@@ -14567,6 +16177,12 @@
       var cmm = cmModel(q);
       return cmm ? cmm.blanks.map(function (b, k) { return (k + 1) + ' ' + cmm.nodes[b]; }).join(', ') : '';
     }
+    if (t === 'fairtest') { var fm = fairModel(q); return fm ? fairKeyText(fm) : ''; }
+    if (t === 'twocases') { var tm = twoModel(q); return tm ? twoKeyText(tm) : ''; }
+    if (t === 'ripple') { var rpm = ripModel(q); return rpm ? ripKeyText(rpm) : ''; }
+    if (t === 'wordparts') { var wpm = wpModel(q); return wpm ? wpKeyText(wpm) : ''; }
+    if (t === 'grid') { var gdm = gdModel(q); return gdm ? gdKeyText(gdm) : ''; }
+    if (t === 'whystep') { var wsm = wsModel(q); return wsm ? wsKeyText(wsm) : ''; }
     if (t === 'whosright') {
       var wm = whoModel(q);
       if (!wm) return '';
@@ -14581,6 +16197,7 @@
       if (rm.question) bits.push(rm.options[rm.correctIndex]);
       return bits.join(' \u2014 ');
     }
+    if (t === 'teacherway') return nfArr(q.lines).map(function (l) { return fmStr(l).replace(/\s+/g, ' ').trim(); }).join(' / ');
     if (t === 'filltable') {
       var ftm = window.SFData ? SFData.check(q.data) : null;
       if (!ftm || !ftm.rule) return '';
@@ -14625,8 +16242,30 @@
     var allPlans = JSON.parse(SFStore.getItem('studyflow_plans') || '[]');
     var idx = allPlans.findIndex(function(p){ return String(p.id) === String(plan.id); });
     if (idx >= 0) { allPlans[idx] = plan; SFStore.setItem('studyflow_plans', JSON.stringify(allPlans)); }
+    sfLeaving = true;
     window.location.href = 'dashboard.html';
   }
+
+  /* Leaving mid-lesson loses the answers (reopening starts at the first card),
+     so say so first. Only once something has been answered. An assignment
+     sends each answer as it goes, so it needs no warning. */
+  var sfLeaving = false;
+  function sfWouldLose() { return !sfLeaving && sessionActive && !assignMode && totalAnswered > 0; }
+  function sfGuardLesson() {
+    setTimeout(function () {
+      if (!window.SFBack || !sfWouldLose()) return;
+      SFBack.open('lesson', function () {
+        if (sfWouldLose() && !window.confirm('Leave this lesson? Your answers will be lost.')) return false;
+        sfLeaving = true;
+        window.location.replace('dashboard.html');
+      });
+    }, 0);
+  }
+  document.addEventListener('click', sfGuardLesson);
+  document.addEventListener('keyup', sfGuardLesson);
+  window.addEventListener('beforeunload', function (e) {
+    if (sfWouldLose()) { e.preventDefault(); e.returnValue = ''; }
+  });
 
   function shareSession(pct, subject) {
     var text = 'Just scored ' + pct + '% studying ' + subject + ' with StudyFlow! Building my streak one day at a time. Try it free \u2192 ' + sfShareHost();
@@ -14730,7 +16369,11 @@
         "who'sright": 'whosright', whoisright: 'whosright', conceptcartoon: 'whosright',
         freerecall: 'recall', listrecall: 'recall', namethemall: 'recall',
         explainandcheck: 'selfcheck', selfexplain: 'selfcheck',
-        readthechart: 'readchart', chart: 'readchart', graphreading: 'readchart'
+        readthechart: 'readchart', chart: 'readchart', graphreading: 'readchart',
+        controlofvariables: 'fairtest', experimentdesign: 'fairtest',
+        comparecases: 'twocases', casecomparison: 'twocases',
+        whatchanges: 'ripple', ripples: 'ripple', breaktheword: 'wordparts', morphology: 'wordparts',
+        fillthegrid: 'grid', comparisontable: 'grid', whythisstep: 'whystep'
       };
       q.type = TYPE_ALIAS[t] || t;
     }
@@ -14903,6 +16546,28 @@
     bigequation: 0.90,   /* the day: Oct 2026, the owner wanted "a lot of equations for repetition" */
     wordproblem: 0.05    /* one a day: still not a token, but no longer a tenth of the work */
   };
+
+  /* WHAT THE LEARNER ASKED FOR. The plan builder has the model read the
+     focus box (sf-request.js) and saves the edits on the plan; the session
+     applies them. Plans without edits behave exactly as before. */
+  function sfEdits() {
+    try {
+      var e = plan && plan.edits;
+      if (!e || typeof e !== 'object' || !window.SFRequest) return null;
+      return { counts: e.counts || {}, instructions: Object.prototype.toString.call(e.instructions) === '[object Array]' ? e.instructions : [],
+               difficulty: e.difficulty || '', mathTopic: e.mathTopic || '' };
+    } catch (x) { return null; }
+  }
+  /* "No writing", "no word problems": a count of nought. */
+  function sfNone(type) { var e = sfEdits(); return !!(e && e.counts[type] === 0); }
+  function sfCountsEdited() { var e = sfEdits(); return !!(e && Object.keys(e.counts).length); }
+  /* Drop what they asked to have none of - unless that would leave too little
+     to practise (maths can always be refilled by its generators). */
+  function sfDropUnwanted(list, qType) {
+    if (!sfEdits()) return list;
+    var kept = list.filter(function (q) { return !(q && sfNone(q.type)); });
+    return (kept.length >= 4 || qType === 'math') ? kept : list;
+  }
 
   /* Denominator for those shares, and the floor on a maths day's length. A day
      the model returned short is topped up to this before the shares are taken,
@@ -15082,6 +16747,16 @@
     history: 'history', socialstudies: 'history',
     geography: 'geography', economics: 'economics', econ: 'economics',
     psychology: 'psychology', psych: 'psychology',
+    arts: 'arts', art: 'arts', music: 'arts', drama: 'arts', theatre: 'arts', theater: 'arts',
+    film: 'arts', dance: 'arts', design: 'arts', photography: 'arts',
+    health: 'health', nutrition: 'health', nursing: 'health', medicine: 'health', fitness: 'health',
+    pe: 'health', physicaleducation: 'health', firstaid: 'health',
+    business: 'business', accounting: 'business', marketing: 'business', management: 'business',
+    entrepreneurship: 'business',
+    social: 'social', sociology: 'social', anthropology: 'social', philosophy: 'social', law: 'social',
+    ethics: 'social', religion: 'social', politicalscience: 'social',
+    practical: 'practical', cooking: 'practical', driving: 'practical', driversed: 'practical',
+    trades: 'practical',
     english: 'english', literature: 'english', ela: 'english',
     general: 'general'
   };
@@ -15115,6 +16790,14 @@
     if (/history|\bwar\b|revolution|empire|century|ancient|medieval|treaty|dynasty|constitution/.test(text)) return 'history';
     if (/literature|english|novel|poem|poetry|author|character|theme|metaphor|shakespeare/.test(text)) return 'english';
     if (/psycholog|\bbrain\b|cognit|behavio|memory|neuro/.test(text)) return 'psychology';
+    /* The five types added Nov 2026. Only read when the plan carries no saved
+       subjectType (a plan saved before it existed), so they sit after the
+       older subjects and never take a title those would have claimed. */
+    if (/\bmusic|theory of music|\bpainting|sculpt|photograph|cinema|\bfilm\b|theat(?:er|re)|choreograph|\bballet|orchestra|art history|graphic design/.test(text)) return 'arts';
+    if (/nutrition|\bcalorie|first aid|\bcpr\b|nursing|pharmacolog|medical terminology|mental health|public health|physical education/.test(text)) return 'health';
+    if (/accounting|bookkeeping|balance sheet|marketing|entrepreneur|business plan|management|\bbusiness\b/.test(text)) return 'business';
+    if (/philosoph|\bethics\b|sociolog|anthropolog|world religions|\blaw\b|\bcourts?\b|criminal|political science|human rights/.test(text)) return 'social';
+    if (/driver|driving|road sign|\brecipe|cooking|culinary|food safety|woodwork|carpentr|\bwelding|plumbing|gardening|citizenship test|\bpilot\b/.test(text)) return 'practical';
     if (/geograph|climate|\briver/.test(text) || /tectonic|biome|latitude|longitude|erosion|watershed|\bdelta\b|monsoon|\bglacier/.test(text)) return 'geography';
 
     if (/spanish|french|german|japanese|chinese|mandarin|korean|italian|portuguese|russian|arabic|hawaiian|hindi|conjugat|\bverb\b|translat|grammar/.test(text)) return 'language';
@@ -15391,7 +17074,12 @@
      maths day ended up as one shape repeated. The caller now says how many of
      each it needs. */
   function synthesizeSolvingQuestions(dayObj, needEq, needWp, existing) {
-    var gens = generatorsFor(dayObj && dayObj.title);
+    var asked = sfEdits(), topic = asked && asked.mathTopic;
+    var gens = null, topicWp = null;
+    if (topic === 'systems') gens = generatorsFor('systems of equations');
+    else if (topic && window.SFMathGen) gens = SFMathGen.equations(topic);
+    if (topic && window.SFMathGen) topicWp = SFMathGen.wordFor(topic);
+    if (!gens || !gens.length) gens = generatorsFor(dayObj && dayObj.title);
     var out = [], seen = {}, guard = 0, k;
     /* Seed the seen-set with what the day already has, so a generated equation
        can never duplicate one the model supplied - two identical "Solve for x"
@@ -15408,7 +17096,7 @@
        day needing a single word problem always got WORD_PROBLEM_GENS[0], so
        adding three more shapes changed nothing: every day of a plan still
        opened with the same taxi. The offset is what makes the variety real. */
-    var wpPool = wordPool(dayObj && dayObj.title);
+    var wpPool = (topicWp && topicWp.length) ? topicWp : wordPool(dayObj && dayObj.title);
     var wpOffset = randInt(0, wpPool.length - 1);
     var madeWp = 0;
     while (madeWp < (needWp || 0) && guard < 60) {
@@ -15492,6 +17180,10 @@
         var total = Math.max(list.length, MATH_DAY_QUESTIONS);
         var wantEq = Math.round(total * MATH_MIX.bigequation);
         var wantWp = Math.max(1, Math.round(total * MATH_MIX.wordproblem));
+        if (sfCountsEdited()) {
+          var mc = SFRequest.mathCounts(sfEdits());
+          wantEq = mc.eq; wantWp = mc.wp;
+        }
 
         var haveEq = 0, haveWp = 0;
         for (i = 0; i < list.length; i++) {
@@ -22760,8 +24452,11 @@ var SFBoard = (function () {
   '.sfwb-explain:hover{border-bottom-color:' + ACCENT + ';transform:translateY(-1px);}' +
   '.sfwb-explain:active{transform:translateY(0);}' +
   /* The guided steps' button sits beside the picture walk's, after a quiet dot. */
-  '.sfwb-guide{margin-left:1.1rem;position:relative;}' +
-  '.sfwb-guide::before{content:"";position:absolute;left:-.62rem;top:50%;width:3px;height:3px;border-radius:50%;background:' + MUTED + ';opacity:.6;}' +
+  /* No dot between the two links: on a phone the second wraps and the dot was
+     left hanging at the start of its line. Side by side they are spaced;
+     narrow, the second takes its own line. */
+  '.sfwb-guide{margin-left:1.4rem;}' +
+  '@media (max-width:520px){.sfwb-guide{display:flex;width:max-content;margin-left:0;}}' +
   '.sfwb-explain:focus-visible{outline:2px solid ' + ACCENT + ';outline-offset:3px;border-radius:4px;}' +
   '.sfwb-explain:disabled{color:' + MUTED + ';cursor:default;border-bottom-color:transparent;' +
     'transform:none;opacity:.7;}' +
@@ -24260,6 +25955,74 @@ var SFBoard = (function () {
       }
       if (wit.length >= 3) return { type: 'steps', title: title + ' — who was right', items: wit };
     }
+    if (type === 'fairtest') {
+      var fv = list(q.variables), ft = parseInt(q.test, 10);
+      if (fv.length >= 3 && fv[ft]) {
+        var keep = fv.filter(function (v, k) { return k !== ft; }).map(function (v) { return clean(v.name); });
+        var fw = [{ label: 'The question', detail: clean(q.question) },
+                  { label: 'The answer: change this', detail: clean(fv[ft].name) + ' — ' + clean(fv[ft].a) + ' in one test, ' + clean(fv[ft].b) + ' in the other' },
+                  { label: 'Keep these the same', detail: keep.join(', ') }];
+        if (clean(q.measure)) fw.push({ label: 'Then measure', detail: clean(q.measure) });
+        if (clean(q.explanation)) fw.push({ label: 'Why', detail: clean(q.explanation) });
+        return { type: 'steps', title: title + ' — a fair test', items: fw };
+      }
+    }
+    if (type === 'twocases') {
+      var tf = list(q.features), pickW = function (w) {
+        return tf.filter(function (f) { return f && f.where === w; }).map(function (f) { return clean(f.text); }).join('; ');
+      };
+      if (tf.length >= 3) {
+        var tw = [];
+        if (pickW('both')) tw.push({ label: 'The answer: true of both', detail: pickW('both') });
+        if (pickW('a')) tw.push({ label: 'Only in A', detail: pickW('a') });
+        if (pickW('b')) tw.push({ label: 'Only in B', detail: pickW('b') });
+        if (clean(q.principle)) tw.push({ label: 'What they share', detail: clean(q.principle) });
+        if (tw.length >= 2) return { type: 'steps', title: title + ' — two cases', items: tw };
+      }
+    }
+    if (type === 'ripple') {
+      var ri = list(q.items).filter(function (x) { return x && clean(x.name); });
+      if (ri.length >= 2) {
+        var WAY = { up: 'goes up', down: 'goes down', same: 'stays the same' };
+        var rw = [{ label: 'The change', detail: clean(q.change) }];
+        ri.forEach(function (x) {
+          rw.push({ label: clean(x.name) + ' ' + (WAY[x.effect] || ''), detail: clean(x.because) || clean(x.name) });
+        });
+        rw.push({ label: 'The answer', detail: ri.map(function (x) { return clean(x.name) + ' ' + (WAY[x.effect] || ''); }).join('; ') });
+        return { type: 'steps', title: title + ' — what changes', items: rw, ordered: true };
+      }
+    }
+    if (type === 'wordparts') {
+      var wpp = list(q.parts).filter(function (x) { return x && clean(x.text); });
+      if (wpp.length >= 2) {
+        var ww = [{ label: 'The word', detail: clean(q.word) },
+                  { label: 'The answer: its parts', detail: wpp.map(function (x) { return clean(x.text); }).join(' + ') }];
+        wpp.forEach(function (x) { ww.push({ label: clean(x.text), detail: clean(x.meaning) }); });
+        if (clean(q.sentence)) ww.push({ label: 'Put together', detail: clean(q.sentence) });
+        return { type: 'steps', title: title + ' — word parts', items: ww };
+      }
+    }
+    if (type === 'grid') {
+      var gR = list(q.rows).map(clean), gC = list(q.cols).map(clean), gX = list(q.cells);
+      if (gR.length >= 2 && gC.length >= 2) {
+        var gw = [];
+        gR.forEach(function (r, i) {
+          var row = list(gX[i]);
+          gw.push({ label: r, detail: gC.map(function (c, j) { return c + ': ' + clean(row[j]); }).join('; ') });
+        });
+        if (clean(q.takeaway)) gw.push({ label: 'The answer: what the grid shows', detail: clean(q.takeaway) });
+        else gw.push({ label: 'The answer', detail: gR.join(' / ') });
+        return { type: 'steps', title: title + ' — the grid', items: gw };
+      }
+    }
+    if (type === 'whystep') {
+      var wst = list(q.steps).filter(function (x) { return x && clean(x.line); });
+      if (wst.length >= 2) {
+        var sw = [{ label: 'The problem', detail: clean(q.problem) }];
+        wst.forEach(function (x) { sw.push({ label: clean(x.line), detail: 'The answer: ' + clean(x.reason) }); });
+        return { type: 'steps', title: title + ' — why each step works', items: sw, ordered: true };
+      }
+    }
     if (type === 'recall') {
       var rit = list(q.items).map(function (x) { return clean(String(x).split('/')[0]); }).filter(Boolean);
       if (rit.length >= 2) {
@@ -24862,6 +26625,9 @@ var SFBoard = (function () {
     var fb = w.document.getElementById('feedback-box');
     if (!fb) return;
     if (fb.querySelector && fb.querySelector('.sfwb-explain')) return; // already there
+    /* The teacher's-way card corrects each blank where it sits, beside the
+       teacher's own steps; a made-up second method must not follow it. */
+    if (w.document.querySelector('#session-card .tw-card')) return;
     var btn = w.document.createElement('button');
     btn.className = 'sfwb-explain sfwb-focus';
     btn.type = 'button';

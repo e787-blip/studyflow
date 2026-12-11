@@ -157,7 +157,8 @@ async function classCap(db, code) {
 
 const ASSIGNMENT_KINDS = { homework: 1, check: 1, review: 1, preunit: 1 };
 const SUBJECT_TYPES = { math: 1, science: 1, psychology: 1, geography: 1, economics: 1, cs: 1,
-                        history: 1, english: 1, language: 1, general: 1 };
+                        history: 1, english: 1, language: 1, general: 1,
+                        arts: 1, health: 1, business: 1, social: 1, practical: 1 };
 /* Every type lesson.html can render. A name outside this list would be
    queued and silently skipped, so it is refused at the door instead. */
 const QUESTION_TYPES = { mcq: 1, truefalse: 1, fill: 1, write: 1, classify: 1, sequence: 1, sentence: 1,

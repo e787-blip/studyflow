@@ -1,0 +1,480 @@
+/* New question types from the StudyFlow 6 a.m. run. One entry per new type,
+   added to the front; never remove older ones.
+   { date: 'YYYY-MM-DD', id: 'typeid', name: '', what: '', graded: '', subjects: '',
+     sample: { chip: '', lesson: '', diff: 'Medium', stem: '', hint: '', why: '' },
+     draw: function (card, sample, tools) {} }
+   draw fills card.body, then either calls card.grade(ok, answerText, why) on a
+   tap, or card.needsCheck(fn) + card.ready(true). tools: esc, $, $all,
+   optionsHtml, wireOptions, shuffle, insertAt, reduced. */
+window.SF_SCHEDULED = [
+  {
+    date: '2026-12-04', id: 'eqmoves', name: 'Same to both sides',
+    what: 'You solve an equation yourself, one move at a time: pick add, take away, times or divide, type the number, and the new line appears.',
+    graded: 'On the phone: the app does the arithmetic on both sides. Right when x is by itself within a few moves.',
+    subjects: 'Maths (linear equations, grade 8 and Algebra 1)',
+    sample: { chip: 'Same to both sides', lesson: 'Two-step equations', diff: 'Medium', stem: 'Get x by itself. Choose what to do to both sides.',
+      hint: 'Undo the number that is added first.', why: 'Doing the same thing to both sides keeps them equal.', a: 3, b: 5, c: 20 },
+    draw: function (card, s, t) {
+      var esc = t.esc, a = s.a, b = s.b, c = s.c, op = null, used = 0, done = false;
+      function sign(n) { return String(n).replace('-', '\u2212'); }
+      function show() { return (a === 1 ? '' : sign(+a.toFixed(3))) + 'x' + (b ? (b > 0 ? ' + ' : ' \u2212 ') + +Math.abs(b).toFixed(3) : '') + ' = ' + sign(+c.toFixed(3)); }
+      card.body.innerHTML = '<div class="panel em-l" aria-live="polite"><p style="margin:0;font-size:1.3rem">' + esc(show()) + '</p></div>' +
+        '<div class="em-o" style="display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:10px 0">' +
+        [['+','+'],['-','\u2212'],['*','\u00d7'],['/','\u00f7']].map(function (o) { return '<button type="button" class="tile" data-o="' + o[0] + '" aria-pressed="false">' + o[1] + '</button>'; }).join('') + '</div>' +
+        '<div style="display:flex;gap:8px"><input class="input" inputmode="decimal" placeholder="Number" aria-label="Number for the move" style="flex:1;min-width:0"><button type="button" class="tile em-go">Apply</button></div>' +
+        '<p class="sub em-n">Up to 5 moves.</p>';
+      var inp = t.$('input', card.body), note = t.$('.em-n', card.body);
+      t.$all('[data-o]', card.body).forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          op = btn.getAttribute('data-o');
+          t.$all('[data-o]', card.body).forEach(function (x) { x.setAttribute('aria-pressed', x === btn); x.classList.toggle('on', x === btn); x.style.borderColor = x === btn ? 'var(--blue)' : ''; });
+        });
+      });
+      function go() {
+        var v = Number(inp.value.trim());
+        if (done) return;
+        if (!op || !inp.value.trim() || !isFinite(v) || ((op === '*' || op === '/') && v === 0)) { note.textContent = 'Pick a move, then type a number.'; return; }
+        if (op === '+') { b += v; c += v; } else if (op === '-') { b -= v; c -= v; } else if (op === '*') { a *= v; b *= v; c *= v; } else { a /= v; b /= v; c /= v; }
+        used++; inp.value = '';
+        t.$('.em-l', card.body).insertAdjacentHTML('beforeend', '<p style="margin:6px 0 0;font-size:1.3rem">' + esc(show()) + '</p>');
+        var ok = Math.abs(a - 1) < 1e-9 && Math.abs(b) < 1e-9;
+        if (ok || used >= 5) { done = true; var x = (s.c - s.b) / s.a; card.grade(ok, 'x = ' + x, s.why); }
+        else note.textContent = (5 - used) + ' moves left.';
+      }
+      t.$('.em-go', card.body).addEventListener('click', go);
+      inp.addEventListener('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); e.stopPropagation(); go(); } });
+    }
+  },
+  {
+    date: '2026-12-04', id: 'eqwrite', name: 'Write the equation',
+    what: 'You read a real situation, build its equation from tiles, then solve it.',
+    graded: 'On the phone: any order that means the same thing is right. Then the number for x is checked.',
+    subjects: 'Maths (word problems that become px + q = r, grade 7)',
+    sample: { chip: 'Write the equation', lesson: 'Two-step equations', diff: 'Medium',
+      stem: 'A gym charges $5 to join and $4 for each month. Maya has paid $17 in total.',
+      hint: 'What happens once, and what happens every month?', why: '4x + 5 = 17, so x = 3 months.', x: 'the number of months', p: 4, q: 5, r: 17 },
+    draw: function (card, s, t) {
+      var esc = t.esc, tiles = [s.p, s.q, s.r].sort(function (m, n) { return m - n; }).map(String).concat(['x', '+', '\u2212', '\u00d7', '=']), placed = [], built = false;
+      card.body.innerHTML = '<p class="sub">Let x be ' + esc(s.x) + '.</p><div class="panel ew-l" style="display:flex;flex-wrap:wrap;gap:4px;min-height:60px"></div>' +
+        '<div class="ew-b" style="display:flex;flex-wrap:wrap;gap:8px;margin:10px 0">' + tiles.map(function (v, i) { return '<button type="button" class="tile" data-i="' + i + '">' + esc(v) + '</button>'; }).join('') + '</div><div class="ew-s"></div>';
+      var line = t.$('.ew-l', card.body);
+      function paint() {
+        line.innerHTML = placed.length ? placed.map(function (i, k) { return '<button type="button" class="tile" data-k="' + k + '"' + (built ? ' disabled' : '') + '>' + esc(tiles[i]) + '</button>'; }).join('') : '<span class="sub">Your equation</span>';
+        t.$all('[data-k]', line).forEach(function (b) { b.addEventListener('click', function () { placed.splice(+b.getAttribute('data-k'), 1); paint(); }); });
+        t.$all('.ew-b [data-i]', card.body).forEach(function (b) { var i = +b.getAttribute('data-i'); b.disabled = built || ((i < 3 || tiles[i] === 'x') && placed.indexOf(i) !== -1); });
+        card.ready(placed.length >= 3);
+      }
+      t.$all('.ew-b [data-i]', card.body).forEach(function (b) { b.addEventListener('click', function () { if (placed.length < 11) { placed.push(+b.getAttribute('data-i')); paint(); } }); });
+      paint();
+      function right() {
+        var str = placed.map(function (i) { return tiles[i]; }).join('').replace(/\u00d7/g, '');
+        var p = s.p + 'x', q = String(s.q), r = String(s.r);
+        return [p + '+' + q, q + '+' + p].some(function (side) { return str === side + '=' + r || str === r + '=' + side; }) ||
+          str === r + '\u2212' + q + '=' + p || str === p + '=' + r + '\u2212' + q;
+      }
+      card.needsCheck(function () {
+        if (!built) {
+          if (!right()) { card.grade(false, s.p + 'x + ' + s.q + ' = ' + s.r, s.why); return; }
+          built = true; paint(); card.ready(false);
+          t.$('.ew-s', card.body).innerHTML = '<p class="sub">That matches the story. Now solve it.</p><label>x = <input class="input" inputmode="decimal" style="width:8em"></label>';
+          var inp = t.$('.ew-s input', card.body);
+          inp.addEventListener('input', function () { card.ready(!!inp.value.trim()); });
+          inp.focus({ preventScroll: true });
+          return;
+        }
+        var x = (s.r - s.q) / s.p;
+        card.grade(Number(t.$('.ew-s input', card.body).value.trim()) === x, 'x = ' + x, s.why);
+      });
+    }
+  },
+  {
+    date: '2026-12-02', id: 'grid', name: 'Fill the grid',
+    what: 'Two or three things you keep mixing up sit side by side in a small table. Some boxes are blank: tap a blank, then the answer that goes there.',
+    graded: 'On the phone: every blank has one right answer from the notes. A wrong box is crossed out and the right answer is written in. All must be right.',
+    subjects: 'History (comparing events), human geography, computer systems',
+    sample: {
+      chip: 'Fill the grid', lesson: 'Cell division', diff: 'Medium', stem: 'Fill in the grid.',
+      hint: 'Read across each row first. What do you already know about that one?',
+      why: 'Meiosis divides twice and makes four cells with half the chromosomes, so each sex cell is different.',
+      rows: ['Mitosis', 'Meiosis'], cols: ['Divisions', 'Cells made', 'Chromosomes'],
+      cells: [['One', 'Two', '46'], ['Two', 'Four', '23']],
+      blanks: [[0, 1], [0, 2], [1, 0]], decoys: ['Three', '92']
+    },
+    draw: function (card, s, t) {
+      var esc = t.esc, active = 0;
+      var want = s.blanks.map(function (b) { return s.cells[b[0]][b[1]]; });
+      var bank = t.shuffle(want.concat(s.decoys)), fill = want.map(function () { return null; });
+      var css = '<style>.gr-t{width:calc(100% + 8px);table-layout:auto;border-collapse:separate;border-spacing:4px;margin:0 -4px 12px}' +
+        '.gr-t th{text-align:left;overflow-wrap:break-word;-webkit-hyphens:auto;hyphens:auto}.gr-t thead th{font-size:.72rem;font-weight:600;color:var(--muted);padding:0 2px 2px;vertical-align:bottom}' +
+        '.gr-t tbody th{font-size:.86rem;font-weight:700;padding-right:5px}.gr-t td{padding:0;height:1px}' +
+        '.gr-c,.gr-t .tile{box-sizing:border-box;width:100%;height:100%;min-height:44px;display:flex;align-items:center;padding:6px 8px;border-radius:10px;font-size:.86rem;text-align:left;overflow-wrap:break-word;margin:0}' +
+        '.gr-c{background:var(--raised)}.gr-t .tile{border-style:dashed;color:var(--muted)}.gr-t .tile.on{border-style:solid;border-color:var(--blue);background:var(--blue-tint)}' +
+        '.gr-t .tile.full{border-style:solid;color:var(--ink)}.gr-t .tile.wrong{text-decoration:none}.gr-t .tile s{opacity:.7;margin-right:4px}' +
+        '.gr-b{display:flex;flex-wrap:wrap;gap:8px;margin:4px 0}.gr-b .tile{border-radius:999px}.gr-b .tile.used{opacity:.35}</style>';
+      function draw(done) {
+        var body = s.rows.map(function (r, i) {
+          return '<tr><th scope="row">' + esc(r) + '</th>' + s.cols.map(function (c, j) {
+            var k = -1;
+            s.blanks.forEach(function (b, n) { if (b[0] === i && b[1] === j) k = n; });
+            if (k < 0) return '<td><span class="gr-c">' + esc(s.cells[i][j]) + '</span></td>';
+            var f = fill[k], cls = 'tile' + (f !== null ? ' full' : '') + (!done && active === k ? ' on' : '');
+            var good = done && bank[f] === want[k];
+            if (done) cls += good ? ' right' : ' wrong';
+            var label = f !== null ? (done && !good ? '<s>' + esc(bank[f]) + '</s> ' + esc(want[k]) : esc(bank[f])) : '';
+            return '<td><button type="button" class="' + cls + '" data-k="' + k + '"' + (done ? ' disabled' : '') +
+              ' aria-label="' + esc(r + ', ' + c + ': ' + (f !== null ? bank[f] : 'blank')) + '">' + label + '</button></td>';
+          }).join('') + '</tr>';
+        }).join('');
+        card.body.innerHTML = css + '<table class="gr-t" lang="en"><thead><tr><td></td>' + s.cols.map(function (c) { return '<th scope="col">' + esc(c) + '</th>'; }).join('') +
+          '</tr></thead><tbody>' + body + '</tbody></table>' +
+          '<p class="sub" style="margin-top:0">Tap a blank, then the answer that goes there.</p>' +
+          '<div class="gr-b">' + bank.map(function (m, j) {
+            return '<button type="button" class="tile' + (fill.indexOf(j) !== -1 ? ' used' : '') + '" data-j="' + j + '"' + (done ? ' disabled' : '') + '>' + esc(m) + '</button>';
+          }).join('') + '</div>';
+        if (done) return;
+        t.$all('.gr-t .tile', card.body).forEach(function (b) {
+          b.addEventListener('click', function () { var k = +b.getAttribute('data-k'); if (active === k && fill[k] !== null) fill[k] = null; active = k; draw(); card.ready(fill.indexOf(null) === -1); });
+        });
+        t.$all('.gr-b .tile', card.body).forEach(function (b) {
+          b.addEventListener('click', function () {
+            var j = +b.getAttribute('data-j'), was = fill.indexOf(j);
+            if (was !== -1) fill[was] = null;
+            var k = active != null && active >= 0 ? active : fill.indexOf(null);
+            if (k < 0) return;
+            fill[k] = j;
+            var nx = fill.indexOf(null, k + 1); active = nx !== -1 ? nx : fill.indexOf(null);
+            draw(); card.ready(fill.indexOf(null) === -1);
+          });
+        });
+      }
+      draw();
+      card.needsCheck(function () {
+        var ok = want.every(function (w, k) { return bank[fill[k]] === w; });
+        draw(true);
+        card.grade(ok, s.blanks.map(function (b, k) { return s.rows[b[0]] + ', ' + s.cols[b[1]] + ': ' + want[k]; }).join('; '), s.why);
+      });
+    }
+  },
+  {
+    date: '2026-12-02', id: 'whystep', name: 'Why this step',
+    what: 'A worked example arrives one step at a time. For each step you tap the reason it works, out of three. Then the next step appears.',
+    graded: 'On the phone: each step has one right reason; your tap is marked at once and the right one shown. All steps must be right.',
+    subjects: 'Physical science (calculations), economics, algorithms. Never school maths',
+    sample: {
+      chip: 'Why this step', lesson: 'Energy', diff: 'Medium', stem: 'Why does each step work?',
+      hint: 'Ask what rule from the notes lets you write that line.',
+      why: 'Energy changes from one store to another but the total stays the same, so the stored energy at the top becomes movement energy at the bottom.',
+      problem: 'A 2 kg ball is dropped from 5 m. How much movement (kinetic) energy does it have just before it lands?',
+      steps: [
+        { line: 'Energy at the top: 2 x 10 x 5 = 100 J', reason: 'Stored energy from height is mass x g x height.',
+          wrong: ['Stored energy is mass x height, with no g needed.', 'Heavy things fall faster, so they store more.'] },
+        { line: 'Movement energy at the bottom = 100 J', reason: 'Energy is never used up; it only changes store.',
+          wrong: ['Some energy is used up, so it must be less.', 'Movement energy is always half the stored energy.'] }
+      ]
+    },
+    draw: function (card, s, t) {
+      var esc = t.esc, at = 0, right = 0;
+      var css = '<style>.ws-p{background:var(--blue-tint);border-radius:14px;padding:10px 12px;margin-bottom:14px;line-height:1.5}' +
+        '.ws-s{margin-bottom:14px}.ws-s.in{animation:wsIn .24s cubic-bezier(.23,1,.32,1) backwards}@keyframes wsIn{from{opacity:0;transform:translateY(5px)}}' +
+        '.ws-l{display:flex;gap:10px;align-items:baseline;margin-bottom:6px}.ws-l b{color:var(--blue-ink);font-size:.8rem}.ws-l span{font-family:var(--mono);font-size:.92rem}' +
+        '.ws-o{display:flex;flex-direction:column;gap:6px}.ws-o .tile{text-align:left;min-height:44px;margin:0}.ws-o .tile.wrong{text-decoration:none}' +
+        '.ws-o .tile:disabled:not(.right):not(.wrong){opacity:.45}@media (prefers-reduced-motion:reduce){.ws-s.in{animation:none}}</style>';
+      card.body.innerHTML = css + '<div class="ws-p">' + esc(s.problem) + '</div><div class="ws-list"></div>';
+      var list = t.$('.ws-list', card.body);
+      function show(k) {
+        var st = s.steps[k], opts = t.shuffle([st.reason].concat(st.wrong));
+        var el = document.createElement('div');
+        el.className = 'ws-s' + (t.reduced ? '' : ' in');
+        el.innerHTML = '<div class="ws-l"><b>' + (k + 1) + '</b><span>' + esc(st.line) + '</span></div><p class="sub" style="margin:0 0 6px">Why does this step work?</p>' +
+          '<div class="ws-o">' + opts.map(function (o, j) { return '<button type="button" class="tile" data-j="' + j + '">' + esc(o) + '</button>'; }).join('') + '</div>';
+        list.appendChild(el);
+        var btns = t.$all('.tile', el);
+        btns.forEach(function (b) {
+          b.addEventListener('click', function () {
+            var kb = document.activeElement === b, pick = opts[+b.getAttribute('data-j')];
+            btns.forEach(function (x, n) { x.disabled = true; if (opts[n] === st.reason) x.classList.add('right'); });
+            if (pick === st.reason) right++; else b.classList.add('wrong');
+            at = k + 1;
+            if (at < s.steps.length) {
+              setTimeout(function () { show(at); if (kb) { var f = t.$('.ws-s:last-child .tile', list); if (f) f.focus(); } }, 280);
+            } else {
+              card.grade(right === s.steps.length, s.steps.map(function (x, n) { return 'Step ' + (n + 1) + ': ' + x.reason; }).join(' '), s.why);
+            }
+          });
+        });
+      }
+      show(0);
+    }
+  },
+  {
+    date: '2026-12-01', id: 'ripple', name: 'What changes',
+    what: 'One thing changes in a food web. You read how the living things are linked, then say whether each one goes up, goes down or stays the same.',
+    graded: 'On the phone: every row has one right answer, and all must be right. After you check, each row says why, in the order the change travels.',
+    subjects: 'Life science (food webs and other linked living systems)',
+    sample: {
+      chip: 'What changes', lesson: 'Food webs', diff: 'Medium', stem: 'What happens next?',
+      hint: 'Follow each link one step at a time. Who loses food? Who gets eaten less?',
+      why: 'A change travels along every link, not just the first one: the snakes lose out even though nothing touched them.',
+      change: 'All the grasshoppers in the meadow are removed.',
+      links: ['Grasshoppers eat grass.', 'Frogs eat grasshoppers.', 'Snakes eat frogs.'],
+      items: [
+        { name: 'Frogs', effect: 'down', because: 'They lose the grasshoppers they eat.' },
+        { name: 'Snakes', effect: 'down', because: 'Fewer frogs means less food for snakes.' },
+        { name: 'Grass', effect: 'up', because: 'Nothing is eating it now.' }
+      ]
+    },
+    draw: function (card, s, t) {
+      var esc = t.esc, W = { up: 'Up', down: 'Down', same: 'Same' }, pick = s.items.map(function () { return null; });
+      var css = '<style>.rp-r{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;justify-content:space-between;margin-bottom:12px}' +
+        '.rp-r>b{flex:1 1 140px;font-size:.95rem}.rp-s{display:flex;gap:6px}.rp-s .tile{min-width:58px}' +
+        '.rp-s .tile.right{color:inherit;text-decoration:none}.rp-s .tile.wrong{color:inherit}' +
+        '.rp-w{flex:1 0 100%;margin:0;font-size:.86rem;color:var(--muted)}.rp-w b{color:var(--ink)}.rp-w:empty{display:none}' +
+        '.rp-l{margin:0;padding-left:18px}.rp-l li{margin:2px 0}</style>';
+      card.body.innerHTML = css + '<div class="panel"><span class="src">The change</span><p><b>' + esc(s.change) + '</b></p></div>' +
+        '<div class="panel"><span class="src">How they are linked</span><ul class="rp-l">' + s.links.map(function (l) { return '<li>' + esc(l) + '</li>'; }).join('') + '</ul></div>' +
+        '<p class="sub" style="margin-top:0">Does each of these go up, go down, or stay the same?</p>' +
+        s.items.map(function (it, i) {
+          return '<div class="rp-r"><b>' + esc(it.name) + '</b><span class="rp-s" role="group" aria-label="' + esc(it.name) + '">' +
+            ['up', 'down', 'same'].map(function (w) {
+              return '<button type="button" class="tile" data-i="' + i + '" data-w="' + w + '" aria-pressed="false">' + W[w] + '</button>';
+            }).join('') + '</span><p class="rp-w"></p></div>';
+        }).join('');
+      var btns = t.$all('.rp-s .tile', card.body);
+      btns.forEach(function (b) {
+        b.addEventListener('click', function () {
+          var i = +b.getAttribute('data-i');
+          pick[i] = b.getAttribute('data-w');
+          btns.forEach(function (o) {
+            if (+o.getAttribute('data-i') !== i) return;
+            o.classList.toggle('sel', o === b);
+            o.setAttribute('aria-pressed', String(o === b));
+          });
+          card.ready(pick.indexOf(null) === -1);
+        });
+      });
+      card.needsCheck(function () {
+        var right = 0, notes = t.$all('.rp-w', card.body);
+        s.items.forEach(function (it, i) {
+          if (pick[i] === it.effect) right++;
+          notes[i].innerHTML = '<b>' + W[it.effect] + '.</b> ' + esc(it.because);
+        });
+        btns.forEach(function (b) {
+          var i = +b.getAttribute('data-i'), w = b.getAttribute('data-w');
+          b.classList.remove('sel'); b.disabled = true;
+          if (w === s.items[i].effect) b.classList.add('right');
+          else if (w === pick[i]) b.classList.add('wrong');
+        });
+        card.grade(right === s.items.length, right === s.items.length ? '' : right + ' of ' + s.items.length + ' right; the green boxes are the answers', s.why);
+      });
+    }
+  },
+  {
+    date: '2026-12-01', id: 'wordparts', name: 'Break the word',
+    what: 'You tap between letters to split a key term into its parts, then give each part its meaning from a small bank.',
+    graded: 'On the phone: the split is checked first and corrected if wrong; then each meaning. Both must be right.',
+    subjects: 'Physical science, the brain (psychology) and nursing or medicine',
+    sample: {
+      chip: 'Break the word', lesson: 'Heat in reactions', diff: 'Medium', stem: 'Break the word into its parts.',
+      hint: 'Look for a part you have seen in another word, like "thermometer".',
+      why: 'Endo means inside and thermic means heat: an endothermic reaction takes heat in.',
+      word: 'endothermic',
+      parts: [{ text: 'endo', meaning: 'inside' }, { text: 'thermic', meaning: 'heat' }],
+      decoys: ['outside', 'cold'],
+      sentence: 'Endothermic: a reaction that takes heat in from its surroundings.'
+    },
+    draw: function (card, s, t) {
+      var esc = t.esc, word = s.word, cuts = {}, stage = 'split', splitOk = false, active = 0;
+      var right = [], at = 0;
+      s.parts.forEach(function (p, k) { at += p.text.length; if (k < s.parts.length - 1) right.push(at); });
+      var bank = t.shuffle(s.parts.map(function (p) { return p.meaning; }).concat(s.decoys)), fill = s.parts.map(function () { return null; });
+      var css = '<style>.wd-w{display:flex;justify-content:center;font-size:2.1rem;font-weight:600;margin:6px 0 4px;padding:12px 0 8px;user-select:none;-webkit-user-select:none}' +
+        '.wd-l{position:relative;display:inline-block;transition:transform .2s var(--ease,ease-out),color .15s ease}.wd-l.alt{color:var(--blue)}' +
+        '.wd-g{position:absolute;top:-12px;bottom:-12px;right:-50%;width:100%;z-index:1;border:0;background:transparent;padding:0;cursor:pointer;border-radius:8px}' +
+        '.wd-g::before{content:"";position:absolute;left:50%;top:10px;bottom:10px;width:2.5px;margin-left:-1.25px;border-radius:2px;background:var(--blue);transform:scaleY(.3);opacity:0;transition:transform .16s ease-out,opacity .12s ease}' +
+        '.wd-g[aria-pressed="true"]::before{transform:scaleY(1);opacity:1}.wd-g:focus-visible{outline:2px solid var(--blue)}' +
+        '.wd-n{text-align:center;font-size:.86rem;color:var(--muted);margin:0 0 12px}.wd-n.bad{color:var(--wrong)}' +
+        '.wd-rs{display:grid;grid-template-columns:auto auto minmax(0,1fr);gap:8px 10px;align-items:center;margin-bottom:8px}.wd-r{display:contents}.wd-r>b{font-family:var(--mono)}' +
+        '.wd-r .tile{text-align:left;min-height:44px;border-style:dashed}.wd-r .tile.on{border-style:solid;border-color:var(--blue)}.wd-r .tile.full{border-style:solid}' +
+        '.wd-r .tile.right{text-decoration:none}.wd-b{display:flex;flex-wrap:wrap;gap:8px;margin:6px 0 4px}.wd-b .tile{border-radius:999px}.wd-b .tile.used{opacity:.35}' +
+        '@media (prefers-reduced-motion:reduce){.wd-l{transition:color .15s ease}}</style>';
+      card.body.innerHTML = css + '<div class="wd-w" role="group" aria-label="' + esc(word) + '">' + word.split('').map(function (ch, i) {
+          return '<span class="wd-l">' + esc(ch) + (i < word.length - 1 ? '<button type="button" class="wd-g" data-i="' + (i + 1) + '" aria-pressed="false" aria-label="' + esc('Split after ' + word.slice(0, i + 1)) + '"></button>' : '') + '</span>';
+        }).join('') + '</div><p class="wd-n">Tap between two letters to split the word.</p><div class="wd-2"></div>';
+      var lets = t.$all('.wd-l', card.body), gaps = t.$all('.wd-g', card.body), note = t.$('.wd-n', card.body), two = t.$('.wd-2', card.body);
+      function paint() {
+        var k = 0;
+        lets.forEach(function (l, i) { if (i > 0 && cuts[i]) k++; l.style.transform = k ? 'translateX(' + (k * 0.32) + 'em)' : ''; l.classList.toggle('alt', k % 2 === 1); });
+        gaps.forEach(function (g) { g.setAttribute('aria-pressed', cuts[+g.getAttribute('data-i')] ? 'true' : 'false'); });
+      }
+      function rows(done) {
+        two.innerHTML = '<p class="sub" style="margin-top:0">What does each part mean? Tap a box, then a meaning.</p><div class="wd-rs">' +
+          s.parts.map(function (p, k) {
+            var cls = 'tile' + (fill[k] !== null ? ' full' : '') + (!done && active === k ? ' on' : '');
+            if (done) cls += bank[fill[k]] === p.meaning ? ' right' : ' wrong';
+            return '<div class="wd-r"><b>' + esc(p.text) + '</b><span class="sub" style="margin:0">means</span><button type="button" class="' + cls + '" data-k="' + k + '"' + (done ? ' disabled' : '') + '>' +
+              (fill[k] !== null ? esc(bank[fill[k]]) : 'Tap a meaning') + (done && bank[fill[k]] !== p.meaning ? '</button><span></span><span></span><span class="sub" style="margin:0">' + esc(p.meaning) + '</span>' : '</button>') + '</div>';
+          }).join('') + '</div>' +
+          '<div class="wd-b">' + bank.map(function (m, j) {
+            return '<button type="button" class="tile' + (fill.indexOf(j) !== -1 ? ' used' : '') + '" data-j="' + j + '"' + (done ? ' disabled' : '') + '>' + esc(m) + '</button>';
+          }).join('') + '</div>' + (done && s.sentence ? '<div class="panel" style="margin-top:12px"><span class="src">Put together</span><p>' + esc(s.sentence) + '</p></div>' : '');
+        if (done) return;
+        t.$all('.wd-r .tile', two).forEach(function (b) {
+          b.addEventListener('click', function () { var k = +b.getAttribute('data-k'); if (active === k && fill[k] !== null) fill[k] = null; active = k; rows(); });
+        });
+        t.$all('.wd-b .tile', two).forEach(function (b) {
+          b.addEventListener('click', function () {
+            var j = +b.getAttribute('data-j'), was = fill.indexOf(j);
+            if (was !== -1) fill[was] = null;
+            var k = active != null && active >= 0 ? active : fill.indexOf(null);
+            if (k < 0) return;
+            fill[k] = j;
+            var nx = fill.indexOf(null, k + 1); active = nx !== -1 ? nx : fill.indexOf(null);
+            rows(); card.ready(fill.indexOf(null) === -1);
+          });
+        });
+      }
+      gaps.forEach(function (g) {
+        g.addEventListener('click', function () {
+          if (stage !== 'split') return;
+          var i = +g.getAttribute('data-i');
+          if (cuts[i]) delete cuts[i]; else cuts[i] = 1;
+          paint(); card.ready(Object.keys(cuts).length > 0);
+        });
+      });
+      card.needsCheck(function () {
+        if (stage === 'split') {
+          splitOk = Object.keys(cuts).map(Number).sort(function (a, b) { return a - b; }).join() === right.join();
+          cuts = {}; right.forEach(function (c) { cuts[c] = 1; }); paint();
+          gaps.forEach(function (g) { g.disabled = true; });
+          var parts = s.parts.map(function (p) { return p.text; }).join(' + ');
+          note.className = 'wd-n' + (splitOk ? '' : ' bad');
+          note.textContent = splitOk ? 'Right: ' + parts + '.' : 'Not quite. The parts are ' + parts + '.';
+          stage = 'mean'; rows(); card.ready(false);
+          return false;
+        }
+        var good = s.parts.every(function (p, k) { return bank[fill[k]] === p.meaning; });
+        rows(true);
+        card.grade(splitOk && good, s.parts.map(function (p) { return p.text + ' = ' + p.meaning; }).join(', '), s.why);
+      });
+    }
+  },
+  {
+    date: '2026-11-30', id: 'fairtest', name: 'Fair test',
+    what: 'You build two experiments. For every factor you pick its setting in Test 1 and Test 2, to find out whether one thing really matters.',
+    graded: 'On the phone: right only when the tested factor differs and everything else is the same. A wrong row says why.',
+    subjects: 'Science and psychology',
+    sample: {
+      chip: 'Fair test', lesson: 'Plants', diff: 'Medium',
+      stem: 'Does the amount of light change how tall a bean plant grows?',
+      hint: 'If two things changed at once, how would you know which one did it?',
+      why: 'Only the light differs, so a difference in height can only come from the light.',
+      test: 0, measure: 'plant height after two weeks',
+      variables: [
+        { name: 'Light each day', a: '4 hours', b: '12 hours' },
+        { name: 'Water each day', a: '50 mL', b: '100 mL' },
+        { name: 'Soil', a: 'sand', b: 'potting soil' }
+      ]
+    },
+    draw: function (card, s, t) {
+      var esc = t.esc, pick = [s.variables.map(function () { return null; }), s.variables.map(function () { return null; })];
+      var css = '<style>.fx-g{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr) minmax(0,1fr);gap:8px;align-items:center;margin-bottom:8px}' +
+        '.fx-g .h{font-size:.76rem;font-weight:700;color:var(--muted);text-align:center}.fx-n{font-weight:700;font-size:.9rem;line-height:1.3}' +
+        '.fx-n small{display:block;font-weight:500;color:var(--muted);font-size:.74rem}.fx-g .tile{min-height:52px;width:100%;border-style:dashed}' +
+        '.fx-g .tile.on{border-style:solid;border-color:var(--blue);background:var(--blue-tint)}.fx-g .tile.two{background:var(--raised);border-color:var(--muted)}' +
+        '.fx-g .tile.right{border-style:solid;border-color:var(--right-line);background:var(--right-tint)}.fx-g .tile.wrong{border-style:solid;border-color:var(--wrong-line);background:var(--wrong-tint);text-decoration:none}' +
+        '.fx-w{grid-column:1/-1;margin:0;font-size:.82rem;color:var(--wrong)}.fx-w:empty{display:none}</style>';
+      card.body.innerHTML = css + '<p class="sub">Set up two tests that would answer this. Tap a box to switch between its two settings.</p>' +
+        '<div class="fx-g"><span></span><span class="h">Test 1</span><span class="h">Test 2</span></div>' +
+        s.variables.map(function (v, r) {
+          var cell = function (k) { return '<button type="button" class="tile" data-s="' + k + '" data-r="' + r + '" aria-label="' + esc('Test ' + (k + 1) + ', ' + v.name + ': not chosen') + '">Tap</button>'; };
+          return '<div class="fx-g"><span class="fx-n">' + esc(v.name) + '<small>' + esc(v.a) + ' or ' + esc(v.b) + '</small></span>' + cell(0) + cell(1) + '<p class="fx-w"></p></div>';
+        }).join('') + '<p class="sub" style="margin-top:10px">In both tests you measure <b>' + esc(s.measure) + '</b>.</p>';
+      var cells = t.$all('button.tile', card.body);
+      cells.forEach(function (b) {
+        b.addEventListener('click', function () {
+          var k = +b.getAttribute('data-s'), r = +b.getAttribute('data-r'), v = s.variables[r];
+          pick[k][r] = pick[k][r] === 0 ? 1 : 0;
+          b.textContent = pick[k][r] ? v.b : v.a;
+          b.className = 'tile on' + (pick[k][r] ? ' two' : '');
+          b.setAttribute('aria-label', 'Test ' + (k + 1) + ', ' + v.name + ': ' + b.textContent);
+          card.ready(pick[0].concat(pick[1]).indexOf(null) === -1);
+        });
+      });
+      card.needsCheck(function () {
+        var ok = true, testDiffers = pick[0][s.test] !== pick[1][s.test];
+        var notes = t.$all('.fx-w', card.body);
+        s.variables.forEach(function (v, r) {
+          var differs = pick[0][r] !== pick[1][r], good = r === s.test ? differs : !differs;
+          if (!good) {
+            ok = false;
+            notes[r].textContent = r === s.test ? 'This is the same in both tests, so they can’t show what it does.'
+              : testDiffers ? 'This also differs. You couldn’t tell which one made the difference.'
+              : 'This differs, so a change in the results could come from this instead.';
+          }
+          cells.forEach(function (b) { if (+b.getAttribute('data-r') === r) b.className = 'tile ' + (good ? 'right' : 'wrong'); });
+        });
+        card.grade(ok, 'only ' + s.variables[s.test].name.toLowerCase() + ' differs', s.why);
+      });
+    }
+  },
+  {
+    date: '2026-11-30', id: 'twocases', name: 'Compare two cases',
+    what: 'You read two short stories about the same idea, then mark each statement as true of A, of B or of both. After you check, the card says what the two share.',
+    graded: 'On the phone: each statement has one right choice, and all of them must be right.',
+    subjects: 'Science, psychology, economics and geography',
+    sample: {
+      chip: 'Compare two cases', lesson: 'Learning', diff: 'Medium', stem: 'Compare these two cases.',
+      hint: 'Look at what happens to the behaviour afterwards in each one.',
+      why: 'Both are reinforcement: the behaviour becomes more likely.',
+      a: { title: 'The chores', text: 'Maya does the dishes and gets extra screen time, so she does them more often.' },
+      b: { title: 'The seat belt', text: 'A car beeps until you buckle up. The beeping stops, so you buckle sooner next time.' },
+      features: [
+        { text: 'A behaviour happens more often afterwards', where: 'both' },
+        { text: 'Something pleasant is added', where: 'a' },
+        { text: 'Something unpleasant is taken away', where: 'b' },
+        { text: 'What follows the behaviour changes it', where: 'both' }
+      ],
+      principle: 'Reinforcement makes a behaviour more likely, whether something good arrives or something bad stops.'
+    },
+    draw: function (card, s, t) {
+      var esc = t.esc, pick = s.features.map(function () { return null; });
+      var css = '<style>.tc-r{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;justify-content:space-between;margin-bottom:12px}' +
+        '.tc-r>span:first-child{flex:1 1 200px;font-weight:600;font-size:.93rem}.tc-s{display:flex;gap:6px}.tc-s .tile{min-width:56px}' +
+        '.tc-s .tile.right{border-color:var(--right-line);background:var(--right-tint);color:inherit}.tc-s .tile.wrong{border-color:var(--wrong-line);background:var(--wrong-tint);color:inherit}</style>';
+      var one = function (c, l) { return '<div class="panel"><span class="src">Case ' + l + ': ' + esc(c.title) + '</span><p>' + esc(c.text) + '</p></div>'; };
+      card.body.innerHTML = css + one(s.a, 'A') + one(s.b, 'B') + '<p class="sub" style="margin-top:0">Which case is each statement true of?</p>' +
+        s.features.map(function (f, i) {
+          return '<div class="tc-r"><span>' + esc(f.text) + '</span><span class="tc-s" role="group" aria-label="' + esc(f.text) + '">' +
+            ['a', 'both', 'b'].map(function (w) {
+              return '<button type="button" class="tile" data-i="' + i + '" data-w="' + w + '" aria-pressed="false">' + (w === 'both' ? 'Both' : w.toUpperCase()) + '</button>';
+            }).join('') + '</span></div>';
+        }).join('') + '<div class="slot-p"></div>';
+      var btns = t.$all('.tc-s .tile', card.body);
+      btns.forEach(function (b) {
+        b.addEventListener('click', function () {
+          var i = +b.getAttribute('data-i');
+          pick[i] = b.getAttribute('data-w');
+          btns.forEach(function (o) {
+            if (+o.getAttribute('data-i') !== i) return;
+            var on = o === b;
+            o.classList.toggle('sel', on);
+            o.setAttribute('aria-pressed', String(on));
+          });
+          card.ready(pick.indexOf(null) === -1);
+        });
+      });
+      card.needsCheck(function () {
+        var right = 0;
+        s.features.forEach(function (f, i) { if (pick[i] === f.where) right++; });
+        btns.forEach(function (b) {
+          var i = +b.getAttribute('data-i'), w = b.getAttribute('data-w');
+          b.classList.remove('sel');
+          if (w === s.features[i].where) b.classList.add('right');
+          else if (w === pick[i]) b.classList.add('wrong');
+        });
+        t.$('.slot-p', card.body).innerHTML = '<div class="panel"><span class="src">What the two cases share</span><p>' + esc(s.principle) + '</p></div>';
+        card.grade(right === s.features.length, right === s.features.length ? '' : right + ' of ' + s.features.length + ' right; the green boxes are the answers', s.why);
+      });
+    }
+  }
+];

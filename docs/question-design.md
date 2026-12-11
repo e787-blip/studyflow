@@ -561,6 +561,142 @@ the exact count (three passages) or the single card between them; those are
 design choices, and the gap card is there so a long run does not read as a
 worksheet.
 
+## 13. Fair test, and compare two cases (Nov 30, 2026, first daily run)
+
+On branch `daily-question-types`, not merged. Evidence below was read as
+abstracts through search results, not as full papers.
+
+**Set up a fair test (`fairtest`).** The control-of-variables strategy
+(change one factor, hold the others) can be taught: a meta-analysis of 72
+intervention studies found g = 0.61, 95% CI 0.53-0.69 (Schwichow, Croker,
+Zimmerman, Hoeffler & Haertig 2016, Developmental Review). With 7-10 year
+olds, explicit instruction with probe questions led to learning and transfer,
+and probes alone did not (Chen & Klahr 1999, Child Development). The card has
+the learner BUILD two experiments by choosing a setting for every factor,
+and grades the structure itself: only the tested factor may differ. Each
+wrong row says why, which is the explicit part.
+
+**Compare two cases (`twocases`).** A meta-analysis of 57 experiments (336
+tests) found comparing cases beat studying them one at a time or other
+instruction, d = 0.50, 95% CI 0.44-0.56; asking for similarities and giving
+the principle AFTER the comparison went with larger gains (Alfieri,
+Nokes-Malach & Schunn 2013, Educational Psychologist). So two statements are
+about what both cases share, and the principle appears only after the check.
+
+**What this does not establish:** neither meta-analysis studied a single
+phone card in a short session; the case-comparison work often had learners
+state the similarity in their own words, and this card only has them judge
+statements; no claim is made for ages beyond what the studies sampled.
+
+**Considered and not built:** sentence combining (Writing Next reports 0.50
+from five studies, but a tap version is only picking a joining word);
+classifying new examples (promising, but close to the sorting card and the
+ages studied were not verified); answer-until-correct (no better than showing
+the answer, Marsh et al. 2012, undergraduates); confidence-based marking.
+
+Sources: [Schwichow et al. 2016](https://www.pedocs.de/volltexte/2017/12696/),
+[Chen & Klahr 1999](https://eric.ed.gov/?id=EJ597753),
+[Alfieri et al. 2013](https://eric.ed.gov/?id=EJ1000186).
+
+## 14. What changes, and break the word (Dec 1, 2026, second daily run)
+
+On branch `daily-question-types`, not merged. Evidence read as abstracts and
+catalogue records, not full papers (publisher pages refused). Notes with links:
+`docs/daily-question-types/research_notes/Word parts and ripple effects/`.
+
+**What changes (`ripple`).** The misconception it targets is well documented:
+grade-10 students did not expect a change in one population to pass along
+several food-web pathways (Griffiths & Grant 1985, J. Research in Science
+Teaching 22(5), 200 students); high-school students solved food-web problems
+only when a single chain was enough (Webb & Boltt 1990). Committing to a
+prediction before the explanation has large pooled effects in classroom units
+(Predict-Observe-Explain meta-analysis, 35 studies, g = 0.98, ages not
+confirmed). Middle schoolers taught causal patterns understood ecosystems more
+deeply than comparison groups (Grotzer & Bell Basca 2003, no effect size
+found). So the learner predicts every row first, and the reasons arrive after,
+in the order the change travels.
+
+**Break the word (`wordparts`).** Teaching word parts: 30 studies, d = 0.34 on
+vocabulary and 0.44 on knowledge of word parts, no significant effect on
+reading comprehension, smaller effects in older grades (Goodwin & Ahn 2013,
+Scientific Studies of Reading). With grades 6-12, the clearest gain is working
+out the meaning of UNFAMILIAR words from their roots (Crosson & McKeown 2016;
+Crosson et al. 2017, 2019). Bowers, Kirby & Deacon 2010 (22 studies, preschool
+to grade 8) found it no less effective for younger students and best combined
+with other literacy teaching.
+
+**What this does not establish:** every study was a multi-week classroom
+unit, none a single phone card; no study compared indirect-effect practice
+with direct-effect practice; nothing was specific to science words; no claim
+is made for reading comprehension.
+
+**Rejected today:** supply-and-demand shift prediction (no secondary-level
+trial found); ripple cards on climate notes (the real model made every row go
+the same way).
+
+## 15. Fill the grid, and why this step (Dec 2, 2026, third daily run)
+
+On branch `daily-question-types`, not merged. Evidence read as abstracts plus
+two full texts (Bisra et al. 2018; the 1999 conference version of Aleven &
+Koedinger). Notes with links: `docs/daily-question-types/research_notes/Grids and step reasons/`.
+
+**Fill the grid (`grid`).** The strongest support is quizzing in school
+classrooms: in 8th-grade science, spaced review quizzes raised unit-exam
+scores by 13-25%, lasting to semester and end-of-year exams (McDaniel et al.
+2011); a review of 50 classroom experiments from K-12 upward found 57% of
+effects medium or large (Agarwal, Nunes & Blunt 2021, no grade breakdown).
+Retrieving INTO a partly completed structure helped 4th graders recall far
+more than blank paper (Karpicke et al. 2014, concept maps, ages 9-10). Matrix
+notes beat outlines for learning how items relate, but every one of those
+studies used college students who STUDIED a finished matrix (Kiewra et al.
+1988, 1999; Robinson & Kiewra 1995). So the card is retrieval practice laid
+out so the comparison is visible; it is not a tested format in itself.
+
+**Why this step (`whystep`).** High school geometry students who picked the
+rule for each step from an on-screen glossary, with right/wrong feedback,
+improved more than an answer-only group, including on transfer questions
+(Aleven & Koedinger, 1999 conference study, one suburban school; 2002
+Cognitive Science paper, two classroom experiments). In a high school pilot,
+students asked to TYPE explanations without feedback gave reasonable ones
+under 10% of the time (Koedinger & Aleven 2007), which is the case for a
+graded menu. Fading worked examples plus prompts to name each step's
+principle gave medium-to-large transfer gains (Atkinson, Renkl & Merrill
+2003, probability). The self-explanation meta-analysis (Bisra et al. 2018,
+64 reports, g = .55; high school g = .43) **left out choose-the-rule studies
+on purpose**, and its two multiple-choice-explanation studies gave g = .24,
+not significant - so its headline number is not claimed for this card.
+
+**What this does not establish:** no study of either card at ages 11-18 in
+science, economics or computer science; chips and three options make both
+recognition tasks, and whether that loses some of the benefit of typing is
+untested; no evidence on spacing these particular cards.
+
+**Rejected today:** nothing new beyond the earlier list. Still rejected:
+sentence combining as a tap card, classifying new examples, answer-until-
+correct, confidence-based marking, odd one out, supply-and-demand shift
+prediction.
+
+## 16. Same to both sides, and write the equation (Dec 3-4, 2026)
+
+On branch `daily-question-types`, not merged. Both are ways of asking an
+equation card (`sf-eqmoves.js`), so a maths day keeps its count and mix.
+
+**Standards** (wording read on thecorestandards.org): 7.EE.B.4a, "Solve word
+problems leading to equations of the form px + q = r and p(x + q) = r" (Write
+the equation covers the first form only, with a whole answer above zero);
+8.EE.C.7, solve linear equations in one variable, and HSA.REI.A.1, "Explain
+each step in solving a simple equation" (Same to both sides makes the learner
+choose each step; it does not ask for an explanation).
+
+**Evidence:** these two are chosen from the standards, not from a study of
+either card. The IES algebra practice guide could not be read (the PDF came
+back unreadable), so none of its recommendations is claimed. The one trial
+page read, Namkung & Bricko 2021 (44 sixth graders with maths difficulties),
+found NO significant effect of its equation-solving programme.
+Notes: `docs/daily-question-types/research_notes/Equations/standards.md`.
+
+**What this does not establish:** that either card improves learning.
+
 ## What none of this establishes
 
 - **The specific counts.** That reading comprehension gets four passage

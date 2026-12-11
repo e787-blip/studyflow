@@ -38,6 +38,7 @@ Each HTML file is self-contained: markup, CSS and JS in one file.
 | `sf-illustrate.js` | ~22 KB | **Makes a real illustration ready for a phone** - the label re-setting, crop and credit, in an off-screen shadow root after a sanitise pass. ONE implementation for the offline pipeline (the 14 library files rebuild byte-identical through it) and for a picture found live - see "A real illustration for any lesson" |
 | `api/illustration.js` | ~22 KB | **Finds a real illustration for any lesson on Wikimedia Commons**: search, language-copy collapsing, licence/size/shape/noise filters, then a model that SEES the 5 best and refuses the wrong ones. `?file=` returns a cleaned SVG. CDN-cached 30 days |
 | `sf-nav.js` | ~19 KB | **The top bar of EVERY page.** The marketing pages that sit in the nav's own links (Help, Our story, Plans) get `index.html`'s nav in its light state; the app pages (`app`, `dashboard`, `teacher`, `teacher-build`) get the same bar in app mode, holding their own controls. **`lesson.html` no longer loads it** (Nov 2026, the Focus bar). `index.html` keeps its own copy - see "The site nav" |
+| `sf-translate.js` / `api/translate.js` | ~17 / ~5 KB | **Translate** the dashboard or a lesson. See "Translate" |
 | `sf-buttons.css` | ~5 KB | **The one button** (`.btn`, `.btn-primary`, `.btn-secondary`, `.btn-text`, `.btn-sm`...). Linked by every migrated page after `fonts/fonts.css`; see "ONE button" in the design system. Nov 2026 |
 | `sf-smooth.js` | ~11 KB | **Smooth wheel scrolling** for `index.html`, `about.html`, `pricing.html` (window.`SFSmooth`). Off for touch and reduced motion - see "Smooth scroll and the two showcases" (now: the findings wall and the features sheet) |
 | `sf-guide.js` | ~40 KB | **The guided walkthrough.** The Walkthrough button opens a sheet over the question just answered and asks its steps one at a time, written for THAT question by one model call; on a cell lesson a drawn cell shows the protein travelling. Loaded by `lesson.html` after `sf-questions.js` - see "The guided walkthrough" |
@@ -344,7 +345,7 @@ Keep the two lists identical.
 
 ### Subject → question type matrix
 
-10 subject types, **24 question types**. Schemas live in `sf-questions.js`
+15 subject types (the original 10 plus arts, health, business, social, practical - see "More subjects" below), **24 question types**. Schemas live in `sf-questions.js`
 (moved out of `app.html` in Oct 2026; `app.html` calls them through wrappers
 of the same names).
 
@@ -452,7 +453,7 @@ a made subtopic can be generalised under (`like`).
 
 A subject is not one kind of knowledge, so the matrix above is the **fallback**,
 not the whole story. `SUBTOPICS` in `app.html` splits the nine non-maths
-subjects into 25 subtopics, each with its own mix, its own "ask this / avoid
+subjects into 40 subtopics (25 for the original nine, 15 for the five added Nov 2026), each with its own mix, its own "ask this / avoid
 that" guidance, and the diagram shape that suits the material:
 
 | Subject | Subtopics |
@@ -509,6 +510,45 @@ target automatically. Adding a question *type* is still the eight-place job
 described above, plus the mix tables in `sf-topics.js` if made subtopics should
 ever ask for it (`.claude/skills/subtopics/SKILL.md` §6).
 
+### More subjects (Nov 23, 2026)
+
+The classifier knew 10 broad types and the titler 29 named topics, so music,
+nursing, accounting, law and a driving test all fell into `general` and got the
+same 3 MCQ + 2 true/false day. Now:
+
+- **15 broad types.** New: `arts` (music, art, film, theatre, dance, design),
+  `health` (nutrition, fitness, first aid, nursing, pharmacology, wellbeing),
+  `business` (accounting, marketing, management, starting a business), `social`
+  (law, philosophy and ethics, sociology, anthropology, religion) and
+  `practical` (licence tests, cooking and food safety, trades and tools). Each
+  has terms in `SUBJECT_TERMS`, three premade subtopics in `SUBTOPICS` (one is
+  the `fallback`), a question guide, a strategy, a `PALETTE_FALLBACK` row, a
+  Feynman tip and `SUBJECT_ALIASES` / `resolveSubjectType` patterns in
+  `lesson.html`, a family in `sf-topics.js` `FAMILIES`, `api/class.js`
+  `SUBJECT_TYPES`, and a mix plus `FIELDS` entry in `teacher-build.html`. A type
+  with a made subtopic (the notes map) keeps the family the local classifier
+  chose, so these five now stand where `general` used to be upgraded.
+  `general` still answers a hobby, a game or a one-off topic.
+- **245 named topics in `detectSubject`** (was 29), in the same
+  `[label, weight, terms]` shape. **A term of 4 letters or fewer must stand
+  alone as a word, and every term must start at a word start (`termIn`)**:
+  with 245 topics, `tip` matched "multiple" and `dom` matched "kingdom".
+  `check_detect.js` (JSC or Node, no page) fails if a topic loses to another on
+  its own terms, a label repeats, or any of 39 realistic notes gets the wrong
+  label; it reads the list straight out of `app.html`.
+- More language names (`LANG_NAMES`, `LANG_TABLE`: Ukrainian, Czech, Swedish,
+  Norwegian, Danish, Finnish, Hungarian, Romanian, Samoan, Tongan, Maori,
+  Nepali, Tamil, Telugu, Punjabi, Malay, Serbian, Croatian, Afrikaans,
+  Catalan, Welsh, Irish, Esperanto, ASL).
+- `test_mix.js` has a case for every new subtopic; `check_topics.js` now
+  expects 41 premade mixes. `test_topics.js` used "Music theory" as its
+  unknown subject and now uses "Intervals and triads", which stays `general`.
+- **Not seen from a real model**: the five new families' mixes and guides have
+  been tested only against mocked replies. Generate one nursing, one cooking
+  and one music-theory plan and read the questions before trusting them. Health
+  plans carry "this is a study aid, never medical advice" in their guide; check
+  that the questions honour it.
+
 ### Subtopics made from the notes — `sf-topics.js`
 
 **The premade list could only recognise what someone thought to type into
@@ -539,7 +579,7 @@ real order (invariant 6), a labelling card a thing with parts, a word problem an
 economics plan (invariant 8), a Parsons problem code. A model that under-reports
 material costs a plainer day, never a broken one. Every mix keeps at least 3
 producing formats of 9 — or, when inherited, the premade list's own count, so
-cs/algorithms keeps its deliberate no-prose mix. With full material, all 25
+cs/algorithms keeps its deliberate no-prose mix. With full material, all 41
 premade mixes come back byte-identical: that is a test.
 
 **Generalising, in both directions:**
@@ -4050,6 +4090,86 @@ on a phone the bar is 8px from the edges, 52px tall. The hero's own
   these pages (the old Pricing, Terms and Privacy bars had one). Fixing that
   is a change to both files.
 
+## Browser zoom is a SHORT screen, not a phone (Nov 29)
+
+Zoom does not add pixels, it removes them: a 1280x650 window at 150% is an
+853x433 page - narrower than the "phone" breakpoints and far too short for
+what they stack. That broke the landing page's features (picture shrunk to a
+stamp, words and step buttons on top of it), stacked the three plans one per
+screen, pushed the opening buttons off screen at 175-200%, cut "Sign out"
+off the dashboard's account menu and left the tutor 30px to talk in.
+
+- **A layout rule keyed on width must ask about height too.** Short-window
+  blocks: `(min-width: 560px) and (max-height: 640px)` on the landing page,
+  `(min-width: 601px) and (max-height: 640px)` in the lesson, `max-height:
+  600px` for both top bars (`sf-nav.js` and index's own - change both).
+- The phone hero (CSS and `TALL` in the script, the same query) is for tall
+  screens only; a narrow short window keeps the side-by-side one.
+- Three plan cards stay side by side down to ~700px.
+- **Pictures are not shrunk when the window is short**: somebody zoomed in to
+  see them. The lesson footer fades what scrolls under it.
+- Check it with `test_zoom.js`. To look: a viewport of W/zoom by H/zoom is
+  exactly what the browser lays out.
+
+## Rings and round icons (Nov 29)
+
+The owner: "some of the circles are misaligned. That cannot happen." Two
+causes, both invisible in the code:
+
+- **A round-capped line of ZERO length still paints a dot.** A brand-new
+  plan's ring (0/7) and the landing page's hold-to-build ring wore a stray
+  blob at the top. Any progress ring hides its stroke at zero
+  (`stroke-opacity`); a new one must too.
+- **An icon is centred by its drawing, not its viewBox.** The tutor mark is
+  drawn from y3 to y27 in a 40 box, so it sat 3.5px high (`viewBox="0 -5 40
+  40"`).
+
+- **Words inside a ring must fit its INNER circle on a phone.** At 72px
+  "days done" ran over the ring; it is 88px there now, and the caption has a
+  max width so a longer translation wraps. Look at the phone size.
+
+Check by measuring pixels or `getBBox`, never by reading the CSS.
+`test_circles.js`.
+
+## Translate - `sf-translate.js`, `api/translate.js` (Nov 29)
+
+A translate button in the dashboard's top bar and "Translate" in the lesson's
+⋯ menu. 13 languages plus English; the choice is `studyflow_translate`
+(global, like dark mode) and each translation is cached per language in
+`studyflow_tr_<code>`. Signed-in only; each call counts toward the daily
+`ai` cap.
+
+- **Words change in place, elements stay.** A sentence with bold words or a
+  blank is sent whole with `<0></0>` tags; a reply that loses a tag leaves
+  that sentence in English. Model text only ever becomes text nodes.
+- **Anything that READS the lesson's text must use `sfOrig(el)`** (or
+  `SFTranslate.original`). True/false compared a button's textContent to
+  "True"; translated, the right answer was never marked. An `<option>` with
+  no `value` gets one pinned before its words change.
+- **Never sent**: names and emails (`translate="no"` - add it to any new
+  place that prints one), pictures, equations, symbol and accent keys, the
+  tutor.
+- **A language lesson's card is never translated** (`SF_TRANSLATE_HOLD`): it
+  would give the answers away.
+- Typed answers are still graded in English; the list says so.
+- Hawaiian and Samoan are left out on purpose until someone who reads them
+  has checked what the model writes. **Not seen from a real model at all**:
+  try a lesson in two languages on the live site.
+- Labels inside pictures stay in English.
+- **No waiting on a new page (Dec 2).** It used to ask only once a page was
+  showing: about 2s on every page. Now saved words are painted inside the
+  MutationObserver (before the first frame), the words on screen go in small
+  calls side by side, and `window.SF_TRANSLATE_AHEAD` (lesson.html) hands
+  over what is coming: the open lesson's other parts, the next cards and the
+  page's fixed labels, translated one quiet call at a time. **Only while a
+  language is chosen.** One call goes alone until one has worked, so a 401
+  or 429 costs one call. **A new fixed label on the lesson page goes in
+  `LABELS`**, or the first page showing it waits. The first page after
+  choosing a language still waits. Costs about 50% more text sent (mock
+  lesson: 3.0k to 4.4k characters, 7 calls to 10). The dashboard has no
+  read-ahead.
+- `test_translate.js` covers it.
+
 ## Question lint, spaced review and pitch (Oct 2026)
 
 Merged to `main` 2026-10-17 on the owner's word. Tests: `test_lint.js` (pure, runs under Node or JSC) and
@@ -4143,6 +4263,97 @@ block - each wears the "Review Question" header.
 Not done: the day prompt in `app.html` does not get the weak-spot line (a
 plan is built before anything is answered), and nobody has read lint
 results on real model output yet.
+
+## Fair test and Compare two cases (Nov 30, branch `daily-question-types`, not merged)
+
+Two types, evidence in `docs/question-design.md` §13. Both are injected cards
+(in both `SPECIAL_TYPES` lists), grade themselves, never in the pre-test, and
+get no second picture. `test_fair_two.js`.
+
+- **`fairtest`** - build two experiments: tap every box to pick a setting.
+  Right only when the tested factor differs and the rest match. Prefix `fair-`
+  (`ft-` is the filltable). The prompt asks for `setting` / `opposite`; the page
+  keeps `a` / `b`. Haiku still often writes a held factor's value twice, so for
+  a factor NOT under test the second choice becomes "Not <value>"; the tested
+  factor with one value, a "which/why" question and "same/different" as a
+  setting are refused. Rows are shown rotated (the model lists the tested
+  factor first). A `test` index naming a factor the question never mentions is
+  re-pointed.
+  Science and psychology only (`ONLY_FAMILY`), and only from premade mixes.
+- **`twocases`** - two short cases; each statement is A, Both or B; the shared
+  principle shows after the check. Prefix `tcs-`. Needs something shared and
+  something different.
+- In mixes: science life / physical / earth, psychology methods / social,
+  economics personal, geography human. Not in the teacher builder's lists.
+
+## What changes and Break the word (Dec 1, branch `daily-question-types`, not merged)
+
+Two more injected types, evidence in `docs/question-design.md` §14. Both in
+both `SPECIAL_TYPES` lists, grade themselves (`dtFinish`), never in the
+pre-test, no second picture. `test_ripple_words.js`.
+
+- **`ripple`** ("What changes") - one change, 2-4 short links, 2-4 rows each
+  Up / Down / Same; after the check each row's "because" arrives down the
+  chain (90ms apart). Prefix `rip-`. The validator reads "rises" / "no change",
+  drops a row the links never name (vague words like "amount" do not count),
+  and refuses a card where every row moves the same way. **Life science only**
+  (`ONLY_FAMILY` science, mix `science/life`): on climate notes Haiku wrote
+  all-"up" cards five times in five, so earth science and physical geography
+  were tried and taken back out.
+- **`wordparts`** ("Break the word") - tap between letters to split a key
+  term (the parts slide apart, alternate parts blue), Check, a wrong split is
+  corrected and named, then each part gets a meaning from a chip bank; credit
+  needs both. Prefix `wp-`. Parts must spell the word exactly; a leftover
+  plural ending ("ters") is refused; "trans means across" as a decoy keeps
+  "across". Mixes: `science/physical`, `psychology/bioCog`, `health/clinical`.
+- Not in the teacher builder's lists (it needs an editor per type).
+
+## Same to both sides and Write the equation (Dec 3-4, branch `daily-question-types`, not merged)
+
+Two ways of ASKING a `bigequation` card (`card.mode` = `moves` / `write`), not
+new question types: same question, same key, same count (invariant 1).
+`sf-eqmoves.js` is exact fraction arithmetic with no DOM; `SFEqMoves.assign`
+(end of `buildQueue`, maths only) gives up to two of each - never in the first
+three equations, never two in a row, writing placed first because only
+`px + q = r` with a whole answer above 0 can carry it. A card whose stated
+answer disagrees with the code's is left plain. A retry comes back plain. A
+plan with `plan.method` never gets `moves`. Brackets, decimals and powers are
+declined, so a multi-step or negative-number day may get no writing card.
+`test_eq_moves.js`. Evidence: `docs/question-design.md` §16.
+
+## Fill the grid and Why this step (Dec 2, branch `daily-question-types`, not merged)
+
+Two more injected types, evidence in `docs/question-design.md` §15. Both in
+both `SPECIAL_TYPES` lists, grade themselves (`dtFinish`), never in the
+pre-test, no second picture. `test_grid_steps.js`.
+
+- **`grid`** ("Fill the grid") - 2-4 rows (things compared) x 2-3 columns
+  (features), a short answer per cell. The CODE blanks about half the cells
+  (`gdModel`: per row 1 of 2 columns, or 2 / 1 alternating of 3, placed by a
+  hash so a retry asks the same), every row keeps a shown cell. Tap a blank,
+  then a chip (blank answers + 1-2 decoys); Check; a wrong cell shows the pick
+  crossed out and the right answer; the takeaway shows after. Prefix `gd-`. A
+  real `<table>` (`th scope`), `table-layout:auto` so each column is as wide
+  as its longest word (fixed equal columns broke "Chromosomes" mid-word at
+  375px). The validator drops a column whose rows all say the same thing, or
+  that has a cell over 36 characters (real history replies wrote long
+  "Result" cells: the column goes, not the card), and refuses decoys that are
+  real cells. Mixes: `history/social`, `geography/human`, `cs/systems`;
+  `NEEDS` categories / cases / places.
+- **`whystep`** ("Why this step?") - a worked problem, then its 2-4 steps
+  one at a time; each step asks "Why does this step work?" with three
+  reasons (right + `wrong1` / `wrong2`, order fixed by a hash); the tap is
+  marked at once, the right reason shown, and the next step arrives 280ms
+  later (a timer) with keyboard focus carried over. Credit needs every step.
+  Prefix `ws-`. **The wrong reasons are flat fields, not a list**: with
+  `"wrong":["",""]` inside `steps`, 2 of 5 real replies closed the brackets
+  wrongly and `repairJSON` lost the whole question set. A card where the
+  right reason is clearly the longest (over 1.25x) on more than half the steps
+  is refused - the first real replies were guessable by length. A line over
+  120 characters refuses the card (never cut the working). Never maths
+  (invariant 1). Mixes: `science/physical` (replaced the trace table),
+  `economics/micro`, `cs/algorithms`; `NEEDS` calculation / procedure / code.
+- Not in the teacher builder's lists.
 
 ## Tables, charts and data questions — `sf-data.js` (Oct 2026, branch `data-cards`)
 
@@ -4464,7 +4675,7 @@ to building cards from `concepts` outright. Tested against five shapes:
 objects, strings-with-matching-concepts, strings-without, concepts-only, and
 genuinely nothing.
 
-## Pictures to watch, learn and find (`sf-explore.js`, `pictures/`) — branch `find-it-lessons`
+## Pictures to watch, learn and find (`sf-explore.js`, `pictures/`)
 
 Six hand-drawn pictures (water cycle, solar system, black hole, volcano,
 animal cell, neck). **Pro, VIP, Classroom and School only**; free plans are
@@ -4797,3 +5008,163 @@ and facts have not been checked by an expert.
 
 **Nov 25: find the mistake.** The step holding the mistake carries `data-error="1"`. It was found by searching each button's onclick source for "true", and the explanation is in that source, so "It is not true that..." turned every wrong step green. `test_errorspot.js`.
 
+**Nov 25-26 (the AI reads the focus box and edits the lesson, `sf-request.js`).**
+The owner asked whether "i need to work on more word problems" did anything: it
+did not (a "priority" line beside a quota fixed in code). A keyword version was
+rejected the same day ("make it so that the ai actually analyzes the requests and
+just edits the lesson"). Now **one extra call** (`SFRequest.read`) labels each part
+of what was typed, and the code turns the labels into edits: `counts` per question
+type, `instructions` for the writer, `difficulty`, a maths `mathTopic`.
+**The model never sets a number or writes what the learner is told** - tried on
+the real model (claude-haiku-4-5 with api/generate's system prompt), both failed:
+- Free to pick counts, "i dont get fractions" became 10 word problems a day and
+  removed the find-the-mistake card. Now each ask is labelled `question_kind` /
+  `topic` / `difficulty` / `theme_or_wording` / `impossible`; only a
+  `question_kind` ask changes a count, `more` / `fewer` / `none` decide the number
+  (`countFor`), and an ask must quote the learner's own words.
+- Its replies promised a 30-day plan, "2 word problems" beside a count of 6, and
+  scenario questions that were never added. The review line is written by
+  `summary()` from the edits; impossible asks are listed in the learner's words.
+- Its instructions repeated counts ("remove wordproblem questions"); such orders
+  are dropped.
+**Applied in both pages:** the plan builder changes the day's mix (`applyMix`,
+same length; maths `mathCounts`, always 20), puts `SFRequest.lines` after the
+learner brief and saves `plan.edits`; the lesson applies the counts (0 = none, no
+teach-it-back or match card for a banned kind), uses the maths topic for its
+filler and sends the same lines in the top-up. **A learner's request may override
+the 90% equations rule; nothing else may.** A failed read never blocks a plan.
+Also fixed: every maths top-up was thrown away for sharing the heading "Solve for
+x". `test_focus_edits.js`. Not handled: the notes map does not see the request;
+days and session length cannot change; a fractions request on a two-step lesson
+fills with plain fraction arithmetic. Checked on the real model with 26 sample
+requests and three whole lessons, through the local `claude` command - **not yet
+on the deployed site.**
+
+**Dec 2 (the teacher's way, `sf-method.js`).** The owner: notes with a specific way
+of doing things (an equation, graphing, presenting, representing) must be taught
+that way, "because the teacher did that". One call (`SFMethod.read`, up to 24k
+chars of notes) returns up to 3 methods: steps, rules, layout, the teacher's
+worked example, a quote. `judge` keeps a method only when the notes show it
+(quote or 2+ example lines found), keeps example lines only if they are in the
+notes (leading spaces and all), and drops rules that repeat a step. The review
+screen shows them with "Teach it this way" (on by default). Applied: a block in
+both day-prompt calls (`SFMethod.lines`), `plan.method`, a "Your teacher's way"
+lesson page, "Show steps" on equation cards (steps only, never the example), a
+panel after answers (writing/presenting methods show BEFORE a written answer),
+the top-up, the walkthrough and the tutor (`api/chat.js` teacherWay).
+**The uploads were losing the method:** Word equations were dropped by mammoth
+(now read from the XML, `docxText`); text PDFs were one long line per page (now
+rebuilt by position, `pdfLines`), and up to 4 pages that show work are looked at
+as images (`api/extract` `mode:'layout'`); photos are asked how work is set out.
+`test_teacher_method.js`. Real model (claude-haiku-4-5): 5 of 5 methods read
+correctly, none in a facts-only page, two whole lessons followed theirs. Not
+covered: the teacher builder, PowerPoint equations, graph drawing in the teacher's
+style (the steps are shown, the picture is not redrawn), and handwritten photos
+have not been tried.
+
+**Dec 2 and 4 (practice in the teacher's way, `sf-teacherway.js`).** The
+owner: showing the steps is not enough; the problems themselves must be done
+the teacher's way. Two sources of problems:
+- **Written by the model, then proved** (equations with operation lines,
+  substitution, the box method): one call per method (at most 2) asks for 8 new
+  problems laid out like the teacher's example; one is kept only if its shape
+  matches and every blank can be proved by arithmetic. Eligible only if the
+  teacher's own example proves.
+- **Written by the app: ionic compounds**, copied from a real notebook page of
+  the owner's (Dec 2): `Si ..... P` / valence electrons `Si4 P5` / charges
+  `Si4+ P3-` / swapped subscripts `Si3P4` / `Silicon Phosphide` / `7 atoms`, the
+  last three in one box, and "two positives/negatives cannot bond" asked as two
+  buttons. No model call for these. `SFWay.compound(notes)` only decides
+  whether the notes use this way (element pair joined by dots plus a correct
+  formula or name): three readings of the photo disagreed on dot counts and
+  small numbers, so its example lines are never trusted
+  (`fixtures_ionic_reads.json`). Its steps replace the model reader's.
+- **The owner's answers (Dec 4): the dots only separate the elements (they are
+  printed, never a blank), and formulas are NOT shortened** (Mg2O2, not MgO).
+  A rule line says so, which also reaches the lesson and question writers.
+  Notes that say simplify/reduce, or show a shortened formula for a pair joined
+  by dots, get only pairs that need no reducing. Textbooks write MgO; this is
+  the teacher's way on the owner's word.
+- Si-P is not really an ionic bond in textbook chemistry; kept because the
+  teacher teaches it. Silicon pairs only with N and P, only when the notes use Si.
+- An earlier version graded a made-up "element, dots, TC = total charge"
+  notation. It was a misreading of "Te" and is gone.
+- Card `teacherway` (not a `day.questions` type, like the data cards): the
+  2nd, 5th and 9th practice questions (placed BEFORE the data cards, which
+  keep 3rd and 6th), never the pre-test or an assignment, three a day cycling
+  through the plan's problems. Plumbing: `DIRECT`, `RECALL_NEVER`,
+  `MOMENT_NEVER`, dispatch, `submitControl`, `correctAnswerText`. No
+  walkthrough buttons on it.
+- Drawn as the teacher draws it: raised valence and charge blanks, one box when
+  the rules say box; for equations a line through the equals signs and a boxed
+  answer only when asked; a bordered grid for the box method.
+- **The extra instructions box is read for the method too (Dec 6).** The reader
+  gets the notes plus what was typed there (`methodText` in app.html), with line
+  breaks and spacing kept; the box takes 1000 characters (the lesson's own focus
+  line is still the flattened first 400), and has a "My teacher does it this
+  way" starter. A learner can type the steps and a worked example, or
+  `Al . . . Te / Al2Te3 / Aluminum Telluride`, instead of uploading them.
+- Tests: `test_teacher_way.js` (the rules, Node) and
+  `test_teacher_way_page.js`.
+- **Not seen from the real model (Dec 4):** the lesson and questions written
+  for an ionic plan - check they do not shorten formulas. The local `claude`
+  sign-in had expired.
+- Not covered: writing and presenting formats, graphing, drawn Lewis
+  structures, polyatomic ions, transition metals: those only show the steps.
+  When the ionic method is found it replaces every other method the reader
+  found except writing and presenting ones, so a page that also teaches an
+  equation method loses that one.
+
+## Astryx: React code only
+
+**The Astryx block below does NOT apply to StudyFlow's existing pages.** The
+site is plain HTML, CSS and JavaScript with no build step (see "Stack"), and
+Astryx is a React 19 component library. Do not apply its rules ("no `<div>`",
+"start from a template", "no raw hex/px", themes) to any current page, script or
+stylesheet; the design system above still governs them. Its rules apply only to
+React code written with Astryx components, and there is none yet. Do not add
+React or a bundler to the site unless the owner asks.
+
+<!-- ASTRYX:START -->
+Astryx v0.7.17 · 174 components
+CLI: run every command as `npx astryx <cmd>` (shown below as `astryx ...`).
+
+SETUP (once, in app entry e.g. main.tsx) — without these, components render unstyled:
+  import "@astryxdesign/core/reset.css";
+  import "@astryxdesign/core/astryx.css";
+
+WORKFLOW — start every page from a template, never from scratch:
+1. `astryx build "<idea>"` — names the template to scaffold from and the parts it lacks.
+2. `astryx template <name> <path>` — scaffold it; keep its frame, gap and padding; replace the content.
+3. `astryx component <Name>` to read props before using one; `astryx template <Block>` prints a block example to read for a part it lacks. Astryx names differ from other libraries: buttons, badges, tokens and tabs take their text in `label` (Text, Heading and Link take children), booleans start with `is` or `has` (`isOpen`, `isDisabled`), and every input takes `value` and `onChange`.
+Changing an existing page? Keep it: skip step 2 and add components inside its sections; read a block example when it helps.
+Before you deliver a build, run `astryx doctor --built <dir>`; don't deliver it if it fails.
+
+RULES:
+- No <div> — components handle all layout and spacing.
+- Read `astryx docs layout` before changing a template's frame.
+- Dense data = rows (Table, List/Item), not Card-wrapped lists. Badge = counts only.
+- Style with component props first, then tokens (var(--color-*|--spacing-*|--radius-*)). No raw hex/px. No StyleX/Tailwind compiler here — don't use xstyle/utility classes directly. Some templates use StyleX and need a compiler plugin; see `astryx docs styling-overview`.
+- THEMES: palettes and custom colors go through the theme, never :root overrides; so does a denser or roomier app (`editor set <name> spacing tight`), never gap and padding changes page by page. A change to one kind of part (the sidebar, its selected item, the gaps in a form) is a theme change too, not props on one page: `editor how "<ask>"` names the `set … --on <part>` line. No app yet: `astryx experimental theme preview app <dir>` makes a starter app that shows the theme. To make or change a theme (colors, fonts, corners, spacing, a look from a picture), prefer the experimental theme editor over hand-written theme files: `astryx experimental theme editor new <name> --like neutral`, then `editor set <name> <thing> <value>` or `editor how "<what you want>"`; wire it with `astryx theme add <name>`; after each change look at it with `astryx experimental theme editor show <name> --png` (takes pictures of real components) and open the PNGs it writes; a theme change is not done until you have looked at the pictures. In code, extend an imported theme to customize it; `theme eject <slug>` only forks source. See `astryx docs theme`.
+- SELF-CHECK: re-read the file; replace any raw <div>/<span>, imported .css/@apply, or hardcoded #hex/px with the component or a token.
+
+`astryx help` lists every command. Key ones beyond the workflow:
+  search "<query>"   find any component / hook / doc / template
+  discover <words>   integrations you could add
+  docs <topic>       getting-started, principles, tokens, theme … (`astryx docs` lists all)
+  docs cli           commands and API reference
+  docs authoring     build an integration package, and every field it holds
+  upgrade --from <old version> --apply   run after a dependency bump
+To remove this block, run `astryx init --remove-agents`, which removes it from the agent files at the project root and in the folder you run it in; from any other file it leaves, delete everything from ASTRYX:START to ASTRYX:END.
+<!-- ASTRYX:END -->
+
+## The Back button (`sf-back.js`, Dec 2026)
+
+A phone's Back (or edge swipe) must not throw work away silently.
+`SFBack.open(name, onBack)` adds one history entry and `SFBack.closed(name)`
+takes it out; call `open` from a tap. The tutor, the walkthrough sheet and the
+dashboard's layers close on Back. A lesson with an answer given, and a plan
+being built, ask before leaving (Back, reload, close). The lesson does not
+save its place: reopening starts at card 1, so the dashboard says "Start Day N
+again", never "Resume". Sign-in pages leave with `location.replace`. A new
+sheet or dialog should use `SFBack`.

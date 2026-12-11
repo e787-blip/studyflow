@@ -85,6 +85,32 @@
     }
     /* Read the chart: tap the data (Part A), then say what it means (Part B). */
     if (type === 'readchart')   return '{"type":"readchart","chart":{"kind":"' + (i % 2 ? 'line' : 'bar') + '","title":"","x":"","y":"","unit":"","data":"notes","points":[{"label":"","value":0},{"label":"","value":0},{"label":"","value":0},{"label":"","value":0},{"label":"","value":0}]},"find":"","findIndex":' + (i % 5) + ',"question":"","options":["","","",""],"correctIndex":' + idx + ',' + tail;
+    /* Set up a fair test (control of variables). The model names the factors,
+       their two settings and which one the question is about; the page grades
+       the learner's two set-ups itself. docs/question-design.md §13. */
+    if (type === 'fairtest')    return '{"type":"fairtest","question":"","variables":[{"name":"","setting":"","opposite":""},{"name":"","setting":"","opposite":""},{"name":"","setting":"","opposite":""}],"test":0,"measure":"",' + tail;
+    /* Compare two cases: say which case each statement is true of, then the
+       idea they share is shown. */
+    if (type === 'twocases') {
+      var tcw = i % 2 ? ['both', 'a', 'both', 'b'] : ['a', 'both', 'b', 'both'], tcf = [];
+      for (var f = 0; f < tcw.length; f++) tcf.push('{"text":"","where":"' + tcw[f] + '"}');
+      return '{"type":"twocases","question":"Compare these two cases.","caseA":{"title":"","text":""},"caseB":{"title":"","text":""},"features":[' + tcf.join(',') + '],"principle":"",' + tail;
+    }
+    /* What changes? One change to a small linked system; the learner says
+       whether each linked quantity goes up, down or stays the same. The key
+       is per row; "because" is shown only after the check. Dec 1. */
+    if (type === 'ripple')      return '{"type":"ripple","question":"What happens next?","change":"","links":["","",""],"items":[{"name":"","effect":"","because":""},{"name":"","effect":"","because":""},{"name":"","effect":"","because":""}],' + tail;
+    /* Break the word: split a key term into its parts, then give each part
+       its meaning. "parts" joined must spell "word". Dec 1. */
+    if (type === 'wordparts')   return '{"type":"wordparts","question":"Break the word into its parts.","word":"","parts":[{"text":"","meaning":""},{"text":"","meaning":""}],"decoys":["",""],"sentence":"",' + tail;
+    /* Fill the grid: 2-4 things compared on 2-3 features. The app blanks
+       about half the cells and the learner taps word chips into them. Dec 2. */
+    if (type === 'grid')        return '{"type":"grid","question":"Fill in the grid.","rows":["",""],"cols":["","",""],"cells":[["","",""],["","",""]],"decoys":["",""],"takeaway":"",' + tail;
+    /* Why this step? A worked example shown one step at a time; for each
+       step the learner picks the reason it works from three. The two wrong
+       reasons are flat fields, not a list: with a list inside the steps
+       list, 2 of 5 real replies closed the brackets wrongly. Dec 2. */
+    if (type === 'whystep')     return '{"type":"whystep","question":"Why does each step work?","problem":"","steps":[{"line":"","reason":"","wrong1":"","wrong2":""},{"line":"","reason":"","wrong1":"","wrong2":""},{"line":"","reason":"","wrong1":"","wrong2":""}],' + tail;
     return '';
   }
 
@@ -121,7 +147,10 @@
                      readingset:'Reading set (passage + 3 questions)',
                      labeldiagram:'Label the diagram',
                      recall:'Name them all', selfcheck:'Explain and check yourself',
-                     conceptmap:'Concept map', whosright:'Who\'s right', readchart:'Read the chart' };
+                     conceptmap:'Concept map', whosright:'Who\'s right', readchart:'Read the chart',
+                     fairtest:'Fair test', twocases:'Compare two cases',
+                     ripple:'What changes', wordparts:'Break the word',
+                     grid:'Fill the grid', whystep:'Why this step' };
 
   /* The quota line the model reads is counted from the same list the schema is
      built from, so the two can no longer drift apart. They were two hand-kept
@@ -292,6 +321,280 @@
       q.blanks = blanks.sort(function (a, b) { return a - b; });
       q.extra = extra;
       q.question = scText(q.question, 160) || 'Complete the map.';
+      return true;
+    }
+
+    /* FAIRTEST - 3 or 4 factors with two different settings each, and the one
+       the question asks about. The answer key is the structure itself, so the
+       one thing that can be wrong is WHICH factor is under test: when the
+       question names a different factor and not that one, it is re-pointed. */
+    function sanitizeFairTest(q, qText) {
+      if (!qText || qText.length < 12) return false;
+      /* The card asks the learner to test one factor. "Which other factor...?"
+         is a different question over the same boxes. */
+      if (/\b(which|why)\b/i.test(qText)) return false;
+      var raw = Array.isArray(q.variables) ? q.variables : [];
+      var test = parseInt(q.test, 10), seen = {}, vars = [], at = -1;
+      raw.forEach(function (v, i) {
+        if (!v) return;
+        /* The model is asked for "setting" and "opposite": asked for "a" and
+           "b" it filled a factor it meant to keep the same with one value
+           twice, and the card was lost (4 of 5 real replies). */
+        var two = v.setting !== undefined ? [v.setting, v.opposite] : (Array.isArray(v.choices) ? v.choices : [v.a, v.b]);
+        /* A bracketed aside makes a box nobody can read: "20°C (room temperature)". */
+        var bare = function (x) { return String(x == null ? '' : x).replace(/\s*\([^()]*\)/g, ''); };
+        var name = scText(v.name, 40), a = scCut(bare(two[0]), 32), b = scCut(bare(two[1]), 32);
+        var k = name.toLowerCase();
+        /* "Same book" / "Different books" is the answer written as a setting:
+           choosing it twice would read as two different things. */
+        if (/\b(same|different)\b/i.test(a + ' ' + b)) return;
+        /* A factor the model meant to hold still often arrives with one value
+           twice, whatever it is told. For a factor NOT under test the second
+           choice is then simply not that value; for the tested one there is
+           nothing to compare, and it is dropped. */
+        if (a && a.toLowerCase() === b.toLowerCase() && i !== test) b = 'Not ' + (/^[A-Z][a-z]/.test(a) ? a.charAt(0).toLowerCase() + a.slice(1) : a);
+        if (!name || !a || !b || a.toLowerCase() === b.toLowerCase() || seen[k]) return;
+        seen[k] = 1;
+        if (i === test) at = vars.length;
+        vars.push({ name: name, a: a, b: b });
+      });
+      if (vars.length > 4) {
+        if (at > 3) { vars[3] = vars[at]; at = 3; }
+        vars = vars.slice(0, 4);
+      }
+      if (vars.length < 3 || at < 0) return false;
+      var measure = scText(q.measure, 90);
+      if (!measure) return false;
+      /* The thing measured is the outcome. It cannot also be set up. */
+      var m = scWords(measure);
+      if (vars.some(function (v) { return scWords(v.name) === m; })) return false;
+      var said = lintStemWords(qText);
+      var named = vars.map(function (v) {
+        return lintStemWords(v.name).some(function (w) { return said.indexOf(w) !== -1; });
+      });
+      if (!named[at] && named.filter(Boolean).length === 1) at = named.indexOf(true);
+      q.variables = vars;
+      q.test = at;
+      q.measure = measure;
+      q.question = scText(q.question, 220);
+      return true;
+    }
+    /* The words of a factor or a question that can identify it: long enough
+       to mean something, cut to a stem so "lighting" meets "light". Words
+       every factor shares ("amount", "each day") identify nothing. */
+    function lintStemWords(s) {
+      var STOP = { amount: 1, number: 1, each: 1, size: 1, type: 1, kind: 1, time: 1, level: 1, daily: 1, does: 1, change: 1, affect: 1, with: 1, from: 1, they: 1, what: 1, much: 1, many: 1 };
+      return String(s || '').toLowerCase().split(/[^a-zà-ÿ0-9]+/).filter(function (w) {
+        return w.length >= 3 && !STOP[w];
+      }).map(function (w) { return w.slice(0, 5); });
+    }
+
+    /* TWOCASES - two short cases and 3-5 statements, each true of A, of B or
+       of both. It needs something shared (that is what the comparison is for)
+       and something that differs, and the principle it ends on. */
+    function sanitizeTwoCases(q) {
+      function one(c, fallback) {
+        c = c || {};
+        var text = scText(typeof c === 'string' ? c : c.text, 340);
+        if (text.length < 20) return null;
+        return { title: scText(c.title, 40) || fallback, text: text };
+      }
+      var a = one(q.caseA, 'Case A'), b = one(q.caseB, 'Case B');
+      if (!a || !b || a.text.toLowerCase() === b.text.toLowerCase()) return false;
+      var seen = {}, feats = [];
+      (Array.isArray(q.features) ? q.features : []).forEach(function (f) {
+        if (!f) return;
+        var text = scText(f.text, 120), k = text.toLowerCase();
+        var w = String(f.where || '').toLowerCase().replace(/\b(only|case)\b/g, '').replace(/[^a-z]/g, '');
+        if (w === 'ab' || w === 'aandb' || w === 'bothaandb') w = 'both';
+        if (!text || seen[k] || (w !== 'a' && w !== 'b' && w !== 'both')) return;
+        seen[k] = 1;
+        feats.push({ text: text, where: w });
+      });
+      if (feats.length > 5) feats = feats.slice(0, 5);
+      var both = feats.filter(function (f) { return f.where === 'both'; }).length;
+      if (feats.length < 3 || !both || both === feats.length) return false;
+      var principle = scText(q.principle, 240);
+      if (principle.length < 15) return false;
+      q.caseA = a; q.caseB = b; q.features = feats; q.principle = principle;
+      q.question = scText(q.question, 180) || 'Compare these two cases.';
+      return true;
+    }
+
+    /* RIPPLE - one change, 2-4 linked quantities, each up / down / same.
+       The model's words for a direction are read ("rises", "no change");
+       a row with no clear direction is dropped, and a card left with fewer
+       than 2 rows, or where nothing moves at all, is refused. The changed
+       thing itself is never a row: its direction is in the question. */
+    function rippleWay(v) {
+      var s = String(v == null ? '' : v).toLowerCase().replace(/[^a-z ]/g, ' ').replace(/\s+/g, ' ').trim();
+      if (/^(up|increases?|rises?|goes up|more|higher|grows?)$/.test(s)) return 'up';
+      if (/^(down|decreases?|falls?|drops?|goes down|less|fewer|lower|shrinks?)$/.test(s)) return 'down';
+      if (/^(same|stays the same|no change|unchanged|stays|constant)$/.test(s)) return 'same';
+      return '';
+    }
+    function sanitizeRipple(q) {
+      var change = scText(q.change, 200);
+      if (change.length < 8) return false;
+      var links = (Array.isArray(q.links) ? q.links : []).map(function (l) { return scText(l, 140); })
+        .filter(function (l) { return l.length >= 6; }).slice(0, 5);
+      if (!links.length) return false;
+      var seen = {}, items = [], cw = scWords(change);
+      /* A row the links never mention cannot be worked out from the card
+         (a real reply asked about sea level with no word on ice in its
+         links): it is dropped. Stems of 4+ letters, cut to 5. */
+      var VAGUE = { amoun: 1, numbe: 1, level: 1, total: 1, popul: 1, size: 1, more: 1, less: 1, fewer: 1, there: 1, their: 1, with: 1, that: 1, from: 1 };
+      var stems = function (t) {
+        return String(t).toLowerCase().split(/[^a-z0-9]+/).filter(function (w) { return w.length >= 4; })
+          .map(function (w) { return w.slice(0, 5); }).filter(function (w) { return !VAGUE[w]; });
+      };
+      var known = stems(links.join(' ') + ' ' + change);
+      (Array.isArray(q.items) ? q.items : []).forEach(function (it) {
+        if (!it) return;
+        var name = scText(it.name, 40), k = name.toLowerCase(), way = rippleWay(it.effect);
+        var because = scText(it.because, 140);
+        if (!name || !way || seen[k] || scWords(name) === cw) return;
+        if (!stems(name).some(function (w) { return known.indexOf(w) !== -1; })) return;
+        seen[k] = 1;
+        items.push({ name: name, effect: way, because: because });
+      });
+      if (items.length > 4) items = items.slice(0, 4);
+      /* Every row the same way is a card a guess can pass (all "up" was the
+         first real reply), and it does not test the knock-on effect at all. */
+      var ways = {};
+      items.forEach(function (it) { ways[it.effect] = 1; });
+      if (items.length < 2 || Object.keys(ways).length < 2) return false;
+      q.change = change; q.links = links; q.items = items;
+      q.question = scText(q.question, 160) || 'What happens next?';
+      return true;
+    }
+
+    /* WORDPARTS - a key term and the 2-4 parts it is built from. The parts
+       must spell the word exactly (hyphens and spaces dropped), or the cut
+       positions the card grades against would be wrong. Meanings are short
+       and different from each other; decoys are other meanings, never one
+       of the real ones. */
+    function sanitizeWordParts(q) {
+      var word = String(q.word == null ? '' : q.word).trim();
+      if (!/^[A-Za-z]{5,22}$/.test(word)) return false;
+      var lw = word.toLowerCase(), parts = [], seenM = {}, ok = true;
+      (Array.isArray(q.parts) ? q.parts : []).forEach(function (p) {
+        if (!p) { ok = false; return; }
+        var text = String(p.text == null ? '' : p.text).replace(/[^A-Za-z]/g, '');
+        var meaning = scCut(String(p.meaning == null ? '' : p.meaning).replace(/["“”]/g, ''), 32);
+        var mk = meaning.toLowerCase();
+        if (text.length < 2 || !meaning || seenM[mk]) { ok = false; return; }
+        /* "ters", "s", "es": an ending left over from a plural is not a part
+           a dictionary gives (neuro + transmit + ters was a real reply). */
+        if (/^(s|es|ers|ters|ings?)$/i.test(text)) { ok = false; return; }
+        /* A meaning that is the part itself teaches nothing: "photo" = "photo". */
+        if (mk.replace(/[^a-z]/g, '') === text.toLowerCase()) { ok = false; return; }
+        seenM[mk] = 1;
+        parts.push({ text: text.toLowerCase(), meaning: meaning });
+      });
+      if (!ok || parts.length < 2 || parts.length > 4) return false;
+      if (parts.map(function (p) { return p.text; }).join('') !== lw) return false;
+      var decoys = [];
+      (Array.isArray(q.decoys) ? q.decoys : []).forEach(function (d) {
+        /* "trans means to put on" is a meaning with its root in front: keep the meaning. */
+        var t = scCut(String(d == null ? '' : d).replace(/["“”]/g, '').replace(/^\s*[a-z-]+\s+means\s+/i, ''), 32), k = t.toLowerCase();
+        if (t && !seenM[k]) { seenM[k] = 1; decoys.push(t); }
+      });
+      decoys = decoys.slice(0, 6 - parts.length);
+      if (!decoys.length) return false;
+      q.word = lw; q.parts = parts; q.decoys = decoys;
+      q.sentence = scText(q.sentence, 200);
+      q.question = scText(q.question, 160) || 'Break the word into its parts.';
+      return true;
+    }
+
+    /* GRID - 2-4 rows, 2-3 columns, every cell a short answer. A column
+       where every row says the same thing teaches no difference and is
+       dropped; a card whose cells are all the same is refused. Decoys are
+       never a real cell (else two chips would fit one blank). Cells are
+       capped so a 3-column grid still fits a 320px phone. */
+    function sanitizeGrid(q) {
+      var rows = (Array.isArray(q.rows) ? q.rows : []).map(function (r) { return scText(r, 28); });
+      var cols = (Array.isArray(q.cols) ? q.cols : []).map(function (c) { return scText(c, 28); });
+      var cells = Array.isArray(q.cells) ? q.cells : [];
+      if (rows.length < 2 || rows.length > 4 || cols.length < 2 || cells.length !== rows.length) return false;
+      var seenR = {}, bad = false;
+      rows.forEach(function (r) { var k = r.toLowerCase(); if (!r || seenR[k]) bad = true; seenR[k] = 1; });
+      if (bad || cols.some(function (c) { return !c; })) return false;
+      var long = {};
+      var grid = cells.map(function (row) {
+        if (!Array.isArray(row) || row.length !== cols.length) { bad = true; return []; }
+        return row.map(function (c, k) {
+          var raw = String(c == null ? '' : c).trim();
+          if (!raw) bad = true;
+          /* A cell too long for a phone column costs its COLUMN, not the
+             card: real history grids wrote one long "Result" column. */
+          if (raw.length > 36) long[k] = 1;
+          return scText(raw, 36);
+        });
+      });
+      if (bad) return false;
+      var keep = [];
+      cols.forEach(function (c, k) {
+        var vals = {};
+        grid.forEach(function (row) { vals[row[k].toLowerCase()] = 1; });
+        if (!long[k] && Object.keys(vals).length > 1) keep.push(k);
+      });
+      keep = keep.slice(0, 3);
+      if (keep.length < 2) return false;
+      q.cols = keep.map(function (k) { return cols[k]; });
+      q.cells = grid.map(function (row) { return keep.map(function (k) { return row[k]; }); });
+      q.rows = rows;
+      var all = {};
+      q.cells.forEach(function (row) { row.forEach(function (c) { all[c.toLowerCase()] = 1; }); });
+      var decoys = [];
+      (Array.isArray(q.decoys) ? q.decoys : []).forEach(function (d) {
+        var t = scText(d, 30), k = t.toLowerCase();
+        if (t && !all[k]) { all[k] = 1; decoys.push(t); }
+      });
+      decoys = decoys.slice(0, 2);
+      if (!decoys.length) return false;
+      q.decoys = decoys;
+      q.takeaway = scText(q.takeaway, 200);
+      q.question = scText(q.question, 160) || 'Fill in the grid.';
+      return true;
+    }
+
+    /* WHYSTEP - a worked example (never school maths: invariant 1) of 2-4
+       steps, each with its right reason and two wrong ones. A wrong reason
+       that is the right one again, or a step with fewer than two wrong
+       reasons, is refused: a guess could pass it or the key is ambiguous. */
+    function sanitizeWhyStep(q) {
+      var problem = scText(q.problem, 260);
+      if (problem.length < 12) return false;
+      var steps = [], ok = true, longer = false, giveaway = 0;
+      (Array.isArray(q.steps) ? q.steps : []).forEach(function (st) {
+        if (!st) { ok = false; return; }
+        /* Never cut the working mid-word: a line too long to show whole
+           refuses the step (a real reply wrote a 150-character line). */
+        if (String(st.line == null ? '' : st.line).trim().length > 120) { ok = false; return; }
+        var line = scText(st.line, 120), reason = scText(st.reason, 140);
+        var seen = {}; seen[scWords(reason)] = 1;
+        var wl = Array.isArray(st.wrong) ? st.wrong : [st.wrong1, st.wrong2];
+        var wrong = wl.map(function (w) { return scText(w, 140); }).filter(function (w) {
+          var k = scWords(w);
+          if (w.length < 3 || seen[k]) return false;
+          seen[k] = 1; return true;
+        }).slice(0, 2);
+        if (line.length < 3 || reason.length < 6 || wrong.length < 2) { ok = false; return; }
+        var longest = Math.max(wrong[0].length, wrong[1].length);
+        if (reason.length > 24 && reason.length > longest * 1.6) longer = true;
+        if (reason.length > longest * 1.25) giveaway++;
+        steps.push({ line: line, reason: reason, wrong: wrong });
+      });
+      if (!ok || steps.length < 2 || steps.length > 4) return false;
+      /* "Pick the longest" must not pass the card: the first real replies
+         made the right reason the longest of three on most steps. More than
+         half the steps like that and the card is refused. */
+      if (giveaway * 2 > steps.length) return false;
+      if (longer) (q._lint = q._lint || []).indexOf('answer-longest') === -1 && q._lint.push('answer-longest');
+      q.problem = problem; q.steps = steps;
+      q.question = scText(q.question, 160) || 'Why does each step work?';
       return true;
     }
 
@@ -798,6 +1101,12 @@
         if (q.type === 'conceptmap') return sanitizeConceptMap(q);
         if (q.type === 'whosright')  return sanitizeWhosRight(q, qText);
         if (q.type === 'readchart')  return sanitizeReadChart(q);
+        if (q.type === 'fairtest')   return sanitizeFairTest(q, qText);
+        if (q.type === 'twocases')   return sanitizeTwoCases(q);
+        if (q.type === 'ripple')     return sanitizeRipple(q);
+        if (q.type === 'wordparts')  return sanitizeWordParts(q);
+        if (q.type === 'grid')       return sanitizeGrid(q);
+        if (q.type === 'whystep')    return sanitizeWhyStep(q);
         // Unknown types — keep if they have question text
         return qText.length > 3;
       });
@@ -945,6 +1254,18 @@
           ['A process', 'stages that follow each other'], ['Kinds of a thing', 'a group and its types']],
     whosright: [['About the cause', 'classmates disagree about why'], ['About size or amount', 'about how much or how big'],
           ['About order', 'about what comes first'], ['About a word', 'about what a term means']],
+    fairtest: [['Does it matter', 'test whether one factor changes the result'], ['Which makes it faster', 'test what changes how fast something happens'],
+          ['A claim to check', 'someone claims a factor matters; set up the test of it']],
+    twocases: [['Same idea, new setting', 'two everyday cases of one idea from the notes'], ['Look alike', 'two cases that look alike and differ in one way that matters'],
+          ['Two examples', 'two examples the notes give of one thing']],
+    ripple: [['Remove one', 'one part is taken away; what happens to the others'], ['Add more', 'one thing increases; follow it two steps along'],
+          ['Hidden link', 'include a quantity only reached through another one']],
+    wordparts: [['Key term', 'the day\'s most important term built from roots'], ['Family of words', 'a term that shares a root with another key word'],
+          ['Prefix that flips', 'a term whose prefix changes the meaning (endo-/exo-)']],
+    grid: [['Two look-alikes', 'two or three things learners mix up, on the features that tell them apart'],
+          ['Then and now', 'the same features for two times or places'], ['Types of one thing', 'the kinds the notes name, side by side']],
+    whystep: [['Worked calculation', 'a short calculation from the notes, each step with its rule'],
+          ['Run the procedure', 'a procedure or algorithm run on one small example'], ['Explain a result', 'a chain of reasoning from a cause to a result']],
     readchart: [['Most or least', 'tap the highest or lowest, then what it shows'], ['The trend', 'tap a point, then the overall pattern'],
           ['Compare two', 'tap one bar, then how it compares with another'], ['Explain a jump', 'tap a point, then what could explain it']]
   };
