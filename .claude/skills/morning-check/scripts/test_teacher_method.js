@@ -42,12 +42,13 @@ const METHOD = { topic: 'Solving two-step equations', kind: 'solving',
 const WRITING = { topic: 'Writing answers', kind: 'writing', steps: ['Claim', 'Evidence', 'Reasoning'], rules: [], layout: '', example: [], quote: 'we use CER: claim, evidence, reasoning' };
 const INVENTED = { topic: 'Cross multiplying', kind: 'solving', steps: ['Cross multiply'], rules: [], layout: '', example: ['a/b = c/d'], quote: 'always cross multiply first' };
 
-async function appPage(reply) {
+async function appPage(reply, request) {
   const b = await chromium.launch(); const ctx = await b.newContext({ viewport: { width: 390, height: 844 } }); await require('./fontroute')(ctx);
   const page = await ctx.newPage(); const calls = []; const errors = [];
   page.on('pageerror', e => errors.push(e.message));
   await page.route('**/api/generate', r => {
     const p = JSON.parse(r.request().postData()).prompt; calls.push(p);
+    if (request && /READ A LEARNER'S REQUEST/.test(p)) return r.fulfill({ contentType: 'application/json', body: JSON.stringify({ result: JSON.stringify(request) }) });
     if (READ.test(p)) {
       if (reply === 'down') return r.fulfill({ status: 500, contentType: 'application/json', body: '{"error":"x"}' });
       return r.fulfill({ contentType: 'application/json', body: JSON.stringify({ result: JSON.stringify(reply) }) });
@@ -63,7 +64,7 @@ async function appPage(reply) {
 }
 async function build(reply, turnOff, opts) {
   opts = opts || {};
-  const { b, page, calls, errors } = await appPage(reply);
+  const { b, page, calls, errors } = await appPage(reply, opts.request);
   await page.evaluate(([notes, focus]) => {
     selectedGoal = 'Pass the exam'; selectedDifficulty = 'Medium';
     document.getElementById('notes-input').value = notes;
@@ -76,14 +77,17 @@ async function build(reply, turnOff, opts) {
   await page.waitForTimeout(900);
   const review = await page.evaluate(() => { const el = document.getElementById('method-row'); return el && !el.hidden ? el.textContent : ''; });
   const box = await page.evaluate(() => ({ max: document.getElementById('focus-input').maxLength, count: document.getElementById('focus-count').textContent, starters: Array.from(document.querySelectorAll('#starters .starter')).map(s => s.getAttribute('data-text')) }));
+  const replyOf = () => page.evaluate(() => (document.getElementById('focus-reply') || {}).textContent || '');
+  const said = await replyOf();
   if (turnOff) await page.click('#method-use');
+  const saidAfter = await replyOf();
   await page.evaluate(() => startGeneration(document.getElementById('notes-input').value, 1, new Date(Date.now() + 86400000).toISOString().slice(0, 10), 'vip'));
   for (let i = 0; i < 200 && !/dashboard/.test(page.url()); i++) await page.waitForTimeout(250);
   const saved = await page.evaluate(() => { const u = JSON.parse(localStorage.getItem('studyflow_user')); return JSON.parse(localStorage.getItem('sfu:' + u.email + '|studyflow_plan') || 'null'); });
   await b.close();
   const q = calls.filter(p => /THIS CALL WRITES THE QUESTIONS ONLY/.test(p))[0] || '';
   const lesson = calls.filter(p => /THIS CALL WRITES THE LESSON ONLY/.test(p))[0] || '';
-  return { q, lesson, reads: calls.filter(p => READ.test(p)), review, saved, errors, box };
+  return { q, lesson, reads: calls.filter(p => READ.test(p)), review, saved, errors, box, said, saidAfter };
 }
 
 function mathPlan(method) {
@@ -205,6 +209,20 @@ async function session(method) {
   assert(plainAsk.reads.length === 1 && !/THE LEARNER ALSO TYPED/.test(plainAsk.reads[0]), 'an empty box adds nothing to the reader');
   assert(fx2.box.max >= 1000 && /\/ 1000$/.test(fx2.box.count) && fx2.box.starters.some(t => /My teacher does it this way/.test(t)), 'the box takes 1000 characters and offers "My teacher does it this way": ' + fx2.box.max + ' ' + fx2.box.count);
   assert(!/THE LEARNER ALSO TYPED/.test(fx2.q) && fx2.q.length < 60000, 'the plan prompt is not given the raw box twice (' + fx2.q.length + ')');
+  const sign = await build({ methods: [] }, false, { notes: FACTS, focus: 'My teacher: for x > 5 and y < 2 draw a number line with an open circle. <img src=x>' });
+  assert(sign.reads[0].includes('x > 5 and y < 2') && !sign.reads[0].includes('<img'), 'greater-than and less-than survive, markup does not');
+  /* a whole chapter must not push the typed words out of what is read */
+  const chapter = 'Linear equations are everywhere in science and daily life. '.repeat(550);
+  const big = await build(typedMethod, false, { notes: chapter, focus: TYPED });
+  assert(chapter.length > 30000 && big.reads[0].includes('    - 3   - 3') && big.reads[0].includes('draw a line down the middle'), 'with 30,000 characters of notes the typed method is still read (' + big.reads[0].length + ')');
+  assert(big.saved && big.saved.method, 'and used');
+  /* unticking "Teach it this way" turns off every trace of it */
+  const asks = { asks: [{ words: 'draw a line down the middle through the equals sign', about: 'method' }], difficulty: 'same' };
+  const on = await build(typedMethod, false, { notes: FACTS, focus: TYPED, request: asks });
+  assert(/show the work your way/i.test(on.said) && /Show every step that way/.test(on.q), 'ticked: the review says so and the writer is told');
+  const offed = await build(typedMethod, true, { notes: FACTS, focus: TYPED, request: asks });
+  assert(!/your way/i.test(offed.saidAfter), 'unticked: the review line goes: ' + offed.saidAfter);
+  assert(!/THE TEACHER'S WAY|Show every step that way/.test(offed.q + offed.lesson) && !offed.saved.method && !(offed.saved.edits && offed.saved.edits.method && offed.saved.edits.method.length), 'unticked: nothing of it reaches the writers or the saved plan');
   const down = await build('down');
   assert(down.saved && down.saved.days.length === 1 && !down.saved.method, 'the reader being down never blocks a plan');
   assert([m, off, none, down].every(x => !x.errors.length), 'no page errors in the plan builder ' + [m, off, none, down].map(x => x.errors.join('|')).join(''));

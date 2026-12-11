@@ -4475,7 +4475,7 @@ window.SF_TRANSLATE_AHEAD = (function () {
     else if (lgGrade === 'college') learnerLine += 'Learner: a college student.\n';
     else if (lgGrade === 'adult') learnerLine += 'Learner: an adult, not in school.\n';
     if (plan && plan.focus) learnerLine += 'They asked to focus on (only where it falls inside this topic): ' +
-      String(plan.focus).replace(/[\r\n"]+/g, ' ').replace(/\s{2,}/g, ' ').trim().substring(0, 300) + '\n';
+      String(plan.focus).replace(/[\r\n"]+/g, ' ').replace(/\s{2,}/g, ' ').trim().substring(0, 600) + '\n';
     if (sfEdits()) learnerLine += SFRequest.lines(sfEdits());
     if (window.SFMethod && plan && plan.method) learnerLine += SFMethod.lines(plan.method, 2000);
 
@@ -14161,7 +14161,7 @@ window.SF_TRANSLATE_AHEAD = (function () {
      box never says how many dots or digits go in it. */
   function renderTeacherWay(q, card) {
     var parts = SFWay.parts(q), blanks = SFWay.blanks(q), kinds = {}, word = { dots: 'dots', op: 'step', charge: 'charge', number: 'number', formula: 'formula', name: 'name', bond: 'can they bond' };
-    window._twState = { blanks: blanks, done: false, last: 0 };
+    window._twState = { blanks: blanks, done: false, last: 0, made: twMade(q.method) };
     /* An ionic problem (sf-teacherway.js) says what each of its lines is. */
     var roles = SFWay.roles(q), ions = roles.length > 0, bond = roles[1] === 'bond';
     function cell(k, n) {
@@ -14240,7 +14240,7 @@ window.SF_TRANSLATE_AHEAD = (function () {
     if (kinds.dots) keys.push(['.', '\u2022', 'Add a dot']);
     if (kinds.op || kinds.charge || blanks.some(function (b) { return /^[-+\u2212]/.test(b.answer); })) keys.push(['+', '+', 'Plus'], ['-', '\u2212', 'Minus']);
     var body = nfMeta('Your teacher\u2019s way', q) +
-      '<div class="q-text">' + (bond ? 'Can these two make an ionic bond?' : 'Fill in the blanks the way your teacher does it.') + '</div>' +
+      '<div class="q-text">' + (bond ? 'Can these two make an ionic bond?' : twMade(q.method) ? 'Fill in the blanks.' : 'Fill in the blanks the way your teacher does it.') + '</div>' +
       twSteps(q.method || {}) +
       '<div class="tw-card">' + work + '</div>' +
       (keys.length ? '<div class="mx-keys" role="group" aria-label="Symbols for this problem">' + keys.map(function (k) {
@@ -14252,13 +14252,16 @@ window.SF_TRANSLATE_AHEAD = (function () {
   }
   /* The teacher's steps stay open beside the problem; their worked example is
      one tap away, so it does not push the problem off the screen. */
+  /* A way that was only described in words: the example and the layout are the
+     app's, so nothing on the card calls them the teacher's. */
+  function twMade(m) { return !!m && m.layout === 'Example made by StudyFlow'; }
   function twSteps(m) {
     var items = function (a) { return nfArr(a).map(function (s) { return '<li>' + escHtml(s) + '</li>'; }).join(''); };
     var ex = nfArr(m.example);
-    return '<details class="tm-steps" open><summary>Your teacher\u2019s steps</summary>' +
+    return '<details class="tm-steps" open><summary>' + (twMade(m) ? 'The steps' : 'Your teacher\u2019s steps') + '</summary>' +
       (nfArr(m.steps).length ? '<ol class="tm-ol">' + items(m.steps) + '</ol>' : '') +
       (nfArr(m.rules).length ? '<ul class="tm-rules">' + items(m.rules) + '</ul>' : '') +
-      (ex.length ? '<details class="tw-ex"><summary>Your teacher\u2019s example</summary><pre class="tm-example">' + escHtml(ex.join('\n')) + '</pre></details>' : '') +
+      (ex.length ? '<details class="tw-ex"><summary>' + (twMade(m) ? 'An example' : 'Your teacher\u2019s example') + '</summary><pre class="tm-example">' + escHtml(ex.join('\n')) + '</pre></details>' : '') +
       '</details>';
   }
   function twPick(btn) {
@@ -14317,7 +14320,8 @@ window.SF_TRANSLATE_AHEAD = (function () {
     if (go) { go.disabled = true; go.textContent = all ? (ins.length > 1 ? 'All right' : 'Right') : ins.length > 1 ? right + ' of ' + ins.length + ' right' : 'Not that one'; }
     var isBond = st.blanks[0] && st.blanks[0].kind === 'bond';
     dtFinish(all, isBond ? 'Two positives or two negatives cannot bond. A positive and a negative can.' :
-      all ? 'That is your teacher\u2019s way, start to finish.' : 'The answer is beside each blank that was off. Check it against your teacher\u2019s steps.', said.join(', '));
+      all ? (st.made ? 'All of it, start to finish.' : 'That is your teacher\u2019s way, start to finish.') :
+      'The answer is beside each blank that was off. Check it against ' + (st.made ? 'the steps.' : 'your teacher\u2019s steps.'), said.join(', '));
   }
 
   /* SPOT THE BAD GRAPH. The day's own bars with one known distortion - the

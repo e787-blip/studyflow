@@ -5084,6 +5084,22 @@ the teacher's way. Two sources of problems:
   line is still the flattened first 400), and has a "My teacher does it this
   way" starter. A learner can type the steps and a worked example, or
   `Al . . . Te / Al2Te3 / Aluminum Telluride`, instead of uploading them.
+- **Understanding the box better (Dec 7).** The whole 1000 characters now reach
+  the request reader, the learner brief and the saved plan (it silently dropped
+  everything past 400). `>` and `<` survive. The request reader has a `method`
+  label ("how they do the work"), so a way of working is never listed as
+  "can't be changed"; those words go to the lesson writer. Typed words (never
+  notes alone) are read loosely by `SFWay.compound(notes, typed)`: lowercase
+  symbols, charges and a formula with no dots, or just "criss cross" /
+  "swap the charges" with an ionic word. A method with no example of theirs
+  gets one the app made, marked `layout: SFWay.MADE` and headed "An example",
+  never "Your teacher's example". Unshortened formulas are used only when they
+  say not to shorten; otherwise only pairs that need no shortening. `test_focus_understanding.js`. Not seen from the real model.
+  Also: long notes make room for the typed words (`sf-method.js` reads only the
+  first 24,000 characters); unticking "Teach it this way" also removes the
+  request reader's method words and its review line; and a made-up example's
+  card says "Fill in the blanks" and "The steps", never "your teacher's".
+  Longest day prompt measured with a 1,000-character box: 39,245.
 - Tests: `test_teacher_way.js` (the rules, Node) and
   `test_teacher_way_page.js`.
 - **Not seen from the real model (Dec 4):** the lesson and questions written
