@@ -38,8 +38,14 @@ is whether Haiku's day titles name ratios or linear functions.
 **Tests:** `test_eq_ratio_rule.js` (52 checks). A local server for the
 worktree was refused by the permission check, so the harness now answers
 pages from disk inside the test (`SF_DISK`). With that: eq_ratio_rule,
-eq_real, eq_moves, math_day pass. Of 38 other harness page tests, see the
-results line below.
+eq_real, eq_moves, math_day pass. Of 38 other harness page tests,
+29 passed. Of the 9 that failed: focus_edits, language (partly), newtypes,
+history and topics open a page outside `harness.open`, so the disk route does
+not reach them (not a code failure); library and drawon fail the same way on
+a clean copy of origin/main; deck and edges failed in the long run and passed
+when rerun alone on the branch (they also pass on main). None found to be
+caused by this work. The morning suite itself (run_all.sh) was not run: it
+needs port 8765, which serves the main folder.
 
 **Artifact:** Scheduled section updated (version 1796993399-f15b), both cards
 answered in headless Chrome first at 375 and 1280, no page errors.
