@@ -1729,6 +1729,38 @@
   #ga-line { gap:.2rem; }
   #ga-line .ew-tile { min-width:34px; min-height:44px; padding:0 .4rem; }
   @media (prefers-reduced-motion: reduce) { .pt-price, #ga-use { transition:opacity .15s ease !important; transform:none !important; } }
+  /* Set up the proportion (Dec 10): rows named by unit, two fractions. */
+  .rp-frame { display:grid; grid-template-columns:minmax(0,auto) 64px 28px 64px; grid-template-rows:auto 2px auto; align-items:center; column-gap:.6rem; row-gap:.4rem; justify-content:center; margin:.2rem 0 1rem; padding:.9rem .8rem; border:1.5px dashed var(--border); border-radius:14px; }
+  .rp-frame.sel-right, .rp-frame.sel-wrong { border-style:solid; }
+  .rp-u { font-size:.88rem; color:var(--muted); text-align:right; line-height:1.25; }
+  .rp-u1 { grid-area:1/1; } .rp-u2 { grid-area:3/1; }
+  .rp-s0 { grid-area:1/2; } .rp-s1 { grid-area:3/2; } .rp-s2 { grid-area:1/4; } .rp-s3 { grid-area:3/4; }
+  .rp-b1 { grid-area:2/2; } .rp-b2 { grid-area:2/4; }
+  .rp-eq { grid-area:1/3/4/4; text-align:center; font-size:1.4rem; color:var(--ink); }
+  .rp-bar { height:2px; border-radius:1px; background:var(--ink); }
+  .rp-slot { height:52px; border:1.5px dashed var(--border); border-radius:12px; background:transparent; color:var(--ink); font:500 1.3rem var(--sans); font-variant-numeric:tabular-nums; cursor:pointer; touch-action:manipulation; }
+  .rp-slot.is-full { border-style:solid; border-color:var(--blue); background:var(--blue-light); }
+  .rp-slot:disabled { cursor:default; }
+  .rp-slot.is-full span { display:inline-block; transition:opacity .16s cubic-bezier(.23,1,.32,1), transform .16s cubic-bezier(.23,1,.32,1); }
+  @starting-style { .rp-slot.is-full span { opacity:0; transform:scale(.9); } }
+  .rp-slot:focus-visible { outline:2px solid var(--blue); outline-offset:2px; }
+  #rp-bank .rp-chip { min-width:56px; font-variant-numeric:tabular-nums; }
+  #rp-solve, #fr-use { margin-top:.9rem; }
+  #rp-solve:not([hidden]), #fr-use:not([hidden]) { transition:opacity .2s cubic-bezier(.23,1,.32,1), transform .2s cubic-bezier(.23,1,.32,1); }
+  @starting-style { #rp-solve:not([hidden]), #fr-use:not([hidden]) { opacity:0; transform:translateY(-6px); } }
+  @media (max-width:380px) { .rp-frame { grid-template-columns:minmax(0,1fr) 56px 22px 56px; column-gap:.45rem; padding:.7rem .5rem; } .rp-u { font-size:.8rem; } }
+  /* Find the rule (Dec 10): the table, then the change drawn under it. */
+  .fr-wrap { overflow-x:auto; margin:.2rem 0 .9rem; }
+  .fr-table { border-collapse:collapse; font-variant-numeric:tabular-nums; width:100%; }
+  .fr-table th, .fr-table td { padding:.5rem .6rem; text-align:center; border-bottom:1px solid var(--border); color:var(--ink); }
+  .fr-table th { text-align:left; font-weight:500; color:var(--muted); font-size:.88rem; white-space:nowrap; }
+  .fr-table td { font-size:1.05rem; }
+  .fr-drow th, .fr-drow td { border-bottom:0; }
+  .fr-delta { display:inline-block; font-size:.88rem; font-weight:600; color:var(--blue); transition:opacity .2s cubic-bezier(.23,1,.32,1) calc(var(--i) * 60ms), transform .2s cubic-bezier(.23,1,.32,1) calc(var(--i) * 60ms); }
+  @starting-style { .fr-delta { opacity:0; transform:translateX(-8px); } }
+  .fr-rule { flex-wrap:wrap; align-items:center; gap:.5rem; }
+  .fr-rule .fr-in { flex:0 0 84px; text-align:center; }
+  @media (prefers-reduced-motion: reduce) { #rp-solve, #fr-use, .rp-slot.is-full span, .fr-delta { transition:opacity .15s ease !important; transform:none !important; } }
   .ew-x { font-size:1.2rem; font-weight:500; white-space:nowrap; color:var(--ink); }
   @media (prefers-reduced-motion: reduce) { .em-line { transition:none !important; transform:none !important; } }
   .fair-grid { display:flex; flex-direction:column; gap:.5rem; }
@@ -8342,7 +8374,8 @@ window.SF_TRANSLATE_AHEAD = (function () {
     }
     else if (card.type === 'bigequation') {
       html = (card.q && card.q.realKind && window.SFEqReal)
-        ? (card.q.realKind === 'price' ? renderPriceTag(card.q, card) : renderGetAlone(card.q, card))
+        ? (card.q.realKind === 'price' ? renderPriceTag(card.q, card) : card.q.realKind === 'ratio' ? renderRatioSetup(card.q, card)
+          : card.q.realKind === 'rule' ? renderFindRule(card.q, card) : renderGetAlone(card.q, card))
         : (card.mode && window.SFEqMoves)
         ? (card.mode === 'moves' ? renderEqMoves(card.q, card) : renderEqWrite(card.q, card))
         : renderBigEquation(card.q);
@@ -14139,6 +14172,182 @@ window.SF_TRANSLATE_AHEAD = (function () {
       (st.said ? st.g.target + ' = ' + st.said + '; ' : '') + st.g.target + ' = ' + box.value.trim());
   }
 
+  /* ── SET UP THE PROPORTION and FIND THE RULE (Dec 10) ───────────────────
+     Evidence: docs/question-design.md §18. Every number and key is
+     sf-eqreal.js arithmetic, rebuilt from the seed; no model text. */
+  function renderRatioSetup(q, card) {
+    var t = SFEqReal.model(q);
+    if (!t) return renderBigEquation(q);
+    window._rpState = { q: q, t: t, slots: [null, null, null, null], tries: 0, setupOk: false, solving: false, done: false };
+    var chips = t.chips.map(function (c) {
+      return '<button type="button" class="ew-tile rp-chip" data-c="' + escHtml(c) + '" onclick="rpPut(this)">' + (c === 'x' ? '<i>x</i>' : escHtml(c)) + '</button>';
+    }).join('');
+    var slot = function (i) { return '<button type="button" class="rp-slot" data-i="' + i + '" onclick="rpTake(' + i + ')" aria-label="Empty box"></button>'; };
+    var body = nfMeta('Set up the proportion', q) +
+      '<div class="q-text">' + escHtml(t.text) + '</div>' +
+      '<p class="ew-let">Put like units across. Each number goes in the next empty box.</p>' +
+      '<div class="rp-frame" role="group" aria-label="Your proportion">' +
+        '<span class="rp-u rp-u1">' + escHtml(t.top) + '</span>' + slot(0).replace('rp-slot', 'rp-slot rp-s0') +
+        '<span class="rp-eq">=</span>' + slot(2).replace('rp-slot', 'rp-slot rp-s2') +
+        '<span class="rp-bar rp-b1"></span><span class="rp-bar rp-b2"></span>' +
+        '<span class="rp-u rp-u2">' + escHtml(t.bot) + '</span>' + slot(1).replace('rp-slot', 'rp-slot rp-s1') + slot(3).replace('rp-slot', 'rp-slot rp-s3') +
+      '</div>' +
+      '<div id="rp-tools"><div class="ew-bank" id="rp-bank">' + chips + '</div>' +
+      '<p class="em-note" id="rp-note" role="status">Tap a box to take its number back.</p>' +
+      '<button type="button" class="btn btn-primary" id="rp-check" onclick="rpCheck()" disabled>Check setup</button></div>' +
+      '<div id="rp-solve" hidden></div>' +
+      '<div class="feedback-box" id="feedback-box"></div>';
+    setTimeout(rpPaint, 0);
+    return nfShell('Equation', body, card);
+  }
+  function rpPaint() {
+    var st = window._rpState;
+    if (!st) return;
+    var lock = st.solving || st.done;
+    Array.prototype.forEach.call(document.querySelectorAll('.rp-slot'), function (b) {
+      var c = st.slots[+b.getAttribute('data-i')];
+      b.classList.toggle('is-full', !!c);
+      b.innerHTML = c ? '<span>' + (c === 'x' ? '<i>x</i>' : escHtml(c)) + '</span>' : '';
+      b.setAttribute('aria-label', c ? 'Holds ' + c + (lock ? '' : ', tap to take it back') : 'Empty box');
+      b.disabled = lock || !c;
+    });
+    Array.prototype.forEach.call(document.querySelectorAll('#rp-bank .rp-chip'), function (b) {
+      b.disabled = lock || st.slots.indexOf(b.getAttribute('data-c')) >= 0;
+    });
+    var ck = document.getElementById('rp-check');
+    if (ck) ck.disabled = st.slots.indexOf(null) >= 0;
+  }
+  function rpPut(btn) {
+    var st = window._rpState, c = btn.getAttribute('data-c'), i = st ? st.slots.indexOf(null) : -1;
+    if (!st || st.solving || st.done || i < 0 || st.slots.indexOf(c) >= 0) return;
+    st.slots[i] = c; rpPaint();
+  }
+  function rpTake(i) {
+    var st = window._rpState;
+    if (!st || st.solving || st.done || !st.slots[i]) return;
+    st.slots[i] = null; rpPaint();
+  }
+  function rpCheck() {
+    var st = window._rpState, t = st && st.t;
+    if (!st || st.solving || st.done || currentAnswered || st.slots.indexOf(null) >= 0) return;
+    var frame = document.querySelector('.rp-frame');
+    if (SFEqReal.judgeProportion(st.slots, t)) { st.setupOk = true; frame.classList.add('sel-right'); rpSolve('Like units are across.'); return; }
+    if (++st.tries < 2) {
+      document.getElementById('rp-note').textContent = 'Not yet. The top row is ' + t.top + ' only, the bottom row ' + t.bot + ' only, and each side is one situation from the story.';
+      return;
+    }
+    var B = t.ask === 'top' ? ['x', String(t.known)] : [String(t.known), 'x'];
+    st.slots = [String(t.top1), String(t.bot1), B[0], B[1]];
+    frame.classList.add('sel-wrong');
+    rpSolve('Here is one right setup.');
+  }
+  function rpSolve(note) {
+    var st = window._rpState, t = st.t;
+    st.solving = true; rpPaint();
+    document.getElementById('rp-tools').hidden = true;
+    var box = document.getElementById('rp-solve');
+    box.hidden = false;
+    box.innerHTML = '<p class="ew-let">' + escHtml(note) + ' Now solve for x.</p>' +
+      '<div class="em-row"><label class="ew-x" for="rp-x"><i>x</i> =</label>' +
+      '<input class="em-amt" id="rp-x" type="text" inputmode="decimal" maxlength="9" autocomplete="off" data-sf-enter="self" aria-label="x in ' + escHtml(t.ask === 'top' ? t.top : t.bot) + '" onkeydown="if(event.key===\'Enter\'){event.preventDefault();rpDone();}">' +
+      '<span class="ga-unit">' + escHtml(t.ask === 'top' ? t.top : t.bot) + '</span>' +
+      '<button type="button" class="btn btn-primary" onclick="rpDone()">Check</button></div>';
+    var inp = document.getElementById('rp-x');
+    if (inp) inp.focus({ preventScroll: true });
+  }
+  function rpDone() {
+    var st = window._rpState, box = document.getElementById('rp-x');
+    if (!st || !st.solving || st.done || currentAnswered || !box || !box.value.trim()) return;
+    st.done = true;
+    var t = st.t, numOk = SFEqReal.judgeNumber(box.value, t.answer), add = !numOk && SFEqReal.judgeNumber(box.value, t.additive);
+    box.disabled = true;
+    box.classList.add(numOk ? 'sel-right' : 'sel-wrong');
+    box.parentNode.querySelector('button').hidden = true;
+    var lead = add ? 'That adds the same amount to both. A ratio grows by multiplying: ' + t.known + ' is ' +
+      (t.ask === 'top' ? SFEqReal.multText(t.known / t.bot1) + ' times ' + t.bot1 : SFEqReal.multText(t.known / t.top1) + ' times ' + t.top1) + '. ' : '';
+    dtFinish(numOk && st.setupOk, lead + SFEqReal.whyProportion(t), st.slots[0] + '/' + st.slots[1] + ' = ' + st.slots[2] + '/' + st.slots[3] + ', x = ' + box.value.trim());
+  }
+
+  function renderFindRule(q, card) {
+    var r = SFEqReal.model(q);
+    if (!r) return renderBigEquation(q);
+    window._frState = { q: q, r: r, tries: 0, formOk: false, using: false, done: false };
+    var cur = function (v) { return (r.money ? '$' : '') + v; };
+    var head = '<th scope="row">' + escHtml(r.xName) + '</th>' + r.xs.map(function (x) { return '<td>' + x + '</td>'; }).join('');
+    var vals = '<th scope="row">' + escHtml(r.yName) + '</th>' + r.ys.map(function (y) { return '<td>' + cur(y) + '</td>'; }).join('');
+    var body = nfMeta('Find the rule', q) +
+      '<div class="q-text">' + escHtml(r.say) + '</div>' +
+      '<div class="fr-wrap"><table class="fr-table"><tbody><tr>' + head + '</tr><tr>' + vals + '</tr><tr class="fr-drow" hidden></tr></tbody></table></div>' +
+      '<p class="ew-let">Write the rule: <i>x</i> is ' + escHtml(r.xName.toLowerCase()) + ', <i>y</i> is ' + escHtml(r.yName.replace(/\s*\(.*\)$/, '').toLowerCase()) + '.</p>' +
+      '<div id="fr-tools"><div class="em-row fr-rule"><span class="ew-x"><i>y</i> =</span>' +
+        '<input class="em-amt fr-in" id="fr-m" type="text" maxlength="6" autocomplete="off" aria-label="The change for each 1">' +
+        '<span class="ew-x">× <i>x</i> +</span>' +
+        '<input class="em-amt fr-in" id="fr-b" type="text" inputmode="decimal" maxlength="6" autocomplete="off" aria-label="The value at 0" data-sf-enter="self" onkeydown="if(event.key===\'Enter\'){event.preventDefault();frCheck();}"></div>' +
+      '<p class="em-note" id="fr-note" role="status">The first box is the change for each 1. The second is the value at 0.</p>' +
+      '<button type="button" class="btn btn-primary" id="fr-check" onclick="frCheck()">Check rule</button></div>' +
+      '<div id="fr-use" hidden></div>' +
+      '<div class="feedback-box" id="feedback-box"></div>';
+    return nfShell('Equation', body, card);
+  }
+  function frDeltas() {
+    var r = window._frState.r, row = document.querySelector('.fr-drow');
+    if (!row || !row.hidden) return;
+    var s = (r.dy < 0 ? '−' : '+') + (r.money ? '$' : '') + Math.abs(r.dy);
+    row.innerHTML = '<th scope="row">Change for +' + r.dx + '</th><td></td>' + r.xs.slice(1).map(function (x, i) {
+      return '<td><span class="fr-delta" style="--i:' + i + '">' + s + '</span></td>';
+    }).join('');
+    row.hidden = false;
+  }
+  function frCheck() {
+    var st = window._frState;
+    if (!st || st.using || st.done || currentAnswered) return;
+    var mIn = document.getElementById('fr-m'), bIn = document.getElementById('fr-b');
+    if (!mIn.value.trim() || !bIn.value.trim()) { document.getElementById('fr-note').textContent = 'Fill in both boxes.'; return; }
+    var r = st.r, sl = SFEqReal.ruleSlip(mIn.value, bIn.value, r);
+    st.said = 'y = ' + mIn.value.trim() + 'x + ' + bIn.value.trim();
+    if (sl.m && sl.b) { st.formOk = true; mIn.classList.add('sel-right'); bIn.classList.add('sel-right'); frUse('That is the rule.'); return; }
+    if (++st.tries < 2) {
+      var say = [];
+      if (sl.slips.indexOf('step') >= 0) say.push('The table goes up ' + r.dx + ' at a time, so that is the change for each ' + r.dx + '. Find the change for each 1.');
+      else if (sl.slips.indexOf('sign') >= 0) say.push('It goes down, so the change for each 1 is negative.');
+      else if (!sl.m) say.push('Check the change for each 1.');
+      if (sl.slips.indexOf('first') >= 0) say.push('That is y at ' + r.xs[0] + ', the first column, not at 0. Work back to 0.');
+      else if (!sl.b) say.push('Check the value at 0.');
+      document.getElementById('fr-note').textContent = 'Not yet. ' + say.join(' ');
+      frDeltas();
+      return;
+    }
+    if (!sl.m) mIn.classList.add('sel-wrong');
+    if (!sl.b) bIn.classList.add('sel-wrong');
+    frUse('The rule is y = ' + SFEqReal.ruleText(r) + '.');
+  }
+  function frUse(note) {
+    var st = window._frState, r = st.r;
+    st.using = true;
+    frDeltas();
+    document.getElementById('fr-m').disabled = true; document.getElementById('fr-b').disabled = true;
+    document.getElementById('fr-check').hidden = true;
+    document.getElementById('fr-note').hidden = true;
+    var box = document.getElementById('fr-use');
+    box.hidden = false;
+    box.innerHTML = '<p class="ew-let">' + escHtml(note) + ' Now use it. ' + escHtml(r.ask) + '</p>' +
+      '<div class="em-row"><label class="ew-x" for="fr-y"><i>x</i> = ' + r.xp + ', <i>y</i> =' + (r.money ? ' $' : '') + '</label>' +
+      '<input class="em-amt" id="fr-y" type="text" inputmode="decimal" maxlength="9" autocomplete="off" data-sf-enter="self" aria-label="y when x is ' + r.xp + '" onkeydown="if(event.key===\'Enter\'){event.preventDefault();frDone();}">' +
+      '<button type="button" class="btn btn-primary" onclick="frDone()">Check</button></div>';
+    var inp = document.getElementById('fr-y');
+    if (inp) inp.focus({ preventScroll: true });
+  }
+  function frDone() {
+    var st = window._frState, box = document.getElementById('fr-y');
+    if (!st || !st.using || st.done || currentAnswered || !box || !box.value.trim()) return;
+    st.done = true;
+    var numOk = SFEqReal.judgeNumber(box.value, st.r.answer);
+    box.disabled = true;
+    box.classList.add(numOk ? 'sel-right' : 'sel-wrong');
+    box.parentNode.querySelector('button').hidden = true;
+    dtFinish(numOk && st.formOk, SFEqReal.whyRule(st.r), (st.said ? st.said + '; ' : '') + 'y = ' + box.value.trim());
+  }
+
   function wsModel(q) {
     if (!q) return null;
     var problem = fmStr(q.problem).trim(), bad = false;
@@ -15647,6 +15856,8 @@ window.SF_TRANSLATE_AHEAD = (function () {
       /* The two equation cards show more (or other) than the stem "Solve for x". */
       if (card.mode === 'moves') sc.question = 'Solve by doing the same to both sides: ' + fmStr(q.equation);
       else if (q.realKind === 'price' && window._ptState && window._ptState.q === q) sc.question = 'Price tag: ' + window._ptState.t.text + ' Write the new price as the old price times one number, then work it out.';
+      else if (q.realKind === 'ratio' && window._rpState && window._rpState.q === q) sc.question = 'Set up the proportion: ' + window._rpState.t.text + ' Put like units across (' + window._rpState.t.top + ' on top, ' + window._rpState.t.bot + ' underneath), then solve for x.';
+      else if (q.realKind === 'rule' && window._frState && window._frState.q === q) sc.question = 'Find the rule: ' + window._frState.r.say + ' Table: ' + window._frState.r.xName + ' ' + window._frState.r.xs.join(', ') + '; ' + window._frState.r.yName + ' ' + window._frState.r.ys.join(', ') + '. Write y = mx + b, then: ' + window._frState.r.ask;
       else if (q.realKind === 'alone' && window._gaState && window._gaState.q === q) sc.question = 'Get it alone: ' + window._gaState.g.story + ' Use ' + window._gaState.g.formula + ': first get ' + window._gaState.g.target + ' alone, then put the numbers in.';
       else if (card.mode === 'write' && window._ewState) sc.question = 'Write an equation, then solve: ' + window._ewState.s.text + ' Let x be ' + window._ewState.s.x + '.';
       sc.answered = !!currentAnswered;
@@ -16222,6 +16433,8 @@ window.SF_TRANSLATE_AHEAD = (function () {
       var rm = SFEqReal.model(q);
       if (rm && q.realKind === 'price') return '× ' + SFEqReal.multText(rm.mult) + ', so $' + rm.answer;
       if (rm && q.realKind === 'alone') return rm.shown + ', so ' + rm.target + ' = ' + rm.answer + ' ' + rm.unit;
+      if (rm && q.realKind === 'ratio') return rm.top1 + '/' + rm.bot1 + ' = ' + (rm.ask === 'top' ? 'x/' + rm.known : rm.known + '/x') + ', so x = ' + rm.answer;
+      if (rm && q.realKind === 'rule') return 'y = ' + SFEqReal.ruleText(rm) + ', so at ' + rm.xp + ', y = ' + rm.answer;
     }
     function pick(arr, f) { return (Object.prototype.toString.call(arr) === '[object Array]' ? arr : []).map(f).filter(Boolean); }
     if (t === 'truefalse') return fmStr(q.correct);

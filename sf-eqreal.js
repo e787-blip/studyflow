@@ -315,7 +315,7 @@
     if (/formula|literal|rearrang|isolat|subject of|perimeter|\barea\b|speed|distance|temperature|celsius|fahrenheit/.test(title)) out.push('alone');
     /* A ratios day (or one that names proportions, unit rates, scale or
        recipes) sets up proportions; a linear-functions day finds the rule. */
-    if (topic === 'ratios' || /proportion|\bratios?\b|unit rates?|scale (?:drawing|factor)|\bmap scale|recipe/.test(title)) out.push('ratio');
+    if ((topic === 'ratios' && !/rate of change/.test(title)) || /proportion|\bratios?\b|unit rates?|scale (?:drawing|factor)|\bmap scale|recipe/.test(title)) out.push('ratio');
     if (topic !== 'quadratics' && topic !== 'systems' && topic !== 'exponents' &&
         (topic === 'lines' || /rate of change|linear (?:function|relationship|model|equation)|\bslope|intercept|y\s*=\s*mx|function table|input.output|initial value/.test(title))) out.push('rule');
     return out;
