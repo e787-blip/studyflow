@@ -52,7 +52,14 @@ pages without `harness.open`, so the disk route never reaches them
 (app_predraw, split_day, zoom, translate, circles, walk_picture,
 review_change, versions, mix, school_net, buttons, languages, e2e_cards):
 not code failures. webart hung and was stopped. The harness-based ones were
-rerun alone on the branch and on a clean copy of origin/main: COMPARE_RESULTS
+rerun alone on the branch and on a clean copy of origin/main: recall, teacher_method, teacher_way_page,
+focus_edits, history, newtypes, webart and topics pass on both; language
+(1), draw_on (3) and library (2, the lungs file is 80 KB) fail the SAME on
+both. **edges** failed on the branch (2 checks: a sequence miss and its
+drawing chip, timed with a fixed 300 ms wait) and passed on main; this run
+touched no sequence, recordMiss or drawing code, and edges was flaky on Dec 10
+too, but a third run hung (the Mac was on battery) so it is NOT shown to be
+flaky this time. Check it before merging.
 
 **Artifact:** Scheduled section updated (version 1797048862-9f14,
 `publish_files` patch mode, scheduled.js only), both cards answered in
