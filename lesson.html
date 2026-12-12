@@ -1776,9 +1776,9 @@
   .sh-axis { position:absolute; left:0; right:0; top:22px; height:2px; background:var(--ink); border-radius:1px; }
   .sh-ray { position:absolute; left:2px; right:2px; top:16px; height:14px; clip-path:inset(0 calc(100% - var(--p)) 0 var(--p)); transition:clip-path .36s cubic-bezier(.22,1,.36,1); pointer-events:none; }
   .sh-ray::before { content:''; position:absolute; left:8px; right:8px; top:4px; height:6px; border-radius:3px; background:var(--blue); }
-  .sh-ray::after { content:''; position:absolute; inset:0; background:
-      conic-gradient(from 60deg at 100% 50%, var(--blue) 0 60deg, transparent 0) right / 12px 14px no-repeat,
-      conic-gradient(from 240deg at 0 50%, var(--blue) 0 60deg, transparent 0) left / 12px 14px no-repeat; }
+  .sh-ray::after, .sh-ray .sh-al { content:''; position:absolute; top:0; width:13px; height:14px; background:var(--blue); }
+  .sh-ray::after { right:0; clip-path:polygon(0 0, 100% 50%, 0 100%); }
+  .sh-ray .sh-al { left:0; clip-path:polygon(100% 0, 0 50%, 100% 100%); }
   .sh-ray.to-right { clip-path:inset(0 0 0 var(--p)); }
   .sh-ray.to-left { clip-path:inset(0 calc(100% - var(--p)) 0 0); }
   .sh-dot { position:absolute; top:13px; left:var(--p); width:20px; height:20px; margin-left:-10px; border-radius:50%; border:3px dashed var(--muted); background:var(--white); box-sizing:border-box; z-index:1;
@@ -14444,7 +14444,7 @@ window.SF_TRANSLATE_AHEAD = (function () {
       '<div class="em-ops" id="sh-signs" role="group" aria-label="Pick the sign">' + signs + '</div>' +
       '<div id="sh-line" hidden>' +
         '<p class="ew-let" id="sh-let"></p>' +
-        '<div class="sh-nl" id="sh-nl"><div class="sh-axis"></div><div class="sh-ray" id="sh-ray"></div><div class="sh-dot" id="sh-dot" hidden></div>' +
+        '<div class="sh-nl" id="sh-nl"><div class="sh-axis"></div><div class="sh-ray" id="sh-ray"><i class="sh-al"></i></div><div class="sh-dot" id="sh-dot" hidden></div>' +
         '<div class="sh-ticks" role="group" aria-label="Number line">' + ticks + '</div></div>' +
         '<div class="sh-ctl"><div class="sh-seg" role="group" aria-label="The dot">' + opt('sh-closed', 'Closed dot', 'shDot(true)') + opt('sh-open', 'Open dot', 'shDot(false)') + '</div>' +
         '<div class="sh-seg" role="group" aria-label="Which way">' + opt('sh-left', '← Smaller', 'shWay(false)') + opt('sh-right', 'Bigger →', 'shWay(true)') + '</div></div>' +
@@ -14536,10 +14536,10 @@ window.SF_TRANSLATE_AHEAD = (function () {
   }
 
   function cuFrac(top, bot) {
-    var u = function (n, k) { return n + ' <span class="cu-u" data-u="' + k + '">' + escHtml(SFEqReal.unitName(k)) + '</span>'; };
+    var u = function (n, k) { return n + ' <span class="cu-u" data-u="' + k + '">' + escHtml(SFEqReal.unitName(k, n)) + '</span>'; };
     return '<span class="cu-fr"><span class="cu-top">' + u(top[0], top[1]) + '</span><span class="cu-bot">' + u(bot[0], bot[1]) + '</span></span>';
   }
-  function cuSay(tl) { var pp = SFEqReal.tileParts(tl); return pp.top[0] + ' ' + SFEqReal.unitName(pp.top[1]) + ' over ' + pp.bot[0] + ' ' + SFEqReal.unitName(pp.bot[1]); }
+  function cuSay(tl) { var pp = SFEqReal.tileParts(tl); return pp.top[0] + ' ' + SFEqReal.unitName(pp.top[1], pp.top[0]) + ' over ' + pp.bot[0] + ' ' + SFEqReal.unitName(pp.bot[1], pp.bot[0]); }
   function renderConvert(q, card) {
     var t = SFEqReal.model(q);
     if (!t) return renderBigEquation(q);

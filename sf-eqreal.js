@@ -464,10 +464,12 @@
     });
     return out;
   }
-  function unitName(u) { return UNITS[u]; }
+  var ONE = { d: 'day', wk: 'week', cup: 'cup' };
+  /* "1 day", not "1 days": n is the number in front, when there is one. */
+  function unitName(u, n) { return n === 1 && ONE[u] ? ONE[u] : UNITS[u]; }
   function convText(t) { return (t.from[0] === 'usd' ? '$' + t.v : t.v + ' ' + UNITS[t.from[0]]) + (t.from[1] ? ' per ' + UNITS[t.from[1]] : ''); }
   function whyConvert(t) {
-    var parts = t.right.map(function (tl) { var pp = tileParts(tl); return pp.top[0] + ' ' + UNITS[pp.top[1]] + ' / ' + pp.bot[0] + ' ' + UNITS[pp.bot[1]]; });
+    var parts = t.right.map(function (tl) { var pp = tileParts(tl); return pp.top[0] + ' ' + unitName(pp.top[1], pp.top[0]) + ' / ' + pp.bot[0] + ' ' + unitName(pp.bot[1], pp.bot[0]); });
     var nums = t.right.map(function (tl) { var pp = tileParts(tl); return pp.top[0] === 1 ? '÷ ' + pp.bot[0] : '× ' + pp.top[0]; });
     return 'Each fraction is two equal amounts, so it equals 1. Turn each one so the unit you want gone is across from itself: ' +
       convText(t) + ' × ' + parts.join(' × ') + '. The units cancel and leave ' + UNITS[t.to[0]] + (t.to[1] ? ' per ' + UNITS[t.to[1]] : '') +
