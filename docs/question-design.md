@@ -766,6 +766,45 @@ names a table as one source).
 - Neither card has a trial of its own. They are built because the owner asked
   for equations people need, and grade themselves exactly.
 
+## 19. Shade the answer, and convert the units (Dec 11, 2026)
+
+On branch `daily-question-types`, not merged. Two more equations people
+use, computed by code (`sf-eqreal.js`). Notes:
+`docs/daily-question-types/research_notes/Inequality graphs and unit conversion/`.
+
+**Standards** (read on thecorestandards.org through page fetches by the
+research helpers): 7.EE.B.4b, "Solve word problems leading to inequalities of
+the form px + q > r or px + q < r ... Graph the solution set of the
+inequality and interpret it in the context of the problem"; 6.EE.B.8,
+"represent solutions of such inequalities on number line diagrams";
+6.RP.A.3d, "Use ratio reasoning to convert measurement units; manipulate and
+transform units appropriately when multiplying or dividing quantities";
+N-Q.A.1, "Use units as a way to understand problems and to guide the solution
+of multi-step problems". 7.RP does not name conversion.
+
+**Evidence, and how thin it is.**
+- Inequalities: **the research helper was cut off twice by the Mac sleeping**;
+  only the standards' wording was saved. No study of inequality errors or of
+  number-line practice was verified this run, so none is claimed. The card is
+  built on the standard itself (solve, graph, interpret in context), and the
+  two slips it names (not flipping the sign after dividing by a negative;
+  giving the boundary when a strict sign leaves it out) are the ones the
+  standard's "interpret it in context" makes visible.
+- Unit conversion (notes marked by how far each was checked): most studies
+  are high-school or college chemistry. Gabel, Sherwood & Enochs 1984 (266
+  high-school students, think-aloud) found most followed a procedure without
+  understanding it; Dahsah & Coll 2008 (97 grade 10-11 students) found under
+  half with an acceptable understanding; Page et al. 2018 (about 270 US
+  high-school students over a year, read through a summary article, not the
+  paper) found teaching by proportional reasoning did as well as or better
+  than dimensional analysis, most of all for lower-attaining students. So the
+  card shows each fraction as two EQUAL amounts that equal 1 (ratio reasoning
+  made visible), not a bare flip-and-cancel rule. **No study of the
+  factor-label method at ages 11-14 was found, and nothing tests feedback that
+  names the uncancelled unit**; the card does that because it is exact.
+- Neither card has a trial of its own. They are built because the owner asked
+  for equations people need, and they grade themselves exactly.
+
 ## What none of this establishes
 
 - **The specific counts.** That reading comprehension gets four passage

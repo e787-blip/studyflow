@@ -4308,6 +4308,45 @@ pre-test, no second picture. `test_ripple_words.js`.
   "across". Mixes: `science/physical`, `psychology/bioCog`, `health/clinical`.
 - Not in the teacher builder's lists (it needs an editor per type).
 
+## Shade the answer and Convert the units (Dec 11, branch `daily-question-types`, not merged)
+
+Two more `realKind`s in `sf-eqreal.js`, placed by `SFEqReal.assign` like the
+others (at most two a day, only in place of the app's OWN made equations; a
+day keeps 18 equations). `kindsFor`: a title naming inequalities ->
+**Shade the answer**, but NOT systems, compound, absolute-value, quadratic or
+two-variable inequalities; a title naming conversion, dimensional analysis,
+measurement units, metric or customary -> **Convert the units**, and
+"unit rates" stays with the proportion card. A plan with `plan.method` gets
+neither (each teaches one way to show the work).
+
+- **Shade the answer** (7.EE.B.4b, 6.EE.B.8): a story (fair rides, savings,
+  a lift's load, a tank draining, a phone battery); tap the sign the words
+  call for ("at most" ≤, "less than" <, "at least" ≥, "more than" >) into
+  `q + px ? r`; mark the line (tap a tick, Closed/Open dot, Smaller/Bigger,
+  all `aria-pressed` buttons, 7 ticks of 44px+); then type the whole-number
+  answer. `shade(seed)` builds q + p·x ⋈ r with a whole boundary; p < 0 flips
+  the sign; a strict sign moves the answer one past the boundary.
+  `shadeSlips` names the slips (where, dot, way, flip); typing the boundary on
+  a strict sign is named. Credit needs sign, line and number. The test plugs
+  every answer back into the story and checks the next whole number fails.
+- **Convert the units** (6.RP.A.3d, N-Q.A.1): nine conversions incl. two
+  rates (km/h to m/min, $/lb to ¢/oz); tap fraction tiles (each fact plus one
+  from another measure) into the chain, tap a placed one to turn it over;
+  units that cancel are struck through live. Check: right when the units
+  left are the ones asked; a wrong chain names the unit "still on top / on
+  the bottom" (two tries, only a first-try chain counts); then type the
+  number. Every answer is whole and at most 20 000.
+
+Renderers `renderShade` / `renderConvert` (prefixes `sh-`, `cu-`),
+`correctAnswerText` and `chatScene` know them. `test_eq_shade_units.js`.
+Evidence: `docs/question-design.md` §19. **Also Dec 11: Price tag has a
+backwards kind** (`was`): the sale price is given, the old one asked
+(old × 0.8 = 48); adding the percent back onto the sale price is named.
+**Not seen from a real model** (the local `claude` login had expired again).
+`SFMathGen.topicFor('The metric system')` returns `systems` (the word
+"system"), which may give a metric day systems-of-equations filler; not fixed
+here.
+
 ## Set up the proportion and Find the rule (Dec 10, branch `daily-question-types`, not merged)
 
 Two more `realKind`s in `sf-eqreal.js`, placed by the same `SFEqReal.assign`

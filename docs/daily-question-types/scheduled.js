@@ -8,6 +8,141 @@
    optionsHtml, wireOptions, shuffle, insertAt, reduced. */
 window.SF_SCHEDULED = [
   {
+    date: '2026-12-11', id: 'shade', name: 'Shade the answer',
+    what: 'A real story that needs an inequality (rides you can afford, weeks to save up, a tank draining, a phone battery running down). You pick the sign the story\'s words call for, mark every answer on a number line (where the dot goes, open or closed, which way), then say the answer as a whole number of things.',
+    graded: 'On the phone, three parts: the sign, the line, and the whole number. Every number is made by the app. It names the two classic slips: forgetting to flip the sign when you divide by a negative, and giving the boundary number when "less than" leaves it out.',
+    subjects: 'Maths days about inequalities (grade 7: 7.EE.B.4b; grade 6: 6.EE.B.8). Not on systems, compound, absolute-value or quadratic inequality days.',
+    sample: { chip: 'Shade the answer', lesson: 'Solving inequalities', diff: 'Medium',
+      stem: 'A tank holds 100 liters and drains 10 liters each minute. We wait until it holds less than 20 liters.',
+      hint: 'Solve it like an equation. If you divide by a negative, flip the sign.',
+      why: '100 − 10x < 20. Take away 100: −10x < −80. Divide by −10, and the sign flips: x > 8. The dot is open: 8 itself does not count. So the fewest whole minutes is 9.',
+      lhs: '100 − 10x', r: 20, sign: '<', b: 8, ticks: [7, 8, 9, 10, 11, 12, 13], closed: false, right: true, answer: 9, unit: 'minutes',
+      q2: 'What is the fewest whole minutes to wait?' },
+    draw: function (card, s, t) {
+      var esc = t.esc, step = 0, signOk = false, lineOk = false, L = { at: null, closed: null, right: null };
+      var btn = function (cls, attr, label) { return '<button type="button" class="tile ' + cls + '" ' + attr + ' style="min-height:46px;font-size:1rem">' + label + '</button>'; };
+      card.body.innerHTML = '<p class="sub">Let x be the number of ' + esc(s.unit) + '. Which sign fits the story?</p>' +
+        '<p style="text-align:center;font-size:1.3rem;margin:6px 0 10px">' + esc(s.lhs) + ' <b class="sh-g" style="display:inline-block;min-width:40px;border:1.5px dashed currentColor;border-radius:10px;padding:2px 8px">?</b> ' + s.r + '</p>' +
+        '<div class="sh-s" style="display:grid;grid-template-columns:repeat(4,1fr);gap:8px">' + ['≤', '≥', '<', '>'].map(function (g) { return btn('', 'data-s="' + g + '"', g); }).join('') + '</div>' +
+        '<div class="sh-l" hidden style="margin-top:12px"><p class="sub sh-let"></p>' +
+        '<div style="position:relative;padding-top:26px"><div style="position:absolute;left:0;right:0;top:20px;height:2px;background:currentColor"></div>' +
+        '<div class="sh-ray" style="position:absolute;top:17px;height:8px;border-radius:4px;background:#3567e0;opacity:0;transition:left .3s,width .3s,opacity .2s"></div>' +
+        '<div class="sh-dot" style="position:absolute;top:11px;width:20px;height:20px;margin-left:-10px;border-radius:50%;border:3px solid #3567e0;box-sizing:border-box;opacity:0;transition:left .3s cubic-bezier(.22,1,.36,1)"></div>' +
+        '<div style="display:grid;grid-template-columns:repeat(7,1fr)">' + s.ticks.map(function (v, i) { return '<button type="button" class="sh-t" data-i="' + i + '" style="min-height:46px;margin-top:-26px;padding-top:30px;border:0;background:none;color:inherit;font:inherit;cursor:pointer">' + v + '</button>'; }).join('') + '</div></div>' +
+        '<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:6px;margin-top:8px">' + btn('sh-c', 'data-c="1"', 'Closed dot') + btn('sh-c', 'data-c="0"', 'Open dot') + btn('sh-w', 'data-w="0"', '← Smaller') + btn('sh-w', 'data-w="1"', 'Bigger →') + '</div>' +
+        '<p class="sub sh-n"></p></div><div class="sh-a"></div>';
+      function paint() {
+        var dot = t.$('.sh-dot', card.body), ray = t.$('.sh-ray', card.body);
+        if (L.at != null) {
+          var p = (L.at + 0.5) / 7 * 100;
+          dot.style.left = p + '%'; dot.style.opacity = 1; dot.style.background = L.closed ? '#3567e0' : 'transparent';
+          if (L.right != null) { ray.style.opacity = 1; ray.style.left = (L.right ? p : 0) + '%'; ray.style.width = (L.right ? 100 - p : p) + '%'; }
+        }
+        t.$all('.sh-c', card.body).forEach(function (b) { b.setAttribute('aria-pressed', String(L.closed != null && (b.getAttribute('data-c') === '1') === L.closed)); b.style.borderColor = b.getAttribute('aria-pressed') === 'true' ? '#3567e0' : ''; });
+        t.$all('.sh-w', card.body).forEach(function (b) { b.setAttribute('aria-pressed', String(L.right != null && (b.getAttribute('data-w') === '1') === L.right)); b.style.borderColor = b.getAttribute('aria-pressed') === 'true' ? '#3567e0' : ''; });
+        card.ready(step === 1 ? L.at != null && L.closed != null && L.right != null : step === 2 ? !!(t.$('.sh-a input', card.body) || {}).value : false);
+      }
+      t.$all('.sh-s [data-s]', card.body).forEach(function (b) {
+        b.addEventListener('click', function () {
+          if (step) return;
+          signOk = b.getAttribute('data-s') === s.sign; step = 1;
+          t.$all('.sh-s button', card.body).forEach(function (x) { x.disabled = true; if (x.getAttribute('data-s') === s.sign) x.style.borderColor = '#1f9d6b'; else if (x === b) x.style.borderColor = '#d64545'; });
+          t.$('.sh-g', card.body).textContent = s.sign;
+          t.$('.sh-let', card.body).textContent = (signOk ? 'Yes. ' : 'The story says "less than", so the sign is <. ') + 'Now solve it, and mark every x that works.';
+          t.$('.sh-l', card.body).hidden = false; paint();
+        });
+      });
+      t.$all('.sh-t', card.body).forEach(function (b) { b.addEventListener('click', function () { if (step === 1) { L.at = +b.getAttribute('data-i'); paint(); } }); });
+      t.$all('.sh-c', card.body).forEach(function (b) { b.addEventListener('click', function () { if (step === 1 && L.at != null) { L.closed = b.getAttribute('data-c') === '1'; paint(); } }); });
+      t.$all('.sh-w', card.body).forEach(function (b) { b.addEventListener('click', function () { if (step === 1 && L.at != null) { L.right = b.getAttribute('data-w') === '1'; paint(); } }); });
+      card.needsCheck(function () {
+        if (step === 1) {
+          var say = [];
+          if (s.ticks[L.at] !== s.b) say.push('The dot goes where ' + s.lhs + ' is exactly ' + s.r + ': at ' + s.b + '.');
+          if (L.right !== s.right) say.push('You divide by −10, a negative, so the sign flips: x > 8.');
+          if (L.closed !== s.closed) say.push('8 itself does not work, so the dot is open.');
+          lineOk = !say.length; step = 2;
+          L = { at: s.ticks.indexOf(s.b), closed: s.closed, right: s.right };
+          t.$('.sh-n', card.body).textContent = lineOk ? 'That is x > 8.' : 'Not quite. ' + say.join(' ');
+          t.$all('.sh-l button', card.body).forEach(function (x) { x.disabled = true; });
+          t.$('.sh-a', card.body).innerHTML = '<label>' + esc(s.q2) + ' <input class="input" inputmode="numeric" style="width:5em"> ' + esc(s.unit) + '</label>';
+          var inp = t.$('.sh-a input', card.body); inp.addEventListener('input', paint); paint(); inp.focus({ preventScroll: true });
+          return;
+        }
+        var v = Number(t.$('.sh-a input', card.body).value.trim());
+        card.grade(signOk && lineOk && v === s.answer, 'x > 8, so 9 minutes',
+          (v === s.b ? '8 itself does not count: > leaves equal out. ' : '') + s.why);
+      });
+      paint();
+    }
+  },
+  {
+    date: '2026-12-11', id: 'convertunits', name: 'Convert the units',
+    what: 'A real amount to change into other units (miles to feet, ounces to pounds, gallons to cups, weeks to hours, km per hour to meters per minute, dollars per pound to cents per ounce). You tap conversion fractions into a chain and turn each one over until the units you do not want cross out, then work out the number.',
+    graded: 'On the phone: the chain is right when the units left over are the ones asked for. One fraction in the bank is from a different measure. A wrong chain names the unit that did not cancel; a second try is allowed but only a first-try chain counts. Every number is made by the app and comes out whole.',
+    subjects: 'Maths days about converting units, measurement, the metric or customary system, dimensional analysis (grade 6: 6.RP.A.3d; high school: N-Q.A.1). Science uses the same method.',
+    sample: { chip: 'Convert the units', lesson: 'Converting units', diff: 'Medium',
+      stem: 'A train travels 72 kilometers per hour. How many meters per minute is that?',
+      hint: 'Turn each fraction so the unit you want gone is across from itself.',
+      why: 'Each fraction is two equal amounts, so it equals 1. 72 km per h × 1000 m / 1 km × 1 h / 60 min. The units cancel and leave m per min. Then 72 × 1000 ÷ 60 = 1200.',
+      start: [72, 'km', 'h'], target: 'm per min', answer: 1200,
+      bank: [{ id: 'a', top: [1, 'km'], bot: [1000, 'm'] }, { id: 'b', top: [1, 'h'], bot: [60, 'min'] }, { id: 'c', top: [60, 's'], bot: [1, 'min'] }],
+      want: { a: 'flip', b: 'keep' } },
+    draw: function (card, s, t) {
+      var esc = t.esc, slots = [null, null], tries = 0, setOk = false, solving = false;
+      var fr = function (top, bot, gone) {
+        var u = function (n, k) { return n + ' <span style="' + (gone[k] ? 'text-decoration:line-through;text-decoration-color:#3567e0;text-decoration-thickness:2px;opacity:.6' : '') + '">' + esc(k) + '</span>'; };
+        return '<span style="display:inline-grid;justify-items:center;line-height:1.25;vertical-align:middle"><span>' + u(top[0], top[1]) + '</span><span style="width:100%;height:2px;background:currentColor"></span><span>' + u(bot[0], bot[1]) + '</span></span>';
+      };
+      function parts(sl) { var b = s.bank.filter(function (x) { return x.id === sl.id; })[0]; return sl.up ? { top: b.top, bot: b.bot } : { top: b.bot, bot: b.top }; }
+      function net() {
+        var n = {}; var add = function (k, d) { n[k] = (n[k] || 0) + d; if (!n[k]) delete n[k]; };
+        add(s.start[1], 1); add(s.start[2], -1);
+        slots.forEach(function (sl) { if (sl) { var p = parts(sl); add(p.top[1], 1); add(p.bot[1], -1); } });
+        return n;
+      }
+      card.body.innerHTML = '<p class="sub">Each fraction is two equal amounts, so it equals 1. Tap them into the chain; tap one in the chain to turn it over.</p>' +
+        '<div class="cu-c" style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:center;min-height:70px;border:1.5px dashed currentColor;border-radius:14px;padding:8px;margin:6px 0 10px"></div>' +
+        '<div class="cu-b" style="display:flex;flex-wrap:wrap;gap:8px">' + s.bank.map(function (b) { return '<button type="button" class="tile" data-id="' + b.id + '" style="min-height:60px;padding:4px 12px">' + fr(b.top, b.bot, {}) + '</button>'; }).join('') + '</div>' +
+        '<p class="sub cu-n">A unit on top and the same unit underneath cancel.</p><div class="cu-x"></div>';
+      function paint() {
+        var n = net(), gone = {};
+        [s.start[1], s.start[2], 'km', 'm', 'h', 'min', 's'].forEach(function (k) { if (n[k] === undefined) gone[k] = 1; });
+        var html = fr([s.start[0], s.start[1]], [1, s.start[2]], gone);
+        slots.forEach(function (sl, i) {
+          html += ' × ';
+          if (!sl) { html += '<span style="display:inline-block;min-width:64px;min-height:50px;border:1.5px dashed currentColor;border-radius:10px;opacity:.5"></span>'; return; }
+          var p = parts(sl);
+          html += '<button type="button" class="tile cu-s" data-i="' + i + '" style="min-height:56px;padding:4px 10px"' + (solving ? ' disabled' : '') + '>' + fr(p.top, p.bot, gone) + '</button>';
+        });
+        t.$('.cu-c', card.body).innerHTML = html + ' = ? ' + esc(s.target);
+        t.$all('.cu-s', card.body).forEach(function (b) { b.addEventListener('click', function () { var i = +b.getAttribute('data-i'); if (!solving) { slots[i] = { id: slots[i].id, up: !slots[i].up }; paint(); } }); });
+        t.$all('.cu-b [data-id]', card.body).forEach(function (b) { b.disabled = solving || slots.indexOf(null) < 0 || slots.some(function (x) { return x && x.id === b.getAttribute('data-id'); }); });
+        card.ready(solving ? !!(t.$('.cu-x input', card.body) || {}).value : slots.indexOf(null) < 0);
+      }
+      t.$all('.cu-b [data-id]', card.body).forEach(function (b) { b.addEventListener('click', function () { var i = slots.indexOf(null); if (i >= 0 && !solving) { slots[i] = { id: b.getAttribute('data-id'), up: true }; paint(); } }); });
+      function right() { var n = net(); var k = Object.keys(n); return k.length === 2 && n.m === 1 && n.min === -1; }
+      card.needsCheck(function () {
+        if (!solving) {
+          if (right()) setOk = tries === 0;
+          else if (++tries < 2) {
+            var n = net(), left = Object.keys(n).filter(function (k) { return !((k === 'm' && n[k] === 1) || (k === 'min' && n[k] === -1)); }).map(function (k) { return k + (n[k] > 0 ? ' is still on top' : ' is still on the bottom'); });
+            t.$('.cu-n', card.body).textContent = 'Not yet. ' + left.join(', and ') + '. Turn a fraction over, or use another one.';
+            slots = [null, null]; paint(); return;
+          } else slots = [{ id: 'a', up: false }, { id: 'b', up: true }];
+          solving = true; paint();
+          t.$('.cu-n', card.body).textContent = (setOk ? 'The units left are the ones asked for.' : 'Here is a chain that works.') + ' Multiply by the top numbers, divide by the bottom ones.';
+          t.$('.cu-x', card.body).innerHTML = '<label>72 × 1000 ÷ 60 = <input class="input" inputmode="decimal" style="width:6em"> m per min</label>';
+          var inp = t.$('.cu-x input', card.body); inp.addEventListener('input', paint); paint(); inp.focus({ preventScroll: true });
+          return;
+        }
+        var v = Number(t.$('.cu-x input', card.body).value.trim().replace(/,/g, ''));
+        card.grade(setOk && v === s.answer, '1200 m per min', s.why);
+      });
+      paint();
+    }
+  },
+  {
     date: '2026-12-10', id: 'ratiosetup', name: 'Set up the proportion',
     what: 'A real story where two amounts grow together (a recipe, a map scale, a price per pound, a steady speed). You put the numbers and x into a frame whose rows are named by unit, so like units sit across, then you solve for x.',
     graded: 'On the phone: the setup is checked by rows and columns (either side first is fine), two tries, then you solve. Every number is made by the app. If you add instead of multiply (the most common mistake), the card says so.',
