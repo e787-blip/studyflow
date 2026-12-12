@@ -46,6 +46,18 @@ triangle stories, day routing, the metric fix; then real sessions at 320
 light and 1280 dark: rendered, no leak of the answer or the unmarked sides,
 right and wrong paths, named slips, tutor, results line, no sideways scroll).
 Passes. It cannot run on the code before (split and pythag did not exist).
+Full suite (served from disk, because 8765 is the main folder's server; under
+caffeinate): 47 passed, 20 failed. 19 of the 20 open pages outside
+`harness.open`, so the disk route never reaches them (`ERR_NAME_NOT_RESOLVED
+sf.disk`, checked in every log): app_predraw, split_day, zoom, translate,
+circles, review_change, versions, teacher_method, teacher_way_page,
+focus_edits, mix, school_net, buttons, language, languages, history,
+newtypes, topics_page, e2e_cards. Not code failures. The 20th, library (the
+lungs file is 83.8 KB gzipped, over 80 KB), is the same on main:
+`illustrations/` and `sf-library.js` are identical to origin/main. All
+equation tests (eq_moves, eq_real, eq_ratio_rule, eq_shade_units,
+eq_split_pyth), edges, draw_on, icons, render and the diagram baseline pass.
+None found to be caused by this work.
 
 **Artifact:** Scheduled section updated (version 1797106401-8f5f,
 `publish_files` patch, scheduled.js only), both cards answered in headless
