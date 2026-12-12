@@ -70,6 +70,16 @@ d = day();
 ok(R.assign(d, { title: 'The Pythagorean theorem', dayIndex: 1 }) === 2 && d.filter(c => c.q.realKind === 'pythag').length === 2, 'two triangle cards on a Pythagoras day');
 ok(R.assign(day(), { title: 'Area of composite figures', method: true }) === 0 && R.assign(day(), { title: 'The Pythagorean theorem', method: true }) === 0, 'the teacher\'s method: neither card');
 
+{
+  const app = require('fs').readFileSync(path.join(root, 'app.html'), 'utf8');
+  const m = app.match(/sysDay = edits && edits\.mathTopic \? edits\.mathTopic === 'systems' : (\/system[^;]*?\.replace\(\/[^;]*?, ' '\)\))/);
+  ok(!!m, 'app.html sysDay expression found');
+  if (m) {
+    const expr = m[1].replace(/\(String\(subject \|\| ''\) \+ ' ' \+ String\(allNotes\(\) \|\| ''\)\.substring\(0, 3000\)\)/, 'T');
+    const f = new Function('T', 'return ' + expr);
+    ok(f('Maths: The metric system') === false && f('Systems of equations') === true && f('Solve the system') === true, 'app.html sysDay: metric system is not a systems day, real systems titles are');
+  }
+}
 // ── on a real session ──
 (async () => {
   const h = require('./harness'), fx = require('./fixture');
@@ -88,6 +98,10 @@ ok(R.assign(day(), { title: 'Area of composite figures', method: true }) === 0 &
         return { n: eq.length, real: eq.map(c => c.q.realKind || '-') };
       });
       const tag = width + (dark ? ' dark ' : ' ') + kind;
+      if (kind === 'split' && width === 320) {
+        const g = await page.evaluate(() => ({ metric: generatorsFor('the metric system').indexOf(genSystemEasy) >= 0, sys: generatorsFor('systems of equations').indexOf(genSystemEasy) >= 0 }));
+        ok(!g.metric && g.sys, 'lesson generatorsFor: no systems filler on "the metric system", systems filler on "systems of equations"');
+      }
       ok(info.real.filter(k => k === kind).length >= 1, tag + ': on a ' + title + ' day (' + info.real.join(' ') + ')');
       ok(info.n >= 18, tag + ': still at least 18 equations (' + info.n + ')');
       const show = () => page.evaluate(k => { const i = sessionCards.findIndex(c => c.q && c.q.realKind === k && !c.isSpacedRepeat); cardIndex = i; showNextCard(); }, kind);

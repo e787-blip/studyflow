@@ -63,7 +63,16 @@ None found to be caused by this work.
 `publish_files` patch, scheduled.js only), both cards answered in headless
 Chrome first at 375 light and 1280 dark, no page errors.
 
-**Still needs work:** real-model titles; a U-shape or a rectangle with a
+**Evidence:** `docs/question-design.md` §20. Standards fetched; one Grade 10
+Pythagoras study read in full (Taamneh et al. 2025); no study read measures
+the specific slips these cards name. The research helper failed to start
+twice (a safety check timed out) and then ran once; the deep-research
+report-writer step was skipped; `research_notes/Composite area and
+Pythagoras/notes.md` is the record.
+
+**Still needs work:** the card's saved explanation (walkthrough, results
+list) always shows the cut-down working, even when the learner cut across
+(still correct maths); real-model titles; a U-shape or a rectangle with a
 hole (subtract, not add); a Right triangle "is it a right angle?" converse
 card (8.G.B.6); neither card is in the teacher builder; not seen on a real
 phone.
