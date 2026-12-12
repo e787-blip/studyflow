@@ -16,7 +16,8 @@ let badKey = 0, badOpts = 0, kinds = {};
 for (let i = 0; i < 800; i++) {
   const t = R.priceTag('seed' + i);
   kinds[t.kind] = 1;
-  const want = t.kind === 'off' ? t.n * (100 - t.pct) : t.n * (100 + t.pct);
+  /* 'was' (Dec 11): the story gives the sale price n, the key is the old price */
+  const want = t.kind === 'was' ? Math.round(t.n * 100 * 100 / (100 - t.pct)) : t.kind === 'off' ? t.n * (100 - t.pct) : t.n * (100 + t.pct);
   if (want !== t.cents || !R.judgeMoney(t.answer, t) || !R.judgeMoney('$' + t.answer, t)) badKey++;
   if (t.text.indexOf('$' + t.n) < 0 || t.text.indexOf(t.pct + '%') < 0) badKey++;
   const uniq = new Set(t.opts.map(String));
@@ -25,7 +26,7 @@ for (let i = 0; i < 800; i++) {
 }
 ok(badKey === 0, '800 price tags: keys are arithmetic on the story (' + badKey + ' bad)');
 ok(badOpts === 0, '800 price tags: four different multipliers, exactly one right (' + badOpts + ' bad)');
-ok(Object.keys(kinds).length === 4, 'discounts, tax, tips and markups all appear: ' + Object.keys(kinds).join(' '));
+ok(Object.keys(kinds).length === 5, 'discounts, tax, tips, markups and the price before a sale all appear: ' + Object.keys(kinds).join(' '));
 const t0 = { cents: 9000 };
 ok(R.judgeMoney('90', t0) && R.judgeMoney('$90.00', t0) && R.judgeMoney(' 90.0 ', t0), 'accepts 90, $90.00, 90.0');
 ['90.5', '9000', '', 'ninety', '90.001', '-90'].forEach(s => ok(!R.judgeMoney(s, t0), 'refuses ' + JSON.stringify(s)));
