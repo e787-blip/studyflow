@@ -1763,6 +1763,71 @@
   .fr-rule { flex-wrap:wrap; align-items:center; gap:.5rem; }
   .fr-rule .fr-in { flex:0 0 84px; text-align:center; }
   @media (prefers-reduced-motion: reduce) { #rp-solve, #fr-use, .rp-slot.is-full span, .fr-delta { transition:opacity .15s ease !important; transform:none !important; } }
+
+  /* Shade the answer (Dec 11): pick the sign, mark the line, say it in whole things. */
+  .sh-ineq { display:flex; align-items:center; justify-content:center; gap:.6rem; margin:.1rem 0 .8rem; font:500 1.35rem var(--sans); color:var(--ink); font-variant-numeric:tabular-nums; }
+  .sh-gap { display:inline-grid; place-items:center; min-width:46px; height:46px; border:1.5px dashed var(--border); border-radius:12px; color:var(--muted); }
+  .sh-gap.is-set { border-style:solid; border-color:var(--blue); background:var(--blue-light); color:var(--ink); }
+  .sh-sign { font-size:1.45rem; }
+  #sh-line:not([hidden]), #sh-ans:not([hidden]), #cu-solve:not([hidden]) { transition:opacity .2s cubic-bezier(.23,1,.32,1), transform .2s cubic-bezier(.23,1,.32,1); }
+  @starting-style { #sh-line:not([hidden]), #sh-ans:not([hidden]), #cu-solve:not([hidden]) { opacity:0; transform:translateY(-6px); } }
+  #sh-line, #sh-ans { margin-top:.9rem; }
+  .sh-nl { position:relative; margin:.4rem 0 .8rem; padding-top:30px; --p:50%; }
+  .sh-axis { position:absolute; left:0; right:0; top:22px; height:2px; background:var(--ink); border-radius:1px; }
+  .sh-ray { position:absolute; left:2px; right:2px; top:16px; height:14px; clip-path:inset(0 calc(100% - var(--p)) 0 var(--p)); transition:clip-path .36s cubic-bezier(.22,1,.36,1); pointer-events:none; }
+  .sh-ray::before { content:''; position:absolute; left:8px; right:8px; top:4px; height:6px; border-radius:3px; background:var(--blue); }
+  .sh-ray::after { content:''; position:absolute; inset:0; background:
+      conic-gradient(from 60deg at 100% 50%, var(--blue) 0 60deg, transparent 0) right / 12px 14px no-repeat,
+      conic-gradient(from 240deg at 0 50%, var(--blue) 0 60deg, transparent 0) left / 12px 14px no-repeat; }
+  .sh-ray.to-right { clip-path:inset(0 0 0 var(--p)); }
+  .sh-ray.to-left { clip-path:inset(0 calc(100% - var(--p)) 0 0); }
+  .sh-dot { position:absolute; top:13px; left:var(--p); width:20px; height:20px; margin-left:-10px; border-radius:50%; border:3px dashed var(--muted); background:var(--white); box-sizing:border-box; z-index:1;
+    transition:left .34s cubic-bezier(.22,1,.36,1), background-color .16s ease, border-color .16s ease, opacity .18s ease, scale .18s cubic-bezier(.23,1,.32,1); }
+  @starting-style { .sh-dot { opacity:0; scale:.6; } }
+  .sh-dot.is-closed { border:3px solid var(--blue); background:var(--blue); }
+  .sh-dot.is-open { border:3px solid var(--blue); background:var(--white); }
+  .sh-ticks { display:grid; grid-template-columns:repeat(7,minmax(0,1fr)); }
+  .sh-tick { position:relative; min-height:48px; margin-top:-30px; padding:30px 0 0; border:0; background:transparent; color:var(--ink); font:500 1rem var(--sans); font-variant-numeric:tabular-nums; cursor:pointer; touch-action:manipulation; border-radius:10px; }
+  .sh-tick .sh-tk { position:absolute; top:16px; left:50%; width:2px; height:14px; margin-left:-1px; background:var(--ink); }
+  .sh-tick .sh-n { display:block; padding:.25rem 0 .2rem; }
+  .sh-tick[aria-pressed="true"] .sh-n { color:var(--blue); font-weight:600; }
+  .sh-tick:focus-visible { outline:2px solid var(--blue); outline-offset:-2px; }
+  .sh-tick:disabled { cursor:default; }
+  .sh-nl.sel-right .sh-axis, .sh-nl.sel-wrong .sh-axis { height:2px; }
+  .sh-ctl { display:grid; grid-template-columns:1fr 1fr; gap:.5rem; margin-bottom:.4rem; }
+  .sh-seg { display:grid; grid-template-columns:1fr 1fr; gap:.35rem; }
+  .sh-seg .em-op { font-size:.86rem; min-height:44px; padding:0 .3rem; line-height:1.15; }
+  @media (max-width:480px) { .sh-ctl { grid-template-columns:1fr; } }
+  body.dark .sh-gap.is-set, body.dark .sh-seg .em-op[aria-pressed="true"] { background:rgba(74,124,246,.2); color:#eef2ff; }
+  body.dark .sh-axis, body.dark .sh-tick .sh-tk { background:#e6e9f2; }
+  body.dark .sh-dot.is-open { background:#141826; }
+  /* Convert the units (Dec 11): a chain of fractions that equal 1. */
+  .cu-chain { display:flex; flex-wrap:wrap; align-items:center; justify-content:center; gap:.35rem .4rem; min-height:76px; padding:.6rem .5rem; margin:.1rem 0 .8rem; border:1.5px dashed var(--border); border-radius:14px; font:500 1.05rem var(--sans); color:var(--ink); font-variant-numeric:tabular-nums; }
+  .cu-chain.sel-right, .cu-chain.sel-wrong { border-style:solid; }
+  .cu-fr { display:inline-grid; grid-template-rows:auto 2px auto; justify-items:center; row-gap:.15rem; line-height:1.2; white-space:nowrap; }
+  .cu-fr::before { content:''; grid-row:2; width:100%; height:2px; border-radius:1px; background:currentColor; }
+  .cu-fr .cu-top { grid-row:1; } .cu-fr .cu-bot { grid-row:3; }
+  .cu-x { color:var(--muted); }
+  .cu-u { position:relative; display:inline-block; }
+  .cu-u.is-gone { color:var(--muted); }
+  .cu-u.is-gone::after { content:''; position:absolute; left:-2px; right:-2px; top:52%; height:2px; border-radius:1px; background:var(--blue); transform-origin:left center; transform:rotate(-12deg); }
+  .cu-u.is-new::after { animation:cuStrike .22s cubic-bezier(.23,1,.32,1) both; }
+  @keyframes cuStrike { from { transform:rotate(-12deg) scaleX(0); } }
+  .cu-slot { min-width:72px; min-height:56px; padding:.25rem .5rem; border:1.5px dashed var(--border); border-radius:12px; background:transparent; color:var(--ink); font:inherit; cursor:pointer; touch-action:manipulation; }
+  .cu-slot.is-full { border-style:solid; border-color:var(--blue); background:var(--blue-light); }
+  .cu-slot:disabled { cursor:default; }
+  .cu-slot:focus-visible { outline:2px solid var(--blue); outline-offset:2px; }
+  .cu-slot.cu-turn .cu-fr { animation:cuTurn .26s cubic-bezier(.23,1,.32,1) both; }
+  @keyframes cuTurn { from { transform:rotateX(75deg); opacity:.35; } }
+  .cu-bank .cu-tile { min-height:62px; padding:.3rem .7rem; font-size:1rem; }
+  .cu-ans { color:var(--muted); }
+  #cu-solve { margin-top:.9rem; }
+  body.dark .cu-slot.is-full { background:rgba(74,124,246,.2); color:#eef2ff; }
+  @media (prefers-reduced-motion: reduce) {
+    .sh-dot, .sh-ray { transition:opacity .15s ease !important; }
+    .cu-u.is-new::after, .cu-slot.cu-turn .cu-fr { animation:none !important; }
+    #sh-line, #sh-ans, #cu-solve { transition:opacity .15s ease !important; transform:none !important; }
+  }
   .ew-x { font-size:1.2rem; font-weight:500; white-space:nowrap; color:var(--ink); }
   @media (prefers-reduced-motion: reduce) { .em-line { transition:none !important; transform:none !important; } }
   .fair-grid { display:flex; flex-direction:column; gap:.5rem; }
@@ -8377,7 +8442,8 @@ window.SF_TRANSLATE_AHEAD = (function () {
     else if (card.type === 'bigequation') {
       html = (card.q && card.q.realKind && window.SFEqReal)
         ? (card.q.realKind === 'price' ? renderPriceTag(card.q, card) : card.q.realKind === 'ratio' ? renderRatioSetup(card.q, card)
-          : card.q.realKind === 'rule' ? renderFindRule(card.q, card) : renderGetAlone(card.q, card))
+          : card.q.realKind === 'rule' ? renderFindRule(card.q, card) : card.q.realKind === 'shade' ? renderShade(card.q, card)
+          : card.q.realKind === 'units' ? renderConvert(card.q, card) : renderGetAlone(card.q, card))
         : (card.mode && window.SFEqMoves)
         ? (card.mode === 'moves' ? renderEqMoves(card.q, card) : renderEqWrite(card.q, card))
         : renderBigEquation(card.q);
@@ -14354,6 +14420,242 @@ window.SF_TRANSLATE_AHEAD = (function () {
     dtFinish(numOk && st.formOk, SFEqReal.whyRule(st.r), (st.said ? st.said + '; ' : '') + 'y = ' + box.value.trim());
   }
 
+  /* ── SHADE THE ANSWER and CONVERT THE UNITS (Dec 11) ─────────────────────
+     Evidence: docs/question-design.md §19. Every number and key is
+     sf-eqreal.js arithmetic, rebuilt from the seed; no model text. */
+  var SH_NAME = { '≤': 'at most, less than or equal to', '≥': 'at least, greater than or equal to', '<': 'less than', '>': 'more than' };
+  function shNum(v) { return v < 0 ? '−' + (-v) : String(v); }
+  function renderShade(q, card) {
+    var t = SFEqReal.model(q);
+    if (!t) return renderBigEquation(q);
+    window._shState = { q: q, t: t, sign: null, signOk: false, line: { at: null, closed: null, right: null }, lineOk: false, counting: false, done: false };
+    var signs = SFEqReal.SIGNS.map(function (g) {
+      return '<button type="button" class="em-op sh-sign" data-s="' + g + '" aria-label="' + SH_NAME[g] + '" onclick="shSign(this)">' + g + '</button>';
+    }).join('');
+    var ticks = t.ticks.map(function (v, i) {
+      return '<button type="button" class="sh-tick" data-v="' + v + '" aria-pressed="false" aria-label="Dot at ' + shNum(v) + '" onclick="shAt(' + i + ')"><span class="sh-tk"></span><span class="sh-n">' + shNum(v) + '</span></button>';
+    }).join('');
+    var opt = function (id, label, fn) { return '<button type="button" class="em-op sh-opt" id="' + id + '" aria-pressed="false" onclick="' + fn + '">' + label + '</button>'; };
+    var body = nfMeta('Shade the answer', q) +
+      '<div class="sh-card">' +
+      '<div class="q-text">' + escHtml(t.text) + '</div>' +
+      '<p class="ew-let">Let <i>x</i> be the number of ' + escHtml(t.unit) + '. Which sign fits the story?</p>' +
+      '<div class="sh-ineq"><span>' + escHtml(t.lhs) + '</span><span class="sh-gap" id="sh-gap">?</span><span>' + t.r + '</span></div>' +
+      '<div class="em-ops" id="sh-signs" role="group" aria-label="Pick the sign">' + signs + '</div>' +
+      '<div id="sh-line" hidden>' +
+        '<p class="ew-let" id="sh-let"></p>' +
+        '<div class="sh-nl" id="sh-nl"><div class="sh-axis"></div><div class="sh-ray" id="sh-ray"></div><div class="sh-dot" id="sh-dot" hidden></div>' +
+        '<div class="sh-ticks" role="group" aria-label="Number line">' + ticks + '</div></div>' +
+        '<div class="sh-ctl"><div class="sh-seg" role="group" aria-label="The dot">' + opt('sh-closed', 'Closed dot', 'shDot(true)') + opt('sh-open', 'Open dot', 'shDot(false)') + '</div>' +
+        '<div class="sh-seg" role="group" aria-label="Which way">' + opt('sh-left', '← Smaller', 'shWay(false)') + opt('sh-right', 'Bigger →', 'shWay(true)') + '</div></div>' +
+        '<p class="em-note" id="sh-note" role="status">Tap the number where the dot goes.</p>' +
+        '<button type="button" class="btn btn-primary" id="sh-check" onclick="shCheck()" disabled>Check line</button>' +
+      '</div>' +
+      '<div id="sh-ans" hidden></div>' +
+      '</div>' +
+      '<div class="feedback-box" id="feedback-box"></div>';
+    return nfShell('Equation', body, card);
+  }
+  function shSign(btn) {
+    var st = window._shState;
+    if (!st || st.sign || st.done || currentAnswered) return;
+    var g = btn.getAttribute('data-s'), t = st.t;
+    st.sign = g; st.signOk = g === t.sign;
+    Array.prototype.forEach.call(document.querySelectorAll('.sh-sign'), function (b) {
+      b.disabled = true;
+      if (b.getAttribute('data-s') === t.sign) b.classList.add('sel-right');
+      else if (b === btn) b.classList.add('sel-wrong');
+    });
+    var gap = document.getElementById('sh-gap');
+    gap.textContent = t.sign; gap.classList.add('is-set');
+    var word = (t.text.match(/\b(at most|at least|less than|more than)\b/) || [])[1] || '';
+    document.getElementById('sh-let').textContent = (st.signOk ? 'Yes. ' : 'The story says "' + word + '", so the sign is ' + t.sign + '. ') +
+      'Now solve it, and mark every x that works.';
+    document.getElementById('sh-line').hidden = false;
+  }
+  function shPaint() {
+    var st = window._shState, L = st.line, t = st.t;
+    var nl = document.getElementById('sh-nl'), dot = document.getElementById('sh-dot'), ray = document.getElementById('sh-ray');
+    if (!nl) return;
+    if (L.at != null) {
+      nl.style.setProperty('--p', ((L.at + 0.5) / 7 * 100) + '%');
+      dot.hidden = false;
+      dot.className = 'sh-dot' + (L.closed === true ? ' is-closed' : L.closed === false ? ' is-open' : '');
+    }
+    ray.className = 'sh-ray' + (L.at != null && L.right === true ? ' to-right' : L.at != null && L.right === false ? ' to-left' : '');
+    Array.prototype.forEach.call(document.querySelectorAll('.sh-tick'), function (b, i) { b.setAttribute('aria-pressed', String(i === L.at)); });
+    var press = function (id, on) { var b = document.getElementById(id); if (b) b.setAttribute('aria-pressed', String(!!on)); };
+    press('sh-closed', L.closed === true); press('sh-open', L.closed === false);
+    press('sh-left', L.right === false); press('sh-right', L.right === true);
+    var ck = document.getElementById('sh-check');
+    if (ck) ck.disabled = L.at == null || L.closed == null || L.right == null;
+    var note = document.getElementById('sh-note');
+    if (note && !st.counting) note.textContent = L.at == null ? 'Tap the number where the dot goes.'
+      : L.closed == null ? 'Does ' + shNum(t.ticks[L.at]) + ' itself work? Pick the dot.' : L.right == null ? 'Which way do the answers go?' : 'Check when it shows every x that works.';
+  }
+  function shAt(i) { var st = window._shState; if (!st || st.counting || st.done || currentAnswered) return; st.line.at = i; shPaint(); }
+  function shDot(c) { var st = window._shState; if (!st || st.counting || st.done || currentAnswered || st.line.at == null) return; st.line.closed = c; shPaint(); }
+  function shWay(r) { var st = window._shState; if (!st || st.counting || st.done || currentAnswered || st.line.at == null) return; st.line.right = r; shPaint(); }
+  function shCheck() {
+    var st = window._shState, t = st && st.t;
+    if (!st || st.counting || st.done || currentAnswered) return;
+    var L = st.line, mark = { at: L.at == null ? null : t.ticks[L.at], closed: L.closed, right: L.right };
+    var slips = SFEqReal.shadeSlips(mark, t), say = [];
+    st.lineOk = !slips.length;
+    if (slips.indexOf('where') >= 0) say.push('The dot goes where ' + t.lhs + ' is exactly ' + t.r + ': at ' + shNum(t.b) + '.');
+    if (slips.indexOf('flip') >= 0) say.push('You divide by −' + (-t.p) + ', a negative, so the sign flips: ' + SFEqReal.solText(t) + '. The answers are ' + (t.right ? 'bigger' : 'smaller') + ' than ' + t.b + '.');
+    if (slips.indexOf('way') >= 0) say.push(SFEqReal.solText(t) + ' means numbers ' + (t.right ? 'bigger' : 'smaller') + ' than ' + t.b + '.');
+    if (slips.indexOf('dot') >= 0) say.push(t.closed ? t.b + ' itself works (' + t.sol + ' includes equal), so the dot is closed.' : t.b + ' itself does not work (' + t.sol + ' leaves equal out), so the dot is open.');
+    st.counting = true;
+    st.line = { at: t.ticks.indexOf(t.b), closed: t.closed, right: t.right };
+    shPaint();
+    document.getElementById('sh-nl').classList.add(st.lineOk ? 'sel-right' : 'sel-wrong');
+    Array.prototype.forEach.call(document.querySelectorAll('#sh-line button'), function (b) { b.disabled = true; });
+    document.getElementById('sh-check').hidden = true;
+    document.getElementById('sh-note').textContent = st.lineOk ? 'That is ' + SFEqReal.solText(t) + '.' : 'Not quite. ' + say.join(' ');
+    var box = document.getElementById('sh-ans');
+    box.hidden = false;
+    box.innerHTML = '<p class="ew-let">' + escHtml(t.q2) + '</p>' +
+      '<div class="em-row"><input class="em-amt" id="sh-count" type="text" inputmode="numeric" maxlength="4" autocomplete="off" data-sf-enter="self" aria-label="' + escHtml(t.q2) + '" onkeydown="if(event.key===\'Enter\'){event.preventDefault();shDone();}">' +
+      '<span class="ga-unit">' + escHtml(t.unit) + '</span>' +
+      '<button type="button" class="btn btn-primary" onclick="shDone()">Check</button></div>';
+    var inp = document.getElementById('sh-count');
+    if (inp) inp.focus({ preventScroll: true });
+  }
+  function shDone() {
+    var st = window._shState, box = document.getElementById('sh-count');
+    if (!st || !st.counting || st.done || currentAnswered || !box || !box.value.trim()) return;
+    st.done = true;
+    var t = st.t, numOk = SFEqReal.judgeNumber(box.value, t.answer);
+    var edge = !numOk && t.answer !== t.b && SFEqReal.judgeNumber(box.value, t.b);
+    box.disabled = true;
+    box.classList.add(numOk ? 'sel-right' : 'sel-wrong');
+    box.parentNode.querySelector('button').hidden = true;
+    var lead = edge ? t.b + ' itself does not count: ' + t.sol + ' leaves equal out, so the ' + t.ask + ' whole number is ' + t.answer + '. ' : '';
+    dtFinish(st.signOk && st.lineOk && numOk, lead + SFEqReal.whyShade(t), st.sign + ', ' + box.value.trim() + ' ' + t.unit);
+  }
+
+  function cuFrac(top, bot) {
+    var u = function (n, k) { return n + ' <span class="cu-u" data-u="' + k + '">' + escHtml(SFEqReal.unitName(k)) + '</span>'; };
+    return '<span class="cu-fr"><span class="cu-top">' + u(top[0], top[1]) + '</span><span class="cu-bot">' + u(bot[0], bot[1]) + '</span></span>';
+  }
+  function cuSay(tl) { var pp = SFEqReal.tileParts(tl); return pp.top[0] + ' ' + SFEqReal.unitName(pp.top[1]) + ' over ' + pp.bot[0] + ' ' + SFEqReal.unitName(pp.bot[1]); }
+  function renderConvert(q, card) {
+    var t = SFEqReal.model(q);
+    if (!t) return renderBigEquation(q);
+    window._cuState = { q: q, t: t, slots: t.path.map(function () { return null; }), tries: 0, setupOk: false, solving: false, done: false, gone: {}, turned: -1 };
+    var bank = t.bank.map(function (tl) {
+      var pp = SFEqReal.tileParts(tl);
+      return '<button type="button" class="ew-tile cu-tile" data-f="' + tl.f + '" data-up="' + (tl.up ? 1 : 0) + '" aria-label="' + escHtml(cuSay(tl)) + '" onclick="cuPut(this)">' + cuFrac(pp.top, pp.bot) + '</button>';
+    }).join('');
+    var body = nfMeta('Convert the units', q) +
+      '<div class="cu-card">' +
+      '<div class="q-text">' + escHtml(t.text) + '</div>' +
+      '<p class="ew-let">Each fraction is two equal amounts, so it equals 1. Tap them into the chain; tap one in the chain to turn it over.</p>' +
+      '<div class="cu-chain" id="cu-chain" aria-live="polite"></div>' +
+      '<div id="cu-tools"><div class="ew-bank cu-bank" id="cu-bank">' + bank + '</div>' +
+      '<p class="em-note" id="cu-note" role="status">A unit on top and the same unit underneath cancel.</p>' +
+      '<div class="em-foot"><button type="button" class="btn btn-text btn-sm" id="cu-clear" onclick="cuClear()">Start over</button>' +
+      '<button type="button" class="btn btn-primary" id="cu-check" onclick="cuCheck()" disabled>Check chain</button></div></div>' +
+      '<div id="cu-solve" hidden></div>' +
+      '</div>' +
+      '<div class="feedback-box" id="feedback-box"></div>';
+    setTimeout(cuPaint, 0);
+    return nfShell('Equation', body, card);
+  }
+  function cuPaint() {
+    var st = window._cuState, chain = document.getElementById('cu-chain');
+    if (!st || !chain) return;
+    var t = st.t, lock = st.solving || st.done, net = SFEqReal.unitsOf(t, st.slots);
+    var start = t.from[1] ? cuFrac([t.v, t.from[0]], [1, t.from[1]])
+      : (t.from[0] === 'usd' ? '$' + t.v : t.v + ' <span class="cu-u" data-u="' + t.from[0] + '">' + escHtml(SFEqReal.unitName(t.from[0])) + '</span>');
+    var html = '<span class="cu-start">' + start + '</span>';
+    st.slots.forEach(function (tl, i) {
+      html += '<span class="cu-x" aria-hidden="true">×</span>';
+      if (!tl) { html += '<button type="button" class="cu-slot" data-i="' + i + '" disabled aria-label="Empty place in the chain">?</button>'; return; }
+      var pp = SFEqReal.tileParts(tl);
+      html += '<button type="button" class="cu-slot is-full' + (st.turned === i ? ' cu-turn' : '') + '" data-i="' + i + '" data-f="' + tl.f + '" onclick="cuTurn(' + i + ')"' + (lock ? ' disabled' : '') +
+        ' aria-label="' + escHtml(cuSay(tl)) + (lock ? '' : ', tap to turn it over') + '">' + cuFrac(pp.top, pp.bot) + '</button>';
+    });
+    var tu = SFEqReal.unitName(t.to[0]) + (t.to[1] ? ' per ' + SFEqReal.unitName(t.to[1]) : '');
+    html += '<span class="cu-x" aria-hidden="true">=</span><span class="cu-ans">? ' + escHtml(tu) + '</span>';
+    chain.innerHTML = html;
+    var gone = {};
+    Array.prototype.forEach.call(chain.querySelectorAll('.cu-u'), function (el) {
+      var k = el.getAttribute('data-u');
+      if (net[k] === undefined) { el.classList.add('is-gone'); gone[k] = 1; if (!st.gone[k]) el.classList.add('is-new'); }
+    });
+    st.gone = gone; st.turned = -1;
+    Array.prototype.forEach.call(document.querySelectorAll('#cu-bank .cu-tile'), function (b) {
+      var f = b.getAttribute('data-f');
+      b.disabled = lock || st.slots.some(function (x) { return x && x.f === f; }) || st.slots.indexOf(null) < 0;
+    });
+    var ck = document.getElementById('cu-check');
+    if (ck) ck.disabled = st.slots.indexOf(null) >= 0;
+  }
+  function cuPut(btn) {
+    var st = window._cuState, i = st ? st.slots.indexOf(null) : -1, f = btn.getAttribute('data-f');
+    if (!st || st.solving || st.done || i < 0 || st.slots.some(function (x) { return x && x.f === f; })) return;
+    st.slots[i] = { f: f, up: btn.getAttribute('data-up') === '1' };
+    cuPaint();
+  }
+  function cuTurn(i) {
+    var st = window._cuState;
+    if (!st || st.solving || st.done || !st.slots[i]) return;
+    st.slots[i] = { f: st.slots[i].f, up: !st.slots[i].up }; st.turned = i;
+    cuPaint();
+    var el = document.querySelector('.cu-slot[data-i="' + i + '"]');
+    if (el) el.focus({ preventScroll: true });
+  }
+  function cuClear() {
+    var st = window._cuState;
+    if (!st || st.solving || st.done) return;
+    st.slots = st.slots.map(function () { return null; });
+    document.getElementById('cu-note').textContent = 'A unit on top and the same unit underneath cancel.';
+    cuPaint();
+  }
+  function cuCheck() {
+    var st = window._cuState, t = st && st.t;
+    if (!st || st.solving || st.done || currentAnswered || st.slots.indexOf(null) >= 0) return;
+    var chain = document.getElementById('cu-chain');
+    if (SFEqReal.judgeChain(st.slots, t)) { st.setupOk = st.tries === 0; chain.classList.add('sel-right'); cuSolve('The units that are left are the ones asked for.'); return; }
+    var odd = st.slots.some(function (x) { return x.f === t.odd; });
+    if (++st.tries < 2) {
+      document.getElementById('cu-note').textContent = 'Not yet. ' + SFEqReal.chainLeft(st.slots, t).join(', and ') + '.' +
+        (odd ? ' One fraction is from a different measure.' : ' Turn a fraction over so that unit is across from itself.');
+      return;
+    }
+    st.slots = t.right.slice();
+    chain.classList.add('sel-wrong');
+    cuSolve('Here is a chain that works.');
+  }
+  function cuSolve(note) {
+    var st = window._cuState, t = st.t;
+    st.solving = true; cuPaint();
+    document.getElementById('cu-tools').hidden = true;
+    var steps = t.right.map(function (tl) { var pp = SFEqReal.tileParts(tl); return pp.top[0] === 1 ? '÷ ' + pp.bot[0] : '× ' + pp.top[0]; }).join(' ');
+    var tu = SFEqReal.unitName(t.to[0]) + (t.to[1] ? ' per ' + SFEqReal.unitName(t.to[1]) : '');
+    var box = document.getElementById('cu-solve');
+    box.hidden = false;
+    box.innerHTML = '<p class="ew-let">' + escHtml(note) + ' Multiply by the top numbers and divide by the bottom ones.</p>' +
+      '<div class="em-row"><label class="ew-x" for="cu-num">' + t.v + ' ' + escHtml(steps) + ' =</label>' +
+      '<input class="em-amt" id="cu-num" type="text" inputmode="decimal" maxlength="9" autocomplete="off" data-sf-enter="self" aria-label="The answer in ' + escHtml(tu) + '" onkeydown="if(event.key===\'Enter\'){event.preventDefault();cuDone();}">' +
+      '<span class="ga-unit">' + escHtml(tu) + '</span>' +
+      '<button type="button" class="btn btn-primary" onclick="cuDone()">Check</button></div>';
+    var inp = document.getElementById('cu-num');
+    if (inp) inp.focus({ preventScroll: true });
+  }
+  function cuDone() {
+    var st = window._cuState, box = document.getElementById('cu-num');
+    if (!st || !st.solving || st.done || currentAnswered || !box || !box.value.trim()) return;
+    st.done = true;
+    var t = st.t, numOk = SFEqReal.judgeNumber(box.value.replace(/,/g, ''), t.answer);
+    box.disabled = true;
+    box.classList.add(numOk ? 'sel-right' : 'sel-wrong');
+    box.parentNode.querySelector('button').hidden = true;
+    dtFinish(numOk && st.setupOk, SFEqReal.whyConvert(t), st.slots.map(cuSay).join(' × ') + ', ' + box.value.trim());
+  }
+
   function wsModel(q) {
     if (!q) return null;
     var problem = fmStr(q.problem).trim(), bad = false;
@@ -15865,6 +16167,8 @@ window.SF_TRANSLATE_AHEAD = (function () {
       else if (q.realKind === 'ratio' && window._rpState && window._rpState.q === q) sc.question = 'Set up the proportion: ' + window._rpState.t.text + ' Put like units across (' + window._rpState.t.top + ' on top, ' + window._rpState.t.bot + ' underneath), then solve for x.';
       else if (q.realKind === 'rule' && window._frState && window._frState.q === q) sc.question = 'Find the rule: ' + window._frState.r.say + ' Table: ' + window._frState.r.xName + ' ' + window._frState.r.xs.join(', ') + '; ' + window._frState.r.yName + ' ' + window._frState.r.ys.join(', ') + '. Write y = mx + b, then: ' + window._frState.r.ask;
       else if (q.realKind === 'alone' && window._gaState && window._gaState.q === q) sc.question = 'Get it alone: ' + window._gaState.g.story + ' Use ' + window._gaState.g.formula + ': first get ' + window._gaState.g.target + ' alone, then put the numbers in.';
+      else if (q.realKind === 'shade' && window._shState && window._shState.q === q) sc.question = 'Shade the answer: ' + window._shState.t.text + ' ' + window._shState.t.q2 + ' Pick the sign for ' + window._shState.t.lhs + ' ? ' + window._shState.t.r + ', mark every x that works on a number line (open or closed dot, which way), then give a whole number.';
+      else if (q.realKind === 'units' && window._cuState && window._cuState.q === q) sc.question = 'Convert the units: ' + window._cuState.t.text + ' Build a chain of conversion fractions, each turned so the unit to get rid of cancels, then work out the number.';
       else if (card.mode === 'write' && window._ewState) sc.question = 'Write an equation, then solve: ' + window._ewState.s.text + ' Let x be ' + window._ewState.s.x + '.';
       sc.answered = !!currentAnswered;
       sc.label = sc.answered ? 'Looking at your answer' : 'Looking at this question';
@@ -16441,6 +16745,8 @@ window.SF_TRANSLATE_AHEAD = (function () {
       if (rm && q.realKind === 'alone') return rm.shown + ', so ' + rm.target + ' = ' + rm.answer + ' ' + rm.unit;
       if (rm && q.realKind === 'ratio') return rm.top1 + '/' + rm.bot1 + ' = ' + (rm.ask === 'top' ? 'x/' + rm.known : rm.known + '/x') + ', so x = ' + rm.answer;
       if (rm && q.realKind === 'rule') return 'y = ' + SFEqReal.ruleText(rm) + ', so at ' + rm.xp + ', y = ' + rm.answer;
+      if (rm && q.realKind === 'shade') return SFEqReal.solText(rm) + ', so the ' + rm.ask + ' is ' + rm.answer + ' ' + rm.unit;
+      if (rm && q.realKind === 'units') return SFEqReal.convText(rm) + ' = ' + rm.answer + ' ' + SFEqReal.unitName(rm.to[0]) + (rm.to[1] ? ' per ' + SFEqReal.unitName(rm.to[1]) : '');
     }
     function pick(arr, f) { return (Object.prototype.toString.call(arr) === '[object Array]' ? arr : []).map(f).filter(Boolean); }
     if (t === 'truefalse') return fmStr(q.correct);

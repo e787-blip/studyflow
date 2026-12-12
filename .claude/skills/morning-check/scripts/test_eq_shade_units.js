@@ -138,7 +138,7 @@ ok(R.assign(d, { title: 'Solving inequalities', method: true }) === 0 && R.assig
         ok(await page.evaluate(w => wrongItems.length === w + 1, w), width + ': a wrong line is a miss even with the right count');
         /* a strict sign: typing the boundary is the named slip */
         const strictSeed = await page.evaluate(() => { for (let i = 0; i < 400; i++) { const t = SFEqReal.shade('z' + i); if (t.sol === '<' || t.sol === '>') return 'z' + i; } });
-        await page.evaluate(s => { const c = sessionCards[cardIndex]; c.q = Object.assign({}, c.q, { realSeed: s }); showNextCard(); }, strictSeed);
+        await page.evaluate(s => { const i = sessionCards.findIndex(c => c.q && c.q.realKind === 'shade' && !c.isSpacedRepeat); sessionCards[i].q = Object.assign({}, sessionCards[i].q, { realSeed: s }); cardIndex = i; showNextCard(); }, strictSeed);
         await page.waitForTimeout(400);
         const ms = await page.evaluate(() => SFEqReal.model(currentCard.q));
         await page.click('.sh-sign[data-s="' + ms.sign + '"]');
