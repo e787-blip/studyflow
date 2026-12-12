@@ -1828,6 +1828,38 @@
     .cu-u.is-new::after, .cu-slot.cu-turn .cu-fr { animation:none !important; }
     #sh-line, #sh-ans, #cu-solve { transition:opacity .15s ease !important; transform:none !important; }
   }
+  /* Split the shape and Right triangle (Dec 12): a figure on paper, then the working. */
+  .sp-fig { margin:.2rem 0 .7rem; padding:.4rem .2rem; display:flex; justify-content:center; }
+  .sp-svg { display:block; width:100%; max-width:380px; height:auto; overflow:visible; }
+  .sp-out { fill:none; stroke:#1a1d2e; stroke-width:2.5; stroke-linejoin:round; }
+  .sp-cut { stroke:#8a93ad; stroke-width:2; stroke-dasharray:5 5; transition:stroke .18s ease; }
+  .sp-cut.is-on { stroke:#3567e0; stroke-width:2.5; stroke-dasharray:none; }
+  .sp-piece { transition:opacity .22s cubic-bezier(.23,1,.32,1); }
+  @starting-style { .sp-piece { opacity:0; } }
+  .sp-pa { fill:#dfe8fd; } .sp-pb { fill:#c9d8fb; }
+  .sp-lab { font:500 13px var(--sans); fill:#1a1d2e; font-variant-numeric:tabular-nums; }
+  .sp-pl { font-weight:600; fill:#3567e0; }
+  .sp-new { fill:#3567e0; font-weight:600; }
+  .pt-ask { font-weight:600; }
+  .pt-side { stroke:#1a1d2e; stroke-width:2.5; stroke-linecap:round; transition:stroke .18s ease, stroke-width .18s ease; }
+  .pt-side.is-on { stroke:#3567e0; stroke-width:4.5; }
+  .pt-sq { fill:none; stroke:#1a1d2e; stroke-width:1.5; }
+  .sp-cuts, .pt-sides { display:grid; grid-template-columns:repeat(auto-fit,minmax(120px,1fr)); gap:.5rem; }
+  .pt-eqs { display:grid; grid-template-columns:1fr 1fr; gap:.5rem; margin-top:.2rem; }
+  .pt-eqo { font-variant-numeric:tabular-nums; font-size:1.05rem; }
+  .sp-cuts .em-op, .pt-sides .em-op, .pt-eqo { min-height:48px; }
+  #sp-side, #sp-areas, #pt-eq, #pt-ans { margin-top:.9rem; }
+  #sp-side:not([hidden]), #sp-areas:not([hidden]), #pt-eq:not([hidden]), #pt-ans:not([hidden]) { transition:opacity .2s cubic-bezier(.23,1,.32,1), transform .2s cubic-bezier(.23,1,.32,1); }
+  @starting-style { #sp-side:not([hidden]), #sp-areas:not([hidden]), #pt-eq:not([hidden]), #pt-ans:not([hidden]) { opacity:0; transform:translateY(-6px); } }
+  .sp-row { align-items:center; margin-bottom:.45rem; }
+  .sp-name { min-width:44px; font-weight:600; color:var(--blue); }
+  .sp-dim { white-space:nowrap; font-variant-numeric:tabular-nums; color:var(--ink); }
+  .sp-row .em-amt { flex:1 1 72px; min-width:64px; }
+  .sp-tot { padding-top:.45rem; border-top:1px solid var(--border); }
+  .sp-cuts .em-op[aria-pressed="true"] { border-color:var(--blue); background:var(--blue-light); }
+  body.dark .sp-cuts .em-op[aria-pressed="true"] { background:rgba(74,124,246,.2); color:#eef2ff; }
+  @media (max-width:360px) { .pt-eqs { grid-template-columns:1fr; } }
+  @media (prefers-reduced-motion: reduce) { .sp-piece, .sp-cut, .pt-side { transition:opacity .15s ease !important; } #sp-side, #sp-areas, #pt-eq, #pt-ans { transition:opacity .15s ease !important; transform:none !important; } }
   .ew-x { font-size:1.2rem; font-weight:500; white-space:nowrap; color:var(--ink); }
   @media (prefers-reduced-motion: reduce) { .em-line { transition:none !important; transform:none !important; } }
   .fair-grid { display:flex; flex-direction:column; gap:.5rem; }
@@ -8443,7 +8475,8 @@ window.SF_TRANSLATE_AHEAD = (function () {
       html = (card.q && card.q.realKind && window.SFEqReal)
         ? (card.q.realKind === 'price' ? renderPriceTag(card.q, card) : card.q.realKind === 'ratio' ? renderRatioSetup(card.q, card)
           : card.q.realKind === 'rule' ? renderFindRule(card.q, card) : card.q.realKind === 'shade' ? renderShade(card.q, card)
-          : card.q.realKind === 'units' ? renderConvert(card.q, card) : renderGetAlone(card.q, card))
+          : card.q.realKind === 'units' ? renderConvert(card.q, card) : card.q.realKind === 'split' ? renderSplit(card.q, card)
+          : card.q.realKind === 'pythag' ? renderPythag(card.q, card) : renderGetAlone(card.q, card))
         : (card.mode && window.SFEqMoves)
         ? (card.mode === 'moves' ? renderEqMoves(card.q, card) : renderEqWrite(card.q, card))
         : renderBigEquation(card.q);
@@ -14535,6 +14568,202 @@ window.SF_TRANSLATE_AHEAD = (function () {
     dtFinish(st.signOk && st.lineOk && numOk, lead + SFEqReal.whyShade(t), st.sign + ', ' + box.value.trim() + ' ' + t.unit);
   }
 
+  /* ── SPLIT THE SHAPE and RIGHT TRIANGLE (Dec 12) ────────────────────────
+     Area of an L-shaped room (6.G.A.1, 7.G.B.6) and the Pythagorean theorem
+     in a story (8.G.B.7). Every number is sf-eqreal.js arithmetic rebuilt
+     from the seed. The unmarked sides of the L and the asked side of the
+     triangle are never printed before the learner gives them (invariant 7).
+     The figures sit on .art-paper, so they keep a light ground in dark mode. */
+  function spUnit(t) { return t.unit === 'ft' ? 'ft' : 'm'; }
+  function spSvg(t, cut, filled) {
+    var s = Math.min(230 / t.W, 150 / t.H), ox = 34, oy = 26, X = function (v) { return ox + v * s; }, Y = function (v) { return oy + v * s; };
+    var W = t.W, H = t.H, tw = t.tw, ch = t.ch, u = spUnit(t);
+    var path = 'M' + X(0) + ' ' + Y(0) + 'H' + X(tw) + 'V' + Y(ch) + 'H' + X(W) + 'V' + Y(H) + 'H' + X(0) + 'Z';
+    var lab = function (x, y, txt, anchor, cls) { return '<text x="' + x.toFixed(1) + '" y="' + y.toFixed(1) + '" text-anchor="' + (anchor || 'middle') + '" class="sp-lab' + (cls ? ' ' + cls : '') + '">' + escHtml(txt) + '</text>'; };
+    var pieces = '';
+    if (cut) {
+      var A = cut === 'v' ? [0, 0, tw, H] : [0, 0, tw, ch], B = cut === 'v' ? [tw, ch, W - tw, H - ch] : [0, ch, W, H - ch];
+      pieces = '<rect class="sp-piece sp-pa" x="' + X(A[0]) + '" y="' + Y(A[1]) + '" width="' + (A[2] * s) + '" height="' + (A[3] * s) + '"/>' +
+        '<rect class="sp-piece sp-pb" x="' + X(B[0]) + '" y="' + Y(B[1]) + '" width="' + (B[2] * s) + '" height="' + (B[3] * s) + '"/>' +
+        lab(X(A[0] + A[2] / 2), Y(A[1] + A[3] / 2) + 5, 'A', 'middle', 'sp-pl') + lab(X(B[0] + B[2] / 2), Y(B[1] + B[3] / 2) + 5, 'B', 'middle', 'sp-pl');
+    }
+    var cutV = '<line class="sp-cut' + (cut === 'v' ? ' is-on' : '') + '" x1="' + X(tw) + '" y1="' + Y(ch) + '" x2="' + X(tw) + '" y2="' + Y(H) + '"/>';
+    var cutH = '<line class="sp-cut' + (cut === 'h' ? ' is-on' : '') + '" x1="' + X(0) + '" y1="' + Y(ch) + '" x2="' + X(tw) + '" y2="' + Y(ch) + '"/>';
+    /* The notch's sides are marked only once found (filled). */
+    var notch = filled ? (cut === 'v' ? lab(X(tw + (W - tw) / 2), Y(ch) - 7, filled + ' ' + u, 'middle', 'sp-new') : lab(X(tw) + 7, Y(ch / 2) + 4, filled + ' ' + u, 'start', 'sp-new')) : '';
+    return '<svg class="sp-svg" viewBox="0 0 ' + (X(W) + 34).toFixed(0) + ' ' + (Y(H) + 30).toFixed(0) + '" role="img" aria-label="An L-shaped plan. Marked sides: bottom ' + W + ' ' + u + ', left ' + H + ' ' + u + ', top ' + tw + ' ' + u + ', right ' + t.rh + ' ' + u + '. The two sides of the corner cut out are not marked.">' +
+      pieces + '<path class="sp-out" d="' + path + '"/>' + cutV + cutH +
+      lab(X(W / 2), Y(H) + 20, W + ' ' + u) + lab(X(0) - 7, Y(H / 2) + 4, H + ' ' + u, 'end') +
+      lab(X(tw / 2), Y(0) - 8, tw + ' ' + u) + lab(X(W) + 7, Y(ch + (H - ch) / 2) + 4, t.rh + ' ' + u, 'start') + notch + '</svg>';
+  }
+  function renderSplit(q, card) {
+    var t = SFEqReal.model(q);
+    if (!t) return renderBigEquation(q);
+    window._spState = { q: q, t: t, cut: null, sideTries: 0, sideOk: false, done: false };
+    var body = nfMeta('Split the shape', q) +
+      '<div class="sp-card">' +
+      '<div class="q-text">' + escHtml(t.text) + '</div>' +
+      '<div class="art-paper sp-fig" id="sp-fig">' + spSvg(t, null) + '</div>' +
+      '<p class="ew-let" id="sp-let">Split it into two rectangles. Where do you cut?</p>' +
+      '<div class="em-ops sp-cuts" id="sp-cuts" role="group" aria-label="Where to cut">' +
+        '<button type="button" class="em-op" data-c="v" onclick="spCut(\'v\')">Cut straight down</button>' +
+        '<button type="button" class="em-op" data-c="h" onclick="spCut(\'h\')">Cut straight across</button></div>' +
+      '<div id="sp-side" hidden></div><div id="sp-areas" hidden></div>' +
+      '</div>' +
+      '<div class="feedback-box" id="feedback-box"></div>';
+    return nfShell('Equation', body, card);
+  }
+  function spCut(c) {
+    var st = window._spState;
+    if (!st || st.cut || st.done || currentAnswered) return;
+    st.cut = c;
+    var t = st.t, cc = t.cuts[c], u = spUnit(t);
+    document.getElementById('sp-fig').innerHTML = spSvg(t, c);
+    Array.prototype.forEach.call(document.querySelectorAll('#sp-cuts .em-op'), function (b) { b.disabled = true; b.setAttribute('aria-pressed', String(b.getAttribute('data-c') === c)); });
+    var which = c === 'v' ? 'wide' : 'tall', piece = c === 'v' ? 'B' : 'A';
+    document.getElementById('sp-let').textContent = 'Two rectangles, A and B. Either cut works.';
+    var box = document.getElementById('sp-side');
+    box.hidden = false;
+    box.innerHTML = '<p class="ew-let">Piece ' + piece + ' has a side that is not marked. How ' + which + ' is piece ' + piece + '?</p>' +
+      '<div class="em-row"><input class="em-amt" id="sp-miss" type="text" inputmode="numeric" maxlength="4" autocomplete="off" data-sf-enter="self" aria-label="How ' + which + ' piece ' + piece + ' is, in ' + u + '" onkeydown="if(event.key===\'Enter\'){event.preventDefault();spSide();}">' +
+      '<span class="ga-unit">' + u + '</span><button type="button" class="btn btn-primary" onclick="spSide()">Check</button></div>' +
+      '<p class="em-note" id="sp-note" role="status">Use the whole side and the part you know.</p>';
+    var inp = document.getElementById('sp-miss'); if (inp) inp.focus({ preventScroll: true });
+  }
+  function spSide() {
+    var st = window._spState, box = document.getElementById('sp-miss');
+    if (!st || !st.cut || st.sideOk || st.done || currentAnswered || !box || !box.value.trim()) return;
+    var t = st.t, cc = t.cuts[st.cut], u = spUnit(t), raw = box.value.trim();
+    if (SFEqReal.judgeNumber(raw, cc.missing)) { st.sideOk = st.sideTries === 0; return spAreas(true); }
+    var n = Number(raw.replace(/[^0-9.]/g, ''));
+    var note = cc.from.indexOf(n) >= 0 || n === (st.cut === 'v' ? t.W : t.H)
+      ? 'That is a side already marked. The whole side is ' + cc.from[0] + ' ' + u + ', and ' + cc.from[1] + ' ' + u + ' of it is the other piece.'
+      : n === cc.from[0] + cc.from[1] ? 'Adding gives more than the whole side. Take the part you know away from the whole: ' + cc.from[0] + ' − ' + cc.from[1] + '.'
+      : 'Not yet. The whole side is ' + cc.from[0] + ' ' + u + '; how much is left once ' + cc.from[1] + ' ' + u + ' is taken off?';
+    if (++st.sideTries < 2) { document.getElementById('sp-note').textContent = note; box.select(); return; }
+    spAreas(false);
+  }
+  function spAreas(right) {
+    var st = window._spState, t = st.t, cc = t.cuts[st.cut], u = spUnit(t), p = cc.pieces;
+    var miss = document.getElementById('sp-miss');
+    miss.disabled = true; miss.value = cc.missing; miss.classList.add(right ? 'sel-right' : 'sel-wrong');
+    miss.parentNode.querySelector('button').hidden = true;
+    document.getElementById('sp-note').textContent = (right ? 'Yes: ' : 'It is ') + cc.from[0] + ' − ' + cc.from[1] + ' = ' + cc.missing + ' ' + u + '.';
+    document.getElementById('sp-fig').innerHTML = spSvg(t, st.cut, cc.missing);
+    var sq = 'sq ' + u, row = function (k, pc) {
+      return '<div class="em-row sp-row"><span class="sp-name">' + k + '</span><span class="sp-dim">' + pc.w + ' × ' + pc.h + ' =</span>' +
+        '<input class="em-amt" id="sp-a' + k + '" type="text" inputmode="numeric" maxlength="5" autocomplete="off" data-sf-enter="next" aria-label="Area of piece ' + k + ', square ' + u + '"><span class="ga-unit">' + sq + '</span></div>';
+    };
+    var box = document.getElementById('sp-areas');
+    box.hidden = false;
+    box.innerHTML = '<p class="ew-let">Now the area of each piece, then the whole floor.</p>' + row('A', p[0]) + row('B', p[1]) +
+      '<div class="em-row sp-row sp-tot"><span class="sp-name">A + B</span><span class="sp-dim">=</span>' +
+      '<input class="em-amt" id="sp-tot" type="text" inputmode="numeric" maxlength="5" autocomplete="off" data-sf-enter="self" aria-label="Whole area, square ' + u + '" onkeydown="if(event.key===\'Enter\'){event.preventDefault();spDone();}"><span class="ga-unit">' + sq + '</span></div>' +
+      '<button type="button" class="btn btn-primary" id="sp-check" onclick="spDone()">Check</button>';
+    var a = document.getElementById('sp-aA'); if (a) a.focus({ preventScroll: true });
+  }
+  function spDone() {
+    var st = window._spState;
+    if (!st || st.done || currentAnswered) return;
+    var t = st.t, cc = t.cuts[st.cut], p = cc.pieces;
+    var ia = document.getElementById('sp-aA'), ib = document.getElementById('sp-aB'), it = document.getElementById('sp-tot');
+    if (!ia || !ib || !it || !it.value.trim()) return;
+    st.done = true;
+    var okA = SFEqReal.judgeNumber(ia.value, p[0].w * p[0].h), okB = SFEqReal.judgeNumber(ib.value, p[1].w * p[1].h), okT = SFEqReal.judgeNumber(it.value, t.answer);
+    [[ia, okA], [ib, okB], [it, okT]].forEach(function (x) { x[0].disabled = true; x[0].classList.add(x[1] ? 'sel-right' : 'sel-wrong'); });
+    document.getElementById('sp-check').hidden = true;
+    var slip = okT ? '' : SFEqReal.splitSlip(it.value.replace(/[^0-9.]/g, ''), t);
+    var lead = slip === 'perimeter' ? 'That adds the sides, which is the distance AROUND (the perimeter), not the floor inside. '
+      : slip === 'whole' ? 'That is the whole ' + t.W + ' × ' + t.H + ' box, with the cut-out corner still in it. '
+      : slip === 'overlap' ? 'That counts the overlap twice: one piece must not use the whole length. ' : '';
+    dtFinish(st.sideOk && okA && okB && okT, lead + SFEqReal.whySplit(t, st.cut), 'A ' + ia.value.trim() + ', B ' + ib.value.trim() + ', total ' + it.value.trim());
+  }
+
+  function ptSvg(t, pick, showAns) {
+    var s = Math.min(220 / t.H, 140 / t.V), ox = 54, oy = 18, bx = ox, by = oy + t.V * s, rx = ox + t.H * s;
+    var v = function (k) { var n = k === 'h' ? t.H : k === 'v' ? t.V : t.C; return t.ask === k && !showAns ? '?' : n + ' ' + t.unit; };
+    var lab = function (x, y, a, txt, k) { return '<text x="' + x.toFixed(1) + '" y="' + y.toFixed(1) + '" text-anchor="' + a + '" class="sp-lab' + (pick === k ? ' sp-new' : '') + (t.ask === k ? ' pt-ask' : '') + '">' + escHtml(txt) + '</text>'; };
+    var side = function (k, x1, y1, x2, y2) { return '<line class="pt-side' + (pick === k ? ' is-on' : '') + '" data-k="' + k + '" x1="' + x1 + '" y1="' + y1.toFixed(1) + '" x2="' + x2.toFixed(1) + '" y2="' + y2.toFixed(1) + '"/>'; };
+    var mx = (bx + rx) / 2, my = (oy + by) / 2;
+    return '<svg class="sp-svg" viewBox="0 0 ' + (rx + 30).toFixed(0) + ' ' + (by + 34).toFixed(0) + '" role="img" aria-label="A right triangle. ' +
+      escHtml(t.names.h) + ': ' + v('h') + '. ' + escHtml(t.names.v) + ': ' + v('v') + '. ' + escHtml(t.names.c) + ': ' + v('c') + '. The square corner is between the ' + escHtml(t.names.h) + ' and the ' + escHtml(t.names.v) + '.">' +
+      side('h', bx, by, rx, by) + side('v', bx, by, bx, oy) + side('c', bx, oy, rx, by) +
+      '<path class="pt-sq" d="M' + bx + ' ' + (by - 14) + 'h14v14"/>' +
+      lab(mx, by + 18, 'middle', t.names.h + ': ' + v('h'), 'h') +
+      lab(bx - 7, my - 4, 'end', t.names.v, 'v') + lab(bx - 7, my + 12, 'end', v('v'), 'v') +
+      lab(mx + 8, my - 8, 'start', t.names.c + ': ' + v('c'), 'c') + '</svg>';
+  }
+  function renderPythag(q, card) {
+    var t = SFEqReal.model(q);
+    if (!t) return renderBigEquation(q);
+    var order = [0, 1, 2, 3], h = 0, sd = String(q.realSeed);
+    for (var i = 0; i < sd.length; i++) h = (h * 31 + sd.charCodeAt(i)) | 0;
+    order.sort(function (a, b) { return ((a * 7 + h) & 3) - ((b * 7 + h) & 3) || a - b; });
+    window._ptrState = { q: q, t: t, hypOk: null, eqOk: null, order: order, done: false };
+    var sides = ['h', 'v', 'c'].map(function (k) { return '<button type="button" class="em-op" data-k="' + k + '" onclick="ptrHyp(\'' + k + '\')">The ' + escHtml(t.names[k]) + '</button>'; }).join('');
+    var body = nfMeta('Right triangle', q) +
+      '<div class="sp-card">' +
+      '<div class="q-text">' + escHtml(t.text) + '</div>' +
+      '<div class="art-paper sp-fig" id="pt-fig">' + ptSvg(t, null) + '</div>' +
+      '<p class="ew-let" id="pt-let">Which side is the hypotenuse?</p>' +
+      '<div class="em-ops pt-sides" id="pt-sides" role="group" aria-label="Pick the hypotenuse">' + sides + '</div>' +
+      '<div id="pt-eq" hidden></div><div id="pt-ans" hidden></div>' +
+      '</div>' +
+      '<div class="feedback-box" id="feedback-box"></div>';
+    return nfShell('Equation', body, card);
+  }
+  function ptrHyp(k) {
+    var st = window._ptrState;
+    if (!st || st.hypOk !== null || st.done || currentAnswered) return;
+    var t = st.t;
+    st.hypOk = k === 'c';
+    Array.prototype.forEach.call(document.querySelectorAll('#pt-sides .em-op'), function (b) {
+      b.disabled = true;
+      if (b.getAttribute('data-k') === 'c') b.classList.add('sel-right'); else if (b.getAttribute('data-k') === k) b.classList.add('sel-wrong');
+    });
+    document.getElementById('pt-fig').innerHTML = ptSvg(t, 'c');
+    document.getElementById('pt-let').textContent = (st.hypOk ? 'Yes. ' : 'It is the ' + t.names.c + ': the longest side, across from the square corner. ') +
+      (t.ask === 'c' ? 'You want the hypotenuse.' : 'You want a shorter side.') + ' Which works it out?';
+    var box = document.getElementById('pt-eq');
+    box.hidden = false;
+    box.innerHTML = '<div class="em-ops pt-eqs" role="group" aria-label="Pick the working">' + st.order.map(function (i) {
+      return '<button type="button" class="em-op pt-eqo" data-i="' + i + '" onclick="ptrEq(' + i + ')">' + escHtml(SFEqReal.pythOptText(t.opts[i])) + '</button>';
+    }).join('') + '</div>';
+  }
+  function ptrEq(i) {
+    var st = window._ptrState;
+    if (!st || st.hypOk === null || st.eqOk !== null || st.done || currentAnswered) return;
+    var t = st.t, o = t.opts[i];
+    st.eqOk = i === 0;
+    Array.prototype.forEach.call(document.querySelectorAll('.pt-eqo'), function (b) {
+      b.disabled = true;
+      var j = +b.getAttribute('data-i');
+      if (j === 0) b.classList.add('sel-right'); else if (j === i) b.classList.add('sel-wrong');
+    });
+    var why = st.eqOk ? 'Yes.' : o.op === 'sum' ? 'Not the sides themselves: their SQUARES. ' : o.op === 'noroot' ? 'Close, but that is the side squared; it still needs the square root. '
+      : t.ask === 'c' ? 'To find the hypotenuse, add the squares. ' : 'The hypotenuse is the biggest square, so a shorter side is the hypotenuse squared MINUS the other side squared. ';
+    var box = document.getElementById('pt-ans');
+    box.hidden = false;
+    box.innerHTML = '<p class="ew-let">' + escHtml(why) + (st.eqOk ? '' : ' It is ' + SFEqReal.pythOptText(t.opts[0]) + '.') + ' Now work it out.</p>' +
+      '<div class="em-row"><label class="ew-x" for="pt-x">' + escHtml(t.names[t.ask]) + ' =</label>' +
+      '<input class="em-amt" id="pt-x" type="text" inputmode="decimal" maxlength="6" autocomplete="off" data-sf-enter="self" aria-label="The ' + escHtml(t.names[t.ask]) + ' in ' + escHtml(t.unit) + '" onkeydown="if(event.key===\'Enter\'){event.preventDefault();ptrDone();}">' +
+      '<span class="ga-unit">' + escHtml(t.unit) + '</span><button type="button" class="btn btn-primary" onclick="ptrDone()">Check</button></div>';
+    var inp = document.getElementById('pt-x'); if (inp) inp.focus({ preventScroll: true });
+  }
+  function ptrDone() {
+    var st = window._ptrState, box = document.getElementById('pt-x');
+    if (!st || st.eqOk === null || st.done || currentAnswered || !box || !box.value.trim()) return;
+    st.done = true;
+    var t = st.t, ok = SFEqReal.judgeNumber(box.value, t.answer), slip = ok ? '' : SFEqReal.pythSlip(box.value.replace(/[^0-9.]/g, ''), t);
+    box.disabled = true; box.classList.add(ok ? 'sel-right' : 'sel-wrong');
+    box.parentNode.querySelector('button').hidden = true;
+    if (ok) document.getElementById('pt-fig').innerHTML = ptSvg(t, 'c', true);
+    var lead = slip === 'root' ? 'That is the side SQUARED. Take the square root: √' + t.squared + ' = ' + t.answer + '. '
+      : slip === 'added' ? 'That adds the squares, which gives a side LONGER than the ' + t.names.c + '. A shorter side means subtract. '
+      : slip === 'sum' ? 'Adding the sides does not work on a slant; square them first. ' : '';
+    dtFinish(st.hypOk && st.eqOk && ok, lead + SFEqReal.whyPyth(t), box.value.trim() + ' ' + t.unit);
+  }
+
   function cuFrac(top, bot) {
     var u = function (n, k) { return n + ' <span class="cu-u" data-u="' + k + '">' + escHtml(SFEqReal.unitName(k, n)) + '</span>'; };
     return '<span class="cu-fr"><span class="cu-top">' + u(top[0], top[1]) + '</span><span class="cu-bot">' + u(bot[0], bot[1]) + '</span></span>';
@@ -16168,6 +16397,8 @@ window.SF_TRANSLATE_AHEAD = (function () {
       else if (q.realKind === 'rule' && window._frState && window._frState.q === q) sc.question = 'Find the rule: ' + window._frState.r.say + ' Table: ' + window._frState.r.xName + ' ' + window._frState.r.xs.join(', ') + '; ' + window._frState.r.yName + ' ' + window._frState.r.ys.join(', ') + '. Write y = mx + b, then: ' + window._frState.r.ask;
       else if (q.realKind === 'alone' && window._gaState && window._gaState.q === q) sc.question = 'Get it alone: ' + window._gaState.g.story + ' Use ' + window._gaState.g.formula + ': first get ' + window._gaState.g.target + ' alone, then put the numbers in.';
       else if (q.realKind === 'shade' && window._shState && window._shState.q === q) sc.question = 'Shade the answer: ' + window._shState.t.text + ' ' + window._shState.t.q2 + ' Pick the sign for ' + window._shState.t.lhs + ' ? ' + window._shState.t.r + ', mark every x that works on a number line (open or closed dot, which way), then give a whole number.';
+      else if (q.realKind === 'split' && window._spState && window._spState.q === q) sc.question = 'Split the shape: ' + window._spState.t.text + ' The L-shaped plan is ' + window._spState.t.W + ' by ' + window._spState.t.H + ' ' + window._spState.t.unit + ' with a corner cut out; the top is ' + window._spState.t.tw + ' and the right side ' + window._spState.t.rh + '. Cut it into two rectangles, find the side that is not marked, then add the two areas.';
+      else if (q.realKind === 'pythag' && window._ptrState && window._ptrState.q === q) sc.question = 'Right triangle: ' + window._ptrState.t.text + ' Pick the hypotenuse, pick the working (add the squares for the hypotenuse, subtract for a shorter side), then work out the length.';
       else if (q.realKind === 'units' && window._cuState && window._cuState.q === q) sc.question = 'Convert the units: ' + window._cuState.t.text + ' Build a chain of conversion fractions, each turned so the unit to get rid of cancels, then work out the number.';
       else if (card.mode === 'write' && window._ewState) sc.question = 'Write an equation, then solve: ' + window._ewState.s.text + ' Let x be ' + window._ewState.s.x + '.';
       sc.answered = !!currentAnswered;
@@ -16746,6 +16977,8 @@ window.SF_TRANSLATE_AHEAD = (function () {
       if (rm && q.realKind === 'ratio') return rm.top1 + '/' + rm.bot1 + ' = ' + (rm.ask === 'top' ? 'x/' + rm.known : rm.known + '/x') + ', so x = ' + rm.answer;
       if (rm && q.realKind === 'rule') return 'y = ' + SFEqReal.ruleText(rm) + ', so at ' + rm.xp + ', y = ' + rm.answer;
       if (rm && q.realKind === 'shade') return SFEqReal.solText(rm) + ', so the ' + rm.ask + ' is ' + rm.answer + ' ' + rm.unit;
+      if (rm && q.realKind === 'split') return rm.W + ' × ' + rm.H + ' − ' + rm.cw + ' × ' + rm.ch + ' = ' + rm.answer + ' square ' + (rm.unit === 'ft' ? 'feet' : 'metres');
+      if (rm && q.realKind === 'pythag') return SFEqReal.pythOptText(rm.opts[0]) + ' = ' + rm.answer + ' ' + rm.unit;
       if (rm && q.realKind === 'units') return SFEqReal.convText(rm) + ' = ' + rm.answer + ' ' + SFEqReal.unitName(rm.to[0]) + (rm.to[1] ? ' per ' + SFEqReal.unitName(rm.to[1]) : '');
     }
     function pick(arr, f) { return (Object.prototype.toString.call(arr) === '[object Array]' ? arr : []).map(f).filter(Boolean); }
@@ -17634,7 +17867,8 @@ window.SF_TRANSLATE_AHEAD = (function () {
     var t = fmStr(title).toLowerCase();
     /* Systems come first: "Systems of equations by elimination" would otherwise
        match nothing here and get the general one-variable mix. */
-    if (/system|simultaneous|elimination|two equations|two unknowns|two variables/.test(t)) return [genSystemEasy, genSystemSub, genSystemElim];
+    /* Dec 12: "The metric system" (and solar, nervous...) is not a system of equations. */
+    if (/system|simultaneous|elimination|two equations|two unknowns|two variables/.test(t.replace(/\b(?:metric|solar|number|numeral|nervous|digestive|immune|respiratory|circulatory|skeletal|muscular|endocrine|reproductive|excretory|decimal|imperial|customary|binary|base[- ]?\w+|us|english|political|economic|legal|operating|weather)\s+systems?\b|\bsystems? of (?:measure\w*|units|numbers?|numeration|government)\b/g, ' '))) return [genSystemEasy, genSystemSub, genSystemElim];
     /* A family named by the title (fractions, quadratics, inequalities, geometry,
        percent, statistics...): sf-mathgen.js. It goes before the generic rules
        below, or "Simplifying radicals" would get like-terms filler. */

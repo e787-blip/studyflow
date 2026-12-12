@@ -477,6 +477,125 @@
   }
 
   /* The model for a question that carries {realKind, realSeed}. */
+
+  /* ── Split the shape (Dec 12) ──────────────────────────────────────────
+     An L-shaped floor, yard or patio. Four sides are marked: the whole
+     bottom (W), the whole left (H), the top of the tall part (W - cw) and
+     the right of the low part (H - ch). The two sides of the notch are NOT
+     marked, so whichever cut the learner makes, one piece has a side found
+     by subtraction. CCSS 6.G.A.1 ("composing into rectangles or decomposing
+     into triangles and other shapes"), 7.G.B.6 (area of two-dimensional
+     objects composed of quadrilaterals); everyday: flooring, sod, paving. */
+  var SPLIT = [
+    { unit: 'ft', what: 'flooring', text: function () { return 'An L-shaped bedroom needs new flooring. How many square feet of flooring cover the whole floor?'; } },
+    { unit: 'm', what: 'grass', text: function () { return 'An L-shaped yard is being covered with new grass. How many square metres of grass are needed?'; } },
+    { unit: 'ft', what: 'paving', text: function () { return 'An L-shaped patio is being paved. How many square feet of paving stones cover it?'; } },
+    { unit: 'm', what: 'carpet', text: function () { return 'An L-shaped classroom gets new carpet. How many square metres of carpet are needed?'; } }
+  ];
+  function split(seed) {
+    var h = hash('split|' + seed), s = SPLIT[h % SPLIT.length];
+    for (var k = 0; k < 60; k++) {
+      var g = hash(seed + '|' + k);
+      var W = 9 + g % 10, H = 7 + (g >> 4) % 8, cw = 3 + (g >> 8) % (W - 5), ch = 2 + (g >> 12) % (H - 4);
+      var tw = W - cw, rh = H - ch;
+      /* Every marked or missing length different, so a typed number says
+         which side it came from; pieces not slivers; area under 250. */
+      var L = [W, H, tw, rh, cw, ch];
+      var dup = L.some(function (v, i) { return L.indexOf(v) !== i; });
+      if (dup || tw < 3 || rh < 2 || W * H - cw * ch > 250) continue;
+      var area = W * H - cw * ch;
+      return { kind: 'split', unit: s.unit, what: s.what, text: s.text(), W: W, H: H, cw: cw, ch: ch, tw: tw, rh: rh, answer: area,
+        cuts: {
+          /* down from the inner corner: tall left piece tw x H, short right piece cw x rh */
+          v: { pieces: [{ w: tw, h: H, find: null }, { w: cw, h: rh, find: 'w' }], missing: cw, from: [W, tw] },
+          /* across from the inner corner: top piece tw x ch, wide bottom piece W x rh */
+          h: { pieces: [{ w: tw, h: ch, find: 'h' }, { w: W, h: rh, find: null }], missing: ch, from: [H, rh] }
+        },
+        perimeter: 2 * (W + H), whole: W * H };
+    }
+    return null;
+  }
+  /* What a typed area most likely came from, beyond "wrong". */
+  function splitSlip(n, t) {
+    n = Number(n);
+    if (n === t.perimeter) return 'perimeter';
+    if (n === t.whole) return 'whole';
+    if (n === t.tw * t.H + t.W * t.rh) return 'overlap';
+    return '';
+  }
+  function whySplit(t, cut) {
+    var c = t.cuts[cut || 'v'], p = c.pieces, u = t.unit;
+    var miss = (cut || 'v') === 'v' ? 'The short piece is ' + t.W + ' − ' + t.tw + ' = ' + t.cw + ' ' + u + ' wide.' : 'The top piece is ' + t.H + ' − ' + t.rh + ' = ' + t.ch + ' ' + u + ' tall.';
+    return miss + ' Pieces: ' + p[0].w + ' × ' + p[0].h + ' = ' + p[0].w * p[0].h + ' and ' + p[1].w + ' × ' + p[1].h + ' = ' + p[1].w * p[1].h +
+      '. Total: ' + (p[0].w * p[0].h) + ' + ' + (p[1].w * p[1].h) + ' = ' + t.answer + ' square ' + (u === 'ft' ? 'feet' : 'metres') + '.';
+  }
+
+  /* ── Right triangle (Dec 12) ───────────────────────────────────────────
+     A story with a right angle in it: a ladder, a TV screen, a path across
+     a field, a ramp, a kite string. Whole-number triples, so the key is
+     exact. The learner taps the hypotenuse on the drawing, picks the
+     equation (add the squares for the long side, subtract for a short one,
+     both under a root), then types the length. CCSS 8.G.B.7 ("Apply the
+     Pythagorean Theorem to determine unknown side lengths in right
+     triangles in real-world and mathematical problems"). */
+  var TRIP = { a: [3, 4, 5], b: [5, 12, 13], c: [8, 15, 17], d: [7, 24, 25], e: [20, 21, 29] };
+  var PYTH = [
+    { id: 'ladder', unit: 'ft', ask: 'v', names: { h: 'ground', v: 'wall', c: 'ladder' }, smallH: true,
+      sets: [['a', 2, 5], ['b', 1, 2], ['c', 1, 1], ['d', 1, 1]],
+      text: function (H, V, C) { return 'A ' + C + '-foot ladder leans against a wall. Its foot is ' + H + ' feet from the wall. How high up the wall does it reach?'; } },
+    { id: 'tv', unit: 'in', ask: 'c', names: { h: 'width', v: 'height', c: 'diagonal' }, smallH: false,
+      sets: [['a', 6, 14], ['c', 2, 3], ['b', 3, 4]],
+      text: function (H, V) { return 'A TV screen is ' + H + ' inches wide and ' + V + ' inches tall. TVs are sold by the diagonal. How long is it?'; } },
+    { id: 'park', unit: 'm', ask: 'c', names: { h: 'one side', v: 'other side', c: 'path across' }, smallH: false,
+      sets: [['a', 20, 40], ['b', 5, 9], ['c', 4, 7], ['e', 2, 4]],
+      text: function (H, V) { return 'A field is ' + H + ' m by ' + V + ' m. You cut straight across, corner to corner. How long is that path?'; } },
+    { id: 'ramp', unit: 'ft', ask: 'h', names: { h: 'along the ground', v: 'rise', c: 'ramp' }, smallH: false,
+      sets: [['d', 1, 1], ['b', 1, 2], ['c', 1, 1]],
+      text: function (H, V, C) { return 'A ' + C + '-foot ramp rises ' + V + ' feet to a doorway. How far along the ground does it reach?'; } },
+    { id: 'kite', unit: 'm', ask: 'v', names: { h: 'along the ground', v: 'height', c: 'string' }, smallH: true,
+      sets: [['a', 10, 20], ['b', 4, 7], ['c', 3, 5], ['e', 2, 3]],
+      text: function (H, V, C) { return 'A kite string is ' + C + ' m long and pulled straight. The kite is right above a spot ' + H + ' m away. How high is the kite?'; } }
+  ];
+  function pythag(seed) {
+    var h = hash('pyth|' + seed), s = PYTH[h % PYTH.length], set = s.sets[(h >> 5) % s.sets.length];
+    var tr = TRIP[set[0]], k = set[1] + (h >> 9) % (set[2] - set[1] + 1);
+    var a = tr[0] * k, b = tr[1] * k, c = tr[2] * k;
+    var H = s.smallH ? a : b, V = s.smallH ? b : a;
+    var side = { h: H, v: V, c: c }, ask = s.ask, ans = side[ask];
+    var known = ['h', 'v', 'c'].filter(function (x) { return x !== ask; });
+    var p = side[known[0]], q = side[known[1]];
+    /* The four equations offered, the right one first here (shuffled on the
+       card): add the squares when the long side is asked, subtract when a
+       short one is. */
+    var big = Math.max(p, q), small = Math.min(p, q);
+    var right = ask === 'c' ? { op: '+', x: p, y: q } : { op: '−', x: c, y: ask === 'h' ? V : H };
+    var opts = [right,
+      ask === 'c' ? { op: '−', x: big, y: small } : { op: '+', x: right.x, y: right.y },
+      { op: 'sum', x: right.x, y: right.y },
+      { op: 'noroot', x: right.x, y: right.y, sub: right.op === '−' }];
+    return { kind: 'pythag', id: s.id, unit: s.unit, names: s.names, text: s.text(H, V, c), H: H, V: V, C: c, ask: ask, answer: ans,
+      opts: opts, plus: Math.sqrt(right.x * right.x + right.y * right.y), legSum: right.x + right.y, squared: ans * ans };
+  }
+  function pythOptText(o) {
+    if (o.op === 'sum') return o.x + ' + ' + o.y;
+    if (o.op === 'noroot') return o.x + '² ' + (o.sub ? '−' : '+') + ' ' + o.y + '²';
+    return '√(' + o.x + '² ' + o.op + ' ' + o.y + '²)';
+  }
+  function pythSlip(n, t) {
+    n = Number(n);
+    if (n === t.squared) return 'root';
+    if (t.ask !== 'c' && Math.abs(n - t.plus) < 0.06) return 'added';
+    if (t.ask !== 'c' && Math.abs(n - Math.round(t.plus * 10) / 10) < 1e-9) return 'added';
+    if (n === t.legSum) return 'sum';
+    return '';
+  }
+  function whyPyth(t) {
+    var u = t.unit;
+    if (t.ask === 'c') return 'The ' + t.names.c + ' is the hypotenuse, across from the square corner. ' + t.H + '² + ' + t.V + '² = ' + (t.H * t.H) + ' + ' + (t.V * t.V) + ' = ' + t.squared + ', and √' + t.squared + ' = ' + t.answer + ' ' + u + '.';
+    var leg = t.ask === 'h' ? t.V : t.H;
+    return 'The ' + t.names.c + ' (' + t.C + ' ' + u + ') is the hypotenuse, so it is the one you subtract from: ' + t.C + '² − ' + leg + '² = ' + (t.C * t.C) + ' − ' + (leg * leg) + ' = ' + t.squared + ', and √' + t.squared + ' = ' + t.answer + ' ' + u + '.';
+  }
+
   function model(q) {
     if (!q || !q.realSeed) return null;
     if (q.realKind === 'price') return priceTag(q.realSeed);
@@ -485,6 +604,8 @@
     if (q.realKind === 'rule') return rule(q.realSeed);
     if (q.realKind === 'shade') return shade(q.realSeed);
     if (q.realKind === 'units') return convert(q.realSeed);
+    if (q.realKind === 'split') return split(q.realSeed);
+    if (q.realKind === 'pythag') return pythag(q.realSeed);
     return null;
   }
 
@@ -512,6 +633,15 @@
         !/compound|absolute|system|quadratic|graphing linear inequalities in two|two variables/.test(title)) out.push('shade');
     if (/convert|conversion|dimensional analysis|units? of measure|measurement units|metric|customary|\bunits\b(?! rates?)/.test(title) &&
         !/unit rates?/.test(title)) out.push('units');
+    /* Dec 12. A day about composite figures (an L-shaped room) splits the
+       shape; plain "area" stays with Get it alone. A Pythagoras or right-
+       triangle day gets the triangle stories, but not a day on the
+       distance formula or trigonometry (a different method). */
+    if (/composite|compound (?:shape|figure)|irregular (?:shape|figure|polygon)|decompos|l-shaped|floor plan|area of (?:rooms|shapes|figures|polygons)/.test(title)) {
+      out = out.filter(function (k) { return k !== 'alone'; });
+      out.push('split');
+    }
+    if (/pythagor|hypotenuse|right triangles?|right-angled triangles?/.test(title) && !/trigonometr|\bsine\b|cosine|tangent|sohcahtoa|distance formula/.test(title)) out.push('pythag');
     return out;
   }
   /* At most two cards a day, only in place of the app's own generated
@@ -526,7 +656,7 @@
        rates or a ratio table. Find the rule asks only for numbers. */
     /* Dec 11: the number line (open and closed dots) and the factor-label
        chain are one way each to show the work; a teacher's own method wins. */
-    var kinds = kindsFor(opts.title).filter(function (k) { return !((k === 'price' || k === 'ratio' || k === 'shade' || k === 'units') && opts.method); });
+    var kinds = kindsFor(opts.title).filter(function (k) { return !((k === 'price' || k === 'ratio' || k === 'shade' || k === 'units' || k === 'split' || k === 'pythag') && opts.method); });
     if (!kinds.length) return 0;
     var n = 0, idx = [], done = 0;
     var special = function (c) { return !!(c && (c.mode || (c.q && c.q.realKind))); };
@@ -566,6 +696,19 @@
           realKind: 'units', realSeed: seed, _generated: true,
           hint: 'Turn each fraction so the unit you want gone is across from itself.',
           explanation: whyConvert(cv) };
+      } else if (kind === 'split') {
+        var sp = split(seed);
+        if (!sp) return;
+        q = { type: 'bigequation', question: 'Split the shape', equation: sp.text, answer: String(sp.answer), difficulty: 'Medium',
+          realKind: 'split', realSeed: seed, _generated: true,
+          hint: 'Cut it into two rectangles. One side of one piece is not marked: take it from the whole side.',
+          explanation: whySplit(sp, 'v') };
+      } else if (kind === 'pythag') {
+        var py = pythag(seed);
+        q = { type: 'bigequation', question: 'Right triangle', equation: py.text, answer: String(py.answer), difficulty: 'Medium',
+          realKind: 'pythag', realSeed: seed, _generated: true,
+          hint: 'The hypotenuse is the side across from the square corner. Add the squares to find it; subtract to find a shorter side.',
+          explanation: whyPyth(py) };
       } else if (kind === 'rule') {
         var ru = rule(seed);
         if (!ru) return;
@@ -593,6 +736,7 @@
     rule: rule, ruleSlip: ruleSlip, whyRule: whyRule, ruleText: ruleText,
     shade: shade, shadeHolds: shadeHolds, shadeSlips: shadeSlips, whyShade: whyShade, solText: solText, SIGNS: SIGNS,
     convert: convert, tileParts: tileParts, unitsOf: unitsOf, chainValue: chainValue, judgeChain: judgeChain, chainLeft: chainLeft,
+    split: split, splitSlip: splitSlip, whySplit: whySplit, pythag: pythag, pythOptText: pythOptText, pythSlip: pythSlip, whyPyth: whyPyth, PYTH: PYTH,
     whyConvert: whyConvert, unitName: unitName, convText: convText, CONV: CONV, INEQ: INEQ };
   if (typeof window !== 'undefined') window.SFEqReal = api;
 })();
