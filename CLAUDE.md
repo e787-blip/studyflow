@@ -4308,6 +4308,45 @@ pre-test, no second picture. `test_ripple_words.js`.
   "across". Mixes: `science/physical`, `psychology/bioCog`, `health/clinical`.
 - Not in the teacher builder's lists (it needs an editor per type).
 
+## Split the shape and Right triangle (Dec 12, branch `daily-question-types`, not merged)
+
+Two more `realKind`s in `sf-eqreal.js`, placed by `SFEqReal.assign` like the
+others (at most two a day, only in place of the app's OWN made equations; a
+day keeps 18 equations; none with `plan.method`). `kindsFor`: a title naming
+composite, compound or irregular figures, decomposing, L-shaped, a floor plan
+or "area of rooms/shapes/figures" -> **Split the shape** (and NOT Get it
+alone; a plain "area and perimeter" day keeps Get it alone); a title naming
+Pythagoras, the hypotenuse or right triangles -> **Right triangle**, but not
+trigonometry or the distance formula.
+
+- **Split the shape** (6.G.A.1, 7.G.B.6; flooring, grass, paving, carpet):
+  an L drawn to scale on paper (`spSvg`), four sides marked, the two sides of
+  the cut-out corner NOT marked (nowhere: not the SVG, not its label, not the
+  tutor). Tap Cut down or Cut across (both work; the pieces tint in), type the
+  unmarked side of the piece that needs one (two tries; named: a side already
+  marked, adding instead of subtracting), then each piece's area and the total
+  (`data-sf-enter="next"`). Credit needs the side first time and all three
+  areas. The total's slips are named: the perimeter, the whole box, the
+  overlap counted twice. `split(seed)`: every one of the six lengths
+  different, area at most 250.
+- **Right triangle** (8.G.B.7; ladder, TV diagonal, a path across a field, a
+  ramp, a kite string): whole-number triples (3-4-5, 5-12-13, 8-15-17,
+  7-24-25, 20-21-29, scaled). Tap the side that is the hypotenuse (named by
+  the story: "The ladder"), pick one of four workings (√ of the sum or the
+  difference of the squares, the squares without the root, the plain sum),
+  then type the length. Named: the side squared (no root), adding the squares
+  when a shorter side is asked, adding the sides. The asked side is "?" until
+  answered.
+
+Renderers `renderSplit` / `renderPythag` (prefixes `sp-`, `pt-`, state
+`_spState`, `_ptrState`), `correctAnswerText` and `chatScene` know them (the
+tutor gets the marked sides and the method, not the answer).
+`test_eq_split_pyth.js`. Evidence: `docs/question-design.md` §20.
+**Also fixed Dec 12: "The metric system" is not a systems-of-equations day.**
+`SFMathGen.topicFor`, `generatorsFor` (lesson.html) and `sysDay` (app.html)
+drop "metric/solar/number/nervous... system(s)" and "systems of measurement"
+before looking for "system". Not seen from a real model (login expired).
+
 ## Shade the answer and Convert the units (Dec 11, branch `daily-question-types`, not merged)
 
 Two more `realKind`s in `sf-eqreal.js`, placed by `SFEqReal.assign` like the
@@ -4343,9 +4382,8 @@ Evidence: `docs/question-design.md` §19. **Also Dec 11: Price tag has a
 backwards kind** (`was`): the sale price is given, the old one asked
 (old × 0.8 = 48); adding the percent back onto the sale price is named.
 **Not seen from a real model** (the local `claude` login had expired again).
-`SFMathGen.topicFor('The metric system')` returns `systems` (the word
-"system"), which may give a metric day systems-of-equations filler; not fixed
-here.
+`SFMathGen.topicFor('The metric system')` returned `systems`; fixed Dec 12
+(see above).
 
 ## Set up the proportion and Find the rule (Dec 10, branch `daily-question-types`, not merged)
 

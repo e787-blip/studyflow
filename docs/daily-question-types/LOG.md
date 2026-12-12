@@ -2,7 +2,60 @@
 
 Branch `daily-question-types`. Nothing here is live until the owner says merge.
 
-## Waiting to be merged: Price tag and Get it alone (Dec 9), Set up the proportion and Find the rule (Dec 10), Shade the answer and Convert the units (Dec 11). SIX types now; the owner should try them before more pile up. The first 8 types are on main as of Dec 8.
+## Waiting to be merged: Price tag and Get it alone (Dec 9), Set up the proportion and Find the rule (Dec 10), Shade the answer and Convert the units (Dec 11), Split the shape and Right triangle (Dec 12). EIGHT types now; the owner should try them before more pile up. The first 8 types are on main as of Dec 8.
+
+## 2026-12-12
+
+**2 new types, both equations people use.**
+
+**Improved first:** "The metric system" was read as a systems-of-equations
+day (the word "system"), so a units day could get systems filler. Fixed in
+`SFMathGen.topicFor`, lesson.html `generatorsFor` and app.html `sysDay`
+(solar, nervous, number, metric... systems and "systems of measurement" are
+dropped before the test); real systems titles still route (tested). The
+Dec 11 log asked to check **edges** before merging: it passed in this run's
+full suite on the branch.
+
+**Added**
+
+- `split`, "Split the shape": an L-shaped room, yard or patio drawn to
+  scale with four sides marked. Cut down or across (both work), type the one
+  side that is not marked (whole minus part), then each piece's area and the
+  total. Serves 6.G.A.1 and 7.G.B.6; everyday uses: flooring, carpet, new
+  grass, paving. Named slips: a side already marked, adding instead of
+  subtracting, the perimeter, the whole box, the overlap counted twice.
+- `pythag`, "Right triangle": a ladder, a TV diagonal, a path across a
+  field, a ramp, a kite string. Tap the hypotenuse, pick the working from
+  four, type the length. Serves 8.G.B.7. Named slips: no square root, adding
+  the squares for a shorter side, adding the sides. The app's own geometry
+  filler already had plain "Find the hypotenuse" equations; this card is the
+  story, the side to pick and the choice of working, which those do not ask.
+
+Screenshots fixed: a side label cut off at the left edge of the triangle,
+"The one side" / "The along the ground" button names, cut buttons wrapping,
+the unchosen cut line still dashed through a piece, answer boxes the width
+of the card.
+
+**Real model: NOT checked.** The local `claude` login has expired again
+("reached its time limit and cannot be renewed"). 0 calls. These cards use
+no model text or numbers; what is unknown is whether Haiku's day titles say
+"composite figures" or "Pythagorean theorem" so the cards appear.
+
+**Tests:** `test_eq_split_pyth.js` (2000 L-shapes with both cuts, 2000
+triangle stories, day routing, the metric fix; then real sessions at 320
+light and 1280 dark: rendered, no leak of the answer or the unmarked sides,
+right and wrong paths, named slips, tutor, results line, no sideways scroll).
+Passes. It cannot run on the code before (split and pythag did not exist).
+
+**Artifact:** Scheduled section updated (version 1797106401-8f5f,
+`publish_files` patch, scheduled.js only), both cards answered in headless
+Chrome first at 375 light and 1280 dark, no page errors.
+
+**Still needs work:** real-model titles; a U-shape or a rectangle with a
+hole (subtract, not add); a Right triangle "is it a right angle?" converse
+card (8.G.B.6); neither card is in the teacher builder; not seen on a real
+phone.
+
 
 ## 2026-12-11
 

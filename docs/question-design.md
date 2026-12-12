@@ -805,6 +805,44 @@ of multi-step problems". 7.RP does not name conversion.
 - Neither card has a trial of its own. They are built because the owner asked
   for equations people need, and they grade themselves exactly.
 
+## 20. Split the shape, and right triangle (Dec 12, 2026)
+
+On branch `daily-question-types`, not merged. Two more equations people
+use, computed by code (`sf-eqreal.js`). Notes:
+`docs/daily-question-types/research_notes/Composite area and Pythagoras/`.
+
+**Standards** (fetched from thecorestandards.org by the research helper):
+6.G.A.1, "Find the area of right triangles, other triangles, special
+quadrilaterals, and polygons by composing into rectangles or decomposing into
+triangles and other shapes; apply these techniques in the context of solving
+real-world and mathematical problems"; 7.G.B.6, "Solve real-world and
+mathematical problems involving area, volume and surface area of two- and
+three-dimensional objects composed of triangles, quadrilaterals, polygons,
+cubes, and right prisms"; 8.G.B.7, "Apply the Pythagorean Theorem to
+determine unknown side lengths in right triangles in real-world and
+mathematical problems in two and three dimensions."
+
+**Evidence, and how thin it is.**
+- Composite area: no study read this run measures the slips the card names
+  (area mixed up with perimeter on a composite shape, a side found by
+  subtraction, an overlap counted twice). Lehmann 2023 (Educational Studies
+  in Mathematics, 31 Year 8 students) says many middle school students
+  struggle with the area of even simple composite shapes: **abstract only**.
+  Bambiso 2026 (150 Grade 6 learners) found area and perimeter formulas mixed
+  up, not on composite shapes: **abstract only**. Zacharos 2006 was seen only
+  in other papers' summaries, so nothing from it is claimed.
+- Pythagoras: Taamneh, Díez-Palomar & Mallart-Solaz 2025 (Bolema; 67 Grade 10
+  students in Abu Dhabi, about 15-16), **read in full**: concept errors were
+  the most common, then errors turning the words into maths (36.4% / 32.2%),
+  e.g. "2 meters less than its hypotenuse" written as "side = 2". It does
+  NOT measure the three slips the card names (a leg taken as the hypotenuse,
+  adding the squares for a leg, no square root); those come from teacher
+  guidance that could not be read. The card's first two steps (name the
+  hypotenuse in the story, pick the working) target the word-to-maths step
+  that study found common.
+- Neither card has a trial of its own. They are built because the owner
+  asked for equations people need, and they grade themselves exactly.
+
 ## What none of this establishes
 
 - **The specific counts.** That reading comprehension gets four passage
