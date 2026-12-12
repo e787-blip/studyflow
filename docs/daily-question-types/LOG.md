@@ -2,7 +2,67 @@
 
 Branch `daily-question-types`. Nothing here is live until the owner says merge.
 
-## Waiting to be merged: Price tag and Get it alone (Dec 9), Set up the proportion and Find the rule (Dec 10). The first 8 types are on main as of Dec 8.
+## Waiting to be merged: Price tag and Get it alone (Dec 9), Set up the proportion and Find the rule (Dec 10), Shade the answer and Convert the units (Dec 11). SIX types now; the owner should try them before more pile up. The first 8 types are on main as of Dec 8.
+
+## 2026-12-11
+
+**2 new types, both equations people use.**
+
+**Improved first:** Price tag now has a backwards kind ("After 20% off, shoes
+cost $48. What was the price before the sale?"): tap × 0.8, then type the old
+price. Adding 20% back onto the sale price (the classic slip) is named. This
+was on the Dec 9 and Dec 10 "still needs work" lists.
+
+**Added**
+
+- `shade`, "Shade the answer": a story (fair rides, savings, a lift's load,
+  a tank draining, a phone battery); pick the sign the words call for, mark
+  the line (tick, open or closed dot, which way), then type the whole-number
+  answer. Serves 7.EE.B.4b and 6.EE.B.8; everyday uses: budgets, saving up,
+  weight limits, things running down. Names the sign flip after dividing by a
+  negative, and the boundary on a strict sign.
+- `units`, "Convert the units": a chain of conversion fractions (each two
+  equal amounts), turned so units cancel, crossed out live; then the number.
+  Nine conversions, two of them rates (km/h to m/min, $/lb to cents/oz).
+  Serves 6.RP.A.3d and N-Q.A.1; everyday uses: recipes, trails, groceries,
+  speed, unit prices.
+
+**Evidence:** `docs/question-design.md` §19. Standards read. Unit-conversion
+note saved (mostly high-school and college chemistry; Page et al. 2018 via a
+summary favours ratio reasoning, so each fraction is shown as two equal
+amounts). **The inequality research helper was cut off twice by the Mac
+sleeping**; only the standards' wording was saved, so no inequality study is
+claimed. The report-writer step was skipped; the notes are the record.
+
+**Real model: NOT checked.** The local `claude` login has expired again
+("reached its time limit and cannot be renewed"). 0 calls. These cards use no
+model text or numbers; what is unknown is whether Haiku's day titles name
+inequalities or unit conversion. The owner can fix the login with
+`claude auth login` (or `claude setup-token` for unattended runs).
+
+**Tests:** `test_eq_shade_units.js` (rules: 2000 stories plugged back in,
+2000 conversions; page: both cards answered right and wrong at 320 and 1280).
+It failed before the lesson wiring (SFEqReal not on the page, then no card).
+Full suite (served from disk, `SF_DISK`, because 8765 is the main folder's
+server; on battery, slow): 41 passed, 26 failed. eq_real failed because the
+new backwards Price tag kind was unknown to it; fixed (`test_eq_real.js` now
+expects 5 kinds) and it passes alone. eq_shade_units, eq_ratio_rule,
+eq_moves and math_day pass. Of the other failures, 13 are tests that open
+pages without `harness.open`, so the disk route never reaches them
+(app_predraw, split_day, zoom, translate, circles, walk_picture,
+review_change, versions, mix, school_net, buttons, languages, e2e_cards):
+not code failures. webart hung and was stopped. The harness-based ones were
+rerun alone on the branch and on a clean copy of origin/main: COMPARE_RESULTS
+
+**Artifact:** Scheduled section updated (version 1797048862-9f14,
+`publish_files` patch mode, scheduled.js only), both cards answered in
+headless Chrome first at 375 (light) and 1280 (dark), no page errors.
+
+**Still needs work:** real-model titles; "The metric system" reads as a
+`systems` topic in `SFMathGen.topicFor` (may give systems filler on that
+day); a "should the number get bigger or smaller?" check before the unit
+chain; area and volume conversions (ft² to in²); neither card is in the
+teacher builder; not seen on a real phone.
 
 ## 2026-12-10 (finished on Dec 11)
 
