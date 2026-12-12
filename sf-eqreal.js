@@ -546,13 +546,13 @@
     { id: 'tv', unit: 'in', ask: 'c', names: { h: 'width', v: 'height', c: 'diagonal' }, smallH: false,
       sets: [['a', 6, 14], ['c', 2, 3], ['b', 3, 4]],
       text: function (H, V) { return 'A TV screen is ' + H + ' inches wide and ' + V + ' inches tall. TVs are sold by the diagonal. How long is it?'; } },
-    { id: 'park', unit: 'm', ask: 'c', names: { h: 'one side', v: 'other side', c: 'path across' }, smallH: false,
+    { id: 'park', unit: 'm', ask: 'c', names: { h: 'length', v: 'width', c: 'path across' }, smallH: false,
       sets: [['a', 20, 40], ['b', 5, 9], ['c', 4, 7], ['e', 2, 4]],
       text: function (H, V) { return 'A field is ' + H + ' m by ' + V + ' m. You cut straight across, corner to corner. How long is that path?'; } },
-    { id: 'ramp', unit: 'ft', ask: 'h', names: { h: 'along the ground', v: 'rise', c: 'ramp' }, smallH: false,
+    { id: 'ramp', unit: 'ft', ask: 'h', names: { h: 'ground', v: 'rise', c: 'ramp' }, smallH: false,
       sets: [['d', 1, 1], ['b', 1, 2], ['c', 1, 1]],
       text: function (H, V, C) { return 'A ' + C + '-foot ramp rises ' + V + ' feet to a doorway. How far along the ground does it reach?'; } },
-    { id: 'kite', unit: 'm', ask: 'v', names: { h: 'along the ground', v: 'height', c: 'string' }, smallH: true,
+    { id: 'kite', unit: 'm', ask: 'v', names: { h: 'ground', v: 'height', c: 'string' }, smallH: true,
       sets: [['a', 10, 20], ['b', 4, 7], ['c', 3, 5], ['e', 2, 3]],
       text: function (H, V, C) { return 'A kite string is ' + C + ' m long and pulled straight. The kite is right above a spot ' + H + ' m away. How high is the kite?'; } }
   ];

@@ -1854,7 +1854,8 @@
   .sp-row { align-items:center; margin-bottom:.45rem; }
   .sp-name { min-width:44px; font-weight:600; color:var(--blue); }
   .sp-dim { white-space:nowrap; font-variant-numeric:tabular-nums; color:var(--ink); }
-  .sp-row .em-amt { flex:1 1 72px; min-width:64px; }
+  .sp-row .em-amt { flex:0 1 140px; min-width:64px; }
+  .sp-card .em-amt { max-width:180px; }
   .sp-tot { padding-top:.45rem; border-top:1px solid var(--border); }
   .sp-cuts .em-op[aria-pressed="true"] { border-color:var(--blue); background:var(--blue-light); }
   body.dark .sp-cuts .em-op[aria-pressed="true"] { background:rgba(74,124,246,.2); color:#eef2ff; }
@@ -14591,6 +14592,7 @@ window.SF_TRANSLATE_AHEAD = (function () {
     var cutH = '<line class="sp-cut' + (cut === 'h' ? ' is-on' : '') + '" x1="' + X(0) + '" y1="' + Y(ch) + '" x2="' + X(tw) + '" y2="' + Y(ch) + '"/>';
     /* The notch's sides are marked only once found (filled). */
     var notch = filled ? (cut === 'v' ? lab(X(tw + (W - tw) / 2), Y(ch) - 7, filled + ' ' + u, 'middle', 'sp-new') : lab(X(tw) + 7, Y(ch / 2) + 4, filled + ' ' + u, 'start', 'sp-new')) : '';
+    if (cut === 'v') cutH = ''; else if (cut === 'h') cutV = '';
     return '<svg class="sp-svg" viewBox="0 0 ' + (X(W) + 34).toFixed(0) + ' ' + (Y(H) + 30).toFixed(0) + '" role="img" aria-label="An L-shaped plan. Marked sides: bottom ' + W + ' ' + u + ', left ' + H + ' ' + u + ', top ' + tw + ' ' + u + ', right ' + t.rh + ' ' + u + '. The two sides of the corner cut out are not marked.">' +
       pieces + '<path class="sp-out" d="' + path + '"/>' + cutV + cutH +
       lab(X(W / 2), Y(H) + 20, W + ' ' + u) + lab(X(0) - 7, Y(H / 2) + 4, H + ' ' + u, 'end') +
@@ -14606,8 +14608,8 @@ window.SF_TRANSLATE_AHEAD = (function () {
       '<div class="art-paper sp-fig" id="sp-fig">' + spSvg(t, null) + '</div>' +
       '<p class="ew-let" id="sp-let">Split it into two rectangles. Where do you cut?</p>' +
       '<div class="em-ops sp-cuts" id="sp-cuts" role="group" aria-label="Where to cut">' +
-        '<button type="button" class="em-op" data-c="v" onclick="spCut(\'v\')">Cut straight down</button>' +
-        '<button type="button" class="em-op" data-c="h" onclick="spCut(\'h\')">Cut straight across</button></div>' +
+        '<button type="button" class="em-op" data-c="v" onclick="spCut(\'v\')">Cut down</button>' +
+        '<button type="button" class="em-op" data-c="h" onclick="spCut(\'h\')">Cut across</button></div>' +
       '<div id="sp-side" hidden></div><div id="sp-areas" hidden></div>' +
       '</div>' +
       '<div class="feedback-box" id="feedback-box"></div>';
@@ -14680,12 +14682,13 @@ window.SF_TRANSLATE_AHEAD = (function () {
   }
 
   function ptSvg(t, pick, showAns) {
-    var s = Math.min(220 / t.H, 140 / t.V), ox = 54, oy = 18, bx = ox, by = oy + t.V * s, rx = ox + t.H * s;
+    var s = Math.min(210 / t.H, 140 / t.V), ox = 66, oy = 18, bx = ox, by = oy + t.V * s, rx = ox + t.H * s;
     var v = function (k) { var n = k === 'h' ? t.H : k === 'v' ? t.V : t.C; return t.ask === k && !showAns ? '?' : n + ' ' + t.unit; };
     var lab = function (x, y, a, txt, k) { return '<text x="' + x.toFixed(1) + '" y="' + y.toFixed(1) + '" text-anchor="' + a + '" class="sp-lab' + (pick === k ? ' sp-new' : '') + (t.ask === k ? ' pt-ask' : '') + '">' + escHtml(txt) + '</text>'; };
     var side = function (k, x1, y1, x2, y2) { return '<line class="pt-side' + (pick === k ? ' is-on' : '') + '" data-k="' + k + '" x1="' + x1 + '" y1="' + y1.toFixed(1) + '" x2="' + x2.toFixed(1) + '" y2="' + y2.toFixed(1) + '"/>'; };
     var mx = (bx + rx) / 2, my = (oy + by) / 2;
-    return '<svg class="sp-svg" viewBox="0 0 ' + (rx + 30).toFixed(0) + ' ' + (by + 34).toFixed(0) + '" role="img" aria-label="A right triangle. ' +
+    var vbw = Math.max(rx + 30, mx + 14 + (t.names.c.length + 2 + String(t.C).length + t.unit.length + 1) * 7.6);
+    return '<svg class="sp-svg" viewBox="0 0 ' + vbw.toFixed(0) + ' ' + (by + 34).toFixed(0) + '" role="img" aria-label="A right triangle. ' +
       escHtml(t.names.h) + ': ' + v('h') + '. ' + escHtml(t.names.v) + ': ' + v('v') + '. ' + escHtml(t.names.c) + ': ' + v('c') + '. The square corner is between the ' + escHtml(t.names.h) + ' and the ' + escHtml(t.names.v) + '.">' +
       side('h', bx, by, rx, by) + side('v', bx, by, bx, oy) + side('c', bx, oy, rx, by) +
       '<path class="pt-sq" d="M' + bx + ' ' + (by - 14) + 'h14v14"/>' +
