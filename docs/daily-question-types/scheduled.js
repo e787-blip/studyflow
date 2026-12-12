@@ -8,6 +8,132 @@
    optionsHtml, wireOptions, shuffle, insertAt, reduced. */
 window.SF_SCHEDULED = [
   {
+    date: '2026-12-12', id: 'split', name: 'Split the shape',
+    what: 'An L-shaped room, yard or patio drawn to scale, with four sides marked. You choose where to cut it into two rectangles (down or across), type the one side that is not marked (whole side minus the part you know), then the area of each piece and the total.',
+    graded: 'On the phone, every number made by the app, so the key is exact. Full credit needs the missing side right first time and all three areas. It names the classic slips: typing a side already marked, adding instead of subtracting, adding the sides (the perimeter), using the whole box with the corner still in, and counting the overlap twice.',
+    subjects: 'Maths days about the area of composite or irregular figures (grade 6: 6.G.A.1; grade 7: 7.G.B.6). Everyday use: flooring, carpet, new grass, paving. A plain "area and perimeter" day keeps Get it alone.',
+    sample: { chip: 'Split the shape', lesson: 'Area of composite figures', diff: 'Medium',
+      stem: 'An L-shaped patio is being paved. How many square feet of paving stones cover it?',
+      hint: 'Cut it into two rectangles. One side of one piece is not marked: take it from the whole side.',
+      why: 'Cut down: the short piece is 9 − 4 = 5 ft wide. Pieces: 4 × 12 = 48 and 5 × 10 = 50. Total: 48 + 50 = 98 square feet. (Cutting across gives 4 × 2 = 8 and 9 × 10 = 90, also 98.)',
+      W: 9, H: 12, tw: 4, ch: 2, rh: 10, answer: 98 },
+    draw: function (card, s, t) {
+      var esc = t.esc, cut = null, sideOk = false, tries = 0, step = 0;
+      var k = 13, ox = 40, oy = 26, X = function (v) { return ox + v * k; }, Y = function (v) { return oy + v * k; };
+      function svg(filled) {
+        var lab = function (x, y, a, txt, c) { return '<text x="' + x + '" y="' + y + '" text-anchor="' + a + '" font-size="13" fill="' + (c || '#1a1d2e') + '">' + esc(txt) + '</text>'; };
+        var pcs = '';
+        if (cut) {
+          var A = cut === 'v' ? [0, 0, s.tw, s.H] : [0, 0, s.tw, s.ch], B = cut === 'v' ? [s.tw, s.ch, s.W - s.tw, s.rh] : [0, s.ch, s.W, s.rh];
+          pcs = '<rect x="' + X(A[0]) + '" y="' + Y(A[1]) + '" width="' + A[2] * k + '" height="' + A[3] * k + '" fill="#dfe8fd"/><rect x="' + X(B[0]) + '" y="' + Y(B[1]) + '" width="' + B[2] * k + '" height="' + B[3] * k + '" fill="#c9d8fb"/>' +
+            lab(X(A[0] + A[2] / 2), Y(A[1] + A[3] / 2) + 5, 'middle', 'A', '#3567e0') + lab(X(B[0] + B[2] / 2), Y(B[1] + B[3] / 2) + 5, 'middle', 'B', '#3567e0');
+        }
+        var cv = cut === 'h' ? '' : '<line x1="' + X(s.tw) + '" y1="' + Y(s.ch) + '" x2="' + X(s.tw) + '" y2="' + Y(s.H) + '" stroke="' + (cut === 'v' ? '#3567e0' : '#8a93ad') + '" stroke-width="2.5"' + (cut === 'v' ? '' : ' stroke-dasharray="5 5"') + '/>';
+        var ch = cut === 'v' ? '' : '<line x1="' + X(0) + '" y1="' + Y(s.ch) + '" x2="' + X(s.tw) + '" y2="' + Y(s.ch) + '" stroke="' + (cut === 'h' ? '#3567e0' : '#8a93ad') + '" stroke-width="2.5"' + (cut === 'h' ? '' : ' stroke-dasharray="5 5"') + '/>';
+        var note = filled ? (cut === 'v' ? lab(X(s.tw + (s.W - s.tw) / 2), Y(s.ch) - 7, 'middle', (s.W - s.tw) + ' ft', '#3567e0') : lab(X(s.tw) + 7, Y(s.ch / 2) + 4, 'start', s.ch + ' ft', '#3567e0')) : '';
+        return '<svg viewBox="0 0 ' + (X(s.W) + 40) + ' ' + (Y(s.H) + 30) + '" style="width:100%;max-width:260px;display:block;margin:auto" role="img" aria-label="An L-shaped patio. Bottom 9 ft, left 12 ft, top 4 ft, right 10 ft. The corner cut out is not marked.">' + pcs +
+          '<path d="M' + X(0) + ' ' + Y(0) + 'H' + X(s.tw) + 'V' + Y(s.ch) + 'H' + X(s.W) + 'V' + Y(s.H) + 'H' + X(0) + 'Z" fill="none" stroke="#1a1d2e" stroke-width="2.5"/>' + cv + ch +
+          lab(X(s.W / 2), Y(s.H) + 20, 'middle', s.W + ' ft') + lab(X(0) - 7, Y(s.H / 2) + 4, 'end', s.H + ' ft') + lab(X(s.tw / 2), Y(0) - 8, 'middle', s.tw + ' ft') + lab(X(s.W) + 7, Y(s.ch + s.rh / 2) + 4, 'start', s.rh + ' ft') + note + '</svg>';
+      }
+      var tile = function (attr, label) { return '<button type="button" class="tile" ' + attr + ' style="min-height:48px;font-size:1rem">' + label + '</button>'; };
+      card.body.innerHTML = '<div class="sp-f" style="background:#f7f9fe;border:1px solid #e3e9f7;border-radius:14px;padding:6px;margin-bottom:10px">' + svg() + '</div>' +
+        '<p class="sub sp-l">Split it into two rectangles. Where do you cut?</p>' +
+        '<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">' + tile('data-c="v"', 'Cut down') + tile('data-c="h"', 'Cut across') + '</div>' +
+        '<div class="sp-s" style="margin-top:12px"></div><div class="sp-a" style="margin-top:12px"></div>';
+      function paint(f) { t.$('.sp-f', card.body).innerHTML = svg(f); }
+      function inputs() { return t.$all('.sp-a input', card.body); }
+      t.$all('[data-c]', card.body).forEach(function (b) {
+        b.addEventListener('click', function () {
+          if (cut) return;
+          cut = b.getAttribute('data-c'); paint(); step = 1;
+          t.$all('[data-c]', card.body).forEach(function (x) { x.disabled = true; x.style.borderColor = x === b ? '#3567e0' : ''; });
+          t.$('.sp-l', card.body).textContent = 'Two rectangles, A and B. Either cut works.';
+          var which = cut === 'v' ? 'wide is piece B' : 'tall is piece A';
+          t.$('.sp-s', card.body).innerHTML = '<label>One side is not marked. How ' + which + '? <input class="input sp-m" inputmode="numeric" style="width:5em"> ft</label><p class="sub sp-n"></p>';
+          var m = t.$('.sp-m', card.body); m.addEventListener('input', function () { card.ready(!!m.value.trim()); }); m.focus({ preventScroll: true });
+        });
+      });
+      card.needsCheck(function () {
+        var miss = cut === 'v' ? s.W - s.tw : s.ch, whole = cut === 'v' ? s.W : s.H, part = cut === 'v' ? s.tw : s.rh;
+        if (step === 1) {
+          var v = Number(t.$('.sp-m', card.body).value.trim());
+          if (v !== miss && ++tries < 2) {
+            t.$('.sp-n', card.body).textContent = v === whole || v === part ? 'That side is already marked. Take ' + part + ' away from the whole ' + whole + '.' : v === whole + part ? 'Adding gives more than the whole side. Subtract: ' + whole + ' − ' + part + '.' : 'Not yet. The whole side is ' + whole + ' ft; how much is left once ' + part + ' ft is taken off?';
+            return;
+          }
+          sideOk = v === miss && tries === 0; step = 2; paint(true);
+          var m = t.$('.sp-m', card.body); m.disabled = true; m.value = miss;
+          t.$('.sp-n', card.body).textContent = (v === miss ? 'Yes: ' : 'It is ') + whole + ' − ' + part + ' = ' + miss + ' ft.';
+          var P = cut === 'v' ? [[s.tw, s.H], [miss, s.rh]] : [[s.tw, miss], [s.W, s.rh]];
+          var row = function (n, d) { return '<label style="display:block;margin:6px 0"><b style="color:#3567e0">' + n + '</b> ' + d + ' = <input class="input" inputmode="numeric" style="width:5em"> sq ft</label>'; };
+          t.$('.sp-a', card.body).innerHTML = '<p class="sub">Now each piece, then the whole patio.</p>' + row('A', P[0][0] + ' × ' + P[0][1]) + row('B', P[1][0] + ' × ' + P[1][1]) + row('A + B', '');
+          s._P = P;
+          inputs().forEach(function (i) { i.addEventListener('input', function () { card.ready(inputs().every(function (x) { return x.value.trim(); })); }); });
+          card.ready(false); inputs()[0].focus({ preventScroll: true });
+          return;
+        }
+        var vals = inputs().map(function (i) { return Number(i.value.trim()); }), P2 = s._P;
+        var ok = sideOk && vals[0] === P2[0][0] * P2[0][1] && vals[1] === P2[1][0] * P2[1][1] && vals[2] === s.answer;
+        var lead = vals[2] === 2 * (s.W + s.H) ? 'That adds the sides: the distance around (the perimeter), not the floor inside. ' : vals[2] === s.W * s.H ? 'That is the whole 9 × 12 box, with the cut-out corner still in it. ' : '';
+        card.grade(ok, '98 square feet', lead + s.why);
+      });
+    }
+  },
+  {
+    date: '2026-12-12', id: 'pythag', name: 'Right triangle',
+    what: 'A real story with a square corner in it (a ladder against a wall, a TV screen, a path across a field, a ramp, a kite string), drawn as a right triangle. You tap the side that is the hypotenuse, pick the working that finds the side asked for (add the squares for the long side, subtract for a short one, both under a square root), then type the length.',
+    graded: 'On the phone, three parts. Every story uses whole-number triangles (3-4-5, 5-12-13, 8-15-17, 7-24-25, 20-21-29, scaled), so the key is exact and made by the app. It names the classic slips: forgetting the square root, adding the squares when a shorter side is asked, and adding the sides themselves.',
+    subjects: 'Maths days about the Pythagorean theorem or right triangles (grade 8: 8.G.B.7). Not on trigonometry, distance-formula or square-root days.',
+    sample: { chip: 'Right triangle', lesson: 'The Pythagorean theorem', diff: 'Medium',
+      stem: 'A 13-foot ladder leans against a wall. Its foot is 5 feet from the wall. How high up the wall does it reach?',
+      hint: 'The hypotenuse is across from the square corner. Add the squares to find it; subtract to find a shorter side.',
+      why: 'The ladder (13 ft) is the hypotenuse, so it is the one you subtract from: 13² − 5² = 169 − 25 = 144, and √144 = 12 ft.',
+      answer: 12 },
+    draw: function (card, s, t) {
+      var esc = t.esc, step = 0, hypOk = false, eqOk = false;
+      function svg(lit, done) {
+        var lab = function (x, y, a, txt, c) { return '<text x="' + x + '" y="' + y + '" text-anchor="' + a + '" font-size="13" fill="' + (c || '#1a1d2e') + '">' + esc(txt) + '</text>'; };
+        var side = function (on, x1, y1, x2, y2) { return '<line x1="' + x1 + '" y1="' + y1 + '" x2="' + x2 + '" y2="' + y2 + '" stroke="' + (on ? '#3567e0' : '#1a1d2e') + '" stroke-width="' + (on ? 4.5 : 2.5) + '" stroke-linecap="round"/>'; };
+        return '<svg viewBox="0 0 230 190" style="width:100%;max-width:260px;display:block;margin:auto" role="img" aria-label="A right triangle. Ground 5 ft, wall unknown, ladder 13 ft. The square corner is between the ground and the wall.">' +
+          side(false, 70, 160, 120, 160) + side(false, 70, 160, 70, 40) + side(lit, 70, 40, 120, 160) + '<path d="M70 146h14v14" fill="none" stroke="#1a1d2e" stroke-width="1.5"/>' +
+          lab(95, 178, 'middle', 'ground: 5 ft') + lab(62, 96, 'end', 'wall') + lab(62, 112, 'end', done ? '12 ft' : '?', done ? '#3567e0' : '') + lab(102, 92, 'start', 'ladder: 13 ft', lit ? '#3567e0' : '') + '</svg>';
+      }
+      var tile = function (attr, label) { return '<button type="button" class="tile" ' + attr + ' style="min-height:48px;font-size:1rem">' + label + '</button>'; };
+      var opts = [['√(13² − 5²)', 1], ['√(13² + 5²)', 0], ['13 + 5', 0], ['13² − 5²', 0]];
+      card.body.innerHTML = '<div class="pt-f" style="background:#f7f9fe;border:1px solid #e3e9f7;border-radius:14px;padding:6px;margin-bottom:10px">' + svg() + '</div>' +
+        '<p class="sub pt-l">Which side is the hypotenuse?</p>' +
+        '<div class="pt-s" style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px">' + tile('data-k="g"', 'The ground') + tile('data-k="w"', 'The wall') + tile('data-k="c"', 'The ladder') + '</div>' +
+        '<div class="pt-e" hidden style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px">' + opts.map(function (o, i) { return tile('data-i="' + i + '"', esc(o[0])); }).join('') + '</div>' +
+        '<div class="pt-a" style="margin-top:12px"></div>';
+      t.$all('.pt-s [data-k]', card.body).forEach(function (b) {
+        b.addEventListener('click', function () {
+          if (step) return;
+          hypOk = b.getAttribute('data-k') === 'c'; step = 1;
+          t.$all('.pt-s button', card.body).forEach(function (x) { x.disabled = true; if (x.getAttribute('data-k') === 'c') x.style.borderColor = '#1f9d6b'; else if (x === b) x.style.borderColor = '#d64545'; });
+          t.$('.pt-f', card.body).innerHTML = svg(true);
+          t.$('.pt-l', card.body).textContent = (hypOk ? 'Yes. ' : 'It is the ladder: the longest side, across from the square corner. ') + 'You want a shorter side. Which works it out?';
+          t.$('.pt-e', card.body).hidden = false;
+        });
+      });
+      t.$all('.pt-e [data-i]', card.body).forEach(function (b) {
+        b.addEventListener('click', function () {
+          if (step !== 1) return;
+          var i = +b.getAttribute('data-i'); eqOk = i === 0; step = 2;
+          t.$all('.pt-e button', card.body).forEach(function (x) { x.disabled = true; if (x.getAttribute('data-i') === '0') x.style.borderColor = '#1f9d6b'; else if (x === b) x.style.borderColor = '#d64545'; });
+          var why = eqOk ? 'Yes.' : i === 3 ? 'Close, but that is the side squared; it still needs the square root. It is √(13² − 5²).' : i === 2 ? 'Not the sides themselves: their squares. It is √(13² − 5²).' : 'The ladder is the biggest square, so the wall is 13² MINUS 5². It is √(13² − 5²).';
+          t.$('.pt-a', card.body).innerHTML = '<p class="sub">' + esc(why) + ' Now work it out.</p><label>wall = <input class="input" inputmode="decimal" style="width:5em"> ft</label>';
+          var inp = t.$('.pt-a input', card.body); inp.addEventListener('input', function () { card.ready(!!inp.value.trim()); }); inp.focus({ preventScroll: true });
+        });
+      });
+      card.needsCheck(function () {
+        var v = Number(t.$('.pt-a input', card.body).value.trim());
+        if (v === s.answer) t.$('.pt-f', card.body).innerHTML = svg(true, true);
+        var lead = v === 144 ? 'That is the side squared. Take the square root: √144 = 12. ' : Math.abs(v - 13.9) < 0.06 ? 'That adds the squares, which gives a side longer than the ladder. A shorter side means subtract. ' : '';
+        card.grade(hypOk && eqOk && v === s.answer, '√(13² − 5²) = 12 ft', lead + s.why);
+      });
+    }
+  },
+  {
     date: '2026-12-11', id: 'shade', name: 'Shade the answer',
     what: 'A real story that needs an inequality (rides you can afford, weeks to save up, a tank draining, a phone battery running down). You pick the sign the story\'s words call for, mark every answer on a number line (where the dot goes, open or closed, which way), then say the answer as a whole number of things.',
     graded: 'On the phone, three parts: the sign, the line, and the whole number. Every number is made by the app. It names the two classic slips: forgetting to flip the sign when you divide by a negative, and giving the boundary number when "less than" leaves it out.',
