@@ -57,7 +57,16 @@ lungs file is 83.8 KB gzipped, over 80 KB), is the same on main:
 `illustrations/` and `sf-library.js` are identical to origin/main. All
 equation tests (eq_moves, eq_real, eq_ratio_rule, eq_shade_units,
 eq_split_pyth), edges, draw_on, icons, render and the diagram baseline pass.
-None found to be caused by this work.
+**Then the 19 were rerun against the branch on a local server (port 8801,
+which worked this time):** 16 pass (app_predraw, split_day, zoom, translate,
+circles, review_change, versions, teacher_method, teacher_way_page,
+focus_edits, mix, buttons, history, newtypes, topics_page, e2e_cards). The
+other 3 fail the SAME way on a clean copy of origin/main served on 8802:
+school_net ("the font stylesheet does not block the page"), language ("no
+voice on this device"), languages ("The Dutch East India Company" is general;
+main also fails a Hindi plan). None are caused by this work. The metric fix
+is tested in all three places (topicFor, lesson `generatorsFor`, app.html
+`sysDay`).
 
 **Artifact:** Scheduled section updated (version 1797106401-8f5f,
 `publish_files` patch, scheduled.js only), both cards answered in headless
