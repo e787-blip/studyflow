@@ -139,6 +139,14 @@ const answers = lines => JSON.parse(JSON.stringify(W.blanks({ lines }))).map(b =
   assert((await look(e.page)).boxes === 0, 'no box unless the teacher draws one');
   await e.browser.close();
 
+  // a method only described: nothing on the card claims to be the teacher's own
+  const SAID = JSON.parse(JSON.stringify(W.compound('Ionic compounds form from ions.', 'ionic bonds: my teacher does the criss cross method')));
+  e = await h.open({ plan: plan(SAID, JSON.parse(JSON.stringify(W.generate(SAID)))), day: 0, mock });
+  await show(e.page, 0);
+  const said = await e.page.evaluate(() => ({ stem: document.querySelector('#session-card .q-text').textContent, all: document.querySelector('#session-card .card-body').textContent }));
+  assert(said.stem === 'Fill in the blanks.' && /An example/.test(said.all) && !/teacher’s example|teacher’s steps|your teacher does/.test(said.all), 'our own example is never called the teacher\'s: ' + said.stem);
+  await e.browser.close();
+
   // ── equations and the box method, written by the model ───────────────
   const BOX = ['23 x 15', '        20     3', '  10   200    30', '   5   100    15', '200 + 30 + 100 + 15 = 345'];
   const MINE = ['24 x 12', '        20     4', '  10   200    40', '   2    40     8', '200 + 40 + 40 + 8 = 288'];

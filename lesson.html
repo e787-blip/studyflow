@@ -2787,6 +2787,7 @@ window.SF_TRANSLATE_AHEAD = (function () {
 </script>
 <script src="/sf-translate.js"></script>
 <script src="/sf-owner.js"></script>
+<script src="/sf-explore.js"></script>
 <script src="/whiteboard.js"></script>
 <script>
 
@@ -3015,6 +3016,32 @@ window.SF_TRANSLATE_AHEAD = (function () {
   var DUE_TYPES = { mcq:1, truefalse:1, fill:1, scenario:1, whosright:1, recall:1, classify:1,
                     sequence:1, estimate:1, bigequation:1, wordproblem:1, errorspot:1, matchpairs:1,
                     fairtest:1, twocases:1, ripple:1, wordparts:1, grid:1, whystep:1 };
+  /* -- PICTURES TO WATCH, LEARN AND FIND (sf-explore.js) -------------------
+     A lesson whose title names one of the hand-drawn pictures gets, on a
+     paid plan: "See how it works" on the lesson card, and a Find it game
+     where the labelling card would be. Missed parts come back on a later
+     day. Free plans see exactly what they saw before. Never maths (its mix
+     is the point), never a language day, never an assignment (that queue is
+     the teacher's). */
+  var sfxBroken = false;
+  function sfxEntry() {
+    if (!window.SFExplore || assignMode || !day) return null;
+    var t = '';
+    try { t = resolveSubjectType(plan, day); } catch (e) { t = ''; }
+    if (t === 'math' || t === 'language') return null;
+    return SFExplore.match(day, t);
+  }
+  /* the plan is read NOW, not when the queue was built: the server's answer
+     about what was paid for can arrive after the session has started */
+  function sfxOn() {
+    var e = sfxBroken ? null : sfxEntry();
+    return e && SFExplore.paid(userPlan) ? e : null;
+  }
+  function sfxPreload() {
+    var e = sfxOn();
+    if (e) SFExplore.load(e.id).catch(function () { sfxBroken = true; });
+  }
+
   function sfDueReview(limit) {
     if (assignMode || !plan || Object.prototype.toString.call(plan.days) !== '[object Array]' || !(dayIndex > 0)) return [];
     var queued = {}, cands = [], d, i;
@@ -3117,6 +3144,7 @@ window.SF_TRANSLATE_AHEAD = (function () {
        day's material - so the only thing this can do is improve the card,
        never delay it. */
     requestLessonArt(day);
+    try { sfxPreload(); } catch (eX) { /* the lesson keeps its still diagram */ }
 
     buildQueue();
     logSessionShape();
@@ -4086,6 +4114,18 @@ window.SF_TRANSLATE_AHEAD = (function () {
         { type: cardTypeFor(q), q: q, isReview: true, isDue: true });
     });
 
+    /* Parts of an earlier day's picture, missed then and due now. Today's own
+       picture asks its due parts itself. Skipped at render on a free plan. */
+    try {
+      if (window.SFExplore && !assignMode && qType !== 'math' && qType !== 'language') {
+        var todays = SFExplore.match(day, qType);
+        var back = SFExplore.due(SFStore).filter(function (d) { return !todays || d.pic !== todays.id; });
+        if (back.length) {
+          sessionCards.splice(injectSpread(0, 1, 1), 0, { type: 'findit', find: { pic: back[0].pic, review: true } });
+        }
+      }
+    } catch (eFx) { /* never cost the session */ }
+
 
     /* The Feynman loop is applied last, once every other card is in place, so
        it can see where teaching ends and practice begins. */
@@ -4624,7 +4664,7 @@ window.SF_TRANSLATE_AHEAD = (function () {
     else if (lgGrade === 'college') learnerLine += 'Learner: a college student.\n';
     else if (lgGrade === 'adult') learnerLine += 'Learner: an adult, not in school.\n';
     if (plan && plan.focus) learnerLine += 'They asked to focus on (only where it falls inside this topic): ' +
-      String(plan.focus).replace(/[\r\n"]+/g, ' ').replace(/\s{2,}/g, ' ').trim().substring(0, 300) + '\n';
+      String(plan.focus).replace(/[\r\n"]+/g, ' ').replace(/\s{2,}/g, ' ').trim().substring(0, 600) + '\n';
     if (sfEdits()) learnerLine += SFRequest.lines(sfEdits());
     if (window.SFMethod && plan && plan.method) learnerLine += SFMethod.lines(plan.method, 2000);
 
@@ -6610,7 +6650,7 @@ window.SF_TRANSLATE_AHEAD = (function () {
   /* The concept map and the chart are drawings already: one picture a card. */
   var RECALL_NEVER = { write: 1, labeldiagram: 1, graph: 1, readingset: 1, match: 1,
                        conceptmap: 1, readchart: 1, readtable: 1, filltable: 1, badgraph: 1, teacherway: 1,
-                       fairtest: 1, twocases: 1, ripple: 1, wordparts: 1, grid: 1, whystep: 1 };
+                       fairtest: 1, twocases: 1, ripple: 1, wordparts: 1, grid: 1, whystep: 1, findit: 1 };
 
   function recallWords(s) {
     var out = [], seen = {}, w = String(s == null ? '' : s).toLowerCase()
@@ -6675,6 +6715,7 @@ window.SF_TRANSLATE_AHEAD = (function () {
     var t = fmStr(card.type || cardTypeFor(card.q)).toLowerCase();
     var qt = fmStr(card.q.type).toLowerCase();
     if (RECALL_NEVER[t] || RECALL_NEVER[qt]) return null;
+    if (sfxOn()) return null;            // this lesson's picture is the interactive one
     var pic = lessonPicture();
     if (!pic || !pic.words.length) return null;
     var q = card.q;
@@ -6768,7 +6809,7 @@ window.SF_TRANSLATE_AHEAD = (function () {
     if (!card || card.isPretest) return;
     /* The concept map and the chart are pictures too: the budget is about
        how much of a session is drawings, whatever drew them. */
-    if (t === 'labeldiagram' || t === 'conceptmap' || t === 'readchart') {
+    if (t === 'labeldiagram' || t === 'conceptmap' || t === 'readchart' || t === 'findit') {
       picBudget.cards++;
       picSpend('');                          // the visual question IS a picture
       return;
@@ -7183,7 +7224,7 @@ window.SF_TRANSLATE_AHEAD = (function () {
   var MOMENT_NEVER = { write: 1, labeldiagram: 1, graph: 1, bigequation: 1, sentence: 1,
                        tracetable: 1, match: 1, matchpairs: 1, readingset: 1, dictation: 1,
                        conceptmap: 1, readchart: 1, readtable: 1, filltable: 1, badgraph: 1, teacherway: 1,
-                       fairtest: 1, twocases: 1, ripple: 1, wordparts: 1, grid: 1, whystep: 1 };
+                       fairtest: 1, twocases: 1, ripple: 1, wordparts: 1, grid: 1, whystep: 1, findit: 1 };
 
   function momentStr(v, n) {
     return fmStr(v).replace(/<[^>]*>/g, ' ').replace(/&nbsp;/g, ' ')
@@ -8204,6 +8245,12 @@ window.SF_TRANSLATE_AHEAD = (function () {
   function renderCardInner(card) {
     var sc = document.getElementById('session-card');
     var html = '';
+    /* A matched lesson on a paid plan plays Find it where it would have
+       labelled a still picture. */
+    if (card.lessonLabel && !card.q && sfxOn()) {
+      card.type = 'findit';
+      card.find = { pic: sfxOn().id };
+    }
     currentCardType = (card && card.type) || '';
     swpState = null;   // a previous scaffold must not leak into this card
     sfLesson = null;   // and neither must a previous lesson's parts
@@ -8304,10 +8351,14 @@ window.SF_TRANSLATE_AHEAD = (function () {
       var dgm = diagramForDay(day);
       var dgmHtml = '';
       var artSvg = null;
+      var sfx = sfxOn();
       if (lessonArt.svg || lessonArt.spec) {
         artSvg = lessonArtSvg();
       }
-      if (artSvg || (dgm && dgm.svg)) {
+      if (sfx) {
+        /* one picture, and it is the one that moves: it replaces the still one */
+        panes.push({ label: 'See how it works', html: SFExplore.slot(sfx.id) });
+      } else if (artSvg || (dgm && dgm.svg)) {
         dgmHtml = '<div id="lesson-art" class="art-paper" style="text-align:center;padding:.75rem;">' +
           (artSvg || dgm.svg) +
           diagramCaptionHtml(artSvg || dgm.svg,
@@ -8530,6 +8581,10 @@ window.SF_TRANSLATE_AHEAD = (function () {
       if (card.q) html = renderLabelDiagram(card.q);
     }
     else if (card.type === 'estimate')    { html = renderEstimate(card.q); }
+    else if (card.type === 'findit') {
+      if (!window.SFExplore || !SFExplore.paid(userPlan) || !card.find) { showNextCard(); return; }
+      html = renderFindIt(card);
+    }
     else if (card.type === 'readtable' || card.type === 'filltable' || card.type === 'badgraph') {
       /* Built from the day's numbers (sf-data.js); a table that no longer
          checks out is skipped, never drawn half-broken. */
@@ -12034,6 +12089,58 @@ window.SF_TRANSLATE_AHEAD = (function () {
     enableNext();
   }
 
+  /* Find it: tap the part that is named. One card, several questions, scored as
+     one: right only when every part was found first time. */
+  function renderFindIt(card) {
+    var id = card.find.pic, meta = null, i;
+    for (i = 0; i < SFExplore.all.length; i++) if (SFExplore.all[i].id === id) meta = SFExplore.all[i];
+    if (!meta) return '';
+    /* fromLesson: the whole picture is not re-asked four cards later or saved
+       for tomorrow - sf-explore brings the missed PARTS back on its own days. */
+    card.q = card.q || { type: 'findit', question: 'Find the parts: ' + meta.title, fromLesson: true };
+    window.currentQuestion = card.q;
+    var body = '<div class="q-meta"><span class="q-type-label">' + (card.find.review ? 'Find it again' : 'Find it') + '</span></div>' +
+      '<div class="sfx" id="sfx-find"><p class="content-text">Loading the picture\u2026</p></div>' +
+      '<div class="feedback-box" id="feedback-box"></div>';
+    setTimeout(function () { mountFindIt(card); }, 0);
+    return '<div class="session-card">' +
+      '<div class="card-header"><div class="card-badge">' + (card.find.review ? 'Review' : 'Find it') + '</div><h2>' +
+      escHtml(meta.title) + '</h2></div>' +
+      '<div class="card-body">' + body + '</div>' +
+      '<div class="card-footer"><span class="footer-left">Tap the picture</span>' +
+      '<button class="btn btn-primary btn-next" id="btn-next" disabled onclick="showNextCard()">Next \u2192</button></div></div>';
+  }
+
+  function mountFindIt(card) {
+    var host = document.getElementById('sfx-find');
+    if (!host || window.currentCard !== card) return;
+    var id = card.find.pic;
+    SFExplore.load(id).then(function (pic) {
+      if (window.currentCard !== card || !document.contains(host)) return;
+      var parts = SFExplore.due(SFStore).filter(function (d) { return d.pic === id; }).map(function (d) { return d.part; });
+      if (card.find.review && !parts.length) { showNextCard(); return; }
+      SFExplore.find(host, pic, {
+        store: SFStore, parts: parts, only: !!card.find.review,
+        onDone: function (r) {
+          if (window.currentCard !== card || currentAnswered) return;
+          currentAnswered = true;
+          totalAnswered++;
+          var all = !r.missed.length;
+          card.q.missedNames = r.missed.map(function (m) { return m.name; });
+          handleResult(all, all ? 'You found every part on the first try.'
+            : r.first + ' of ' + r.total + ' found on the first try. The ones you missed come back on another day.',
+            all ? null : r.tapped.join(', '));
+          /* the picture has already shown where each part is */
+          var walk = document.querySelectorAll('#feedback-box .sfwb-explain');
+          for (var w = 0; w < walk.length; w++) walk[w].parentNode.removeChild(walk[w]);
+          enableNext();
+        }
+      });
+    }).catch(function () {
+      if (window.currentCard === card) showNextCard();      // no picture, no question
+    });
+  }
+
   function renderMatchPairs(q) {
     var pairs = (q.pairs || []).filter(function (p) { return p && p.left && p.right; });
     var rights = pairs.map(function (p) { return p.right; }).slice();
@@ -15070,7 +15177,7 @@ window.SF_TRANSLATE_AHEAD = (function () {
      box never says how many dots or digits go in it. */
   function renderTeacherWay(q, card) {
     var parts = SFWay.parts(q), blanks = SFWay.blanks(q), kinds = {}, word = { dots: 'dots', op: 'step', charge: 'charge', number: 'number', formula: 'formula', name: 'name', bond: 'can they bond' };
-    window._twState = { blanks: blanks, done: false, last: 0 };
+    window._twState = { blanks: blanks, done: false, last: 0, made: twMade(q.method) };
     /* An ionic problem (sf-teacherway.js) says what each of its lines is. */
     var roles = SFWay.roles(q), ions = roles.length > 0, bond = roles[1] === 'bond';
     function cell(k, n) {
@@ -15149,7 +15256,7 @@ window.SF_TRANSLATE_AHEAD = (function () {
     if (kinds.dots) keys.push(['.', '\u2022', 'Add a dot']);
     if (kinds.op || kinds.charge || blanks.some(function (b) { return /^[-+\u2212]/.test(b.answer); })) keys.push(['+', '+', 'Plus'], ['-', '\u2212', 'Minus']);
     var body = nfMeta('Your teacher\u2019s way', q) +
-      '<div class="q-text">' + (bond ? 'Can these two make an ionic bond?' : 'Fill in the blanks the way your teacher does it.') + '</div>' +
+      '<div class="q-text">' + (bond ? 'Can these two make an ionic bond?' : twMade(q.method) ? 'Fill in the blanks.' : 'Fill in the blanks the way your teacher does it.') + '</div>' +
       twSteps(q.method || {}) +
       '<div class="tw-card">' + work + '</div>' +
       (keys.length ? '<div class="mx-keys" role="group" aria-label="Symbols for this problem">' + keys.map(function (k) {
@@ -15161,13 +15268,16 @@ window.SF_TRANSLATE_AHEAD = (function () {
   }
   /* The teacher's steps stay open beside the problem; their worked example is
      one tap away, so it does not push the problem off the screen. */
+  /* A way that was only described in words: the example and the layout are the
+     app's, so nothing on the card calls them the teacher's. */
+  function twMade(m) { return !!m && m.layout === 'Example made by StudyFlow'; }
   function twSteps(m) {
     var items = function (a) { return nfArr(a).map(function (s) { return '<li>' + escHtml(s) + '</li>'; }).join(''); };
     var ex = nfArr(m.example);
-    return '<details class="tm-steps" open><summary>Your teacher\u2019s steps</summary>' +
+    return '<details class="tm-steps" open><summary>' + (twMade(m) ? 'The steps' : 'Your teacher\u2019s steps') + '</summary>' +
       (nfArr(m.steps).length ? '<ol class="tm-ol">' + items(m.steps) + '</ol>' : '') +
       (nfArr(m.rules).length ? '<ul class="tm-rules">' + items(m.rules) + '</ul>' : '') +
-      (ex.length ? '<details class="tw-ex"><summary>Your teacher\u2019s example</summary><pre class="tm-example">' + escHtml(ex.join('\n')) + '</pre></details>' : '') +
+      (ex.length ? '<details class="tw-ex"><summary>' + (twMade(m) ? 'An example' : 'Your teacher\u2019s example') + '</summary><pre class="tm-example">' + escHtml(ex.join('\n')) + '</pre></details>' : '') +
       '</details>';
   }
   function twPick(btn) {
@@ -15226,7 +15336,8 @@ window.SF_TRANSLATE_AHEAD = (function () {
     if (go) { go.disabled = true; go.textContent = all ? (ins.length > 1 ? 'All right' : 'Right') : ins.length > 1 ? right + ' of ' + ins.length + ' right' : 'Not that one'; }
     var isBond = st.blanks[0] && st.blanks[0].kind === 'bond';
     dtFinish(all, isBond ? 'Two positives or two negatives cannot bond. A positive and a negative can.' :
-      all ? 'That is your teacher\u2019s way, start to finish.' : 'The answer is beside each blank that was off. Check it against your teacher\u2019s steps.', said.join(', '));
+      all ? (st.made ? 'All of it, start to finish.' : 'That is your teacher\u2019s way, start to finish.') :
+      'The answer is beside each blank that was off. Check it against ' + (st.made ? 'the steps.' : 'your teacher\u2019s steps.'), said.join(', '));
   }
 
   /* SPOT THE BAD GRAPH. The day's own bars with one known distortion - the
@@ -16986,6 +17097,7 @@ window.SF_TRANSLATE_AHEAD = (function () {
     }
     function pick(arr, f) { return (Object.prototype.toString.call(arr) === '[object Array]' ? arr : []).map(f).filter(Boolean); }
     if (t === 'truefalse') return fmStr(q.correct);
+    if (t === 'findit') return (q.missedNames || []).join(', ');
     /* The five formats of Oct 2026 come before the generic options line: a
        chart's Part B has options, and its Part A answer would be lost. */
     if (t === 'recall') {

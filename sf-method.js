@@ -20,6 +20,8 @@
   /* These shape an answer being written, so they show BEFORE it; the rest show
      after answering, to compare with. */
   var BEFORE = { writing: 1, presenting: 1 };
+  /* sf-teacherway.js marks an example the app made, not the teacher */
+  var MADE = 'Example made by StudyFlow';
   var NOTES_CAP = 24000;
 
   function strip(v) { return String(v == null ? '' : v).replace(/<\/?[a-z!][^>]*>/gi, ' '); }
@@ -160,8 +162,9 @@
       out += '\n' + x.topic + ':\n';
       x.steps.forEach(function (s, i) { out += '  ' + (i + 1) + '. ' + s + '\n'; });
       if (x.rules.length) out += '  Must: ' + x.rules.join('; ') + '\n';
-      if (x.layout) out += '  Set out: ' + x.layout + '\n';
-      if (x.example.length) out += '  The teacher\'s worked example, copy its form:\n    ' + x.example.join('\n    ') + '\n';
+      var made = x.layout === MADE;
+      if (x.layout && !made) out += '  Set out: ' + x.layout + '\n';
+      if (x.example.length) out += '  ' + (made ? 'An example of it' : 'The teacher\'s worked example') + ', copy its form:\n    ' + x.example.join('\n    ') + '\n';
     });
     return out.substring(0, cap || 3200);
   }
@@ -182,8 +185,8 @@
   function body(x, withExample) {
     return ol(x.steps) +
       (x.rules.length ? '<ul class="tm-rules">' + x.rules.map(function (r) { return '<li>' + esc(r) + '</li>'; }).join('') + '</ul>' : '') +
-      (x.layout ? '<p class="tm-layout">' + esc(x.layout) + '</p>' : '') +
-      (withExample && x.example.length ? '<p class="tm-label">Your teacher’s example</p><pre class="tm-example">' + esc(x.example.join('\n')) + '</pre>' : '');
+      (x.layout && x.layout !== MADE ? '<p class="tm-layout">' + esc(x.layout) + '</p>' : '') +
+      (withExample && x.example.length ? '<p class="tm-label">' + (x.layout === MADE ? 'An example' : 'Your teacher’s example') + '</p><pre class="tm-example">' + esc(x.example.join('\n')) + '</pre>' : '');
   }
   /* The lesson's own page. */
   function pageHtml(method) {

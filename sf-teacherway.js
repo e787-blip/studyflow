@@ -32,6 +32,8 @@
     charge: 'Write each one\u2019s charge.', formula: 'Swap the charge numbers to make the formula.',
     name: 'Name it: the second element ends in -ide.', count: 'Count the atoms.' };
   var CANNOT = 'Two positives or two negatives cannot bond.';
+  /* in `layout` when the app, not the teacher, made the example */
+  var MADE = 'Example made by StudyFlow';
   /* The owner, Dec 4: their teacher does not shorten Mg2O2 to MgO. Textbooks
      do, so a class whose notes show shortening is never given this rule. */
   var NOSHORT = 'Do not shorten the formula: write Mg\u2082O\u2082, not MgO.';
@@ -350,36 +352,43 @@
   }
 
   /* ── do the notes use the ionic method, and writing its problems ─────── */
-  function compound(notes) {
+  function fromText(notes, loose) {
     var n = asc(String(notes || '')).replace(/[\\$_{}^*`]/g, '').replace(/[\u2022\u00b7]/g, '.').replace(/\u2026/g, '...');
     var tight = n.replace(/\s+/g, ''), re = /\b([A-Z][a-z]?)(?: ?[+-]?\d?[+-]?)?[ \t]*(?:\.[ \t]*){2,}([A-Z][a-z]?)(?![a-z])/g;
     var best = null, m, x, y, t, seen = [];
+    /* every pair of elements written together: joined by dots, and in typed
+       words (never in notes alone) also written with their charges */
+    var pairs = [];
+    while ((m = re.exec(n))) pairs.push([m[1], m[2]]);
+    if (loose) {
+      var charged = /\b([A-Z][a-z]?) ?(?:\d?\+|\+\d?)[ ,]+(?:and |with )?([A-Z][a-z]?) ?(?:\d?-|-\d?)/g;
+      while ((m = charged.exec(n))) pairs.push([m[1], m[2]]);
+    }
     /* Only words about the formula: "lowest energy level" and "reduction" are
        ordinary chemistry, not an instruction to shorten. */
     var shortens = /\b(?:simplify|reduce)\s+(?:the\s+|your\s+|each\s+)?(?:formulas?|subscripts?|ratio|it\b|them\b)|\b(?:always|then|and)\s+(?:simplify|reduce)\b|\blowest\s+(?:terms|ratio|whole)|\bsimplest\s+(?:ratio|form|formula)|\bif possible,? (?:simplify|reduce)|\b(?:simplify|reduce)\s+if\b/i
       .test(n.replace(/\b(?:not|never|don'?t)\s+(?:\w+\s+)?(?:simplify|reduce)(?:\s+(?:the\s+)?\w+)?/gi, ''));
-    /* ...or a pair joined by dots is written shortened further down */
-    while ((m = re.exec(n))) {
-      x = m[1]; y = m[2];
-      if (!EL[x] || !EL[y]) continue;
+    /* ...or a pair is written shortened somewhere */
+    pairs.forEach(function (two) {
+      x = two[0]; y = two[1];
+      if (!EL[x] || !EL[y]) return;
       if (!metal(x)) { t = x; x = y; y = t; }
-      if (!metal(x) || metal(y) || !shares(x, y)) continue;
+      if (!metal(x) || metal(y) || !shares(x, y)) return;
       var g = gcd(size(x), size(y));
       if (tight.indexOf(x + (size(y) / g > 1 ? size(y) / g : '') + y + (size(x) / g > 1 ? size(x) / g : '')) !== -1) shortens = true;
-    }
-    re.lastIndex = 0;
-    while ((m = re.exec(n))) {
-      x = m[1]; y = m[2];
-      if (!EL[x] || !EL[y]) continue;
+    });
+    pairs.forEach(function (two) {
+      x = two[0]; y = two[1];
+      if (!EL[x] || !EL[y]) return;
       if (!metal(x)) { t = x; x = y; y = t; }
-      if (!metal(x) || metal(y) || (shortens && shares(x, y))) continue;
+      if (!metal(x) || metal(y) || (shortens && shares(x, y))) return;
       seen.push(x + ' ' + y);
       var f = tight.indexOf(asc(expected('formula', x, y))) !== -1;
       var named = new RegExp(EL[x][0].replace('Aluminum', 'Alumini?um') + '\\s+' + EL[y][0].replace('Sulf', 'Sul(?:f|ph)'), 'i').test(n);
       var val = new RegExp('\\b' + y + ' ?\\+?' + EL[y][1] + '(?!\\d)').test(n);
       var score = (f || named ? 4 : 0) + (f ? 1 : 0) + (named ? 1 : 0) + (val ? 2 : 0);
       if ((f || named) && (!best || score > best.score)) best = { x: x, y: y, f: f, named: named, score: score, val: val };
-    }
+    });
     if (!best) return null;
     var anyVal = best.val;
     var roles = ['pair'];
@@ -394,6 +403,43 @@
     if (!shortens) rules.push(NOSHORT);
     return { topic: 'Ionic bonding', kind: 'showing_work', steps: roles.map(function (r) { return STEPS[r]; }), rules: rules, layout: '',
       example: roles.map(function (r) { return expected(r, best.x, best.y); }), quote: '', skip: seen };
+  }
+
+  /* Typed words are looser than a page of notes: symbols in lowercase, no
+     dots. Capitals are put back only where a symbol is plainly one. */
+  function capital(s) { return s.charAt(0).toUpperCase() + s.slice(1).toLowerCase(); }
+  function tidyTyped(typed) {
+    var metals = 'li|na|rb|be|mg|ca|sr|ba|al|ga|si|k', non = 'as|se|te|cl|br|n|p|o|s|f|i', any = metals + '|' + non;
+    return asc(String(typed || '')).replace(/\u2026/g, '...')
+      .replace(new RegExp('\\b(' + any + ')\\s*((?:\\.\\s*){2,})(' + any + ')\\b', 'gi'), function (all, x, dots, y) { return capital(x) + ' ' + dots.trim() + ' ' + capital(y); })
+      .replace(new RegExp('\\b(' + any + ')(?= ?[+-]\\d\\b| ?\\d[+-])', 'gi'), capital)
+      .replace(new RegExp('\\b(' + metals + ')(\\d?)(' + non + ')(\\d?)\\b', 'gi'), function (all, x, a, y, b) { return a || b ? capital(x) + a + capital(y) + b : all; });
+  }
+  /* "My teacher does criss cross": the method named, with no pair written. */
+  function described(typed) {
+    var s = String(typed).toLowerCase();
+    if (!/criss[\s-]?cross|swap(?:ping)? (?:the )?charge|cross(?:ing)? (?:over )?the charge/.test(s) || !/ionic|\bions?\b|charge|\bbond/.test(s)) return null;
+    var keeps = /\b(?:do not|don'?t|never|no) (?:\w+ )?(?:shorten|simplify|reduce)/.test(s);
+    var roles = ['pair'];
+    if (/valence/.test(s)) roles.push('valence');
+    roles.push('charge', 'formula');
+    if (/\bname|-ide\b/.test(s)) roles.push('name');
+    if (/count[^.]{0,12}atoms|number of atoms|how many atoms/.test(s)) roles.push('count');
+    var rules = [];
+    if (/\bbox/.test(s)) rules.push('Box the formula' + (roles.indexOf('count') !== -1 ? ', name and atom count.' : '.'));
+    if (/(cannot|can'?t|can not)\s+bond/.test(s)) rules.push(CANNOT);
+    if (keeps) rules.push(NOSHORT);
+    return { topic: 'Ionic bonding', kind: 'showing_work', rules: rules, layout: MADE, quote: '', skip: [],
+      steps: roles.map(function (r) { return r === 'pair' ? 'Start with the two elements.' : STEPS[r]; }),
+      example: roles.map(function (r) { return expected(r, 'Mg', 'N'); }) };
+  }
+  /* The notes (with whatever was typed after them), then the typed words on
+     their own, read more loosely. */
+  function compound(notes, typed) {
+    var t = tidyTyped(typed);
+    var found = fromText(String(notes || '') + '\n' + t, false);
+    if (found || !t.trim()) return found;
+    return fromText(t, true) || described(t);
   }
 
   /* Every element pair the layout can be asked about, two full problems then
@@ -513,7 +559,7 @@
   }
 
   window.SFWay = {
-    eligible: eligible, compound: compound, generate: generate, prompt: prompt, judge: judge, keep: keep, read: read, grade: grade,
+    MADE: MADE, eligible: eligible, compound: compound, generate: generate, prompt: prompt, judge: judge, keep: keep, read: read, grade: grade,
     parts: function (p) { var a = analyse(p && p.lines); return a ? a.parts : []; },
     blanks: function (p) { var a = analyse(p && p.lines); return a ? a.blanks : []; },
     roles: function (p) { var a = analyse(p && p.lines); return (a && a.roles) || []; }

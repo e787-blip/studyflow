@@ -4820,6 +4820,36 @@ to building cards from `concepts` outright. Tested against five shapes:
 objects, strings-with-matching-concepts, strings-without, concepts-only, and
 genuinely nothing.
 
+## Pictures to watch, learn and find (`sf-explore.js`, `pictures/`)
+
+Six hand-drawn pictures (water cycle, solar system, black hole, volcano,
+animal cell, neck). **Pro, VIP, Classroom and School only**; free plans are
+unchanged. A lesson gets one when its TITLE or micro-topic names it
+(`SFExplore.match`; never maths, language or an assignment):
+
+- the lesson card opens on "See how it works" (Watch: it moves one step at a
+  time; Learn: tap a part), replacing the still diagram;
+- a **Find it** card takes the labelling card's place, scored as one question;
+- a part missed there comes back 1, then 3, then 7 days later
+  (`studyflow_findit`, namespaced).
+
+The sources are Python in `prototypes/find-it/` (`pic_*.py`, `anim.py`);
+`python3 assemble.py` there rebuilds the test game AND `pictures/*.json`.
+Never edit the JSON by hand. Parts are `<g data-part>`; detail inside one is
+`pointer-events="none"` so it is never outlined or tapped. Moving a shape
+can break a Watch path in `anim.py`. Test: `test_findit.js`. The drawings
+and facts have not been checked by an expert.
+
+**Fingers (Dec 2026).** Measured at 360px wide: teeth, vocal cord, thoracic
+vertebrae, saturn, golgi and smooth ER are 6px across, a tenth of a fingertip.
+The picture's `small` list (in `pic_*.py`) names every part under ~25px; for
+those, a tap on empty space within 20px (touch; 11px with a mouse) finds the
+part, and a tap on ANOTHER part only within 10px (6px mouse), so the nucleus
+is never accepted for the nucleolus from across the cell. `B.slop`,
+`B.around` (16 directions). Learn picks the nearest part when the tap lands
+on nothing. A new picture: measure each part (grid of `elementFromPoint` at
+360px) and list every one under ~25px. `test_findit_touch.js`.
+
 ## Open items
 
 - **Paid plans on the server (Oct 2026): check on the live site after the
@@ -5229,6 +5259,22 @@ the teacher's way. Two sources of problems:
   line is still the flattened first 400), and has a "My teacher does it this
   way" starter. A learner can type the steps and a worked example, or
   `Al . . . Te / Al2Te3 / Aluminum Telluride`, instead of uploading them.
+- **Understanding the box better (Dec 7).** The whole 1000 characters now reach
+  the request reader, the learner brief and the saved plan (it silently dropped
+  everything past 400). `>` and `<` survive. The request reader has a `method`
+  label ("how they do the work"), so a way of working is never listed as
+  "can't be changed"; those words go to the lesson writer. Typed words (never
+  notes alone) are read loosely by `SFWay.compound(notes, typed)`: lowercase
+  symbols, charges and a formula with no dots, or just "criss cross" /
+  "swap the charges" with an ionic word. A method with no example of theirs
+  gets one the app made, marked `layout: SFWay.MADE` and headed "An example",
+  never "Your teacher's example". Unshortened formulas are used only when they
+  say not to shorten; otherwise only pairs that need no shortening. `test_focus_understanding.js`. Not seen from the real model.
+  Also: long notes make room for the typed words (`sf-method.js` reads only the
+  first 24,000 characters); unticking "Teach it this way" also removes the
+  request reader's method words and its review line; and a made-up example's
+  card says "Fill in the blanks" and "The steps", never "your teacher's".
+  Longest day prompt measured with a 1,000-character box: 39,245.
 - Tests: `test_teacher_way.js` (the rules, Node) and
   `test_teacher_way_page.js`.
 - **Not seen from the real model (Dec 4):** the lesson and questions written

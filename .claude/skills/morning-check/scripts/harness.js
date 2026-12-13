@@ -5,7 +5,7 @@ const fx = require('./fixture');
 async function open(opts) {
   opts = opts || {};
   const browser = await chromium.launch();
-  const ctx = await browser.newContext({ ignoreHTTPSErrors: true, viewport: { width: opts.width || 390, height: opts.height || 844 }, deviceScaleFactor: 2 });
+  const ctx = await browser.newContext({ ignoreHTTPSErrors: true, viewport: { width: opts.width || 390, height: opts.height || 844 }, deviceScaleFactor: 2, isMobile: !!opts.touch, hasTouch: !!opts.touch });
   await require('./fontroute')(ctx);
   /* SF_DISK=<folder> with SF_BASE=http://sf.disk/ : the browser is answered
      from that folder inside the test, with no server running - for a

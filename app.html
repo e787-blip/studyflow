@@ -671,7 +671,7 @@
      stripped of quotes that would break out of the quoted block, and capped. */
   function cleanFocus(s) {
     return String(s || '').replace(/[\r\n\t]+/g, ' ').replace(/["“”]/g, '\'')
-      .replace(/\s{2,}/g, ' ').trim().substring(0, 400);
+      .replace(/\s{2,}/g, ' ').trim().substring(0, 1000);
   }
 
   function buildLearnerBrief() {
@@ -765,10 +765,28 @@
   /* What the method reader looks at: the notes, and whatever was typed in the
      extra instructions box (a learner may type how their teacher does it
      instead of uploading it). The box keeps its line breaks and spacing; the
-     lesson's own focus line is the flattened 400-character version. */
+     lesson's own focus line is the flattened version. */
   function methodText(notes) {
-    var typed = String(intake.focus || '').replace(/[<>\r]/g, '').trim().substring(0, 1000);
-    return typed ? notes + '\n\nTHE LEARNER ALSO TYPED THIS IN THE EXTRA INSTRUCTIONS BOX:\n' + typed : notes;
+    /* only real tags go: "x > 5" is maths, not markup */
+    var typed = String(intake.focus || '').replace(/<\/?[a-z!][^>]*>|\r/gi, '').trim().substring(0, 1000);
+    if (!typed) return notes;
+    /* sf-method.js reads the first 24,000 characters: the notes make room, or a
+       whole chapter would push what they typed off the end. */
+    var head = '\n\nTHE LEARNER ALSO TYPED THIS IN THE EXTRA INSTRUCTIONS BOX:\n';
+    return notes.substring(0, 24000 - head.length - typed.length) + head + typed;
+  }
+  /* "Teach it this way" unticked: no part of the method goes anywhere. */
+  var WAY_LINE = /\s?Your lesson will show the work your way\./;
+  function replyShown(edits) {
+    return methodOff ? edits.reply.replace(WAY_LINE, '').trim() || 'Nothing else to change.' : edits.reply;
+  }
+  function withoutWay(edits) {
+    if (!methodOff || !edits) return edits;
+    var out = {}, k;
+    for (k in edits) out[k] = edits[k];
+    out.method = [];
+    out.reply = replyShown(edits);
+    return out;
   }
   function readMethod() {
     var notes = allNotes(), text = methodText(notes);
@@ -781,7 +799,7 @@
       }).then(function (m) {
         /* ionic compounds: the steps and example are worked out by code, and
            replace whatever a loose reading of handwriting made of them */
-        var ions = window.SFWay && SFWay.compound(text);
+        var ions = window.SFWay && SFWay.compound(notes, intake.focus);
         if (!ions) return m;
         return { methods: [ions].concat(((m && m.methods) || []).filter(function (x) { return x.kind === 'writing' || x.kind === 'presenting'; })) };
       });
@@ -809,7 +827,10 @@
       });
       var label = document.createElement('label'); label.className = 'method-use';
       var box = document.createElement('input'); box.type = 'checkbox'; box.id = 'method-use'; box.checked = !methodOff;
-      box.addEventListener('change', function () { methodOff = !box.checked; });
+      box.addEventListener('change', function () {
+        methodOff = !box.checked;
+        if (cleanFocus(intake.focus)) showRequestReply(allNotes());
+      });
       label.appendChild(box); label.appendChild(document.createTextNode(' Teach it this way'));
       row.appendChild(label);
     });
@@ -821,7 +842,7 @@
     readRequest(subjectType).then(function (edits) {
       var el = document.getElementById('focus-reply');
       if (!el || mine !== reviewRead) return;
-      el.textContent = edits ? edits.reply
+      el.textContent = edits ? replyShown(edits)
         : 'We couldn\u2019t read this just now. It will still be passed to the lesson writer.';
     });
   }
@@ -5278,7 +5299,7 @@
     function readRequestThen(next) {
       if (!cleanFocus(intake.focus)) { next(); return; }
       var went = false;
-      function go(edits) { if (!went) { went = true; planEdits = edits; next(); } }
+      function go(edits) { if (!went) { went = true; planEdits = withoutWay(edits); next(); } }
       setProgress('Reading what you asked for\u2026');
       readRequest(subjectType).then(go, function () { go(null); });
       setTimeout(function () { go(null); }, REQUEST_TIMEOUT_MS + 1500);
