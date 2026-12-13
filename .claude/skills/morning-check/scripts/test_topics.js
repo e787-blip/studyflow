@@ -120,7 +120,7 @@ async function run(o) {
   assert(m.reached && m.maps.length === 0 && !m.plan.topics && m.plan.subjectType === 'math', '[maths] no map call; maths keeps its own mix');
 
   // I. The prompt budget, with every part of the day prompt at its longest.
-  const big = await run({ notes: (MUSIC_NOTES + ' ').repeat(120), subject: 'Intervals and triads: harmony for the AP exam', days: 3, focus: 'I keep mixing up '.repeat(30),
+  const big = await run({ notes: (MUSIC_NOTES + ' ').repeat(120), subject: 'Intervals and triads: harmony for the AP exam', days: 3, focus: 'I keep mixing up '.repeat(60),
     map: () => ({ json: { result: JSON.stringify({ field: 'Music', family: 'general', subtopics: [0, 1, 2].map(i => ({ name: 'Part number ' + i + ' of the harmony notes', parent: 'Harmony and voice leading', kind: 'procedure', like: 'cs/algorithms',
       material: Object.keys({ order: 1, dates: 1, parts: 1, numbers: 1, calculation: 1, procedure: 1, sources: 1, text: 1, categories: 1, cases: 1 }),
       covers: ['x'.repeat(44), 'y'.repeat(44), 'z'.repeat(44), 'w'.repeat(44), 'v'.repeat(44)], ask: 'a'.repeat(200), avoid: 'b'.repeat(200) })) }) } }) });
