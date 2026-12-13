@@ -159,7 +159,7 @@ PARTS = [
  ('centrioles','centrioles','','A pair of tiny tubes that help when the cell divides.'),
  ('ribosomes','ribosomes','','Tiny dots that build proteins.')]
 PIC = dict(id='cell', title='Animal cell', vb=[0, 0, 404, 488], art=s, parts=PARTS,
-  ask=[a[0] for a in PARTS if a[0] != 'cytoplasm'], small=['nucleolus','centrioles','ribosomes','lysosome','vacuole'], accepts={},
+  ask=[a[0] for a in PARTS if a[0] != 'cytoplasm'], small=['nucleolus','centrioles','ribosomes','lysosome','vacuole','smooth','golgi','membrane','rough','mito'], accepts={},
   veil='<path d="%s" fill="#f7f9fe" fill-opacity=".74"/>' % outer,
   note='A simplified animal cell. Real cells have many more of each part.')
 PIC.update(at={'membrane': [202, 468], 'cytoplasm': [262, 336]}, noclone=['cytoplasm'], multi=['mito','lysosome','ribosomes'])

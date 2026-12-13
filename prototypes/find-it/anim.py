@@ -16,7 +16,7 @@ foam = circ(4.8, '#ffffff', '#0d5c99', 1.8)
 flake = '<path d="M-4 0 H4 M0 -4 V4 M-3 -3 L3 3 M3 -3 L-3 3" stroke="#ffffff" stroke-width="1.6" fill="none"/>'
 RIVER = 'M320 212 C318 238 304 250 309 270 C312 294 286 304 274 322 C262 340 272 354 244 364 C218 374 196 362 174 378 C160 388 146 394 128 396'
 water = [
- S('The Sun heats the water', 'Sunlight warms the ocean. Some water turns into an invisible gas and rises. Trees give off water too. This is evaporation.',
+ S('The Sun heats the water', 'Sunlight warms the ocean. Some water turns into an invisible gas and rises. This is evaporation. Trees give off water too, which is called transpiration.',
    [E(line(84,84,56,350), circ(3, '#ffd23f', '#f0930c', 1), 6, 3.2),
     E('M34 356 C20 310 52 280 36 236 C26 206 46 180 60 160', vapour, 7, 4.5, wobble=5, grow=[.6,1.3]),
     E('M66 352 C84 308 54 276 72 232 C86 198 78 172 92 150', vapour, 7, 5, wobble=5, grow=[.6,1.3]),

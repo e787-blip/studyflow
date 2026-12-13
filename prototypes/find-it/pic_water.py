@@ -176,7 +176,7 @@ PARTS = [
  ('trees','trees','','Plants pull water up their roots and let it out through their leaves. This is transpiration.'),
  ('ocean','ocean','','Most of Earth’s water is here.')]
 PIC = dict(id='water', title='Water cycle', vb=[0, 0, 404, 488], art=s, parts=PARTS,
-  ask=[a[0] for a in PARTS], small=['trees','snow'], accepts={},
+  ask=[a[0] for a in PARTS], small=['trees','snow','river','ocean'], accepts={},
   veil='<rect x="0" y="0" width="404" height="488" fill="#f2f8fd" fill-opacity=".74"/>',
   note='The water cycle, with the ground cut open at the front.')
 PIC.update(at={'sun':[62,112],'ocean':[62,462],'river':[262,300],'groundwater':[300,430],'precipitation':[314,184],'evaporation':[56,226],'trees':[360,292]}, multi=['trees','snow','condensation'])

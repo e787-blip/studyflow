@@ -147,7 +147,7 @@ PARTS = [
  ('uranus','Uranus','','It spins tipped over on its side.'),
  ('neptune','Neptune','','The farthest planet. It has some of the fastest winds in the solar system.')]
 PIC = dict(id='solar', title='Solar system', vb=[0, 0, 404, 488], art=s, parts=PARTS,
-  ask=[a[0] for a in PARTS], small=['mercury','venus','earth','mars'], accepts={}, dark=True,
+  ask=[a[0] for a in PARTS], small=['mercury','venus','earth','mars','saturn','belt'], accepts={}, dark=True,
   veil='<rect x="0" y="0" width="404" height="488" fill="#070a18" fill-opacity=".7"/>',
   note='Sizes and distances are not to scale. In real life the planets are far smaller and farther apart.')
 PIC.update(at={'sun': [50, 106], 'belt': [196, 200]})

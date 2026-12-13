@@ -4695,6 +4695,16 @@ Never edit the JSON by hand. Parts are `<g data-part>`; detail inside one is
 can break a Watch path in `anim.py`. Test: `test_findit.js`. The drawings
 and facts have not been checked by an expert.
 
+**Fingers (Dec 2026).** Measured at 360px wide: teeth, vocal cord, thoracic
+vertebrae, saturn, golgi and smooth ER are 6px across, a tenth of a fingertip.
+The picture's `small` list (in `pic_*.py`) names every part under ~25px; for
+those, a tap on empty space within 20px (touch; 11px with a mouse) finds the
+part, and a tap on ANOTHER part only within 10px (6px mouse), so the nucleus
+is never accepted for the nucleolus from across the cell. `B.slop`,
+`B.around` (16 directions). Learn picks the nearest part when the tap lands
+on nothing. A new picture: measure each part (grid of `elementFromPoint` at
+360px) and list every one under ~25px. `test_findit_touch.js`.
+
 ## Open items
 
 - **Paid plans on the server (Oct 2026): check on the live site after the

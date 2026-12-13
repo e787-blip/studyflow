@@ -270,9 +270,17 @@
       var g = e && e.closest && e.closest('[data-part]');
       return g && layers.parts.contains(g) ? g.getAttribute('data-part') : null;
     };
+    /* How far a finger may miss (CSS px). A fingertip is ~40px wide and a vocal
+       cord is ~6px on a phone, so a tap on empty space reaches 20px on a touch
+       screen. A tap that landed on ANOTHER part reaches only 10px: a learner who
+       taps the nucleus for the nucleolus has not found it. A mouse is precise. */
+    B.slop = function (onPart) {
+      var touch = !!(window.matchMedia && window.matchMedia('(pointer: coarse)').matches);
+      return touch ? (onPart ? 10 : 20) : (onPart ? 6 : 11);
+    };
     B.around = function (x, y, max, test) {
-      for (var r = 4; r <= max; r += 3) for (var a = 0; a < 8; a++) {
-        var p = B.partAt(x + r * Math.cos(a * Math.PI / 4), y + r * Math.sin(a * Math.PI / 4));
+      for (var r = 4; r <= max; r += 3) for (var a = 0; a < 16; a++) {
+        var p = B.partAt(x + r * Math.cos(a * Math.PI / 8), y + r * Math.sin(a * Math.PI / 8));
         if (p && test(p)) return p;
       }
       return null;
@@ -420,7 +428,10 @@
     B.onPick(function (part, x, y) {
       if (mode === 'watch') { play(!playing); return; }
       /* the part under the finger wins; a near miss only helps when nothing is under it */
-      if (!part && x !== undefined) part = B.around(x, y, 11, function (p) { return B.small[p]; });
+      if (!part && x !== undefined) {
+        part = B.around(x, y, B.slop(false), function (p) { return B.small[p]; }) ||
+               B.around(x, y, B.slop(false), function () { return true; });
+      }
       learn(part);
     });
     bWatch.onclick = function () { if (mode !== 'watch') setMode('watch'); };
@@ -467,7 +478,7 @@
     function answer(part, x, y, byKey) {
       if (!open) return;
       var ok = part && right(part);
-      if (!ok && x !== undefined && B.small[target] && B.around(x, y, 11, function (p) { return p === target; })) { ok = true; part = target; }
+      if (!ok && x !== undefined && B.small[target] && B.around(x, y, B.slop(!!part), function (p) { return p === target; })) { ok = true; part = target; }
       if (!part) { F.say('That spot is not a part. Tap one of the shapes.'); return; }
       open = false; B.clear();
       host.classList.toggle('sfx-still', !!byKey);       // keyboard answers do not animate

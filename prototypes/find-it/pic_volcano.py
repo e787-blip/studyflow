@@ -129,7 +129,7 @@ PARTS = [
  ('layers','layers of lava and ash','','Each eruption adds a layer, so the mountain slowly grows.'),
  ('crust','rock layers','','The solid rock of Earth’s crust under the volcano.')]
 PIC = dict(id='volcano', title='Volcano', vb=[0, 0, 404, 488], art=s, parts=PARTS,
-  ask=[a[0] for a in PARTS], small=['bombs','crater','side'], accepts={},
+  ask=[a[0] for a in PARTS], small=['bombs','crater','side','lava','vent','crust'], accepts={},
   veil='<rect x="0" y="0" width="404" height="488" fill="#f2f8fd" fill-opacity=".74"/>',
   note='A volcano cut in half so you can see inside.')
 PIC.update(at={'layers': [126, 262], 'crust': [66, 362], 'lava': [116, 244]}, noclone=['layers','crust'], multi=['bombs'])

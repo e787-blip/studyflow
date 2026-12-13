@@ -127,7 +127,7 @@ PARTS = [
  ('thoracic','thoracic vertebrae','upper back bones','The top of your upper back. Your ribs join onto these bones.')]
 PIC = dict(id='neck', title='The neck', vb=[140, 36, 404, 488], art=s, parts=PARTS,
   ask=['trachea','esophagus','larynx','vocal','epiglottis','pharynx','thyroid','hyoid','cord','vertebrae','nasal','softpalate'],
-  small=['vocal','hyoid','epiglottis','thyroid','cord','disc','teeth','softpalate'],
+  small=['vocal','hyoid','epiglottis','thyroid','cord','disc','teeth','softpalate','thoracic','jaw','palate','vertebrae','muscles','esophagus','trachea','pharynx','larynx'],
   accepts={'larynx': {'vocal': 'Yes. The vocal cords sit inside the voice box.'}},
   veil='<path d="%s" fill="#f7f9fe" fill-opacity=".72"/>' % SIL,
   note='A neck cut down the middle, seen from the side, with the face on the left.')

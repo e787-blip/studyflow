@@ -77,7 +77,7 @@ PARTS = [
  ('light','bent light','','Light from the back of the disk, bent by gravity so you can see it over the top and bottom.'),
  ('singularity','singularity','','The center, where physics says matter is squeezed to a point. Nobody can see it.')]
 PIC = dict(id='hole', title='Black hole', vb=[0, 0, 404, 488], art=s, parts=PARTS,
-  ask=[a[0] for a in PARTS], small=['photon','singularity'], accepts={}, dark=True,
+  ask=[a[0] for a in PARTS], small=['photon','singularity','light','horizon'], accepts={}, dark=True,
   veil='<rect x="0" y="0" width="404" height="488" fill="#04060f" fill-opacity=".7"/>',
   note='A simplified picture, not to scale. The singularity is hidden inside and is drawn here only to show where it is.')
 PIC.update(at={'disk': [66, 244], 'photon': [262, 186], 'jets': [202, 48], 'light': [202, 148], 'horizon': [202, 276]})
