@@ -2,7 +2,51 @@
 
 Branch `daily-question-types`. Nothing here is live until the owner says merge.
 
-## Waiting to be merged: Price tag and Get it alone (Dec 9), Set up the proportion and Find the rule (Dec 10), Shade the answer and Convert the units (Dec 11), Split the shape and Right triangle (Dec 12). EIGHT types now; the owner should try them before more pile up. The first 8 types are on main as of Dec 8.
+## Waiting to be merged: Price tag and Get it alone (Dec 9), Set up the proportion and Find the rule (Dec 10), Shade the answer and Convert the units (Dec 11), Split the shape and Right triangle (Dec 12), Simple interest and Hit the average (Dec 13). TEN types now; the owner should try them before more pile up. The first 8 types are on main as of Dec 8.
+
+## 2026-12-13
+
+**2 new types, both equations people use.** Merged origin/main first (one
+conflict in `harness.js`, kept both the disk route and main's touch options).
+
+- `interest`, "Simple interest": a savings or loan story. Match the three
+  numbers to P, r and t, pick the working with the percent as a decimal and
+  the time in years, type the interest (or the total for a bond or a card
+  balance). Serves 7.RP.A.3; everyday: savings, loans, credit cards. Whole
+  dollars only, keys computed in `sf-eqreal.js`. Named slips: 5 for 0.05,
+  months for years, leaving out the time, interest only when the total is asked.
+- `avg`, "Hit the average": scores as tiles with a "?" tile. Type the total
+  needed in ALL the scores (goal x how many, the new one counts), then the
+  score needed. Serves 6.SP.A.3, 6.SP.B.5c; everyday: grades, game scores.
+  Named slips: counting only the scores you have, typing the total, typing the goal.
+
+Days: titles naming interest, loans, savings or banking (not compound); mean,
+average or measures of centre (not average speed, moving, weighted). Both
+replace only the app's own generated equations (at most two a day), so a
+maths day keeps its 18+ equations (invariant 1); both are off when the plan
+carries a teacher's method.
+
+**Improved first:** nothing broken found in earlier types this run (not
+re-opened by hand). **Research:** only the standards named above; no new
+studies read this run (the deep-research helper was not run; time went to the
+build). No new evidence is claimed.
+
+**Real model: NOT checked.** Neither card uses model text or numbers (built from
+the seed). 0 calls. Unknown: whether Haiku's day titles say "simple interest" or
+"mean" so the cards appear.
+
+**Tests:** `test_eq_interest_avg.js` (3000 stories each plugged back in; day
+routing; real sessions at 320 light and 1280 dark: answered right, wrong and with
+a slip, no sideways scroll, no page errors). Passes; it cannot pass on the code
+before. Full suite NOT run this run (8765 is the main folder's server; only this
+test and the artifact were run). Screenshots looked at: 320 and 1280 dark.
+**Artifact:** Scheduled section updated (version 1797185093-2891, scheduled.js only),
+both entries answered in headless Chrome first at 375 light and 1280 dark.
+
+**Still needs work:** full suite on the branch; real-model titles; a "find the
+time or the rate" interest kind (I = Prt backwards); an average card that
+"cannot be reached" (needed score over 100); not in the teacher builder; not seen
+on a real phone.
 
 ## 2026-12-12
 

@@ -1859,6 +1859,13 @@
   .sp-tot { padding-top:.45rem; border-top:1px solid var(--border); }
   .sp-cuts .em-op[aria-pressed="true"] { border-color:var(--blue); background:var(--blue-light); }
   body.dark .sp-cuts .em-op[aria-pressed="true"] { background:rgba(74,124,246,.2); color:#eef2ff; }
+  .av-tiles { display:flex; flex-wrap:wrap; gap:.5rem; margin:.2rem 0 .6rem; }
+  .av-tile { min-width:52px; padding:.55rem .8rem; border:1.5px solid var(--border); border-radius:12px; background:var(--white); color:var(--ink); font:600 1.05rem var(--sans); text-align:center; font-variant-numeric:tabular-nums; }
+  .av-tile.av-q { border-style:dashed; color:var(--blue); }
+  .in-row { margin:.4rem 0 .6rem; } .in-lab { margin:0 0 .3rem; }
+  .in-pick { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:.5rem; }
+  .in-pick .em-op { min-height:48px; }
+  .in-pick .em-op { padding-left:.3rem; padding-right:.3rem; font-size:.95rem; }
   @media (max-width:360px) { .pt-eqs { grid-template-columns:1fr; } }
   @media (prefers-reduced-motion: reduce) { .sp-piece, .sp-cut, .pt-side { transition:opacity .15s ease !important; } #sp-side, #sp-areas, #pt-eq, #pt-ans { transition:opacity .15s ease !important; transform:none !important; } }
   .ew-x { font-size:1.2rem; font-weight:500; white-space:nowrap; color:var(--ink); }
@@ -8528,7 +8535,8 @@ window.SF_TRANSLATE_AHEAD = (function () {
         ? (card.q.realKind === 'price' ? renderPriceTag(card.q, card) : card.q.realKind === 'ratio' ? renderRatioSetup(card.q, card)
           : card.q.realKind === 'rule' ? renderFindRule(card.q, card) : card.q.realKind === 'shade' ? renderShade(card.q, card)
           : card.q.realKind === 'units' ? renderConvert(card.q, card) : card.q.realKind === 'split' ? renderSplit(card.q, card)
-          : card.q.realKind === 'pythag' ? renderPythag(card.q, card) : renderGetAlone(card.q, card))
+          : card.q.realKind === 'pythag' ? renderPythag(card.q, card)
+          : card.q.realKind === 'interest' ? renderInterest(card.q, card) : card.q.realKind === 'avg' ? renderAverage(card.q, card) : renderGetAlone(card.q, card))
         : (card.mode && window.SFEqMoves)
         ? (card.mode === 'moves' ? renderEqMoves(card.q, card) : renderEqWrite(card.q, card))
         : renderBigEquation(card.q);
@@ -14874,6 +14882,141 @@ window.SF_TRANSLATE_AHEAD = (function () {
     dtFinish(st.hypOk && st.eqOk && ok, lead + SFEqReal.whyPyth(t), box.value.trim() + ' ' + t.unit);
   }
 
+
+  /* ── Simple interest and Hit the average (Dec 13) ───────────────────────
+     Rules and keys are in sf-eqreal.js (interest, average). Two steps of
+     picking, then a typed number; every wrong pick is named, credit needs
+     all of them first time. Model text is not involved: the story is built
+     from the seed. */
+  function shuf3(seed, n) {
+    var order = [], h = 0, sd = String(seed);
+    for (var i = 0; i < n; i++) order.push(i);
+    for (var j = 0; j < sd.length; j++) h = (h * 31 + sd.charCodeAt(j)) | 0;
+    order.sort(function (a, b) { return ((a * 7 + h) & 7) - ((b * 7 + h) & 7) || a - b; });
+    return order;
+  }
+  function renderInterest(q, card) {
+    var t = SFEqReal.model(q);
+    if (!t) return renderBigEquation(q);
+    var vals = [['P', 'The money you start with', '$' + t.P], ['r', 'The rate each year', t.r + '%'], ['t', 'The time', t.tt]];
+    window._inState = { q: q, t: t, rows: [null, null, null], wrong: 0, nOk: 0, workOk: null, order: shuf3(q.realSeed, 4), done: false };
+    var rows = vals.map(function (v, ri) {
+      var ord = shuf3(q.realSeed + ri, 3);
+      return '<div class="in-row" data-r="' + ri + '"><p class="ew-let in-lab">' + escHtml(v[1]) + '</p><div class="em-ops in-pick" role="group" aria-label="' + escHtml(v[1]) + '">' +
+        ord.map(function (ci) { return '<button type="button" class="em-op" data-c="' + ci + '" onclick="inPick(' + ri + ',' + ci + ',this)">' + escHtml(vals[ci][2]) + '</button>'; }).join('') + '</div></div>';
+    }).join('');
+    var body = nfMeta('Simple interest', q) +
+      '<div class="sp-card">' +
+      '<div class="q-text">' + escHtml(t.text) + '</div>' +
+      '<p class="ew-let">Interest = <b>P</b> × <b>r</b> × <b>t</b>. First, which number is which?</p>' +
+      '<div id="in-rows">' + rows + '</div>' +
+      '<div id="in-eq" hidden></div><div id="in-ans" hidden></div>' +
+      '</div>' +
+      '<div class="feedback-box" id="feedback-box"></div>';
+    return nfShell('Equation', body, card);
+  }
+  function inPick(ri, ci, btn) {
+    var st = window._inState;
+    if (!st || st.done || currentAnswered || st.rows[ri] === true) return;
+    if (ri === ci) {
+      st.rows[ri] = true; st.nOk++;
+      Array.prototype.forEach.call(btn.parentNode.querySelectorAll('.em-op'), function (b) { b.disabled = true; });
+      btn.classList.add('sel-right');
+    } else {
+      st.wrong++; btn.disabled = true; btn.classList.add('sel-wrong');
+    }
+    if (st.nOk < 3) return;
+    var t = st.t, box = document.getElementById('in-eq');
+    box.hidden = false;
+    box.innerHTML = '<p class="ew-let">' + (st.wrong ? 'Now they are in place. ' : 'Yes. ') + 'The rate must be a decimal and the time must be in YEARS. Which working does that?</p><div class="em-ops pt-eqs" role="group" aria-label="Pick the working">' + st.order.map(function (i) {
+      return '<button type="button" class="em-op pt-eqo" data-i="' + i + '" onclick="inWork(' + i + ')">' + escHtml(t.opts[i].txt) + '</button>';
+    }).join('') + '</div>';
+  }
+  function inWork(i) {
+    var st = window._inState;
+    if (!st || st.nOk < 3 || st.workOk !== null || st.done || currentAnswered) return;
+    var t = st.t, o = t.opts[i];
+    st.workOk = i === 0;
+    Array.prototype.forEach.call(document.querySelectorAll('.pt-eqo'), function (b) {
+      b.disabled = true; var j = +b.getAttribute('data-i');
+      if (j === 0) b.classList.add('sel-right'); else if (j === i) b.classList.add('sel-wrong');
+    });
+    var why = st.workOk ? 'Yes.' : o.id === 'pct' ? t.r + '% is ' + (t.r / 100) + ' as a decimal. ' : o.id === 'mon' ? 'The rate is per YEAR, so the ' + t.months + ' months must be ' + (Math.round(t.yrs * 1000) / 1000) + ' years. ' : o.id === 'not' ? 'That leaves out the time. ' : 'Interest is multiplied, not added. ';
+    var box = document.getElementById('in-ans');
+    box.hidden = false;
+    var lab = t.ask === 'I' ? 'Interest' : 'Total';
+    box.innerHTML = '<p class="ew-let">' + escHtml(why) + (st.workOk ? '' : ' It is ' + t.opts[0].txt + '.') + ' Now work it out' + (t.ask === 'T' ? ' (what you hold or owe in all, not just the interest)' : '') + '.</p>' +
+      '<div class="em-row"><label class="ew-x" for="in-x">' + lab + ' = $</label>' +
+      '<input class="em-amt" id="in-x" type="text" inputmode="decimal" maxlength="7" autocomplete="off" data-sf-enter="self" aria-label="' + lab + ' in dollars" onkeydown="if(event.key===\'Enter\'){event.preventDefault();inDone();}">' +
+      '<button type="button" class="btn btn-primary" onclick="inDone()">Check</button></div>';
+    var inp = document.getElementById('in-x'); if (inp) inp.focus({ preventScroll: true });
+  }
+  function inDone() {
+    var st = window._inState, box = document.getElementById('in-x');
+    if (!st || st.workOk === null || st.done || currentAnswered || !box || !box.value.trim()) return;
+    st.done = true;
+    var t = st.t, ok = SFEqReal.judgeNumber(box.value, t.answer), slip = ok ? '' : SFEqReal.interestSlip(box.value.replace(/[^0-9.]/g, ''), t);
+    box.disabled = true; box.classList.add(ok ? 'sel-right' : 'sel-wrong');
+    box.parentNode.querySelector('button').hidden = true;
+    var lead = slip === 'forgotP' ? 'That is only the interest. The question asks for the total, so add the starting $' + t.P + '. '
+      : slip === 'pct' ? 'The ' + t.r + '% must be ' + (t.r / 100) + ' before you multiply. '
+      : slip === 'mon' ? 'The rate is per year, so use ' + (Math.round(t.yrs * 1000) / 1000) + ' years, not ' + t.months + ' months. '
+      : slip === 'minus' ? 'Interest is added on, not taken away. ' : '';
+    dtFinish(st.wrong === 0 && st.workOk && ok, lead + SFEqReal.whyInterest(t), '$' + box.value.trim());
+  }
+
+  function renderAverage(q, card) {
+    var t = SFEqReal.model(q);
+    if (!t) return renderBigEquation(q);
+    window._avState = { q: q, t: t, totalOk: null, slips: 0, done: false };
+    var tiles = t.scores.map(function (v) { return '<span class="av-tile">' + v + '</span>'; }).join('') + '<span class="av-tile av-q" aria-label="the score you need">?</span>';
+    var body = nfMeta('Hit the average', q) +
+      '<div class="sp-card">' +
+      '<div class="q-text">' + escHtml(t.text) + '</div>' +
+      '<div class="av-tiles" role="img" aria-label="Scores so far: ' + t.scores.join(', ') + ', and one still to come">' + tiles + '</div>' +
+      '<p class="ew-let" id="av-let">The average of ' + t.n + ' scores is their total ÷ ' + t.n + '. To average ' + t.goal + ', how many points do you need in ALL ' + t.n + ' (the new one too)?</p>' +
+      '<div class="em-row"><label class="ew-x" for="av-t">In all =</label>' +
+      '<input class="em-amt" id="av-t" type="text" inputmode="numeric" maxlength="5" autocomplete="off" data-sf-enter="self" aria-label="Points needed in all" onkeydown="if(event.key===\'Enter\'){event.preventDefault();avTotal();}">' +
+      '<button type="button" class="btn btn-primary" id="av-tb" onclick="avTotal()">Check</button></div>' +
+      '<p class="em-note" id="av-note" role="status"></p>' +
+      '<div id="av-ans" hidden></div>' +
+      '</div>' +
+      '<div class="feedback-box" id="feedback-box"></div>';
+    return nfShell('Equation', body, card);
+  }
+  function avTotal() {
+    var st = window._avState, box = document.getElementById('av-t');
+    if (!st || st.totalOk !== null && st.totalOk || st.done || currentAnswered || !box || !box.value.trim()) return;
+    var t = st.t, v = box.value;
+    if (SFEqReal.judgeNumber(v, t.total)) {
+      st.totalOk = true; box.disabled = true; box.classList.add('sel-right'); document.getElementById('av-tb').hidden = true;
+      document.getElementById('av-note').textContent = '';
+      var a = document.getElementById('av-ans'); a.hidden = false;
+      a.innerHTML = '<p class="ew-let">Yes: ' + t.goal + ' × ' + t.n + ' = ' + t.total + '. You already have ' + t.scores.join(' + ') + ' = ' + t.sum + '. What do you need on the next ' + escHtml(t.what) + '?</p>' +
+        '<div class="em-row"><label class="ew-x" for="av-x">Next ' + escHtml(t.what) + ' =</label>' +
+        '<input class="em-amt" id="av-x" type="text" inputmode="numeric" maxlength="5" autocomplete="off" data-sf-enter="self" aria-label="Score needed" onkeydown="if(event.key===\'Enter\'){event.preventDefault();avDone();}">' +
+        '<button type="button" class="btn btn-primary" onclick="avDone()">Check</button></div>';
+      var inp = document.getElementById('av-x'); if (inp) inp.focus({ preventScroll: true });
+      return;
+    }
+    st.totalOk = false; st.slips++;
+    var sl = SFEqReal.avgTotalSlip(String(v).replace(/[^0-9.]/g, ''), t);
+    document.getElementById('av-note').textContent = sl === 'count' ? 'That counts only the ' + t.count + ' scores you have. The new ' + t.what + ' counts too: ' + t.n + ' in all.'
+      : sl === 'sum' ? 'That is the points you already have. How many do you need ALL together, to average ' + t.goal + '?' : 'Not yet. Total = average × how many scores, counting the new one.';
+    box.select();
+  }
+  function avDone() {
+    var st = window._avState, box = document.getElementById('av-x');
+    if (!st || !st.totalOk || st.done || currentAnswered || !box || !box.value.trim()) return;
+    st.done = true;
+    var t = st.t, ok = SFEqReal.judgeNumber(box.value, t.answer), slip = ok ? '' : SFEqReal.avgSlip(box.value.replace(/[^0-9.]/g, ''), t);
+    box.disabled = true; box.classList.add(ok ? 'sel-right' : 'sel-wrong');
+    box.parentNode.querySelector('button').hidden = true;
+    var lead = slip === 'total' ? 'That is the total for all ' + t.n + '. Take away the ' + t.sum + ' you already have. '
+      : slip === 'goal' ? 'The average is not the score: you are below it so far, so you need more than ' + t.goal + '. ' : slip === 'count' ? 'The new one counts too, so the total is ' + t.total + ', not ' + t.wrongTotal + '. ' : '';
+    dtFinish(st.slips === 0 && ok, lead + SFEqReal.whyAvg(t), box.value.trim());
+  }
+
   function cuFrac(top, bot) {
     var u = function (n, k) { return n + ' <span class="cu-u" data-u="' + k + '">' + escHtml(SFEqReal.unitName(k, n)) + '</span>'; };
     return '<span class="cu-fr"><span class="cu-top">' + u(top[0], top[1]) + '</span><span class="cu-bot">' + u(bot[0], bot[1]) + '</span></span>';
@@ -16512,6 +16655,8 @@ window.SF_TRANSLATE_AHEAD = (function () {
       else if (q.realKind === 'alone' && window._gaState && window._gaState.q === q) sc.question = 'Get it alone: ' + window._gaState.g.story + ' Use ' + window._gaState.g.formula + ': first get ' + window._gaState.g.target + ' alone, then put the numbers in.';
       else if (q.realKind === 'shade' && window._shState && window._shState.q === q) sc.question = 'Shade the answer: ' + window._shState.t.text + ' ' + window._shState.t.q2 + ' Pick the sign for ' + window._shState.t.lhs + ' ? ' + window._shState.t.r + ', mark every x that works on a number line (open or closed dot, which way), then give a whole number.';
       else if (q.realKind === 'split' && window._spState && window._spState.q === q) sc.question = 'Split the shape: ' + window._spState.t.text + ' The L-shaped plan is ' + window._spState.t.W + ' by ' + window._spState.t.H + ' ' + window._spState.t.unit + ' with a corner cut out; the top is ' + window._spState.t.tw + ' and the right side ' + window._spState.t.rh + '. Cut it into two rectangles, find the side that is not marked, then add the two areas.';
+      else if (q.realKind === 'interest' && window._inState && window._inState.q === q) sc.question = 'Simple interest: ' + window._inState.t.text + ' Match P, r and t to the three numbers, pick the working with the rate as a decimal and the time in years, then work it out.';
+      else if (q.realKind === 'avg' && window._avState && window._avState.q === q) sc.question = 'Hit the average: ' + window._avState.t.text + ' First the total points needed in all ' + window._avState.t.n + ' (goal times how many, counting the new one), then take away what you have.';
       else if (q.realKind === 'pythag' && window._ptrState && window._ptrState.q === q) sc.question = 'Right triangle: ' + window._ptrState.t.text + ' Pick the hypotenuse, pick the working (add the squares for the hypotenuse, subtract for a shorter side), then work out the length.';
       else if (q.realKind === 'units' && window._cuState && window._cuState.q === q) sc.question = 'Convert the units: ' + window._cuState.t.text + ' Build a chain of conversion fractions, each turned so the unit to get rid of cancels, then work out the number.';
       else if (card.mode === 'write' && window._ewState) sc.question = 'Write an equation, then solve: ' + window._ewState.s.text + ' Let x be ' + window._ewState.s.x + '.';
@@ -17093,6 +17238,8 @@ window.SF_TRANSLATE_AHEAD = (function () {
       if (rm && q.realKind === 'shade') return SFEqReal.solText(rm) + ', so the ' + rm.ask + ' is ' + rm.answer + ' ' + rm.unit;
       if (rm && q.realKind === 'split') return rm.W + ' × ' + rm.H + ' − ' + rm.cw + ' × ' + rm.ch + ' = ' + rm.answer + ' square ' + (rm.unit === 'ft' ? 'feet' : 'metres');
       if (rm && q.realKind === 'pythag') return SFEqReal.pythOptText(rm.opts[0]) + ' = ' + rm.answer + ' ' + rm.unit;
+      if (rm && q.realKind === 'interest') return rm.opts[0].txt + ' = ' + rm.I + (rm.ask === 'T' ? ', plus ' + rm.P + ' = $' + rm.answer : ' dollars');
+      if (rm && q.realKind === 'avg') return rm.goal + ' × ' + rm.n + ' − ' + rm.sum + ' = ' + rm.answer;
       if (rm && q.realKind === 'units') return SFEqReal.convText(rm) + ' = ' + rm.answer + ' ' + SFEqReal.unitName(rm.to[0]) + (rm.to[1] ? ' per ' + SFEqReal.unitName(rm.to[1]) : '');
     }
     function pick(arr, f) { return (Object.prototype.toString.call(arr) === '[object Array]' ? arr : []).map(f).filter(Boolean); }

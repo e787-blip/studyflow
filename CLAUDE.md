@@ -5339,3 +5339,6 @@ being built, ask before leaving (Back, reload, close). The lesson does not
 save its place: reopening starts at card 1, so the dashboard says "Start Day N
 again", never "Resume". Sign-in pages leave with `location.replace`. A new
 sheet or dialog should use `SFBack`.
+
+
+**Dec 13 (daily question types, branch `daily-question-types`, not on main).** Two more equation cards in `sf-eqreal.js` / `lesson.html` (kinds `interest` and `avg`): "Simple interest" (match P, r, t, pick the working, type the amount; 7.RP.A.3) and "Hit the average" (type the total needed for all scores, then the missing score; 6.SP.A.3). Same rules as the other real-life cards: seed-built, computed keys, replace only generated equations, off with a teacher's method. `test_eq_interest_avg.js`. Not seen from a real model.

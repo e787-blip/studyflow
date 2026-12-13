@@ -476,6 +476,96 @@
       '. Then ' + t.v + ' ' + nums.join(' ') + ' = ' + t.answer + '.';
   }
 
+
+  /* ── Simple interest (Dec 13) ──────────────────────────────────────────
+     Savings that earn and loans that cost: I = P × r × t. The learner puts
+     the story's three numbers where they belong (principal, yearly rate,
+     time), picks the working that has the percent as a decimal AND the time
+     in years, then types the interest (or the total). CCSS 7.RP.A.3
+     ("simple interest"); everyday: savings accounts, loans, credit cards.
+     Whole dollars only, so every key is exact. */
+  var INTEREST = [
+    { id: 'save', ask: 'I', text: function (P, r, tt) { return 'You put $' + P + ' in a savings account that pays ' + r + '% simple interest a year. How much interest do you earn in ' + tt + '?'; } },
+    { id: 'loan', ask: 'I', text: function (P, r, tt) { return 'A family borrows $' + P + ' at ' + r + '% simple interest a year. How much interest do they pay over ' + tt + '?'; } },
+    { id: 'bond', ask: 'T', text: function (P, r, tt) { return 'A $' + P + ' savings bond earns ' + r + '% simple interest a year. How much is it worth after ' + tt + '?'; } },
+    { id: 'card', ask: 'T', text: function (P, r, tt) { return 'You owe $' + P + ' and are charged ' + r + '% simple interest a year. If you pay nothing for ' + tt + ', how much do you owe?'; } }
+  ];
+  function interest(seed) {
+    var h = hash('int|' + seed), s = INTEREST[h % INTEREST.length];
+    for (var k = 0; k < 80; k++) {
+      var g = hash(seed + '|i' + k);
+      var P = 100 * (2 + g % 19), r = [2, 3, 4, 5, 6, 8][(g >> 5) % 6];
+      var months = (g >> 9) % 3 === 0 ? [6, 9, 18, 24, 30, 36][(g >> 11) % 6] : 12 * (2 + (g >> 11) % 4);
+      var I = P * r * months / 1200;
+      if (I !== Math.round(I) || I < 10) continue;
+      var yrs = months / 12, tt = months % 12 === 0 ? yrs + ' years' : months + ' months';
+      var dec = r / 100, mon = months % 12 !== 0;
+      var ans = s.ask === 'I' ? I : P + I;
+      var fmt = function (v) { return String(Math.round(v * 1000) / 1000); };
+      /* the four workings; the right one first (shuffled on the card) */
+      var opts = [
+        { id: 'ok', txt: P + ' × ' + fmt(dec) + ' × ' + fmt(yrs) },
+        { id: 'pct', txt: P + ' × ' + r + ' × ' + fmt(yrs) },
+        mon ? { id: 'mon', txt: P + ' × ' + fmt(dec) + ' × ' + months } : { id: 'not', txt: P + ' × ' + fmt(dec) },
+        { id: 'add', txt: P + ' + ' + fmt(dec) + ' + ' + fmt(yrs) }
+      ];
+      return { kind: 'interest', id: s.id, ask: s.ask, text: s.text(P, r, tt), P: P, r: r, months: months, yrs: yrs, tt: tt, mon: mon,
+        I: I, answer: ans, opts: opts,
+        slips: { pct: P * r * yrs, mon: P * dec * months, not: P * dec, I: I } };
+    }
+    return null;
+  }
+  function interestSlip(n, t) {
+    n = Number(n);
+    if (t.ask === 'T' && n === t.I) return 'forgotP';
+    if (n === t.slips.pct && n !== t.answer) return 'pct';
+    if (t.mon && n === t.slips.mon && n !== t.answer) return 'mon';
+    if (t.ask === 'T' && n === t.P - t.I) return 'minus';
+    return '';
+  }
+  function whyInterest(t) {
+    var base = 'Interest = P × r × t = ' + t.P + ' × ' + (t.r / 100) + ' × ' + (Math.round(t.yrs * 1000) / 1000) + ' = ' + t.I + ' dollars.';
+    return t.ask === 'I' ? base : base + ' You still owe or hold the starting $' + t.P + ' too: ' + t.P + ' + ' + t.I + ' = $' + t.answer + '.';
+  }
+
+  /* ── Hit the average (Dec 13) ──────────────────────────────────────────
+     "Your scores are 82, 90 and 76. What do you need on the next test to
+     average 85?" An average is the total divided by how many, so the total
+     you need is the goal times ALL the scores (the new one too), and the
+     missing score is what is left after the ones you have. CCSS 6.SP.A.3,
+     6.SP.B.5c, 7.EE.B.4a; everyday: grades, game scores, race times. */
+  var AVG = [
+    { id: 'test', what: 'test', unit: 'points', text: function (list, g, c) { return 'Your scores on your first ' + ['','','','three','four'][arguments[2]] + ' tests are ' + list + '. What score do you need on the next test to bring your average to ' + g + '?'; } },
+    { id: 'game', what: 'game', unit: 'points', text: function (list, g) { return 'You scored ' + list + ' points in your first games. How many points do you need in the next game to average ' + g + ' a game?'; } },
+    { id: 'quiz', what: 'quiz', unit: 'points', text: function (list, g) { return 'Your quiz scores so far are ' + list + '. What do you need on the last quiz to finish with an average of ' + g + '?'; } }
+  ];
+  function listText(a) { return a.length < 2 ? String(a[0]) : a.slice(0, -1).join(', ') + ' and ' + a[a.length - 1]; }
+  function average(seed) {
+    var h = hash('avg|' + seed), s = AVG[h % AVG.length];
+    for (var k = 0; k < 80; k++) {
+      var g = hash(seed + '|a' + k), cnt = 3 + g % 2, goal = 70 + 5 * ((g >> 3) % 6), arr = [], sum = 0;
+      for (var i = 0; i < cnt; i++) { var v = goal - 14 + ((g >> (6 + 3 * i)) % 24); arr.push(v); sum += v; }
+      var n = cnt + 1, total = goal * n, need = total - sum;
+      /* a real, reachable, different-from-everything score */
+      if (need < 60 || need > 100 || arr.some(function (v, i) { return arr.indexOf(v) !== i || v > 100 || v < 40; }) || need === goal || arr.indexOf(need) >= 0) continue;
+      return { kind: 'avg', id: s.id, what: s.what, unit: s.unit, text: s.text(listText(arr), goal, cnt), scores: arr, goal: goal, count: cnt, n: n,
+        sum: sum, total: total, answer: need, wrongTotal: goal * cnt };
+    }
+    return null;
+  }
+  function avgTotalSlip(n, t) { n = Number(n); return n === t.wrongTotal ? 'count' : n === t.sum ? 'sum' : ''; }
+  function avgSlip(n, t) {
+    n = Number(n);
+    if (n === t.total) return 'total';
+    if (n === t.goal) return 'goal';
+    if (n === t.wrongTotal - t.sum) return 'count';
+    return '';
+  }
+  function whyAvg(t) {
+    return 'An average is the total divided by how many. With the next ' + t.what + ' there are ' + t.n + ', so you need ' + t.goal + ' × ' + t.n + ' = ' + t.total +
+      ' in all. You have ' + t.scores.join(' + ') + ' = ' + t.sum + ', so you need ' + t.total + ' − ' + t.sum + ' = ' + t.answer + '.';
+  }
+
   /* The model for a question that carries {realKind, realSeed}. */
 
   /* ── Split the shape (Dec 12) ──────────────────────────────────────────
@@ -606,6 +696,8 @@
     if (q.realKind === 'units') return convert(q.realSeed);
     if (q.realKind === 'split') return split(q.realSeed);
     if (q.realKind === 'pythag') return pythag(q.realSeed);
+    if (q.realKind === 'interest') return interest(q.realSeed);
+    if (q.realKind === 'avg') return average(q.realSeed);
     return null;
   }
 
@@ -642,6 +734,10 @@
       out.push('split');
     }
     if (/pythagor|hypotenuse|right triangles?|right-angled triangles?/.test(title) && !/trigonometr|\bsine\b|cosine|tangent|sohcahtoa|distance formula/.test(title)) out.push('pythag');
+    /* Dec 13. A simple-interest, loans or savings day; an average or mean
+       day. Compound interest is a different formula, so not here. */
+    if (/\binterest\b|\bloans?\b|\bsavings\b|\binvest|banking|financial literacy/.test(title) && !/compound|exponential|growth|decay/.test(title)) out.push('interest');
+    if (/\b(?:mean|average|averages|measures? of (?:center|centre))\b/.test(title) && !/moving average|rate of change|average speed|weighted|standard deviation|variability/.test(title)) out.push('avg');
     return out;
   }
   /* At most two cards a day, only in place of the app's own generated
@@ -656,7 +752,7 @@
        rates or a ratio table. Find the rule asks only for numbers. */
     /* Dec 11: the number line (open and closed dots) and the factor-label
        chain are one way each to show the work; a teacher's own method wins. */
-    var kinds = kindsFor(opts.title).filter(function (k) { return !((k === 'price' || k === 'ratio' || k === 'shade' || k === 'units' || k === 'split' || k === 'pythag') && opts.method); });
+    var kinds = kindsFor(opts.title).filter(function (k) { return !((k === 'price' || k === 'ratio' || k === 'shade' || k === 'units' || k === 'split' || k === 'pythag' || k === 'interest' || k === 'avg') && opts.method); });
     if (!kinds.length) return 0;
     var n = 0, idx = [], done = 0;
     var special = function (c) { return !!(c && (c.mode || (c.q && c.q.realKind))); };
@@ -709,6 +805,20 @@
           realKind: 'pythag', realSeed: seed, _generated: true,
           hint: 'The hypotenuse is the side across from the square corner. Add the squares to find it; subtract to find a shorter side.',
           explanation: whyPyth(py) };
+      } else if (kind === 'interest') {
+        var it = interest(seed);
+        if (!it) return;
+        q = { type: 'bigequation', question: 'Simple interest', equation: it.text, answer: String(it.answer), difficulty: 'Medium',
+          realKind: 'interest', realSeed: seed, _generated: true,
+          hint: 'Interest = principal × rate × time. Write the rate as a decimal and the time in years.',
+          explanation: whyInterest(it) };
+      } else if (kind === 'avg') {
+        var av = average(seed);
+        if (!av) return;
+        q = { type: 'bigequation', question: 'Hit the average', equation: av.text, answer: String(av.answer), difficulty: 'Medium',
+          realKind: 'avg', realSeed: seed, _generated: true,
+          hint: 'First find the total points you need for ALL the ' + av.what + 's, then take away what you already have.',
+          explanation: whyAvg(av) };
       } else if (kind === 'rule') {
         var ru = rule(seed);
         if (!ru) return;
@@ -737,6 +847,7 @@
     shade: shade, shadeHolds: shadeHolds, shadeSlips: shadeSlips, whyShade: whyShade, solText: solText, SIGNS: SIGNS,
     convert: convert, tileParts: tileParts, unitsOf: unitsOf, chainValue: chainValue, judgeChain: judgeChain, chainLeft: chainLeft,
     split: split, splitSlip: splitSlip, whySplit: whySplit, pythag: pythag, pythOptText: pythOptText, pythSlip: pythSlip, whyPyth: whyPyth, PYTH: PYTH,
+    interest: interest, interestSlip: interestSlip, whyInterest: whyInterest, average: average, avgSlip: avgSlip, avgTotalSlip: avgTotalSlip, whyAvg: whyAvg,
     whyConvert: whyConvert, unitName: unitName, convText: convText, CONV: CONV, INEQ: INEQ };
   if (typeof window !== 'undefined') window.SFEqReal = api;
 })();

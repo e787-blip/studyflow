@@ -8,6 +8,90 @@
    optionsHtml, wireOptions, shuffle, insertAt, reduced. */
 window.SF_SCHEDULED = [
   {
+    date: '2026-12-13', id: 'interest', name: 'Simple interest',
+    what: 'A savings or loan story with three numbers in it. You match each number to its job in the formula (the money you start with, the rate each year, the time), pick the working that has the percent as a decimal AND the time in years, then type the interest (or the total you hold or owe).',
+    graded: 'On the phone, every number made by the app, whole dollars only, so the key is exact. Full credit needs all three numbers placed right first time, the right working, and the right amount. It names the classic slips: using 5 instead of 0.05, using months where the rate is per year, leaving out the time, and giving only the interest when the question asks for the total.',
+    subjects: 'Maths days about simple interest, loans or savings (grade 7: 7.RP.A.3). Everyday use: savings accounts, loans, credit cards. Not compound interest.',
+    sample: { chip: 'Simple interest', lesson: 'Simple interest', diff: 'Medium',
+      stem: 'You put $400 in a savings account that pays 5% simple interest a year. How much interest do you earn in 18 months?',
+      hint: 'Interest = principal × rate × time. Write the rate as a decimal and the time in years.',
+      why: 'Interest = P × r × t = 400 × 0.05 × 1.5 = 30 dollars.', answer: 30 },
+    draw: function (card, s, t) {
+      var esc = t.esc, picked = 0, wrong = 0, workOk = null;
+      var vals = [['The money you start with', '$400'], ['The rate each year', '5%'], ['The time', '18 months']];
+      var tile = function (attr, label) { return '<button type="button" class="tile" ' + attr + ' style="min-height:48px;font-size:1rem">' + esc(label) + '</button>'; };
+      var rows = vals.map(function (v, ri) {
+        var order = [0, 1, 2].map(function (c) { return (c + ri) % 3; });
+        return '<div class="in-r" data-r="' + ri + '"><p class="sub" style="margin:8px 0 4px">' + esc(v[0]) + '</p><div style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px">' +
+          order.map(function (ci) { return tile('data-r="' + ri + '" data-c="' + ci + '"', vals[ci][1]); }).join('') + '</div></div>';
+      }).join('');
+      var opts = ['400 × 0.05 × 1.5', '400 × 5 × 1.5', '400 × 0.05 × 18', '400 + 0.05 + 1.5'];
+      card.body.innerHTML = '<p class="sub">Interest = P × r × t. First, which number is which?</p>' + rows +
+        '<div class="in-e" hidden style="margin-top:12px"><p class="sub">Now the rate must be a decimal and the time must be in YEARS. Which working does that?</p><div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">' +
+        opts.map(function (o, i) { return tile('data-i="' + i + '"', o); }).join('') + '</div></div><div class="in-a" style="margin-top:12px"></div>';
+      t.$all('.in-r button', card.body).forEach(function (b) {
+        b.addEventListener('click', function () {
+          var r = +b.getAttribute('data-r'), c = +b.getAttribute('data-c'), row = b.parentNode;
+          if (row.getAttribute('data-done')) return;
+          if (r === c) { row.setAttribute('data-done', '1'); picked++; t.$all('button', row).forEach(function (x) { x.disabled = true; }); b.style.borderColor = '#1f9d6b'; }
+          else { wrong++; b.disabled = true; b.style.borderColor = '#d64545'; }
+          if (picked === 3) t.$('.in-e', card.body).hidden = false;
+        });
+      });
+      t.$all('.in-e [data-i]', card.body).forEach(function (b) {
+        b.addEventListener('click', function () {
+          if (workOk !== null) return;
+          var i = +b.getAttribute('data-i'); workOk = i === 0;
+          t.$all('.in-e button', card.body).forEach(function (x) { x.disabled = true; if (x.getAttribute('data-i') === '0') x.style.borderColor = '#1f9d6b'; else if (x === b) x.style.borderColor = '#d64545'; });
+          var why = workOk ? 'Yes.' : i === 1 ? '5% is 0.05 as a decimal.' : i === 2 ? 'The rate is per YEAR, so 18 months must be 1.5 years.' : 'Interest is multiplied, not added.';
+          t.$('.in-a', card.body).innerHTML = '<p class="sub">' + esc(why) + ' Now work it out.</p><label>Interest = $ <input class="input" inputmode="decimal" style="width:5em"></label>';
+          var inp = t.$('.in-a input', card.body); inp.addEventListener('input', function () { card.ready(!!inp.value.trim()); }); inp.focus({ preventScroll: true });
+        });
+      });
+      card.needsCheck(function () {
+        var v = Number(t.$('.in-a input', card.body).value.trim());
+        var lead = v === 600 ? 'The 5% must be 0.05 before you multiply. ' : v === 720 ? 'The rate is per year, so use 1.5 years, not 18 months. ' : '';
+        card.grade(wrong === 0 && workOk && v === s.answer, '400 × 0.05 × 1.5 = $30', lead + s.why);
+      });
+    }
+  },
+  {
+    date: '2026-12-13', id: 'avg', name: 'Hit the average',
+    what: 'Your scores so far are shown as tiles with one empty "?" tile. First you type the total points you need in ALL the scores (the goal times how many, counting the new one). Then you type the score you need next (the total minus what you already have).',
+    graded: 'On the phone, every number made by the app. Credit needs the total right first time and then the score. It names the slips: counting only the scores you have (leaving out the new one), typing the total as if it were the score, and typing the goal itself.',
+    subjects: 'Maths days about the mean or average (grade 6: 6.SP.A.3, 6.SP.B.5c; also 7.EE.B.4a). Everyday use: grades, game scores, race times. Not average speed or moving averages.',
+    sample: { chip: 'Hit the average', lesson: 'Mean and average', diff: 'Medium',
+      stem: 'Your scores on your first three tests are 82, 90 and 76. What score do you need on the next test to bring your average to 85?',
+      hint: 'First find the total points you need for ALL the tests, then take away what you already have.',
+      why: 'An average is the total divided by how many. With the next test there are 4, so you need 85 × 4 = 340 in all. You have 82 + 90 + 76 = 248, so you need 340 − 248 = 92.', answer: 92 },
+    draw: function (card, s, t) {
+      var esc = t.esc, slips = 0, totalOk = false;
+      var tiles = [82, 90, 76].map(function (v) { return '<span style="min-width:52px;padding:8px 12px;border:1.5px solid var(--border,#d9e0f0);border-radius:12px;font-weight:600;text-align:center">' + v + '</span>'; }).join('') +
+        '<span style="min-width:52px;padding:8px 12px;border:1.5px dashed #3567e0;border-radius:12px;font-weight:600;color:#3567e0;text-align:center">?</span>';
+      card.body.innerHTML = '<div style="display:flex;flex-wrap:wrap;gap:8px;margin-bottom:10px">' + tiles + '</div>' +
+        '<p class="sub">The average of 4 scores is their total ÷ 4. To average 85, how many points do you need in ALL 4 (the new one too)?</p>' +
+        '<label>In all = <input class="input av-t" inputmode="numeric" style="width:5em"></label> <button type="button" class="tile av-tb" style="padding:8px 14px">Check total</button>' +
+        '<p class="sub av-n" role="status"></p><div class="av-a" style="margin-top:8px"></div>';
+      t.$('.av-tb', card.body).addEventListener('click', function () {
+        var inp = t.$('.av-t', card.body), v = Number(inp.value.trim());
+        if (!inp.value.trim() || totalOk) return;
+        if (v === 340) {
+          totalOk = true; inp.disabled = true; this.hidden = true; t.$('.av-n', card.body).textContent = '';
+          t.$('.av-a', card.body).innerHTML = '<p class="sub">Yes: 85 × 4 = 340. You already have 82 + 90 + 76 = 248. What do you need on the next test?</p><label>Next test = <input class="input av-x" inputmode="numeric" style="width:5em"></label>';
+          var x = t.$('.av-x', card.body); x.addEventListener('input', function () { card.ready(!!x.value.trim()); }); x.focus({ preventScroll: true });
+        } else {
+          slips++;
+          t.$('.av-n', card.body).textContent = v === 255 ? 'That counts only the 3 scores you have. The new test counts too: 4 in all.' : v === 248 ? 'That is the points you already have. How many do you need ALL together?' : 'Not yet. Total = average × how many scores, counting the new one.';
+        }
+      });
+      card.needsCheck(function () {
+        var v = Number(t.$('.av-x', card.body).value.trim());
+        var lead = v === 340 ? 'That is the total for all 4. Take away the 248 you already have. ' : v === 85 ? 'The average is not the score: you are below it so far, so you need more than 85. ' : '';
+        card.grade(slips === 0 && v === s.answer, '85 × 4 − 248 = 92', lead + s.why);
+      });
+    }
+  },
+  {
     date: '2026-12-12', id: 'split', name: 'Split the shape',
     what: 'An L-shaped room, yard or patio drawn to scale, with four sides marked. You choose where to cut it into two rectangles (down or across), type the one side that is not marked (whole side minus the part you know), then the area of each piece and the total.',
     graded: 'On the phone, every number made by the app, so the key is exact. Full credit needs the missing side right first time and all three areas. It names the classic slips: typing a side already marked, adding instead of subtracting, adding the sides (the perimeter), using the whole box with the corner still in, and counting the overlap twice.',
