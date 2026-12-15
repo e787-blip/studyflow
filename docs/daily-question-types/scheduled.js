@@ -8,6 +8,74 @@
    optionsHtml, wireOptions, shuffle, insertAt, reduced. */
 window.SF_SCHEDULED = [
   {
+    date: '2026-12-15', id: 'best', name: 'Best buy',
+    what: 'Two sizes of the same thing at a shop. You pick the working that gives the price for ONE (price ÷ amount), type the price for one of each pack in cents, then pick the better buy and type how much you save on the amount you need. The bigger pack costs more in all, and it is not always the better buy.',
+    graded: 'On the phone, every price made by the app and checked by plugging in. Credit needs the right working, both prices, the right pack and the right saving. Named slips: price × amount, amount ÷ price, typing the whole price, typing the saving on just one, giving cents when dollars were asked.',
+    subjects: 'Maths days on unit price, unit rates or comparing prices (6.RP.A.2, 6.RP.A.3b). Everyday use: groceries and supplies.',
+    sample: { chip: 'Best buy', lesson: 'Unit price and best buy', diff: 'Medium',
+      stem: 'A shop sells juice two ways: the 12 oz bottle for $3.60, or the 20 oz bottle for $5.00. Which is the better buy? You will need 60 oz in all.',
+      hint: 'Find the price for ONE ounce of each. The smaller price for one is the better buy.',
+      why: '$3.60 ÷ 12 = 30¢ an ounce and $5.00 ÷ 20 = 25¢ an ounce. The 20 oz bottle is the better buy, 5¢ less per ounce. For 60 oz: 5 × 60 = 300¢ = $3 saved.' },
+    draw: function (card, s, t) {
+      var step = 0, ok1 = null, pick = null, tile = function (attr, label) { return '<button type="button" class="tile" ' + attr + ' style="min-height:48px;padding:0 10px;font-size:1rem">' + t.esc(label) + '</button>'; };
+      card.body.innerHTML = '<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:6px 0"><div class="panel" style="text-align:center;padding:8px">12 oz bottle<br><b style="font-size:1.4rem">$3.60</b></div><div class="panel" style="text-align:center;padding:8px">20 oz bottle<br><b style="font-size:1.4rem">$5.00</b></div></div>' +
+        '<p class="sub bb-l">Compare the price for ONE. Which working gives it for the 12 oz bottle?</p><div class="bb-w" style="display:grid;grid-template-columns:1fr 1fr;gap:8px">' +
+        ['3.60 × 12', '3.60 − 12', '12 ÷ 3.60', '3.60 ÷ 12'].map(function (w, i) { return tile('data-w="' + i + '"', '$' + w); }).join('') + '</div><div class="bb-2" hidden></div>';
+      t.$all('.bb-w [data-w]', card.body).forEach(function (b) {
+        b.addEventListener('click', function () {
+          if (ok1 !== null) return;
+          ok1 = b.getAttribute('data-w') === '3';
+          t.$all('.bb-w [data-w]', card.body).forEach(function (x) { x.disabled = true; if (x.getAttribute('data-w') === '3') x.style.borderColor = '#1f9d6b'; else if (x === b) x.style.borderColor = '#d64545'; });
+          t.$('.bb-l', card.body).textContent = ok1 ? 'Yes: price ÷ amount. Work out both, in cents.' : 'The price for one is price ÷ amount. Work out both, in cents.';
+          var two = t.$('.bb-2', card.body); two.hidden = false;
+          two.innerHTML = '<p><label>12 oz bottle <input class="input bb-a" inputmode="numeric" style="width:4.5em"> ¢ per oz</label></p><p><label>20 oz bottle <input class="input bb-b" inputmode="numeric" style="width:4.5em"> ¢ per oz</label></p>' +
+            '<p class="sub">Which is the better buy, and how much do you save on 60 oz?</p><div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">' + tile('data-p="0"', '12 oz bottle') + tile('data-p="1"', '20 oz bottle') + '</div><p><label>You save $ <input class="input bb-s" inputmode="decimal" style="width:5em"></label></p>';
+          var on = function () { card.ready(pick !== null && !!t.$('.bb-a', two).value && !!t.$('.bb-b', two).value && !!t.$('.bb-s', two).value); };
+          t.$all('input', two).forEach(function (i) { i.addEventListener('input', on); });
+          t.$all('[data-p]', two).forEach(function (x) { x.addEventListener('click', function () { pick = +x.getAttribute('data-p'); t.$all('[data-p]', two).forEach(function (y) { y.style.borderColor = y === x ? '#3567e0' : ''; y.setAttribute('aria-pressed', String(y === x)); }); on(); }); });
+        });
+      });
+      card.needsCheck(function () {
+        var a = Number(t.$('.bb-a', card.body).value.replace(/[^0-9.]/g, '')), b = Number(t.$('.bb-b', card.body).value.replace(/[^0-9.]/g, '')), v = Number(t.$('.bb-s', card.body).value.replace(/[^0-9.]/g, ''));
+        card.grade(ok1 && a === 30 && b === 25 && pick === 1 && v === 3, '30¢ and 25¢ an ounce; the 20 oz bottle saves $3', s.why);
+      });
+    }
+  },
+  {
+    date: '2026-12-15', id: 'box', name: 'Fill the box',
+    what: 'A box drawn with its length and width (a planter, tank, pool or shipping box). First one layer on the floor: type its area, and the layer turns blue. Then stack the layers: type the volume and pick the unit (length, square or cubic). Some cards give the volume and ask how tall the box is, so you divide by one layer.',
+    graded: 'On the phone, every number made by the app. Credit needs the layer right first time, the number and the unit. Named slips: adding the sides, the distance round the floor, giving one layer instead of all of them, square units for a volume, cubed units for a height.',
+    subjects: 'Maths days on volume of rectangular prisms (6.G.A.2, 7.G.B.6). Everyday use: soil, water, concrete, packing. Not cylinders or cones.',
+    sample: { chip: 'Fill the box', lesson: 'Volume of rectangular prisms', diff: 'Medium',
+      stem: 'A planter box is 6 ft long, 3 ft wide and 2 ft deep. How many cubic feet of soil fill it to the top?',
+      hint: 'One layer on the floor is length × width. Then count the layers.',
+      why: 'One layer on the floor is 6 × 3 = 18 ft². The box is 2 layers high, so 18 × 2 = 36 ft³. Volume counts cubes, so the unit is cubed.' },
+    draw: function (card, s, t) {
+      var baseOk = false, unit = null, tile = function (attr, label) { return '<button type="button" class="tile" ' + attr + ' style="min-height:48px;padding:0 10px;font-size:1rem">' + t.esc(label) + '</button>'; };
+      var fig = '<svg viewBox="0 0 320 150" style="width:100%;max-width:340px" role="img" aria-label="A box 6 feet long, 3 feet wide and 2 feet high"><polygon points="70,60 230,60 230,120 70,120" fill="#e6edfc" stroke="#1a1d2e" stroke-width="2"/><polygon points="70,60 230,60 260,35 100,35" fill="#f4f7ff" stroke="#1a1d2e" stroke-width="2"/><polygon points="230,60 260,35 260,95 230,120" fill="#d3dffa" stroke="#1a1d2e" stroke-width="2"/><g class="bx-fl" style="opacity:0;transition:opacity .35s"><polygon points="70,90 230,90 230,120 70,120" fill="#4a7cf6" fill-opacity=".45"/><polygon points="230,90 260,65 260,95 230,120" fill="#4a7cf6" fill-opacity=".45"/></g><text x="150" y="140" text-anchor="middle" font-size="13" fill="#1a1d2e">6 ft</text><text x="62" y="94" text-anchor="end" font-size="13" fill="#1a1d2e">2 ft</text><text x="270" y="110" font-size="13" fill="#1a1d2e">3 ft</text></svg>';
+      card.body.innerHTML = '<div class="panel" style="background:#f7f9fe;text-align:center;padding:6px">' + fig + '</div><p class="sub">Picture the floor covered with cubes, one layer. How many square feet does one layer cover?</p>' +
+        '<p><input class="input bx-b" inputmode="numeric" style="width:5em"> ft² ' + tile('data-c="1"', 'Check layer') + '</p><p class="sub bx-n" role="status"></p><div class="bx-2" hidden></div>';
+      t.$('[data-c]', card.body).addEventListener('click', function () {
+        if (baseOk) return;
+        var v = Number(t.$('.bx-b', card.body).value.trim());
+        if (v === 6 + 3) { t.$('.bx-n', card.body).textContent = 'Adding gives a distance along two sides. The cubes cover a rectangle: length × width.'; return; }
+        if (v !== 18) { t.$('.bx-n', card.body).textContent = 'Not yet. A layer is a rectangle, so its area is length × width.'; return; }
+        baseOk = true; this.hidden = true; t.$('.bx-b', card.body).disabled = true; t.$('.bx-n', card.body).textContent = '';
+        t.$('.bx-fl', card.body).style.opacity = reducedOr(t);
+        var two = t.$('.bx-2', card.body); two.hidden = false;
+        two.innerHTML = '<p class="sub">The blue slab is one layer. The box is 2 layers high. How much does it hold? Type the number, then pick the unit.</p><p><label>Volume = <input class="input bx-v" inputmode="numeric" style="width:5em"></label></p><div style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px">' +
+          ['ft', 'ft²', 'ft³'].map(function (u, i) { return tile('data-u="' + i + '"', u); }).join('') + '</div>';
+        var on = function () { card.ready(unit !== null && !!t.$('.bx-v', two).value); };
+        t.$('.bx-v', two).addEventListener('input', on);
+        t.$all('[data-u]', two).forEach(function (x) { x.addEventListener('click', function () { unit = +x.getAttribute('data-u'); t.$all('[data-u]', two).forEach(function (y) { y.style.borderColor = y === x ? '#3567e0' : ''; y.setAttribute('aria-pressed', String(y === x)); }); on(); }); });
+      });
+      function reducedOr(tt) { return '1'; }
+      card.needsCheck(function () {
+        card.grade(baseOk && Number(t.$('.bx-v', card.body).value.trim()) === 36 && unit === 2, '36 ft³', s.why);
+      });
+    }
+  },
+  {
     date: '2026-12-14', id: 'angles', name: 'Angle equation',
     what: 'A drawing with one angle written as an expression like (3x + 10)°. First you say how the angles fit together (a straight line is 180°, a square corner is 90°, opposite angles are equal, a triangle is 180°). Then you build the equation from tiles, solve for x, and put x back to get the angle.',
     graded: 'On the phone, every number made by the app. Any order of the right equation is accepted. It names the slips: the wrong total (90 instead of 180) and giving x when the angle was asked.',

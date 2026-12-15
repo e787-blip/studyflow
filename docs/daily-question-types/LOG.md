@@ -2,7 +2,62 @@
 
 Branch `daily-question-types`. Nothing here is live until the owner says merge.
 
-## Waiting to be merged: Price tag and Get it alone (Dec 9), Set up the proportion and Find the rule (Dec 10), Shade the answer and Convert the units (Dec 11), Split the shape and Right triangle (Dec 12), Simple interest and Hit the average (Dec 13), Angle equation and Same cost (Dec 14). TWELVE types now; the owner should try them before more pile up. The first 8 types are on main as of Dec 8.
+## Waiting to be merged: Price tag and Get it alone (Dec 9), Set up the proportion and Find the rule (Dec 10), Shade the answer and Convert the units (Dec 11), Split the shape and Right triangle (Dec 12), Simple interest and Hit the average (Dec 13), Angle equation and Same cost (Dec 14), Best buy and Fill the box (Dec 15). FOURTEEN types now; the owner should try them before more pile up. The first 8 types are on main as of Dec 8.
+
+## 2026-12-15
+
+**2 new types, both equations people use.** Best buy (6.RP.A.2, 6.RP.A.3b;
+groceries and supplies) and Fill the box (6.G.A.2, 7.G.B.6; soil, water,
+concrete, packing). Neither existed: unit prices only appeared inside Convert
+the units, and volume nowhere.
+
+- `best`, "Best buy": two sizes of the same thing. Pick the working that gives
+  the price for ONE (price ÷ amount; the flipped division, subtracting and
+  multiplying are named), type both prices in cents, tap the better buy, type
+  what it saves on the amount needed. The bigger pack costs more in all and is
+  the better buy about 70% of the time, not always. Whole cents per unit, so
+  every key is exact. Named slips: the whole price, the other pack's price,
+  the saving on one unit only, cents for dollars.
+- `box`, "Fill the box": a drawn box. Type the area of one layer (it turns
+  blue and the layer lines appear), then the volume with a unit chip (length,
+  square, cubic). Half the cards give the volume and ask the height (divide by
+  one layer, unit is a length). Named slips: adding the sides, the distance
+  round the floor, one layer instead of all, square units, cubed height.
+  Rectangular prisms only (cylinders, cones, pyramids, density are routed away).
+
+Days: titles naming unit price, best buy, comparing prices, groceries (best);
+volume, cubic, prisms, capacity (box). Both replace only the app's own
+generated equations (max two a day, 18+ stay), and are off with a teacher's
+method (plan.method).
+
+**Improved first:** nothing opened by hand. Found while building: a story could
+make two named slips equal each other or the answer (unit price equal to the
+amount, saving equal to the per-unit gap); the generators now refuse those
+(the test checks 3000 of each).
+
+**Research:** only the standards named above; no new studies read this run.
+No new evidence is claimed. The research helper was not run.
+
+**Real model: NOT checked.** 0 calls. The cards use no model text or numbers;
+unknown is whether Haiku's day titles say "unit price" or "volume".
+
+**Tests:** `test_eq_best_box.js` (3000 stories and 3000 boxes plugged back in,
+routing, real sessions at 320 light and 1280 dark: right path scores, each
+named slip, wrong pack and wrong unit are misses, no sideways scroll, no page
+errors). It cannot pass on the code before. Full suite NOT run this run (the
+equation test and the artifact draws only). Screenshots looked at.
+
+**Artifact: NOT published.** The new entries are in
+`docs/daily-question-types/scheduled.js` and both cards were answered in
+headless Chrome (375 and 1280, no errors, right answers graded right), but
+`publish_files` was refused twice ("files could not be attached", then a
+transient classifier failure). Live Scheduled section still ends at Dec 14.
+Publish that file (scheduled.js only) next run or by hand.
+
+**Still needs work:** slope from a table or graph (8.EE.B.5), percent change,
+circle area and circumference (7.G.B.4); a "which pack" card with three sizes;
+an area-of-a-layer card for non-rectangular bases; neither card is in the teacher
+builder; not seen on a real phone.
 
 ## 2026-12-14
 

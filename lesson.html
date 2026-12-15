@@ -1896,6 +1896,24 @@
   .se-dot { fill:#3567e0; stroke:#f7f9fe; stroke-width:2; }
   @keyframes seDraw { from { stroke-dashoffset:1; } to { stroke-dashoffset:0; } }
   @media (prefers-reduced-motion: reduce) { .se-l0 { animation:none; } #ae-build, #ae-solve, #se-dec { transition:opacity .15s ease !important; transform:none !important; } }
+  #bb-units:not([hidden]), #bb-pick:not([hidden]), #bx-vol:not([hidden]) { transition:opacity .2s cubic-bezier(.23,1,.32,1), transform .2s cubic-bezier(.23,1,.32,1); margin-top:.7rem; }
+  @starting-style { #bb-units:not([hidden]), #bb-pick:not([hidden]), #bx-vol:not([hidden]) { opacity:0; transform:translateY(-6px); } }
+  .bb-pick { display:grid; grid-template-columns:1fr 1fr; gap:.5rem; margin-bottom:.6rem; }
+  .bb-pick .em-op, .bx-units .em-op { min-height:48px; font-size:.95rem; padding:0 .5rem; }
+  .bx-units { grid-template-columns:repeat(3,minmax(0,1fr)); margin-top:.6rem; }
+  .bb-pick .em-op[aria-pressed="true"], .bx-units .em-op[aria-pressed="true"] { border-color:var(--blue); background:var(--blue-light); }
+  body.dark .bb-pick .em-op[aria-pressed="true"], body.dark .bx-units .em-op[aria-pressed="true"] { background:rgba(74,124,246,.2); color:#eef2ff; }
+  .bb-lab { margin:.3rem 0 .25rem; color:var(--ink); font-weight:600; }
+  #bb-units .em-row { margin-bottom:.3rem; } #bb-units .em-amt { max-width:140px; }
+  #bb-pick .em-row, #bx-vol .em-row { margin-bottom:.5rem; } #bx-vol .em-amt { max-width:140px; } #bx-r1 .em-amt { max-width:140px; }
+  .bx-front { fill:#e6edfc; stroke:#1a1d2e; stroke-width:2; stroke-linejoin:round; }
+  .bx-top { fill:#f4f7ff; stroke:#1a1d2e; stroke-width:2; stroke-linejoin:round; }
+  .bx-side { fill:#d3dffa; stroke:#1a1d2e; stroke-width:2; stroke-linejoin:round; }
+  .bx-floor { fill:#4a7cf6; fill-opacity:0; stroke:none; transition:fill-opacity .35s cubic-bezier(.23,1,.32,1); }
+  .bx-on .bx-floor { fill-opacity:.45; }
+  .bx-lines { opacity:0; transition:opacity .35s cubic-bezier(.23,1,.32,1) .1s; stroke:#1a1d2e; stroke-width:1; stroke-opacity:.55; stroke-dasharray:3 3; }
+  .bx-lines.on { opacity:1; }
+  @media (prefers-reduced-motion: reduce) { .bx-floor, .bx-lines { transition:none; } #bb-units, #bb-pick, #bx-vol { transition:opacity .15s ease !important; transform:none !important; } }
   .in-pick .em-op { padding-left:.3rem; padding-right:.3rem; font-size:.95rem; }
   @media (max-width:360px) { .pt-eqs { grid-template-columns:1fr; } }
   @media (prefers-reduced-motion: reduce) { .sp-piece, .sp-cut, .pt-side { transition:opacity .15s ease !important; } #sp-side, #sp-areas, #pt-eq, #pt-ans { transition:opacity .15s ease !important; transform:none !important; } }
@@ -8583,7 +8601,8 @@ window.SF_TRANSLATE_AHEAD = (function () {
           : card.q.realKind === 'units' ? renderConvert(card.q, card) : card.q.realKind === 'split' ? renderSplit(card.q, card)
           : card.q.realKind === 'pythag' ? renderPythag(card.q, card)
           : card.q.realKind === 'interest' ? renderInterest(card.q, card) : card.q.realKind === 'avg' ? renderAverage(card.q, card)
-          : card.q.realKind === 'angles' ? renderAngles(card.q, card) : card.q.realKind === 'even' ? renderSameCost(card.q, card) : renderGetAlone(card.q, card))
+          : card.q.realKind === 'angles' ? renderAngles(card.q, card) : card.q.realKind === 'even' ? renderSameCost(card.q, card)
+          : card.q.realKind === 'best' ? renderBestBuy(card.q, card) : card.q.realKind === 'box' ? renderBox(card.q, card) : renderGetAlone(card.q, card))
         : (card.mode && window.SFEqMoves)
         ? (card.mode === 'moves' ? renderEqMoves(card.q, card) : renderEqWrite(card.q, card))
         : renderBigEquation(card.q);
@@ -15320,6 +15339,193 @@ window.SF_TRANSLATE_AHEAD = (function () {
     dtFinish(st.eqOk && okP && okS, lead + SFEqReal.whySame(t), t.p[st.pick].name + ', $' + box.value.trim().replace(/^\$/, ''));
   }
 
+  /* ── Best buy and Fill the box (Dec 15) ─────────────────────────────────
+     Rules and keys are in sf-eqreal.js (best, box); no model text or numbers.
+     Best buy: price ÷ amount for each pack, then the better buy and what it
+     saves (CCSS 6.RP.A.2, 6.RP.A.3b). Fill the box: one layer, then the
+     layers, then the CUBIC unit (CCSS 6.G.A.2, 7.G.B.6). */
+  function bbPer(t) { return t.each ? 'each' : 'per ' + t.unit; }
+  function renderBestBuy(q, card) {
+    var t = SFEqReal.model(q);
+    if (!t) return renderBigEquation(q);
+    window._bbState = { q: q, t: t, workOk: null, unitsOk: null, pick: undefined, done: false, order: shuf3(q.realSeed, 4) };
+    var pack = function (i) { return '<div class="se-plan"><span class="se-name">' + escHtml(t.lab[i]) + '</span><span class="se-cost">' + SFEqReal.usd(t.p[i]) + '</span></div>'; };
+    var body = nfMeta('Best buy', q) +
+      '<div class="sp-card">' +
+      '<div class="q-text">' + escHtml(t.text) + '</div>' +
+      '<div class="se-plans" role="img" aria-label="' + escHtml(t.lab[0] + ' for ' + SFEqReal.usd(t.p[0]) + ', ' + t.lab[1] + ' for ' + SFEqReal.usd(t.p[1])) + '">' + pack(0) + pack(1) + '</div>' +
+      '<p class="ew-let" id="bb-let">The bigger total is not the point. Compare the price for ONE. Which working gives it for the ' + escHtml(t.lab[0]) + '?</p>' +
+      '<div class="em-ops pt-eqs" id="bb-work" role="group" aria-label="Pick the working">' + window._bbState.order.map(function (i) {
+        return '<button type="button" class="em-op pt-eqo" data-i="' + i + '" onclick="bbWork(' + i + ')">' + escHtml(t.opts[i].txt) + '</button>'; }).join('') + '</div>' +
+      '<div id="bb-units" hidden></div><div id="bb-pick" hidden></div>' +
+      '</div>' +
+      '<div class="feedback-box" id="feedback-box"></div>';
+    return nfShell('Equation', body, card);
+  }
+  function bbWork(i) {
+    var st = window._bbState;
+    if (!st || st.workOk !== null || st.done || currentAnswered) return;
+    var t = st.t, o = t.opts[i];
+    st.workOk = i === 0;
+    Array.prototype.forEach.call(document.querySelectorAll('#bb-work .em-op'), function (b) {
+      b.disabled = true; var j = +b.getAttribute('data-i');
+      if (j === 0) b.classList.add('sel-right'); else if (j === i) b.classList.add('sel-wrong');
+    });
+    var why = st.workOk ? 'Yes: price ÷ amount.' : o.id === 'flip' ? 'That is how many ' + (t.each ? t.unit + 's' : t.unit) + ' you get for one dollar. The price for ONE is price ÷ amount.' : o.id === 'sub' ? 'You cannot take ' + t.unit + 's away from dollars. Share the price out: price ÷ amount.' : 'Multiplying makes the price bigger. Share it out: price ÷ amount.';
+    document.getElementById('bb-let').textContent = why + ' Work out both, in cents (' + SFEqReal.usd(t.p[0]) + ' is ' + (t.p[0]) + '¢).';
+    var row = function (id, i2) {
+      return '<p class="ew-let bb-lab">' + escHtml(t.lab[i2]) + '</p><div class="em-row"><input class="em-amt" id="' + id + '" type="text" inputmode="decimal" maxlength="6" autocomplete="off" aria-label="Cents ' + bbPer(t) + ' for the ' + escHtml(t.lab[i2]) + '"><span class="ga-unit">¢ ' + bbPer(t) + '</span></div>';
+    };
+    var box = document.getElementById('bb-units');
+    box.hidden = false;
+    box.innerHTML = row('bb-u0', 0) + row('bb-u1', 1) + '<p class="em-note" id="bb-note" role="status"></p><button type="button" class="btn btn-primary" onclick="bbUnits()">Check</button>';
+    var a = document.getElementById('bb-u0'), b = document.getElementById('bb-u1');
+    a.setAttribute('data-sf-enter', 'next'); b.setAttribute('data-sf-enter', 'self');
+    b.onkeydown = function (e) { if (e.key === 'Enter') { e.preventDefault(); bbUnits(); } };
+    a.focus({ preventScroll: true });
+  }
+  function bbUnits() {
+    var st = window._bbState, a = document.getElementById('bb-u0'), b = document.getElementById('bb-u1');
+    if (!st || st.workOk === null || st.unitsOk !== null || st.done || currentAnswered || !a || !b || !a.value.trim() || !b.value.trim()) return;
+    var t = st.t, ok = [SFEqReal.judgeNumber(a.value, t.u[0]), SFEqReal.judgeNumber(b.value, t.u[1])], notes = [];
+    st.unitsOk = ok[0] && ok[1];
+    [a, b].forEach(function (inp, i) {
+      inp.disabled = true; inp.classList.add(ok[i] ? 'sel-right' : 'sel-wrong');
+      if (!ok[i]) {
+        var sl = SFEqReal.bestSlip(inp.value.replace(/[^0-9.]/g, ''), t, i);
+        notes.push(sl === 'total' ? 'The ' + t.lab[i] + ' costs ' + t.p[i] + '¢ in all; divide by ' + t.a[i] + '.' : sl === 'other' ? 'That is the price for one of the OTHER pack.' : sl === 'amount' ? 'That is how many you get, not the price for one.' : 'The ' + t.lab[i] + ' is ' + t.p[i] + ' ÷ ' + t.a[i] + ' = ' + t.u[i] + '¢.');
+      }
+    });
+    document.querySelector('#bb-units > button').hidden = true;
+    document.getElementById('bb-note').textContent = notes.join(' ');
+    var box = document.getElementById('bb-pick');
+    box.hidden = false;
+    box.innerHTML = '<p class="ew-let">' + escHtml(t.lab[0]) + ': ' + t.u[0] + '¢ ' + bbPer(t) + '. ' + escHtml(t.lab[1]) + ': ' + t.u[1] + '¢ ' + bbPer(t) + '. Which is the better buy, and how much do you save on all ' + t.N + (t.each ? ' ' + t.unit + 's' : ' ' + t.unit) + '?</p>' +
+      '<div class="em-ops bb-pick" role="group" aria-label="Pick the better buy">' + [0, 1].map(function (i) {
+        return '<button type="button" class="em-op" data-p="' + i + '" aria-pressed="false" onclick="bbPickBuy(' + i + ')">' + escHtml(t.lab[i]) + '</button>'; }).join('') + '</div>' +
+      aeBox('bb-save', 'You save', '', '$') + '<button type="button" class="btn btn-primary" onclick="bbDone()">Check</button>';
+    var inp = document.getElementById('bb-save');
+    inp.setAttribute('data-sf-enter', 'self');
+    inp.onkeydown = function (e) { if (e.key === 'Enter') { e.preventDefault(); bbDone(); } };
+  }
+  function bbPickBuy(i) {
+    var st = window._bbState;
+    if (!st || st.done || currentAnswered) return;
+    st.pick = i;
+    Array.prototype.forEach.call(document.querySelectorAll('.bb-pick .em-op'), function (b) { b.setAttribute('aria-pressed', String(+b.getAttribute('data-p') === i)); });
+    var inp = document.getElementById('bb-save'); if (inp) inp.focus({ preventScroll: true });
+  }
+  function bbDone() {
+    var st = window._bbState, box = document.getElementById('bb-save');
+    if (!st || st.unitsOk === null || st.done || currentAnswered || st.pick === undefined || !box || !box.value.trim()) return;
+    st.done = true;
+    var t = st.t, okP = st.pick === t.better, okS = SFEqReal.judgeNumber(box.value, t.saveD);
+    box.disabled = true; box.classList.add(okS ? 'sel-right' : 'sel-wrong');
+    Array.prototype.forEach.call(document.querySelectorAll('.bb-pick .em-op'), function (b) {
+      b.disabled = true; var i = +b.getAttribute('data-p');
+      if (i === t.better) b.classList.add('sel-right'); else if (i === st.pick) b.classList.add('sel-wrong');
+    });
+    document.querySelector('#bb-pick > button').hidden = true;
+    var sl = okS ? '' : SFEqReal.bestSaveSlip(box.value.replace(/[^0-9.]/g, ''), t);
+    var lead = !okP ? 'The smaller price for ONE wins, even when the pack costs more in all. ' : '';
+    lead += sl === 'perunit' ? 'That is the saving on ONE ' + t.unit + ' (' + t.diff + '¢). You need ' + t.N + ', so multiply. ' : sl === 'cents' ? 'That is in cents; the box wants dollars. ' : sl === 'total' ? 'That is what the ' + t.N + ' cost, not what you save. Subtract the two. ' : '';
+    dtFinish(st.workOk && st.unitsOk && okP && okS, lead + SFEqReal.whyBest(t), t.lab[st.pick] + ', $' + box.value.trim().replace(/^\$/, ''));
+  }
+
+  function bxSvg(t) {
+    var k = Math.min(200 / (t.l + t.w * 0.45), 128 / (t.h + t.w * 0.45)), dx = t.w * k * 0.45, dy = t.w * k * 0.3, fw = t.l * k, fh = t.h * k;
+    var x0 = (320 - fw - dx) / 2, yb = 12 + dy + fh, H = yb + 30, f = function (n) { return n.toFixed(1); };
+    var poly = function (pts, cls) { return '<polygon class="' + cls + '" points="' + pts.map(function (p) { return f(p[0]) + ',' + f(p[1]); }).join(' ') + '"/>'; };
+    var lines = '', i;
+    for (i = 1; i < t.h; i++) {
+      var y = yb - i * k;
+      lines += '<line x1="' + f(x0) + '" y1="' + f(y) + '" x2="' + f(x0 + fw) + '" y2="' + f(y) + '"/><line x1="' + f(x0 + fw) + '" y1="' + f(y) + '" x2="' + f(x0 + fw + dx) + '" y2="' + f(y - dy) + '"/>';
+    }
+    var tx = function (x, y, a, s, id) { return '<text class="sp-lab" x="' + f(x) + '" y="' + f(y) + '" text-anchor="' + a + '"' + (id ? ' id="' + id + '"' : '') + '>' + escHtml(s) + '</text>'; };
+    var u = t.unit;
+    return '<svg class="sp-svg bx-svg" viewBox="0 0 320 ' + Math.round(H) + '" role="img" aria-label="' + escHtml('A box ' + t.l + ' ' + u + ' long and ' + t.w + ' ' + u + ' wide' + (t.kind === 'fill' ? ', ' + t.h + ' ' + u + ' high.' : ', height not given.')) + '">' +
+      poly([[x0, yb - fh], [x0 + fw, yb - fh], [x0 + fw, yb], [x0, yb]], 'bx-front') +
+      poly([[x0, yb - fh], [x0 + fw, yb - fh], [x0 + fw + dx, yb - fh - dy], [x0 + dx, yb - fh - dy]], 'bx-top') +
+      poly([[x0 + fw, yb - fh], [x0 + fw + dx, yb - fh - dy], [x0 + fw + dx, yb - dy], [x0 + fw, yb]], 'bx-side') +
+      poly([[x0, yb - k], [x0 + fw, yb - k], [x0 + fw, yb], [x0, yb]], 'bx-floor') +
+      poly([[x0 + fw, yb - k], [x0 + fw + dx, yb - k - dy], [x0 + fw + dx, yb - dy], [x0 + fw, yb]], 'bx-floor') +
+      '<g class="bx-lines" id="bx-lines">' + lines + '</g>' +
+      tx(x0 + fw / 2, yb + 18, 'middle', t.l + ' ' + u) + tx(x0 - 7, yb - fh / 2 + 4, 'end', t.kind === 'fill' ? t.h + ' ' + u : '?', 'bx-hl') +
+      tx(x0 + fw + dx / 2 + 8, yb - dy / 2 + 17, 'start', t.w + ' ' + u) + '</svg>';
+  }
+  function renderBox(q, card) {
+    var t = SFEqReal.model(q);
+    if (!t) return renderBigEquation(q);
+    window._bxState = { q: q, t: t, baseOk: null, baseWrong: 0, done: false, unit: null };
+    var body = nfMeta('Fill the box', q) +
+      '<div class="sp-card">' +
+      '<div class="q-text">' + escHtml(t.text) + '</div>' +
+      '<div class="art-paper sp-fig bx-fig">' + bxSvg(t) + '</div>' +
+      '<p class="ew-let" id="bx-let">Picture the floor of the box covered with cubes, one layer. How many square ' + escHtml(t.unit) + ' does one layer cover?</p>' +
+      '<div class="em-row" id="bx-r1"><input class="em-amt" id="bx-base" type="text" inputmode="numeric" maxlength="5" autocomplete="off" data-sf-enter="self" aria-label="Area of one layer" onkeydown="if(event.key===\'Enter\'){event.preventDefault();bxBase();}"><span class="ga-unit">' + escHtml(t.unit) + '²</span>' +
+      '<button type="button" class="btn btn-primary" id="bx-bb" onclick="bxBase()">Check</button></div>' +
+      '<p class="em-note" id="bx-note" role="status"></p>' +
+      '<div id="bx-vol" hidden></div>' +
+      '</div>' +
+      '<div class="feedback-box" id="feedback-box"></div>';
+    return nfShell('Equation', body, card);
+  }
+  function bxBase() {
+    var st = window._bxState, box = document.getElementById('bx-base');
+    if (!st || st.baseOk !== null || st.done || currentAnswered || !box || !box.value.trim()) return;
+    var t = st.t, ok = SFEqReal.judgeNumber(box.value, t.base), note = document.getElementById('bx-note');
+    if (!ok && st.baseWrong < 1) {
+      st.baseWrong++;
+      var n = Number(box.value.replace(/[^0-9.]/g, ''));
+      note.textContent = n === t.l + t.w ? 'Adding gives the distance along two sides. The cubes cover a rectangle: length × width.'
+        : n === 2 * (t.l + t.w) ? 'That is the distance round the edge. A layer is the whole floor: length × width.' : 'Not yet. A layer is a rectangle, so its area is length × width.';
+      box.select(); return;
+    }
+    st.baseOk = ok; box.disabled = true; box.classList.add(ok ? 'sel-right' : 'sel-wrong');
+    document.getElementById('bx-bb').hidden = true;
+    note.textContent = ok ? '' : 'One layer is ' + t.l + ' × ' + t.w + ' = ' + t.base + ' ' + t.unit + '².';
+    var svg = document.querySelector('.bx-svg');
+    if (svg) { svg.classList.add('bx-on'); if (t.kind === 'fill') document.getElementById('bx-lines').classList.add('on'); }
+    var chips = [t.unit, t.unit + '²', t.unit + '³'], vol = document.getElementById('bx-vol');
+    vol.hidden = false;
+    vol.innerHTML = (t.kind === 'fill'
+      ? '<p class="ew-let">The blue slab is one layer. The box is <b>' + t.h + '</b> layers high. How much does it hold? Type the number, then pick the unit.</p>'
+      : '<p class="ew-let">The blue slab is one layer. The box holds <b>' + t.V + ' ' + escHtml(t.cu) + '</b> in all. How ' + escHtml(t.ht) + ' is it? Type the number, then pick the unit.</p>') +
+      '<div class="em-row"><label class="ew-x" for="bx-ans">' + (t.kind === 'fill' ? 'Volume =' : 'Height =') + '</label>' +
+      '<input class="em-amt" id="bx-ans" type="text" inputmode="numeric" maxlength="5" autocomplete="off" data-sf-enter="self" aria-label="' + (t.kind === 'fill' ? 'Volume' : 'Height') + '" onkeydown="if(event.key===\'Enter\'){event.preventDefault();bxDone();}"></div>' +
+      '<div class="em-ops bx-units" role="group" aria-label="Unit">' + chips.map(function (c, i) {
+        return '<button type="button" class="em-op" data-u="' + i + '" aria-pressed="false" onclick="bxUnit(' + i + ')">' + escHtml(c) + '</button>'; }).join('') + '</div>' +
+      '<button type="button" class="btn btn-primary" id="bx-db" onclick="bxDone()">Check</button><p class="em-note" id="bx-note2" role="status"></p>';
+    var inp = document.getElementById('bx-ans'); if (inp) inp.focus({ preventScroll: true });
+  }
+  function bxUnit(i) {
+    var st = window._bxState;
+    if (!st || st.done || currentAnswered) return;
+    st.unit = i;
+    Array.prototype.forEach.call(document.querySelectorAll('.bx-units .em-op'), function (b) { b.setAttribute('aria-pressed', String(+b.getAttribute('data-u') === i)); });
+  }
+  function bxDone() {
+    var st = window._bxState, box = document.getElementById('bx-ans');
+    if (!st || st.baseOk === null || st.done || currentAnswered || !box || !box.value.trim()) return;
+    if (st.unit === null) { document.getElementById('bx-note2').textContent = 'Pick the unit too: length, square or cubic.'; return; }
+    st.done = true;
+    var t = st.t, want = t.kind === 'fill' ? 3 : 1, okN = SFEqReal.judgeNumber(box.value, t.answer), okU = st.unit === want;
+    box.disabled = true; box.classList.add(okN ? 'sel-right' : 'sel-wrong');
+    Array.prototype.forEach.call(document.querySelectorAll('.bx-units .em-op'), function (b) {
+      b.disabled = true; var i = +b.getAttribute('data-u');
+      if (i === want) b.classList.add('sel-right'); else if (i === st.unit) b.classList.add('sel-wrong');
+    });
+    document.getElementById('bx-db').hidden = true;
+    var svg = document.querySelector('.bx-svg'), hl = document.getElementById('bx-hl');
+    if (svg) { document.getElementById('bx-lines').classList.add('on'); }
+    if (hl && t.kind === 'find') hl.textContent = t.h + ' ' + t.unit;
+    var sl = okN ? '' : SFEqReal.boxSlip(box.value.replace(/[^0-9.]/g, ''), t);
+    var lead = sl === 'base' ? (t.kind === 'fill' ? 'That is only ONE layer. Stack all ' + t.h + ' of them. ' : 'That is the area of one layer. The question asks how many layers high. ') : sl === 'sum' ? 'Volume multiplies the three sides; it does not add them. '
+      : sl === 'perim' ? 'That is the distance round the floor, not a volume. ' : sl === 'same' ? 'That is the volume you were given. ' : sl === 'one' ? 'Divide by the WHOLE layer (' + t.base + '), not one side. ' : '';
+    if (!okU) lead += st.unit === 1 ? 'Square units measure a flat floor, not what fills a box. ' : st.unit === 2 && t.kind === 'find' ? 'A height is a length, so the unit is ' + t.unit + ', not cubed. ' : st.unit === 0 ? 'Volume counts cubes, so the unit is cubed. ' : '';
+    dtFinish(st.baseOk && st.baseWrong === 0 && okN && okU, lead + SFEqReal.whyBox(t), box.value.trim() + ' ' + [t.unit, t.unit + '²', t.unit + '³'][st.unit]);
+  }
+
   function cuFrac(top, bot) {
     var u = function (n, k) { return n + ' <span class="cu-u" data-u="' + k + '">' + escHtml(SFEqReal.unitName(k, n)) + '</span>'; };
     return '<span class="cu-fr"><span class="cu-top">' + u(top[0], top[1]) + '</span><span class="cu-bot">' + u(bot[0], bot[1]) + '</span></span>';
@@ -16960,6 +17166,8 @@ window.SF_TRANSLATE_AHEAD = (function () {
       else if (q.realKind === 'split' && window._spState && window._spState.q === q) sc.question = 'Split the shape: ' + window._spState.t.text + ' The L-shaped plan is ' + window._spState.t.W + ' by ' + window._spState.t.H + ' ' + window._spState.t.unit + ' with a corner cut out; the top is ' + window._spState.t.tw + ' and the right side ' + window._spState.t.rh + '. Cut it into two rectangles, find the side that is not marked, then add the two areas.';
       else if (q.realKind === 'interest' && window._inState && window._inState.q === q) sc.question = 'Simple interest: ' + window._inState.t.text + ' Match P, r and t to the three numbers, pick the working with the rate as a decimal and the time in years, then work it out.';
       else if (q.realKind === 'avg' && window._avState && window._avState.q === q) sc.question = 'Hit the average: ' + window._avState.t.text + ' First the total points needed in all ' + window._avState.t.n + ' (goal times how many, counting the new one), then take away what you have.';
+      else if (q.realKind === 'best' && window._bbState && window._bbState.q === q) sc.question = 'Best buy: ' + window._bbState.t.text + ' First the price for ONE of each pack (price divided by amount, in cents), then the better buy, then what it saves on the amount needed.';
+      else if (q.realKind === 'box' && window._bxState && window._bxState.q === q) sc.question = 'Fill the box: ' + window._bxState.t.text + ' First one layer on the floor (length times width), then the layers, then the unit: volume is in cubic units.';
       else if (q.realKind === 'pythag' && window._ptrState && window._ptrState.q === q) sc.question = 'Right triangle: ' + window._ptrState.t.text + ' Pick the hypotenuse, pick the working (add the squares for the hypotenuse, subtract for a shorter side), then work out the length.';
       else if (q.realKind === 'units' && window._cuState && window._cuState.q === q) sc.question = 'Convert the units: ' + window._cuState.t.text + ' Build a chain of conversion fractions, each turned so the unit to get rid of cancels, then work out the number.';
       else if (card.mode === 'write' && window._ewState) sc.question = 'Write an equation, then solve: ' + window._ewState.s.text + ' Let x be ' + window._ewState.s.x + '.';
@@ -17544,6 +17752,8 @@ window.SF_TRANSLATE_AHEAD = (function () {
       if (rm && q.realKind === 'interest') return rm.opts[0].txt + ' = ' + rm.I + (rm.ask === 'T' ? ', plus ' + rm.P + ' = $' + rm.answer : ' dollars');
       if (rm && q.realKind === 'angles') return SFEqReal.angleKey(rm) + ', x = ' + rm.x + ', angle = ' + rm.angle + '°';
       if (rm && q.realKind === 'even') return SFEqReal.planKey(rm) + ', x = ' + rm.x + '; ' + rm.p[rm.cheaper].name + ' saves $' + rm.save;
+      if (rm && q.realKind === 'best') return rm.lab[0] + ' ' + rm.u[0] + '¢, ' + rm.lab[1] + ' ' + rm.u[1] + '¢; ' + rm.lab[rm.better] + ' saves $' + rm.save;
+      if (rm && q.realKind === 'box') return rm.l + ' × ' + rm.w + ' = ' + rm.base + (rm.kind === 'fill' ? ', × ' + rm.h + ' = ' + rm.V + ' ' + rm.unit + '³' : ', ' + rm.V + ' ÷ ' + rm.base + ' = ' + rm.h + ' ' + rm.unit);
       if (rm && q.realKind === 'avg') return rm.goal + ' × ' + rm.n + ' − ' + rm.sum + ' = ' + rm.answer;
       if (rm && q.realKind === 'units') return SFEqReal.convText(rm) + ' = ' + rm.answer + ' ' + SFEqReal.unitName(rm.to[0]) + (rm.to[1] ? ' per ' + SFEqReal.unitName(rm.to[1]) : '');
     }

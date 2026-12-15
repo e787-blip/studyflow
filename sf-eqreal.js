@@ -792,6 +792,120 @@
       t.p[w].name + ' is $' + t.costs[w] + ' and ' + t.p[1 - w].name + ' is $' + t.costs[1 - w] + ', so ' + t.p[w].name + ' saves $' + t.save + '.';
   }
 
+  /* ── Best buy (Dec 15) ─────────────────────────────────────────────────
+     Two sizes of the same thing. Price for ONE unit = price ÷ amount; the
+     smaller price per unit is the better buy, whatever the totals say. Then
+     what the better buy saves on the amount you need. CCSS 6.RP.A.2 and
+     6.RP.A.3b (unit rates); everyday: groceries, supplies. All prices are in
+     whole cents per unit so every key is exact. */
+  var BUYS = [
+    { id: 'juice', thing: 'juice', unit: 'oz', pack: 'bottle', lo: 9, hi: 30, small: [8, 10, 12, 16], more: [6, 8, 12], diffs: [2, 4, 5] },
+    { id: 'rice', thing: 'rice', unit: 'lb', pack: 'bag', lo: 40, hi: 120, small: [2, 3, 4, 5], more: [3, 5, 6], diffs: [5, 10] },
+    { id: 'cereal', thing: 'cereal', unit: 'oz', pack: 'box', lo: 20, hi: 45, small: [10, 12, 14, 18], more: [6, 10, 12], diffs: [2, 4, 5] },
+    { id: 'pencils', thing: 'pencils', unit: 'pencil', pack: 'pack', lo: 5, hi: 25, small: [6, 8, 10, 12], more: [6, 10, 12, 24], diffs: [2, 4, 5], each: true },
+    { id: 'water', thing: 'water', unit: 'bottle', pack: 'case', lo: 15, hi: 60, small: [6, 8, 12], more: [6, 12, 18], diffs: [4, 5, 10], each: true },
+    { id: 'mix', thing: 'trail mix', unit: 'oz', pack: 'bag', lo: 25, hi: 60, small: [8, 10, 12, 16], more: [8, 12, 16], diffs: [4, 5, 10] }
+  ];
+  var BUY_N = [10, 12, 15, 20, 24, 30, 36, 40, 48, 50, 60, 72, 100];
+  function usd(c) { return '$' + (Math.floor(c / 100)) + '.' + (c % 100 < 10 ? '0' : '') + (c % 100); }
+  function best(seed) {
+    var h = hash('best|' + seed), s = BUYS[h % BUYS.length];
+    for (var k = 0; k < 120; k++) {
+      var g = hash(seed + '|b' + k);
+      var u0 = s.lo + g % (s.hi - s.lo), diff = s.diffs[(g >> 7) % s.diffs.length], bigBetter = (g >> 10) % 10 < 7;
+      var a0 = s.small[(g >> 12) % s.small.length], a1 = a0 + s.more[(g >> 16) % s.more.length];
+      var u1 = bigBetter ? u0 - diff : u0 + diff;
+      if (u1 < 4 || u0 < 4 || u0 === a0 || u1 === a1) continue;   /* a price for one is never mistaken for an amount */
+      var p0 = u0 * a0, p1 = u1 * a1;
+      if (p1 <= p0) continue;                       /* the big one costs more in all */
+      var N = BUY_N[(g >> 20) % BUY_N.length], saveC = diff * N;
+      if (saveC < 100 || saveC / 100 === diff) continue;   /* the one-unit slip must differ from the key */
+      var u = [u0, u1], a = [a0, a1], p = [p0, p1], bi = u0 < u1 ? 0 : 1;
+      var lab = function (i) { return s.each ? a[i] + '-' + s.unit + ' ' + s.pack : a[i] + ' ' + s.unit + ' ' + s.pack; };
+      var pk = function (i) { return 'the ' + lab(i) + ' for ' + usd(p[i]); };
+      var amtWord = s.each ? '' : ' ' + s.unit;
+      return { kind: 'best', id: s.id, thing: s.thing, unit: s.unit, pack: s.pack, each: !!s.each, a: a, p: p, u: u, better: bi, diff: diff, N: N,
+        lab: [lab(0), lab(1)], saveC: saveC, save: saveC % 100 ? usd(saveC).slice(1) : String(saveC / 100), saveD: saveC / 100,
+        text: 'A shop sells ' + s.thing + ' two ways: ' + pk(0) + ', or ' + pk(1) + '. Which is the better buy? You will need ' + N + (s.each ? ' ' + s.unit + 's' : ' ' + s.unit + ' of ' + s.thing) + ' in all.',
+        opts: [{ id: 'ok', txt: usd(p[0]) + ' ÷ ' + a[0] }, { id: 'flip', txt: a[0] + ' ÷ ' + usd(p[0]) }, { id: 'sub', txt: usd(p[0]) + ' − ' + a[0] }, { id: 'mul', txt: usd(p[0]) + ' × ' + a[0] }] };
+    }
+    return null;
+  }
+  function bestSlip(n, t, which) {  /* n typed as a plain number; which = 0 or 1 */
+    n = Number(n);
+    if (n === t.p[which] || n === t.p[which] / 100) return 'total';
+    if (n === t.u[1 - which] && t.u[0] !== t.u[1]) return 'other';
+    if (n === t.a[which]) return 'amount';
+    return '';
+  }
+  function bestSaveSlip(n, t) {
+    n = Number(n);
+    if (n === t.diff) return 'perunit';
+    if (n === t.saveC && t.saveC !== t.saveD) return 'cents';
+    if (n === t.N * t.u[1 - t.better] / 100 || n === t.N * t.u[t.better] / 100) return 'total';
+    return '';
+  }
+  function whyBest(t) {
+    var w = t.better, l = 1 - w, pu = function (i) { return usd(t.p[i]) + ' ÷ ' + t.a[i] + ' = ' + t.u[i] + '¢'; };
+    var per = t.each ? 'each' : 'per ' + t.unit;
+    return 'Price ÷ amount gives the price for one: ' + pu(0) + ' ' + per + ' and ' + pu(1) + ' ' + per + '. The ' + t.lab[w] + ' is the better buy, ' + t.diff + '¢ less ' + per + '. For ' + t.N + ': ' + t.diff + ' × ' + t.N + ' = ' + t.saveC + '¢ = $' + t.save + ' saved.';
+  }
+
+  /* ── Fill the box (Dec 15) ─────────────────────────────────────────────
+     A box (planter, tank, pool). One layer on the floor covers length ×
+     width; stack as many layers as the height; volume counts cubes, so the
+     unit is cubic. "fill": find the volume. "find": the volume is known,
+     find the height (divide by the one layer). CCSS 6.G.A.2, 7.G.B.6;
+     everyday: soil, water, concrete, packing. Dimensions are all different
+     so no slip can look like the answer by accident. */
+  var BOXES = [
+    { id: 'planter', unit: 'ft', cu: 'cubic feet', what: 'a planter box', fill: 'soil', ht: 'deep' },
+    { id: 'tank', unit: 'in', cu: 'cubic inches', what: 'a fish tank', fill: 'water', ht: 'tall' },
+    { id: 'pool', unit: 'm', cu: 'cubic metres', what: 'a swimming pool', fill: 'water', ht: 'deep' },
+    { id: 'crate', unit: 'cm', cu: 'cubic centimetres', what: 'a shipping box', fill: 'packing foam', ht: 'tall' },
+    { id: 'sand', unit: 'ft', cu: 'cubic feet', what: 'a sandbox', fill: 'sand', ht: 'deep' }
+  ];
+  function box(seed) {
+    var h = hash('vol|' + seed), s = BOXES[h % BOXES.length], find = (h >> 4) % 2 === 1;
+    for (var k = 0; k < 120; k++) {
+      var g = hash(seed + '|v' + k);
+      var l = 4 + g % 9, w = 2 + (g >> 4) % 8, ht = 2 + (g >> 8) % 8;
+      if (l === w || w === ht || l === ht || l < w) continue;
+      var base = l * w, V = base * ht;
+      if (V > 9000 || base === V) continue;
+      /* every named slip must be a different number from the answer and from
+         each other, or the card could name the wrong one */
+      var vals = find ? [ht, V, base, V / l, V / w, l + w] : [V, base, l + w + ht, 2 * (l + w), l + w];
+      if (new Set(vals).size !== vals.length) continue;
+      var d = l + ' ' + s.unit + ' long, ' + w + ' ' + s.unit + ' wide';
+      var text = find
+        ? 'A ' + s.what.replace(/^an? /, '') + ' is ' + d + '. It holds ' + V + ' ' + s.cu + ' of ' + s.fill + ' when full. How ' + s.ht + ' is it?'
+        : 'A ' + s.what.replace(/^an? /, '') + ' is ' + d + ' and ' + ht + ' ' + s.unit + ' ' + s.ht + '. How many ' + s.cu + ' of ' + s.fill + ' fill it to the top?';
+      return { kind: find ? 'find' : 'fill', id: s.id, unit: s.unit, cu: s.cu, fillWith: s.fill, ht: s.ht, l: l, w: w, h: ht, base: base, V: V,
+        answer: find ? ht : V, text: text };
+    }
+    return null;
+  }
+  function boxSlip(n, t) {
+    n = Number(n);
+    if (t.kind === 'fill') {
+      if (n === t.base) return 'base';
+      if (n === t.l + t.w + t.h) return 'sum';
+      if (n === 2 * (t.l + t.w)) return 'perim';
+      return '';
+    }
+    if (n === t.V) return 'same';
+    if (n === t.base) return 'base';
+    if (n === t.V / t.l || n === t.V / t.w) return 'one';
+    return '';
+  }
+  function whyBox(t) {
+    var sq = t.unit + '²';
+    return t.kind === 'fill'
+      ? 'One layer on the floor is ' + t.l + ' × ' + t.w + ' = ' + t.base + ' ' + sq + '. The box is ' + t.h + ' layers high, so ' + t.base + ' × ' + t.h + ' = ' + t.V + ' ' + t.unit + '³ (' + t.cu + '). Volume counts cubes, so the unit is cubed.'
+      : 'One layer on the floor is ' + t.l + ' × ' + t.w + ' = ' + t.base + ' ' + sq + '. ' + t.V + ' ÷ ' + t.base + ' = ' + t.h + ' layers, so it is ' + t.h + ' ' + t.unit + ' ' + t.ht + '. A height is a length, so the unit is ' + t.unit + ', not cubed.';
+  }
+
   function model(q) {
     if (!q || !q.realSeed) return null;
     if (q.realKind === 'price') return priceTag(q.realSeed);
@@ -806,6 +920,8 @@
     if (q.realKind === 'avg') return average(q.realSeed);
     if (q.realKind === 'angles') return angles(q.realSeed);
     if (q.realKind === 'even') return sameCost(q.realSeed);
+    if (q.realKind === 'best') return best(q.realSeed);
+    if (q.realKind === 'box') return box(q.realSeed);
     return null;
   }
 
@@ -854,6 +970,11 @@
     if (/\bangles?\b|supplementary|complementary|vertical angles/.test(title) && !/trigonometr|\bsine\b|cosine|tangent|elevation|depression|radian|circle|parallel|transversal|exterior|polygon/.test(title)) out.push('angles');
     if ((/break.?even|both sides|simultaneous equations|compar\w* (?:two )?(?:plans|costs)|\btwo plans\b/.test(title)) &&
         !/inequalit|quadratic|three variables/.test(title)) out.push('even');
+    /* Dec 15. A unit-price or best-buy day compares prices per one. A volume
+       day fills a box (not cylinders, cones, spheres or pyramids, which need
+       other formulas; not displacement or density). */
+    if (/unit (?:price|cost)s?|best buy|better (?:buy|deal)|compar\w* (?:prices|deals|unit)|price per|grocery|shopping/.test(title)) out.push('best');
+    if (/\bvolumes?\b|\bcubic\b|rectangular prisms?|\bprisms?\b|\bcapacity\b/.test(title) && !/cylinder|\bcones?\b|sphere|pyramid|displace|density|surface area only/.test(title)) out.push('box');
     return out;
   }
   /* At most two cards a day, only in place of the app's own generated
@@ -873,7 +994,7 @@
        only when the title names none. */
     var found = kindsFor(opts.title);
     if (!found.length && opts.microTopic) found = kindsFor(String(opts.microTopic).split(/\s*[>›]\s*/).slice(-2).join(' '));
-    var kinds = found.filter(function (k) { return !((k === 'price' || k === 'ratio' || k === 'shade' || k === 'units' || k === 'split' || k === 'pythag' || k === 'interest' || k === 'avg' || k === 'angles' || k === 'even') && opts.method); });
+    var kinds = found.filter(function (k) { return !((k === 'price' || k === 'ratio' || k === 'shade' || k === 'units' || k === 'split' || k === 'pythag' || k === 'interest' || k === 'avg' || k === 'angles' || k === 'even' || k === 'best' || k === 'box') && opts.method); });
     if (!kinds.length) return 0;
     var n = 0, idx = [], done = 0;
     var special = function (c) { return !!(c && (c.mode || (c.q && c.q.realKind))); };
@@ -954,6 +1075,20 @@
           realKind: 'even', realSeed: seed, _generated: true,
           hint: 'Each plan costs its start fee plus its rate times x. They cost the same when those two are equal.',
           explanation: whySame(sc) };
+      } else if (kind === 'best') {
+        var bu = best(seed);
+        if (!bu) return;
+        q = { type: 'bigequation', question: 'Best buy', equation: bu.text, answer: bu.save, difficulty: 'Medium',
+          realKind: 'best', realSeed: seed, _generated: true,
+          hint: 'Find the price for ONE of each (price ÷ amount). The smaller price for one is the better buy.',
+          explanation: whyBest(bu) };
+      } else if (kind === 'box') {
+        var bx = box(seed);
+        if (!bx) return;
+        q = { type: 'bigequation', question: 'Fill the box', equation: bx.text, answer: String(bx.answer), difficulty: 'Medium',
+          realKind: 'box', realSeed: seed, _generated: true,
+          hint: 'One layer on the floor is length × width. Then count how many layers, and remember volume is in cubic units.',
+          explanation: whyBox(bx) };
       } else if (kind === 'rule') {
         var ru = rule(seed);
         if (!ru) return;
@@ -984,6 +1119,7 @@
     split: split, splitSlip: splitSlip, whySplit: whySplit, pythag: pythag, pythOptText: pythOptText, pythSlip: pythSlip, whyPyth: whyPyth, PYTH: PYTH,
     interest: interest, interestSlip: interestSlip, whyInterest: whyInterest, average: average, avgSlip: avgSlip, avgTotalSlip: avgTotalSlip, whyAvg: whyAvg,
     angles: angles, judgeAngleEq: judgeAngleEq, angleKey: angleKey, whyAngles: whyAngles,
+    best: best, bestSlip: bestSlip, bestSaveSlip: bestSaveSlip, whyBest: whyBest, usd: usd, box: box, boxSlip: boxSlip, whyBox: whyBox,
     sameCost: sameCost, judgePlanEq: judgePlanEq, planKey: planKey, whySame: whySame,
     whyConvert: whyConvert, unitName: unitName, convText: convText, CONV: CONV, INEQ: INEQ };
   if (typeof window !== 'undefined') window.SFEqReal = api;
