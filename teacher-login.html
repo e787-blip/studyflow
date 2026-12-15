@@ -29,7 +29,7 @@
   .back-home svg { width:16px; height:16px; }
   .left-logo { text-decoration:none; margin-bottom:2.4rem; width:max-content; }
   .left h1 { font-family:var(--serif); font-weight:650;  font-size:clamp(2.2rem,3.6vw,3.2rem); color:#fff; letter-spacing:-0.025em; line-height:1.05; margin-bottom:1rem; }
-  .left h1 em { font-style: normal; color: inherit; }
+  .left h1 em { color: inherit; }
   .left p { color:rgba(226,233,255,.8); font-size:1rem; line-height:1.65; max-width:30rem; margin-bottom:1.8rem; }
   .feature { display:flex; align-items:center; gap:.75rem; color:rgba(226,233,255,.88); font-size:.95rem; margin-bottom:.65rem; }
   .feature-dot { width:6px; height:6px; border-radius:50%; background:#8fb0ff; flex-shrink:0; }
@@ -41,7 +41,7 @@
   .tab { padding:.62rem .5rem; border-radius:999px; border:none; background:none; font-family:var(--sans); font-size:.9rem; font-weight:600; color:var(--muted); cursor:pointer; transition:background-color .25s, color .25s, box-shadow .25s; }
   .tab.active { background:#fff; color:var(--ink); box-shadow:0 1px 2px rgba(26,40,90,.08), 0 4px 14px -6px rgba(26,40,90,.22); }
   .auth-box h2 { font-family:var(--serif); font-weight:650;  font-size:clamp(1.6rem,2.6vw,2.2rem); line-height:1.05; color:var(--ink); margin-bottom:.45rem; letter-spacing:-0.02em; }
-  .auth-box h2 em { font-style: normal; color: inherit; }
+  .auth-box h2 em { color: inherit; }
   .auth-box p { color:var(--muted); font-size:.94rem; margin-bottom:1.6rem; }
   .form-field { margin-bottom:1.05rem; }
   .form-label { display:block; font-size:.86rem; font-weight:600; color:var(--ink); margin-bottom:.42rem; }
@@ -70,8 +70,18 @@
   
   /* Headings are DM Sans (the owner, Dec 2026). Instrument Serif is kept for the
      logo word (var(--logo)) and slanted lines such as a pull quote
-     (var(--display-italic)). A highlighted word inside a heading stays in the
-     heading's own face, as the unslop pass left it. */
+     (var(--display-italic)). A slanted word inside a heading is balanced below. */
+
+  /* A heading that mixes the two faces (Dec 2026, the owner: "the balance between
+     them should be equal"). Measured: the same x-height, but Instrument Serif
+     italic is 76% as wide with half the stroke, so beside DM Sans 650 it read as
+     a smaller, fainter word. DM Sans 500 with the italic at 1.14em puts both at
+     the same weight and size. Headings with no slanted words stay 650. */
+  /* #sf-mix matches nothing; it is there so this beats a page's own heading
+     weight (.h2, .cta h2...) without !important. */
+  :is(h1,h2,h3,h4,#sf-mix):has(em) { font-weight: 500; }
+  :is(h1,h2,h3,h4) em { font-family: var(--display-italic); font-style: italic; font-weight: 400;
+    font-size: 1.14em; line-height: .9; letter-spacing: -.005em; font-synthesis: none; }
 </style>
 </head>
 <body>

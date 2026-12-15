@@ -144,7 +144,7 @@ ul { list-style: none; }
 /* ── TYPE ── tracking tightens as size grows (apple-design: typography) */
 .h1 { font-size: clamp(3rem, 6.4vw, 5.6rem); line-height: 1.01; letter-spacing: -.026em; text-wrap: balance; }
 .h2 { font-size: clamp(2.4rem, 4.4vw, 3.6rem); line-height: 1.04; letter-spacing: -.022em; text-wrap: balance; }
-.h1 em, .h2 em { font-style: normal; color: inherit; }
+.h1 em, .h2 em { color: inherit; }
 .lede { color: var(--muted); font-size: 1.08rem; line-height: 1.7; max-width: 46ch; }
 .eyebrow { font-family: var(--mono); font-weight: 500; font-size: .8rem; line-height: 1; letter-spacing: .14em; text-transform: uppercase; color: var(--blue-deep); }
 
@@ -214,7 +214,7 @@ body.paused *, body.paused *::before, body.paused *::after { animation-play-stat
 .founder { padding-block: clamp(1rem, 3vw, 2rem) clamp(3rem, 7vw, 5rem); }
 .founder-card { max-width: 860px; margin-inline: auto; border-radius: var(--r-panel); padding: clamp(1.7rem, 4vw, 2.9rem); display: grid; grid-template-columns: minmax(0, 1fr); gap: clamp(1.4rem, 4vw, 2.6rem); align-items: start; }
 .founder-info h2 { font-size: clamp(2.4rem, 4.4vw, 3.6rem); line-height: 1.04; letter-spacing: -.02em; margin-top: .9rem; }
-.founder-info h2 em { font-style: normal; color: inherit; }
+.founder-info h2 em { color: inherit; }
 .role { font-size: .95rem; font-weight: 600; color: var(--blue-deep); margin: .5rem 0 1.2rem; }
 .bio { font-size: 1.03rem; line-height: 1.8; color: var(--ink-3); }
 .tags { display: flex; flex-wrap: wrap; gap: .5rem; margin-top: 1.5rem; }
@@ -253,8 +253,18 @@ body.paused *, body.paused *::before, body.paused *::after { animation-play-stat
 
   /* Headings are DM Sans (the owner, Dec 2026). Instrument Serif is kept for the
      logo word (var(--logo)) and slanted lines such as a pull quote
-     (var(--display-italic)). A highlighted word inside a heading stays in the
-     heading's own face, as the unslop pass left it. */
+     (var(--display-italic)). A slanted word inside a heading is balanced below. */
+
+  /* A heading that mixes the two faces (Dec 2026, the owner: "the balance between
+     them should be equal"). Measured: the same x-height, but Instrument Serif
+     italic is 76% as wide with half the stroke, so beside DM Sans 650 it read as
+     a smaller, fainter word. DM Sans 500 with the italic at 1.14em puts both at
+     the same weight and size. Headings with no slanted words stay 650. */
+  /* #sf-mix matches nothing; it is there so this beats a page's own heading
+     weight (.h2, .cta h2...) without !important. */
+  :is(h1,h2,h3,h4,#sf-mix):has(em) { font-weight: 500; }
+  :is(h1,h2,h3,h4) em { font-family: var(--display-italic); font-style: italic; font-weight: 400;
+    font-size: 1.14em; line-height: .9; letter-spacing: -.005em; font-synthesis: none; }
 </style>
 </head>
 <body>

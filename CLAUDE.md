@@ -95,8 +95,13 @@ the fonts or the no-build-step stack.
   lesson question). Every page's `--serif` variable now holds DM Sans, so old
   rules that say `var(--serif)` get DM Sans; a new heading should use
   `var(--sans)` or `var(--serif)` with weight 650, never Instrument Serif.
-  A highlighted word inside a heading stays in the heading's face (the unslop
-  pass set those to `font-style: normal`). Diagram and chart titles are DM
+  **A heading that mixes the two is balanced** (the owner: "the balance
+  between them should be equal"): measured, the two have the same x-height
+  but the italic is 76% as wide with half the stroke, so a heading with an
+  `<em>` drops to DM Sans 500 and the `em` is Instrument Serif italic at
+  1.14em (`:is(h1,h2,h3,h4,#sf-mix):has(em)` in each page; the landing hero's
+  `.hero-em` line likewise). Headings with no slanted word stay 650. The
+  unslop pass's `em { font-style: normal }` overrides are gone. Diagram and chart titles are DM
   Sans 650 at 15 (`SFDiagramKit` `TITLE_SIZE`, `sf-render.js`).
 - **Fonts are self-hosted (Nov 2026), never loaded from Google.** Every page
   links `/fonts/fonts.css` (19 woff2 files beside it, OFL): DM Sans
