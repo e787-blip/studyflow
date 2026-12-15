@@ -683,6 +683,10 @@ nav.site-nav.on-dark { background: #181f3d; border-color: rgba(255, 255, 255, .1
   .fx-head .h2 { font-size: clamp(1.7rem, 7.4vw, 2.4rem); }
   .fx-steps { flex-wrap: nowrap; justify-content: flex-start; overflow-x: auto; scrollbar-width: none; margin-inline: -16px; padding-inline: 16px; scroll-padding-inline: 16px; -webkit-overflow-scrolling: touch; }
   .fx-steps::-webkit-scrollbar { display: none; }
+  /* The row scrolls sideways and hides its scrollbar, so the right edge fades:
+     it says there is more (same as the teacher tabs). Gone once at the end. */
+  .fx-steps { -webkit-mask-image: linear-gradient(90deg, #000 calc(100% - 44px), transparent); mask-image: linear-gradient(90deg, #000 calc(100% - 44px), transparent); }
+  .fx-steps.at-end { -webkit-mask-image: none; mask-image: none; }
   .fx-steps li { flex: none; }
   .fx-steps button { white-space: nowrap; font-size: .8rem; padding: .45rem .7rem; }
   .fx-face { grid-template-columns: 1fr; grid-template-rows: auto auto; align-content: center; gap: 1.1rem; }
@@ -716,7 +720,7 @@ nav.site-nav.on-dark { background: #181f3d; border-color: rgba(255, 255, 255, .1
 
   .fx-stage { padding: 62px max(16px, 4vw) 10px; }
   .fx-head .h2 { font-size: clamp(1.5rem, 6vh, 2.2rem); }
-  .fx-steps { margin-top: .35rem; flex-wrap: wrap; justify-content: center; overflow: visible; margin-inline: 0; padding-inline: 0; }
+  .fx-steps { margin-top: .35rem; flex-wrap: wrap; justify-content: center; overflow: visible; margin-inline: 0; padding-inline: 0; -webkit-mask-image: none; mask-image: none; }
   .fx-steps button { font-size: .8rem; padding: .3rem .6rem; }
   .fx-face { grid-template-columns: minmax(0, .9fr) minmax(0, 1fr); grid-template-rows: minmax(0, 1fr); gap: clamp(1.2rem, 3.5vw, 3rem); align-content: stretch; align-items: center; padding-top: .5rem; }
   .fx-face.fx-end { grid-template-columns: 1fr; grid-template-rows: auto; align-content: center; }
@@ -2967,6 +2971,15 @@ body.paused *, body.paused *::before, body.paused *::after { animation-play-stat
   /* The three.js script is deferred, so it has run by DOMContentLoaded. */
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot); else boot();
 })();
+</script>
+<script>
+  /* The feature steps row on a phone: drop the edge fade at its end. */
+  (function () {
+    var row = document.querySelector('.fx-steps');
+    if (row) row.addEventListener('scroll', function () {
+      row.classList.toggle('at-end', row.scrollLeft + row.clientWidth >= row.scrollWidth - 2);
+    }, { passive: true });
+  })();
 </script>
 </body>
 </html>
