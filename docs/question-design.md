@@ -923,3 +923,26 @@ Earlier sections:
 - [Multiple Representations — SERP Institute](https://www.serpinstitute.org/sensemaking/multiple-representations)
 - [Evidence-Based Selected Response questions](https://support.focalpointk12.com/hc/en-us/articles/115002565992-How-do-I-create-an-Evidence-Based-Selected-Response-Question-EBSR)
 - [Text Dependent Questions (Wisconsin DPI)](https://dpi.wi.gov/sites/default/files/imce/ela/bank/RI.RRTC_Text_Dependent_Questions.pdf)
+
+## 21. Angle equation and Same cost (Dec 14)
+
+Two equation cards, built in `sf-eqreal.js` and `lesson.html`; every number is
+made by code.
+
+- **Angle equation** serves CCSS 7.G.B.5: "Use facts about supplementary,
+  complementary, vertical, and adjacent angles in a multi-step problem to write
+  and solve simple equations for an unknown angle in a figure" (read on
+  Illustrative Mathematics; triangle angles are 8.G.A.5).
+- **Same cost** serves 8.EE.C.8 ("Analyze and solve pairs of simultaneous
+  linear equations"; part a, points of intersection satisfy both; part c,
+  real-world problems; read on Illustrative Mathematics).
+- **Why try numbers first:** Koedinger & Nathan (2004, Journal of the Learning
+  Sciences 13(2)) report 76 students doing better on story problems (66%) than
+  on equations (43%), and on start-unknown problems guess-and-test (71%) and
+  unwinding (69%) led to a right answer more often than symbol manipulation
+  (51%). This is about which strategies succeed, NOT a trial of this card:
+  no study here shows that trying numbers first teaches equation writing.
+- **Not verified:** no study read on angle-equation formats or on the slips the
+  cards name. The research helper was cut off when the computer slept, so the
+  claims above are from reading that one paper's results directly.
+

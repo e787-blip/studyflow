@@ -8,6 +8,129 @@
    optionsHtml, wireOptions, shuffle, insertAt, reduced. */
 window.SF_SCHEDULED = [
   {
+    date: '2026-12-14', id: 'angles', name: 'Angle equation',
+    what: 'A drawing with one angle written as an expression like (3x + 10)°. First you say how the angles fit together (a straight line is 180°, a square corner is 90°, opposite angles are equal, a triangle is 180°). Then you build the equation from tiles, solve for x, and put x back to get the angle.',
+    graded: 'On the phone, every number made by the app. Any order of the right equation is accepted. It names the slips: the wrong total (90 instead of 180) and giving x when the angle was asked.',
+    subjects: 'Maths days about angle relationships (grade 7: 7.G.B.5; triangle angles 8.G.A.5). Everyday use: corners, roofs, ramps, crossing streets.',
+    sample: { chip: 'Angle equation', lesson: 'Angle relationships', diff: 'Medium',
+      stem: 'These two angles sit on a straight line. Find x, then the size of the angle marked (3x + 10)°.',
+      hint: 'A straight line is 180°.',
+      why: 'Angles on a straight line add to 180°. So 3x + 10 + 137 = 180, x = 11, and the angle is 43°.' },
+    draw: function (card, s, t) {
+      var esc = t.esc, relOk = null, eqOk = null, placed = [], tries = 0, built = false;
+      var tiles = ['3x', '+', '10', '137', '−', '=', '90', '180'];
+      var tile = function (attr, label) { return '<button type="button" class="tile" ' + attr + ' style="min-height:48px;min-width:40px;font-size:1rem">' + esc(label) + '</button>'; };
+      card.body.innerHTML = '<svg viewBox="0 0 320 165" style="width:100%;max-width:360px;display:block;margin:0 auto;color:inherit" role="img" aria-label="A straight line with a ray. One side is (3x + 10) degrees, the other 137 degrees.">' +
+        '<path d="M20 150H300M160 150L72 68" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/>' +
+        '<path d="M190 150A30 30 0 0 0 138 130" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M144 135A22 22 0 0 0 138 150" fill="none" stroke="#3567e0" stroke-width="3"/>' +
+        '<text x="200" y="112" fill="currentColor" font-size="14">137°</text><text x="122" y="140" text-anchor="end" fill="#3567e0" font-size="14" font-weight="600">(3x + 10)°</text></svg>' +
+        '<p class="sub an-let">First: what do these angles make together?</p><div class="an-rel" style="display:grid;gap:8px">' +
+        tile('data-r="180"', 'They add to 180°') + tile('data-r="90"', 'They add to 90°') + tile('data-r="eq"', 'They are equal') + '</div>' +
+        '<div class="an-b" hidden style="margin-top:12px"><div class="panel an-line" style="min-height:60px;display:flex;flex-wrap:wrap;gap:4px;padding:6px;margin-bottom:8px"></div>' +
+        '<div style="display:flex;flex-wrap:wrap;gap:8px">' + tiles.map(function (v, i) { return tile('data-i="' + i + '"', v); }).join('') + '</div>' +
+        '<p class="sub an-n" role="status">Tap tiles to build it. Tap a placed tile to take it back.</p><button type="button" class="tile an-c" style="padding:10px 16px">Check equation</button></div>' +
+        '<div class="an-s" style="margin-top:12px"></div>';
+      var line = t.$('.an-line', card.body);
+      var paint = function () {
+        line.innerHTML = placed.map(function (i, k) { return tile('data-k="' + k + '"', tiles[i]); }).join('');
+        t.$all('button', line).forEach(function (b) { b.disabled = built; b.onclick = function () { placed.splice(+b.getAttribute('data-k'), 1); paint(); }; });
+      };
+      t.$all('.an-rel button', card.body).forEach(function (b) {
+        b.addEventListener('click', function () {
+          if (relOk !== null) return;
+          relOk = b.getAttribute('data-r') === '180';
+          t.$all('.an-rel button', card.body).forEach(function (x) { x.disabled = true; if (x.getAttribute('data-r') === '180') x.style.borderColor = '#1f9d6b'; else if (x === b) x.style.borderColor = '#d64545'; });
+          t.$('.an-let', card.body).textContent = (relOk ? 'Yes: ' : 'Not quite: ') + 'a straight line is 180°. Write that as an equation.';
+          t.$('.an-b', card.body).hidden = false;
+        });
+      });
+      t.$all('.an-b [data-i]', card.body).forEach(function (b) { b.addEventListener('click', function () { if (!built && placed.length < 11) { placed.push(+b.getAttribute('data-i')); paint(); } }); });
+      t.$('.an-c', card.body).addEventListener('click', function () {
+        if (built || placed.length < 3) return;
+        var said = placed.map(function (i) { return tiles[i]; }).join(' ');
+        var forms = ['3x + 10 + 137 = 180', '3x + 10 = 180 − 137', '137 + 3x + 10 = 180', '180 = 3x + 10 + 137', '180 − 137 = 3x + 10', '180 = 137 + 3x + 10', '10 + 3x + 137 = 180'];
+        var ok = forms.indexOf(said) >= 0;
+        if (!ok && ++tries < 2) { t.$('.an-n', card.body).textContent = 'Add the angles on the line and set that equal to 180.'; return; }
+        built = true; eqOk = ok && tries === 0; paint(); this.hidden = true;
+        line.style.borderColor = ok ? '#1f9d6b' : '#d64545';
+        if (!ok) line.textContent = '3x + 10 + 137 = 180';
+        t.$('.an-s', card.body).innerHTML = '<p class="sub">Now solve it, then find the angle.</p><p><label>x = <input class="input an-x" inputmode="numeric" style="width:5em"></label></p><p><label>Angle = <input class="input an-a" inputmode="numeric" style="width:5em">°</label></p>';
+        var x = t.$('.an-x', card.body), a = t.$('.an-a', card.body);
+        var on = function () { card.ready(!!(x.value.trim() && a.value.trim())); };
+        x.addEventListener('input', on); a.addEventListener('input', on); x.focus({ preventScroll: true });
+      });
+      card.needsCheck(function () {
+        var x = Number(t.$('.an-x', card.body).value.trim()), a = Number(t.$('.an-a', card.body).value.trim());
+        card.grade(relOk && eqOk && x === 11 && a === 43, 'x = 11, angle = 43°', (a === 11 ? 'That is x, not the angle. ' : '') + s.why);
+      });
+    }
+  },
+  {
+    date: '2026-12-14', id: 'even', name: 'Same cost',
+    what: 'Two plans with a start fee and a monthly rate. You try numbers of months with + and − and watch both costs, find where they cost the same, write that as an equation from tiles, then say which plan is cheaper for a longer stay and how much you save. A graph of the two lines appears after you answer.',
+    graded: 'On the phone, every number made by the app. Credit needs the equation right first time, the right plan and the right saving. Trying numbers first follows research that students solve story problems well with that strategy (Koedinger & Nathan 2004).',
+    subjects: 'Maths days about systems of equations, variables on both sides or break-even (grade 8: 8.EE.C.8a and c; 7.EE.B.4a). Everyday use: gym fees, phone plans, rentals.',
+    sample: { chip: 'Same cost', lesson: 'Variables on both sides', diff: 'Medium',
+      stem: 'Gym A: $20 to join, then $10 a month. Gym B: $50 to join, then $5 a month.',
+      hint: 'Each gym costs its joining fee plus its rate times the months.',
+      why: '20 + 10x = 50 + 5x gives x = 6: after 6 months both cost $80. For 10 months Gym B is $100 and Gym A is $120, so Gym B saves $20.' },
+    draw: function (card, s, t) {
+      var esc = t.esc, n = 1, found = false, built = false, eqOk = null, placed = [], tries = 0, pick = null;
+      var tiles = ['20', '10x', '50', '5x', '+', '−', '='];
+      var tile = function (attr, label) { return '<button type="button" class="tile" ' + attr + ' style="min-height:48px;min-width:44px;font-size:1rem">' + esc(label) + '</button>'; };
+      card.body.innerHTML = '<p class="sub">Try numbers of months. Where do the two cost the same?</p>' +
+        '<div style="display:flex;gap:12px;align-items:center;justify-content:center">' + tile('data-d="-1" aria-label="One month fewer"', '−') + '<b class="sm-n" style="min-width:6em;text-align:center">1 month</b>' + tile('data-d="1" aria-label="One month more"', '+') + '</div>' +
+        '<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:8px 0"><div class="panel" style="text-align:center;padding:8px">Gym A<br><b class="sm-a" style="font-size:1.4rem">$30</b></div><div class="panel" style="text-align:center;padding:8px">Gym B<br><b class="sm-b" style="font-size:1.4rem">$55</b></div></div>' +
+        '<p class="sub sm-t" role="status"></p><button type="button" class="tile sm-same" style="padding:10px 16px">They cost the same here</button>' +
+        '<div class="sm-build" hidden style="margin-top:12px"><div class="panel sm-line" style="min-height:60px;display:flex;flex-wrap:wrap;gap:4px;padding:6px;margin-bottom:8px"></div><div style="display:flex;flex-wrap:wrap;gap:8px">' +
+        tiles.map(function (v, i) { return tile('data-i="' + i + '"', v); }).join('') + '</div><p class="sub sm-bn" role="status">x is the number of months.</p><button type="button" class="tile sm-c" style="padding:10px 16px">Check equation</button></div>' +
+        '<div class="sm-dec" style="margin-top:12px"></div>';
+      var line = t.$('.sm-line', card.body);
+      var paint = function () {
+        line.innerHTML = placed.map(function (i, k) { return tile('data-k="' + k + '"', tiles[i]); }).join('');
+        t.$all('button', line).forEach(function (b) { b.disabled = built; b.onclick = function () { placed.splice(+b.getAttribute('data-k'), 1); paint(); }; });
+      };
+      t.$all('[data-d]', card.body).forEach(function (b) {
+        b.addEventListener('click', function () {
+          if (found) return;
+          n = Math.max(1, Math.min(15, n + +b.getAttribute('data-d')));
+          t.$('.sm-n', card.body).textContent = n + (n === 1 ? ' month' : ' months');
+          t.$('.sm-a', card.body).textContent = '$' + (20 + 10 * n);
+          t.$('.sm-b', card.body).textContent = '$' + (50 + 5 * n);
+          t.$('.sm-t', card.body).textContent = '';
+        });
+      });
+      t.$('.sm-same', card.body).addEventListener('click', function () {
+        var a = 20 + 10 * n, b = 50 + 5 * n;
+        if (a !== b) { t.$('.sm-t', card.body).textContent = 'Not yet: ' + (a < b ? 'Gym A' : 'Gym B') + ' costs less here, by $' + Math.abs(a - b) + '.'; return; }
+        found = true; this.hidden = true;
+        t.$('.sm-t', card.body).textContent = 'Both cost $80. Now write the equation that says so.';
+        t.$('.sm-build', card.body).hidden = false;
+      });
+      t.$all('.sm-build [data-i]', card.body).forEach(function (b) { b.addEventListener('click', function () { if (!built && placed.length < 9) { placed.push(+b.getAttribute('data-i')); paint(); } }); });
+      t.$('.sm-c', card.body).addEventListener('click', function () {
+        if (built || placed.length < 3) return;
+        var sides = placed.map(function (i) { return tiles[i]; }).join(' ').split(' = ');
+        var A = ['20 + 10x', '10x + 20'], B = ['50 + 5x', '5x + 50'];
+        var ok = sides.length === 2 && ((A.indexOf(sides[0]) >= 0 && B.indexOf(sides[1]) >= 0) || (B.indexOf(sides[0]) >= 0 && A.indexOf(sides[1]) >= 0));
+        if (!ok && ++tries < 2) { t.$('.sm-bn', card.body).textContent = 'Each side is ONE gym: its joining fee plus its own rate times x.'; return; }
+        built = true; eqOk = ok && tries === 0; paint(); this.hidden = true;
+        line.style.borderColor = ok ? '#1f9d6b' : '#d64545';
+        if (!ok) line.textContent = '20 + 10x = 50 + 5x';
+        t.$('.sm-dec', card.body).innerHTML = '<p class="sub">You will stay 10 months. Which costs less, and how much do you save?</p><div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">' + tile('data-p="0"', 'Gym A') + tile('data-p="1"', 'Gym B') + '</div><p><label>You save $ <input class="input sm-s" inputmode="numeric" style="width:5em"></label></p>';
+        var inp = t.$('.sm-s', card.body), on = function () { card.ready(pick !== null && !!inp.value.trim()); };
+        inp.addEventListener('input', on);
+        t.$all('.sm-dec [data-p]', card.body).forEach(function (x) {
+          x.addEventListener('click', function () { pick = +x.getAttribute('data-p'); t.$all('.sm-dec [data-p]', card.body).forEach(function (y) { y.style.borderColor = y === x ? '#3567e0' : ''; y.setAttribute('aria-pressed', String(y === x)); }); on(); });
+        });
+      });
+      card.needsCheck(function () {
+        var v = Number(t.$('.sm-s', card.body).value.trim());
+        card.grade(eqOk && pick === 1 && v === 20, 'Gym B saves $20', s.why);
+      });
+    }
+  },
+  {
     date: '2026-12-13', id: 'interest', name: 'Simple interest',
     what: 'A savings or loan story with three numbers in it. You match each number to its job in the formula (the money you start with, the rate each year, the time), pick the working that has the percent as a decimal AND the time in years, then type the interest (or the total you hold or owe).',
     graded: 'On the phone, every number made by the app, whole dollars only, so the key is exact. Full credit needs all three numbers placed right first time, the right working, and the right amount. It names the classic slips: using 5 instead of 0.05, using months where the rate is per year, leaving out the time, and giving only the interest when the question asks for the total.',

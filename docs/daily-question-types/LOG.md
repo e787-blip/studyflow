@@ -2,7 +2,38 @@
 
 Branch `daily-question-types`. Nothing here is live until the owner says merge.
 
-## Waiting to be merged: Price tag and Get it alone (Dec 9), Set up the proportion and Find the rule (Dec 10), Shade the answer and Convert the units (Dec 11), Split the shape and Right triangle (Dec 12), Simple interest and Hit the average (Dec 13). TEN types now; the owner should try them before more pile up. The first 8 types are on main as of Dec 8.
+## Waiting to be merged: Price tag and Get it alone (Dec 9), Set up the proportion and Find the rule (Dec 10), Shade the answer and Convert the units (Dec 11), Split the shape and Right triangle (Dec 12), Simple interest and Hit the average (Dec 13), Angle equation and Same cost (Dec 14). TWELVE types now; the owner should try them before more pile up. The first 8 types are on main as of Dec 8.
+
+## 2026-12-14
+
+**2 new types, both equations.** Angle equation (7.G.B.5, 8.G.A.5) and Same
+cost (8.EE.C.8, 7.EE.B.4a; gym fees, phone plans, rentals).
+
+**Improved first:** the first real-model title check in six runs. With
+claude-haiku-4-5 and the app's real lesson prompt, the titles for percent,
+interest, Pythagoras, ratios, composite area, angles, comparing plans and unit
+conversion reached their cards. Three did not and are fixed: "Statistics:
+summarizing test scores" (average), "Tables and patterns" (find the rule, now
+routed by the micro-topic) and "Solving and graphing on a number line" (shade
+the answer; "number line" was read as a lines day, which would also have
+filled it with slope equations). A formulas plan was not checked. About 14
+small calls; unit conversion and inequalities timed out once and were redone.
+Also: Split the shape's saved explanation now shows the cut the learner made.
+
+**Research:** one study read (Koedinger & Nathan 2004) and two standards pages;
+`docs/question-design.md` §21. The research helper died when the Mac slept.
+The report-writer step was skipped.
+
+**Tests:** `test_eq_angles_even.js` (3000 figures and 3000 plan stories checked
+by plugging in; routing; real sessions at 320 light and 1280 dark). It fails on
+the code before. Full suite: see below.
+
+**Artifact:** Scheduled section updated (version 1797298982-c7cd, scheduled.js
+only), both cards answered in headless Chrome first at 375 light and 1280 dark.
+
+**Still needs work:** angle stories are bare figures, not real places; a
+parallel-lines angle card (8.G.A.5); plans with no break-even; neither card is
+in the teacher builder; not seen on a real phone.
 
 ## 2026-12-13
 
