@@ -1722,6 +1722,8 @@
   .pt-price, #ga-use { margin-top:.9rem; }
   .pt-price:not([hidden]), #ga-use:not([hidden]) { transition:opacity .2s cubic-bezier(.23,1,.32,1), transform .2s cubic-bezier(.23,1,.32,1); }
   @starting-style { .pt-price:not([hidden]), #ga-use:not([hidden]) { opacity:0; transform:translateY(-6px); } }
+  #ae-build:not([hidden]), #ae-solve:not([hidden]), #se-dec:not([hidden]) { transition:opacity .2s cubic-bezier(.23,1,.32,1), transform .2s cubic-bezier(.23,1,.32,1); }
+  @starting-style { #ae-build:not([hidden]), #ae-solve:not([hidden]), #se-dec:not([hidden]) { opacity:0; transform:translateY(-6px); } }
   .ga-f { font-weight:600; color:var(--ink); white-space:nowrap; }
   .ga-lhs { font-size:1.2rem; font-weight:500; color:var(--ink); margin-right:.2rem; white-space:nowrap; }
   .ga-unit { font-size:.92rem; color:var(--muted); white-space:nowrap; }
@@ -1865,6 +1867,38 @@
   .in-row { margin:.4rem 0 .6rem; } .in-lab { margin:0 0 .3rem; }
   .in-pick { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:.5rem; }
   .in-pick .em-op { min-height:48px; }
+  .ae-fig .ae-ray { stroke:#1a1d2e; stroke-width:2.5; stroke-linecap:round; stroke-linejoin:round; fill:none; }
+  .ae-arc { fill:none; stroke:#5b6378; stroke-width:1.5; }
+  .ae-arc.ae-ask { stroke:#3567e0; stroke-width:3; }
+  .sp-lab.ae-ask { fill:#2452bd; font-weight:600; }
+  .ae-rel { display:grid; grid-template-columns:repeat(auto-fit,minmax(150px,1fr)); gap:.5rem; margin-bottom:.8rem; }
+  .ae-rel .em-op, .se-pick .em-op { min-height:48px; font-size:.95rem; padding:0 .5rem; }
+  .ae-key { font-weight:600; font-variant-numeric:tabular-nums; }
+  #ae-solve .em-row, #se-dec .em-row { margin-bottom:.5rem; }
+  #ae-solve label, #se-dec label { min-width:5.2rem; font-size:1.05rem; }
+  /* the whole equation on one line of a 320px phone */
+  #ae-line { gap:.15rem; padding:.45rem .3rem; justify-content:center; }
+  #ae-line .ew-tile { min-width:28px; min-height:44px; padding:0 .25rem; font-size:1.05rem; }
+  .se-stepper { display:flex; align-items:center; justify-content:center; gap:1rem; margin-bottom:.6rem; }
+  .se-step { width:56px; }
+  .se-n { min-width:7.5rem; text-align:center; font-size:1.05rem; font-variant-numeric:tabular-nums; color:var(--ink); }
+  .se-n b { font-size:1.6rem; font-weight:600; }
+  .se-plans { display:grid; grid-template-columns:1fr 1fr; gap:.5rem; margin-bottom:.3rem; }
+  .se-plan { display:flex; flex-direction:column; align-items:center; gap:.15rem; padding:.6rem .4rem; border:1.5px solid var(--border); border-radius:12px; text-align:center; font-variant-numeric:tabular-nums; }
+  .se-name { font-size:.84rem; color:var(--muted); }
+  .se-rule { font-size:.8rem; color:var(--muted); }
+  .se-cost { font-size:1.5rem; font-weight:600; color:var(--ink); }
+  .se-pick { display:grid; grid-template-columns:1fr 1fr; gap:.5rem; margin-bottom:.6rem; }
+  .se-pick .em-op[aria-pressed="true"] { border-color:var(--blue); background:var(--blue-light); }
+  body.dark .se-pick .em-op[aria-pressed="true"] { background:rgba(74,124,246,.2); color:#eef2ff; }
+  .se-graph { margin-top:.8rem; }
+  .se-line { stroke:#3567e0; stroke-width:2.5; fill:none; }
+  .se-l1 { stroke:#1a1d2e; stroke-dasharray:.03 .02; }
+  .se-l0 { stroke-dasharray:1; animation:seDraw .7s cubic-bezier(.77,0,.175,1) both; }
+  .se-drop { stroke:#5b6378; stroke-width:1.2; stroke-dasharray:3 3; fill:none; }
+  .se-dot { fill:#3567e0; stroke:#f7f9fe; stroke-width:2; }
+  @keyframes seDraw { from { stroke-dashoffset:1; } to { stroke-dashoffset:0; } }
+  @media (prefers-reduced-motion: reduce) { .se-l0 { animation:none; } #ae-build, #ae-solve, #se-dec { transition:opacity .15s ease !important; transform:none !important; } }
   .in-pick .em-op { padding-left:.3rem; padding-right:.3rem; font-size:.95rem; }
   @media (max-width:360px) { .pt-eqs { grid-template-columns:1fr; } }
   @media (prefers-reduced-motion: reduce) { .sp-piece, .sp-cut, .pt-side { transition:opacity .15s ease !important; } #sp-side, #sp-areas, #pt-eq, #pt-ans { transition:opacity .15s ease !important; transform:none !important; } }
@@ -8536,7 +8570,8 @@ window.SF_TRANSLATE_AHEAD = (function () {
           : card.q.realKind === 'rule' ? renderFindRule(card.q, card) : card.q.realKind === 'shade' ? renderShade(card.q, card)
           : card.q.realKind === 'units' ? renderConvert(card.q, card) : card.q.realKind === 'split' ? renderSplit(card.q, card)
           : card.q.realKind === 'pythag' ? renderPythag(card.q, card)
-          : card.q.realKind === 'interest' ? renderInterest(card.q, card) : card.q.realKind === 'avg' ? renderAverage(card.q, card) : renderGetAlone(card.q, card))
+          : card.q.realKind === 'interest' ? renderInterest(card.q, card) : card.q.realKind === 'avg' ? renderAverage(card.q, card)
+          : card.q.realKind === 'angles' ? renderAngles(card.q, card) : card.q.realKind === 'even' ? renderSameCost(card.q, card) : renderGetAlone(card.q, card))
         : (card.mode && window.SFEqMoves)
         ? (card.mode === 'moves' ? renderEqMoves(card.q, card) : renderEqWrite(card.q, card))
         : renderBigEquation(card.q);
@@ -14762,6 +14797,9 @@ window.SF_TRANSLATE_AHEAD = (function () {
   }
   function spAreas(right) {
     var st = window._spState, t = st.t, cc = t.cuts[st.cut], u = spUnit(t), p = cc.pieces;
+    /* The walkthrough and results list read the saved explanation: show the
+       cut the learner actually made, not always the one down. */
+    st.q.explanation = SFEqReal.whySplit(t, st.cut);
     var miss = document.getElementById('sp-miss');
     miss.disabled = true; miss.value = cc.missing; miss.classList.add(right ? 'sel-right' : 'sel-wrong');
     miss.parentNode.querySelector('button').hidden = true;
@@ -15015,6 +15053,255 @@ window.SF_TRANSLATE_AHEAD = (function () {
     var lead = slip === 'total' ? 'That is the total for all ' + t.n + '. Take away the ' + t.sum + ' you already have. '
       : slip === 'goal' ? 'The average is not the score: you are below it so far, so you need more than ' + t.goal + '. ' : slip === 'count' ? 'The new one counts too, so the total is ' + t.total + ', not ' + t.wrongTotal + '. ' : '';
     dtFinish(st.slips === 0 && ok, lead + SFEqReal.whyAvg(t), box.value.trim());
+  }
+
+  /* ── Angle equation and Same cost (Dec 14) ──────────────────────────────
+     Rules and keys are in sf-eqreal.js (angles, sameCost). Both build the
+     equation from tiles; the figure and the prices come from the seed, so no
+     model text is involved. Trying numbers first on Same cost is the informal
+     strategy students succeed with (Koedinger & Nathan 2004). */
+  function aeTiles(tiles, order) {
+    return order.map(function (i) { return '<button type="button" class="ew-tile" data-t="' + escHtml(tiles[i]) + '" onclick="aePut(' + i + ')" data-i="' + i + '">' + escHtml(tiles[i]) + '</button>'; }).join('');
+  }
+  function aeBuilder(tiles) {
+    return '<div class="ew-line" id="ae-line" aria-live="polite" aria-label="Your equation"></div>' +
+      '<div id="ae-tools"><div class="ew-bank" id="ae-bank">' + aeTiles(tiles, tiles.map(function (t, i) { return i; })) + '</div>' +
+      '<p class="em-note" id="ae-note" role="status">Tap tiles to build it. Tap a placed tile to take it back.</p>' +
+      '<button type="button" class="btn btn-primary btn-block" id="ae-check" onclick="aeCheck()" disabled>Check equation</button></div>';
+  }
+  function aePaint() {
+    var st = window._aeState, line = document.getElementById('ae-line');
+    if (!st || !line) return;
+    line.innerHTML = st.placed.length ? st.placed.map(function (i, k) {
+      return '<button type="button" class="ew-tile is-placed" ' + (st.built || st.done ? 'disabled ' : '') + 'onclick="aeTake(' + k + ')">' + escHtml(st.tiles[i]) + '</button>';
+    }).join('') : '<span class="ew-empty">Your equation</span>';
+    Array.prototype.forEach.call(document.querySelectorAll('#ae-bank .ew-tile'), function (b) {
+      /* numbers and x terms are used once; the signs stay available */
+      b.disabled = !/^[+−=]$/.test(b.getAttribute('data-t')) && st.placed.indexOf(+b.getAttribute('data-i')) !== -1;
+    });
+    var c = document.getElementById('ae-check');
+    if (c) c.disabled = st.placed.length < 3;
+  }
+  function aePut(i) {
+    var st = window._aeState;
+    if (!st || st.built || st.done || st.placed.length >= 11) return;
+    st.placed.push(i); aePaint();
+  }
+  function aeTake(k) {
+    var st = window._aeState;
+    if (!st || st.built || st.done) return;
+    st.placed.splice(k, 1); aePaint();
+  }
+  function aeCheck() {
+    var st = window._aeState, line = document.getElementById('ae-line');
+    if (!st || st.built || st.done || currentAnswered || st.placed.length < 3) return;
+    var said = st.placed.map(function (i) { return st.tiles[i]; }), ok = st.judge(said);
+    if (!ok && ++st.tries < 2) { document.getElementById('ae-note').textContent = st.nudge(said); return; }
+    st.built = true; st.eqOk = ok && st.tries === 0;
+    line.classList.add(ok ? 'sel-right' : 'sel-wrong');
+    if (ok) aePaint();
+    else line.innerHTML = '<span class="ae-key">' + escHtml(st.key) + '</span>';
+    document.getElementById('ae-tools').hidden = true;
+    st.next(ok);
+  }
+  function aeBox(id, label, unit, pre) {
+    return '<div class="em-row"><label class="ew-x" for="' + id + '">' + label + '</label>' + (pre ? '<span class="ga-unit">' + pre + '</span>' : '') +
+      '<input class="em-amt" id="' + id + '" type="text" inputmode="decimal" maxlength="6" autocomplete="off">' + (unit ? '<span class="ga-unit">' + unit + '</span>' : '') + '</div>';
+  }
+
+  function aeSvg(t) {
+    var W = 320, L = function (x, y, a, txt, cls) { return '<text x="' + x.toFixed(1) + '" y="' + y.toFixed(1) + '" text-anchor="' + a + '" class="sp-lab' + (cls ? ' ' + cls : '') + '">' + escHtml(txt) + '</text>'; };
+    var seg = function (x1, y1, x2, y2) { return '<line class="ae-ray" x1="' + x1.toFixed(1) + '" y1="' + y1.toFixed(1) + '" x2="' + x2.toFixed(1) + '" y2="' + y2.toFixed(1) + '"/>'; };
+    var rad = function (d) { return d * Math.PI / 180; };
+    var at = function (cx, cy, d, r) { return [cx + r * Math.cos(rad(d)), cy - r * Math.sin(rad(d))]; };
+    var ray = function (cx, cy, d, r) { var p = at(cx, cy, d, r); return seg(cx, cy, p[0], p[1]); };
+    var arc = function (cx, cy, from, to, r, cls) { var p = at(cx, cy, from, r), q = at(cx, cy, to, r); return '<path class="ae-arc' + (cls ? ' ' + cls : '') + '" d="M' + p[0].toFixed(1) + ' ' + p[1].toFixed(1) + 'A' + r + ' ' + r + ' 0 0 0 ' + q[0].toFixed(1) + ' ' + q[1].toFixed(1) + '"/>'; };
+    var lab = function (cx, cy, d, r, txt, cls) { var p = at(cx, cy, d, r), c = Math.cos(rad(d)); return L(p[0], p[1] + 4, c > 0.35 ? 'start' : c < -0.35 ? 'end' : 'middle', txt, cls); };
+    var g = '', h = 190, ask = 'ae-ask';
+    if (t.shape === 'line') {
+      var cx = 160, cy = 150, ray0 = t.known[0];          /* known angle on the right, asked on the left */
+      g = seg(20, cy, 300, cy) + ray(cx, cy, ray0, 120) + arc(cx, cy, 0, ray0, 30) + arc(cx, cy, ray0, 180, 22, ask) +
+        lab(cx, cy, ray0 / 2, 40, t.known[0] + '°') + lab(cx, cy, (ray0 + 180) / 2, 34, t.expr, ask);
+      h = 165;
+    } else if (t.shape === 'right') {
+      var ox = 70, oy = 160, k = t.known[0];
+      g = seg(ox, oy, 300, oy) + seg(ox, oy, ox, 12) + ray(ox, oy, k, 180) + '<path class="ae-arc" d="M' + ox + ' ' + (oy - 14) + 'h14v14"/>' +
+        arc(ox, oy, 0, k, 66) + arc(ox, oy, k, 90, 48, ask) + lab(ox, oy, k / 2, 76, t.known[0] + '°') + lab(ox, oy, (k + 90) / 2, 62, t.expr, ask);
+      h = 175;
+    } else if (t.shape === 'vert') {
+      var mx = 160, my = 95, half = t.angle / 2;          /* the two marked angles open left and right */
+      g = ray(mx, my, half, 88) + ray(mx, my, 180 + half, 88) + ray(mx, my, -half, 88) + ray(mx, my, 180 - half, 88) +
+        arc(mx, my, -half, half, 24, ask) + arc(mx, my, 180 - half, 180 + half, 24) +
+        lab(mx, my, 0, 34, t.expr, ask) + lab(mx, my, 180, 34, t.known[0] + '°');
+    } else {
+      var A = t.known[0], B = t.known[1], C = t.angle;    /* A bottom left, B bottom right, C top */
+      var side = Math.sin(rad(B)) / Math.sin(rad(C));     /* AC over AB */
+      var tx = side * Math.cos(rad(A)), ty = side * Math.sin(rad(A));
+      var lo = Math.min(0, tx), hi = Math.max(1, tx), sc = Math.min(230 / (hi - lo), 130 / ty);
+      var bx = 160 - (lo + hi) / 2 * sc, by = 22 + ty * sc + 14;
+      var P = [bx, by], Q = [bx + sc, by], R2 = [bx + tx * sc, by - ty * sc];
+      g = '<path class="ae-ray" d="M' + P[0].toFixed(1) + ' ' + P[1].toFixed(1) + 'L' + Q[0].toFixed(1) + ' ' + Q[1].toFixed(1) + 'L' + R2[0].toFixed(1) + ' ' + R2[1].toFixed(1) + 'Z" fill="none"/>' +
+        L(P[0] - 2, P[1] + 17, 'middle', A + '°') + L(Q[0] + 2, Q[1] + 17, 'middle', B + '°') + L(R2[0], R2[1] - 8, 'middle', t.expr, ask);
+      h = by + 26;
+    }
+    return '<svg class="sp-svg" viewBox="0 0 ' + W + ' ' + Math.round(h) + '" role="img" aria-label="' + escHtml(t.text + ' Marked: ' + t.expr + (t.shape === 'tri' ? ', ' + t.known[0] + ' degrees and ' + t.known[1] + ' degrees.' : ' and ' + t.known[0] + ' degrees.')) + '">' + g + '</svg>';
+  }
+  function renderAngles(q, card) {
+    var t = SFEqReal.model(q);
+    if (!t) return renderBigEquation(q);
+    var rels = [['180', t.shape === 'tri' ? 'All three add to 180°' : 'They add to 180°'], ['90', t.shape === 'tri' ? 'All three add to 90°' : 'They add to 90°'], ['eq', 'They are equal']];
+    window._aeState = { q: q, t: t, tiles: t.tiles, placed: [], tries: 0, built: false, done: false, relOk: null, key: SFEqReal.angleKey(t),
+      judge: function (said) { return SFEqReal.judgeAngleEq(said, t); },
+      nudge: function (said) {
+        var wrongTotal = t.rel !== 'eq' && said.indexOf(String(t.total === 180 ? 90 : 180)) >= 0;
+        return wrongTotal ? 'Check the total. These angles add to ' + t.total + '°.'
+          : t.rel === 'eq' ? 'Opposite angles are equal: one side is each angle, with = between them.' : 'Add every angle in the figure, and set that equal to ' + t.total + '.';
+      },
+      next: function () {
+        var box = document.getElementById('ae-solve');
+        box.hidden = false;
+        box.innerHTML = '<p class="ew-let">Now solve it, then use x to find the angle.</p>' + aeBox('ae-x', 'x =') + aeBox('ae-ang', 'Angle =', '°') +
+          '<button type="button" class="btn btn-primary" onclick="aeAngleDone()">Check</button>';
+        var x = document.getElementById('ae-x'), a = document.getElementById('ae-ang');
+        x.setAttribute('data-sf-enter', 'next'); a.setAttribute('data-sf-enter', 'self');
+        a.onkeydown = function (e) { if (e.key === 'Enter') { e.preventDefault(); aeAngleDone(); } };
+        x.focus({ preventScroll: true });
+      } };
+    var body = nfMeta('Angle equation', q) +
+      '<div class="sp-card">' +
+      '<div class="q-text">' + escHtml(t.text) + '</div>' +
+      '<div class="art-paper sp-fig ae-fig">' + aeSvg(t) + '</div>' +
+      '<p class="ew-let" id="ae-let">First: what do these angles make together?</p>' +
+      '<div class="ae-rel" role="group" aria-label="How the angles fit">' + rels.map(function (r) {
+        return '<button type="button" class="em-op" data-r="' + r[0] + '" onclick="aeRel(\'' + r[0] + '\')">' + r[1] + '</button>'; }).join('') + '</div>' +
+      '<div id="ae-build" hidden></div><div id="ae-solve" hidden></div>' +
+      '</div>' +
+      '<div class="feedback-box" id="feedback-box"></div>';
+    return nfShell('Equation', body, card);
+  }
+  function aeRel(r) {
+    var st = window._aeState;
+    if (!st || st.relOk !== null || st.done || currentAnswered) return;
+    var t = st.t;
+    st.relOk = r === t.rel;
+    Array.prototype.forEach.call(document.querySelectorAll('.ae-rel .em-op'), function (b) {
+      b.disabled = true;
+      if (b.getAttribute('data-r') === t.rel) b.classList.add('sel-right'); else if (b.getAttribute('data-r') === r) b.classList.add('sel-wrong');
+    });
+    var fact = t.shape === 'line' ? 'a straight line is 180°' : t.shape === 'right' ? 'a square corner is 90°' : t.shape === 'vert' ? 'opposite angles are equal' : 'a triangle is 180°';
+    document.getElementById('ae-let').textContent = (st.relOk ? 'Yes: ' : 'Not quite: ') + fact + '. Write that as an equation.';
+    var box = document.getElementById('ae-build');
+    box.hidden = false; box.innerHTML = aeBuilder(st.tiles); aePaint();
+  }
+  function aeAngleDone() {
+    var st = window._aeState, x = document.getElementById('ae-x'), a = document.getElementById('ae-ang');
+    if (!st || !st.built || st.done || currentAnswered || !x || !a || !x.value.trim() || !a.value.trim()) return;
+    st.done = true;
+    var t = st.t, okX = SFEqReal.judgeNumber(x.value, t.x), okA = SFEqReal.judgeNumber(a.value, t.angle);
+    [[x, okX], [a, okA]].forEach(function (p) { p[0].disabled = true; p[0].classList.add(p[1] ? 'sel-right' : 'sel-wrong'); });
+    document.querySelector('#ae-solve button').hidden = true;
+    var lead = !okA && SFEqReal.judgeNumber(a.value, t.x) ? 'That is x, not the angle. Put x back into ' + t.expr.replace('°', '') + '. ' : '';
+    dtFinish(st.relOk && st.eqOk && okX && okA, lead + SFEqReal.whyAngles(t), 'x = ' + x.value.trim() + ', angle ' + a.value.trim() + '°');
+  }
+
+  function seCost(p, x) { return p.start + p.rate * x; }
+  function renderSameCost(q, card) {
+    var t = SFEqReal.model(q);
+    if (!t) return renderBigEquation(q);
+    var tiles = [String(t.p[0].start), t.p[0].rate + 'x', String(t.p[1].start), t.p[1].rate + 'x', '+', '−', '='];
+    window._seState = { t: t, try: 1 };
+    window._aeState = { q: q, t: t, tiles: tiles, placed: [], tries: 0, built: false, done: false, key: SFEqReal.planKey(t),
+      judge: function (said) { return SFEqReal.judgePlanEq(said, t); },
+      nudge: function () { return 'Each side is ONE plan: its start fee plus its own rate times x. Put = between the two plans.'; },
+      next: seDecide };
+    var col = function (i) { return '<div class="se-plan"><span class="se-name">' + escHtml(t.p[i].name) + '</span><span class="se-rule">$' + t.p[i].start + ' + $' + t.p[i].rate + ' × <span class="se-x">1</span></span><span class="se-cost" data-i="' + i + '">$' + seCost(t.p[i], 1) + '</span></div>'; };
+    var body = nfMeta('Same cost', q) +
+      '<div class="sp-card">' +
+      '<div class="q-text">' + escHtml(t.text) + '</div>' +
+      '<div id="se-try"><p class="ew-let">Try numbers of ' + t.units + '. Where do the two cost the same?</p>' +
+      '<div class="se-stepper"><button type="button" class="em-op se-step" data-d="-1" onclick="seStep(-1)" aria-label="One ' + t.unit + ' fewer">−</button>' +
+      '<span class="se-n" aria-live="polite"><b id="se-n">1</b> <span id="se-u">' + t.unit + '</span></span>' +
+      '<button type="button" class="em-op se-step" data-d="1" onclick="seStep(1)" aria-label="One ' + t.unit + ' more">+</button></div>' +
+      '<div class="se-plans">' + col(0) + col(1) + '</div>' +
+      '<p class="em-note" id="se-note" role="status"></p>' +
+      '<button type="button" class="btn btn-secondary btn-block" id="se-same" onclick="seSame()">They cost the same here</button></div>' +
+      '<div id="ae-build" hidden></div><div id="se-dec" hidden></div>' +
+      '</div>' +
+      '<div class="feedback-box" id="feedback-box"></div>';
+    return nfShell('Equation', body, card);
+  }
+  function seStep(d) {
+    var st = window._seState;
+    if (!st || st.found || currentAnswered) return;
+    st.try = Math.max(1, Math.min(15, st.try + d));
+    document.getElementById('se-n').textContent = st.try;
+    document.getElementById('se-u').textContent = st.try === 1 ? st.t.unit : st.t.units;
+    Array.prototype.forEach.call(document.querySelectorAll('.se-x'), function (e) { e.textContent = st.try; });
+    Array.prototype.forEach.call(document.querySelectorAll('.se-cost'), function (e) { e.textContent = '$' + seCost(st.t.p[+e.getAttribute('data-i')], st.try); });
+    document.getElementById('se-note').textContent = '';
+  }
+  function seSame() {
+    var st = window._seState;
+    if (!st || st.found || currentAnswered) return;
+    var t = st.t, a = seCost(t.p[0], st.try), b = seCost(t.p[1], st.try);
+    if (a !== b) {
+      var lo = a < b ? 0 : 1;
+      document.getElementById('se-note').textContent = 'Not yet: ' + t.p[lo].name + ' costs less here, by $' + Math.abs(a - b) + '. Is the gap shrinking or growing as you go?';
+      return;
+    }
+    st.found = true;
+    Array.prototype.forEach.call(document.querySelectorAll('.se-step'), function (e) { e.disabled = true; });
+    document.getElementById('se-same').hidden = true;
+    Array.prototype.forEach.call(document.querySelectorAll('.se-plan'), function (e) { e.classList.add('sel-right'); });
+    document.getElementById('se-note').textContent = 'Both cost $' + a + '. Now write the equation that says so, with x for the number of ' + t.units + '.';
+    var box = document.getElementById('ae-build');
+    box.hidden = false; box.innerHTML = aeBuilder(window._aeState.tiles); aePaint();
+  }
+  function seDecide() {
+    var st = window._aeState, t = st.t, box = document.getElementById('se-dec');
+    box.hidden = false;
+    box.innerHTML = '<p class="ew-let">You will stay <b>' + t.n + ' ' + t.units + '</b>. Which costs less, and how much do you save?</p>' +
+      '<div class="em-ops se-pick" role="group" aria-label="Pick the cheaper plan">' + [0, 1].map(function (i) {
+        return '<button type="button" class="em-op" data-p="' + i + '" aria-pressed="false" onclick="sePick(' + i + ')">' + escHtml(t.p[i].name) + '</button>'; }).join('') + '</div>' +
+      aeBox('se-save', 'You save', '', '$') +
+      '<button type="button" class="btn btn-primary" onclick="seDone()">Check</button>';
+    var inp = document.getElementById('se-save');
+    inp.setAttribute('data-sf-enter', 'self');
+    inp.onkeydown = function (e) { if (e.key === 'Enter') { e.preventDefault(); seDone(); } };
+  }
+  function sePick(i) {
+    var st = window._aeState;
+    if (!st || st.done || currentAnswered) return;
+    st.pick = i;
+    Array.prototype.forEach.call(document.querySelectorAll('.se-pick .em-op'), function (b) { b.setAttribute('aria-pressed', String(+b.getAttribute('data-p') === i)); });
+    var inp = document.getElementById('se-save'); if (inp) inp.focus({ preventScroll: true });
+  }
+  function seGraph(t) {
+    var maxX = t.n + 1, maxY = Math.max(seCost(t.p[0], maxX), seCost(t.p[1], maxX));
+    var X = function (x) { return 34 + x / maxX * 262; }, Y = function (y) { return 150 - y / maxY * 132; };
+    var line = function (i) { return '<line class="se-line se-l' + i + '" pathLength="1" x1="' + X(0).toFixed(1) + '" y1="' + Y(t.p[i].start).toFixed(1) + '" x2="' + X(maxX).toFixed(1) + '" y2="' + Y(seCost(t.p[i], maxX)).toFixed(1) + '"/>'; };
+    var txt = function (x, y, a, v) { return '<text class="sp-lab" x="' + x.toFixed(1) + '" y="' + y.toFixed(1) + '" text-anchor="' + a + '">' + escHtml(v) + '</text>'; };
+    var mx = X(t.x), my = Y(t.at);
+    return '<svg class="sp-svg" viewBox="0 0 320 182" role="img" aria-label="' + escHtml('Cost graph. The lines cross at ' + t.x + ' ' + t.units + ', $' + t.at + '. Solid line ' + t.p[0].name + ', dashed line ' + t.p[1].name + '.') + '">' +
+      '<path class="ae-arc" d="M34 14V150H300"/>' + line(0) + line(1) +
+      '<path class="se-drop" d="M' + mx.toFixed(1) + ' ' + my.toFixed(1) + 'V150"/><circle class="se-dot" cx="' + mx.toFixed(1) + '" cy="' + my.toFixed(1) + '" r="5"/>' +
+      txt(mx, 165, 'middle', t.x + ' ' + t.units) + txt(mx - 8, my - 8, 'end', '$' + t.at) +
+      txt(34, 180, 'start', 'solid: ' + t.p[0].name) + txt(300, 180, 'end', 'dashed: ' + t.p[1].name) + '</svg>';
+  }
+  function seDone() {
+    var st = window._aeState, box = document.getElementById('se-save');
+    if (!st || !st.built || st.done || currentAnswered || st.pick === undefined || !box || !box.value.trim()) return;
+    st.done = true;
+    var t = st.t, okP = st.pick === t.cheaper, okS = SFEqReal.judgeNumber(box.value, t.save);
+    box.disabled = true; box.classList.add(okS ? 'sel-right' : 'sel-wrong');
+    Array.prototype.forEach.call(document.querySelectorAll('.se-pick .em-op'), function (b) {
+      b.disabled = true; var i = +b.getAttribute('data-p');
+      if (i === t.cheaper) b.classList.add('sel-right'); else if (i === st.pick) b.classList.add('sel-wrong');
+    });
+    document.querySelector('#se-dec > button').hidden = true;
+    document.getElementById('se-dec').insertAdjacentHTML('beforeend', '<div class="art-paper sp-fig se-graph">' + seGraph(t) + '</div>');
+    var lead = !okP ? 'Past ' + t.x + ' ' + t.units + ', the plan with the lower rate wins. ' : '';
+    dtFinish(st.eqOk && okP && okS, lead + SFEqReal.whySame(t), t.p[st.pick].name + ', $' + box.value.trim().replace(/^\$/, ''));
   }
 
   function cuFrac(top, bot) {
@@ -17239,6 +17526,8 @@ window.SF_TRANSLATE_AHEAD = (function () {
       if (rm && q.realKind === 'split') return rm.W + ' × ' + rm.H + ' − ' + rm.cw + ' × ' + rm.ch + ' = ' + rm.answer + ' square ' + (rm.unit === 'ft' ? 'feet' : 'metres');
       if (rm && q.realKind === 'pythag') return SFEqReal.pythOptText(rm.opts[0]) + ' = ' + rm.answer + ' ' + rm.unit;
       if (rm && q.realKind === 'interest') return rm.opts[0].txt + ' = ' + rm.I + (rm.ask === 'T' ? ', plus ' + rm.P + ' = $' + rm.answer : ' dollars');
+      if (rm && q.realKind === 'angles') return SFEqReal.angleKey(rm) + ', x = ' + rm.x + ', angle = ' + rm.angle + '°';
+      if (rm && q.realKind === 'even') return SFEqReal.planKey(rm) + ', x = ' + rm.x + '; ' + rm.p[rm.cheaper].name + ' saves $' + rm.save;
       if (rm && q.realKind === 'avg') return rm.goal + ' × ' + rm.n + ' − ' + rm.sum + ' = ' + rm.answer;
       if (rm && q.realKind === 'units') return SFEqReal.convText(rm) + ' = ' + rm.answer + ' ' + SFEqReal.unitName(rm.to[0]) + (rm.to[1] ? ' per ' + SFEqReal.unitName(rm.to[1]) : '');
     }

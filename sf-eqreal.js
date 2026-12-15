@@ -686,6 +686,112 @@
     return 'The ' + t.names.c + ' (' + t.C + ' ' + u + ') is the hypotenuse, so it is the one you subtract from: ' + t.C + '² − ' + leg + '² = ' + (t.C * t.C) + ' − ' + (leg * leg) + ' = ' + t.squared + ', and √' + t.squared + ' = ' + t.answer + ' ' + u + '.';
   }
 
+  /* ── Angle equation (Dec 14) ───────────────────────────────────────────
+     A figure with one angle written as (ax + b)°. Say how the angles fit
+     together, build the equation from tiles, then give x AND the angle.
+     CCSS 7.G.B.5 ("Use facts about supplementary, complementary, vertical,
+     and adjacent angles in a multi-step problem to write and solve simple
+     equations for an unknown angle in a figure"); triangle sum 8.G.A.5. */
+  function angles(seed) {
+    var h = hash('ang|' + seed), shape = ['line', 'right', 'vert', 'tri'][h % 4];
+    for (var k = 0; k < 120; k++) {
+      var g = hash(seed + '|g' + k);
+      var a = 2 + g % 4, x = 6 + (g >> 3) % 30, b = 5 + 5 * ((g >> 9) % 5), ang = a * x + b, known, total;
+      if (shape === 'line') { total = 180; known = [180 - ang]; if (ang < 35 || ang > 145) continue; }
+      else if (shape === 'right') { total = 90; known = [90 - ang]; if (ang < 25 || ang > 65) continue; }
+      else if (shape === 'vert') { total = null; known = [ang]; if (ang < 35 || ang > 145) continue; }
+      else {
+        total = 180;
+        var c = 30 + 5 * ((g >> 13) % 11);
+        known = [c, 180 - ang - c];
+        if (ang < 30 || ang > 100 || known[1] < 30 || known[1] === c) continue;
+      }
+      /* x must not already be printed on the figure */
+      if (known.indexOf(x) >= 0 || x === b || x === a || x === total) continue;
+      var rel = shape === 'vert' ? 'eq' : String(total);
+      var tiles = [a + 'x', '+', String(b)].concat(known.map(String)).concat(['+', '−', '=']);
+      [90, 180].forEach(function (v) { if (tiles.indexOf(String(v)) < 0) tiles.push(String(v)); });
+      var text = shape === 'line' ? 'These two angles sit on a straight line.'
+        : shape === 'right' ? 'These two angles fill a square corner.'
+        : shape === 'vert' ? 'Two straight lines cross. These angles are opposite each other.'
+        : 'These are the three angles of one triangle.';
+      return { kind: 'angles', shape: shape, a: a, b: b, x: x, angle: ang, known: known, total: total, rel: rel, tiles: tiles,
+        expr: '(' + a + 'x + ' + b + ')°', text: text + ' Find x, then the size of the angle marked (' + a + 'x + ' + b + ')°.' };
+    }
+    return null;
+  }
+  /* Both sides of the built equation, at a given x. */
+  function sidesAt(said, x) {
+    var parts = said.join(' ').split('=');
+    if (parts.length !== 2) return null;
+    var l = evalExpr(parts[0], { x: x }), r = evalExpr(parts[1], { x: x });
+    return l === null || r === null ? null : [l, r];
+  }
+  /* True at the answer and not for every x, and built from the figure's own
+     parts - so "3x = 60" worked out in the head is not the equation asked. */
+  function judgeAngleEq(said, t) {
+    var has = function (v) { return said.indexOf(String(v)) >= 0; };
+    if (!has(t.a + 'x') || !has(t.b) || !t.known.every(has)) return false;
+    var at = sidesAt(said, t.x), off = sidesAt(said, t.x + 1);
+    return !!(at && off && Math.abs(at[0] - at[1]) < 1e-9 && Math.abs(off[0] - off[1]) > 1e-9);
+  }
+  function angleKey(t) {
+    return t.rel === 'eq' ? t.a + 'x + ' + t.b + ' = ' + t.known[0]
+      : t.a + 'x + ' + t.b + ' + ' + t.known.join(' + ') + ' = ' + t.total;
+  }
+  function whyAngles(t) {
+    var fact = t.shape === 'line' ? 'Angles on a straight line add to 180°.' : t.shape === 'right' ? 'Angles in a square corner add to 90°.'
+      : t.shape === 'vert' ? 'Opposite angles where two lines cross are equal.' : 'The angles of a triangle add to 180°.';
+    return fact + ' So ' + angleKey(t) + ', x = ' + t.x + ', and the angle is ' + t.a + ' × ' + t.x + ' + ' + t.b + ' = ' + t.angle + '°.';
+  }
+
+  /* ── Same cost (Dec 14) ────────────────────────────────────────────────
+     Two plans with a start fee and a rate. Try numbers until they cost the
+     same, write the equation that says so, then decide which plan to take
+     for longer. Trying numbers first is the informal strategy students
+     succeed with (Koedinger & Nathan 2004). CCSS 8.EE.C.8a and c, 7.EE.B.4a;
+     everyday: gym fees, phone plans, rentals. */
+  var PLANS = [
+    { id: 'gym', unit: 'month', units: 'months', names: ['Gym A', 'Gym B'], start: 'to join', rate: 'a month' },
+    { id: 'phone', unit: 'month', units: 'months', names: ['Plan A', 'Plan B'], start: 'for the phone', rate: 'a month' },
+    { id: 'bike', unit: 'hour', units: 'hours', names: ['Shop A', 'Shop B'], start: 'to rent a bike', rate: 'an hour' },
+    { id: 'music', unit: 'lesson', units: 'lessons', names: ['Teacher A', 'Teacher B'], start: 'to sign up', rate: 'a lesson' }
+  ];
+  function sameCost(seed) {
+    var h = hash('same|' + seed), s = PLANS[h % PLANS.length];
+    for (var k = 0; k < 80; k++) {
+      var g = hash(seed + '|p' + k);
+      var x = 3 + g % 8, r2 = 4 + (g >> 3) % 9, step = 2 + (g >> 7) % 7, r1 = r2 + step;
+      var s1 = 5 * (1 + (g >> 11) % 6), s2 = s1 + step * x;
+      if (s2 > 90) continue;
+      var n = x + 2 + (g >> 15) % 5, p = [{ name: s.names[0], start: s1, rate: r1 }, { name: s.names[1], start: s2, rate: r2 }];
+      if ((g >> 19) % 2) p = [{ name: s.names[0], start: s2, rate: r2 }, { name: s.names[1], start: s1, rate: r1 }];
+      var c0 = p[0].start + p[0].rate * n, c1 = p[1].start + p[1].rate * n;
+      var line = function (q) { return q.name + ': $' + q.start + ' ' + s.start + ', then $' + q.rate + ' ' + s.rate + '.'; };
+      return { kind: 'even', id: s.id, unit: s.unit, units: s.units, p: p, x: x, n: n, at: p[0].start + p[0].rate * x,
+        cheaper: c0 < c1 ? 0 : 1, save: Math.abs(c0 - c1), costs: [c0, c1], text: line(p[0]) + ' ' + line(p[1]) };
+    }
+    return null;
+  }
+  function judgePlanEq(said, t) {
+    var has = function (v) { return said.indexOf(String(v)) >= 0; };
+    if (!has(t.p[0].rate + 'x') || !has(t.p[1].rate + 'x') || !has(t.p[0].start) || !has(t.p[1].start)) return false;
+    /* each side is one plan: its start fee with its own rate */
+    var parts = said.join(' ').split('=');
+    if (parts.length !== 2) return false;
+    var fits = function (src, q) {
+      var a = evalExpr(src, { x: 0 }), b = evalExpr(src, { x: 1 });
+      return a !== null && b !== null && a === q.start && b - a === q.rate;
+    };
+    return (fits(parts[0], t.p[0]) && fits(parts[1], t.p[1])) || (fits(parts[0], t.p[1]) && fits(parts[1], t.p[0]));
+  }
+  function planKey(t) { return t.p[0].start + ' + ' + t.p[0].rate + 'x = ' + t.p[1].start + ' + ' + t.p[1].rate + 'x'; }
+  function whySame(t) {
+    var w = t.cheaper;
+    return planKey(t) + ' gives x = ' + t.x + ': after ' + t.x + ' ' + t.units + ' both cost $' + t.at + '. For ' + t.n + ' ' + t.units + ', ' +
+      t.p[w].name + ' is $' + t.costs[w] + ' and ' + t.p[1 - w].name + ' is $' + t.costs[1 - w] + ', so ' + t.p[w].name + ' saves $' + t.save + '.';
+  }
+
   function model(q) {
     if (!q || !q.realSeed) return null;
     if (q.realKind === 'price') return priceTag(q.realSeed);
@@ -698,6 +804,8 @@
     if (q.realKind === 'pythag') return pythag(q.realSeed);
     if (q.realKind === 'interest') return interest(q.realSeed);
     if (q.realKind === 'avg') return average(q.realSeed);
+    if (q.realKind === 'angles') return angles(q.realSeed);
+    if (q.realKind === 'even') return sameCost(q.realSeed);
     return null;
   }
 
@@ -737,7 +845,13 @@
     /* Dec 13. A simple-interest, loans or savings day; an average or mean
        day. Compound interest is a different formula, so not here. */
     if (/\binterest\b|\bloans?\b|\bsavings\b|\binvest|banking|financial literacy/.test(title) && !/compound|exponential|growth|decay/.test(title)) out.push('interest');
-    if (/\b(?:mean|average|averages|measures? of (?:center|centre))\b/.test(title) && !/moving average|rate of change|average speed|weighted|standard deviation|variability/.test(title)) out.push('avg');
+    if (/\b(?:mean|average|averages|measures? of (?:center|centre)|central tendency|test scores)\b/.test(title) && !/moving average|rate of change|average speed|weighted|standard deviation|variability/.test(title)) out.push('avg');
+    /* Dec 14. An angle-relationships day writes equations from a figure (not
+       trigonometry, a different method). A systems, both-sides or break-even
+       day compares two plans (not inequalities or a quadratic system). */
+    if (/\bangles?\b|supplementary|complementary|vertical angles/.test(title) && !/trigonometr|\bsine\b|cosine|tangent|elevation|depression|radian|circle|parallel|transversal|exterior|polygon/.test(title)) out.push('angles');
+    if ((topic === 'systems' || /break.?even|both sides|simultaneous equations|compar\w* (?:two )?(?:plans|costs)|\btwo plans\b/.test(title)) &&
+        !/inequalit|quadratic|three variables/.test(title)) out.push('even');
     return out;
   }
   /* At most two cards a day, only in place of the app's own generated
@@ -752,7 +866,7 @@
        rates or a ratio table. Find the rule asks only for numbers. */
     /* Dec 11: the number line (open and closed dots) and the factor-label
        chain are one way each to show the work; a teacher's own method wins. */
-    var kinds = kindsFor(opts.title).filter(function (k) { return !((k === 'price' || k === 'ratio' || k === 'shade' || k === 'units' || k === 'split' || k === 'pythag' || k === 'interest' || k === 'avg') && opts.method); });
+    var kinds = kindsFor(opts.title).filter(function (k) { return !((k === 'price' || k === 'ratio' || k === 'shade' || k === 'units' || k === 'split' || k === 'pythag' || k === 'interest' || k === 'avg' || k === 'angles' || k === 'even') && opts.method); });
     if (!kinds.length) return 0;
     var n = 0, idx = [], done = 0;
     var special = function (c) { return !!(c && (c.mode || (c.q && c.q.realKind))); };
@@ -819,6 +933,20 @@
           realKind: 'avg', realSeed: seed, _generated: true,
           hint: 'First find the total points you need for ALL the ' + av.what + 's, then take away what you already have.',
           explanation: whyAvg(av) };
+      } else if (kind === 'angles') {
+        var an = angles(seed);
+        if (!an) return;
+        q = { type: 'bigequation', question: 'Angle equation', equation: an.text, answer: String(an.angle), difficulty: 'Medium',
+          realKind: 'angles', realSeed: seed, _generated: true,
+          hint: 'First ask what the angles make together: a straight line, a square corner, a triangle, or opposite angles.',
+          explanation: whyAngles(an) };
+      } else if (kind === 'even') {
+        var sc = sameCost(seed);
+        if (!sc) return;
+        q = { type: 'bigequation', question: 'Same cost', equation: sc.text, answer: String(sc.save), difficulty: 'Medium',
+          realKind: 'even', realSeed: seed, _generated: true,
+          hint: 'Each plan costs its start fee plus its rate times x. They cost the same when those two are equal.',
+          explanation: whySame(sc) };
       } else if (kind === 'rule') {
         var ru = rule(seed);
         if (!ru) return;
@@ -848,6 +976,8 @@
     convert: convert, tileParts: tileParts, unitsOf: unitsOf, chainValue: chainValue, judgeChain: judgeChain, chainLeft: chainLeft,
     split: split, splitSlip: splitSlip, whySplit: whySplit, pythag: pythag, pythOptText: pythOptText, pythSlip: pythSlip, whyPyth: whyPyth, PYTH: PYTH,
     interest: interest, interestSlip: interestSlip, whyInterest: whyInterest, average: average, avgSlip: avgSlip, avgTotalSlip: avgTotalSlip, whyAvg: whyAvg,
+    angles: angles, judgeAngleEq: judgeAngleEq, angleKey: angleKey, whyAngles: whyAngles,
+    sameCost: sameCost, judgePlanEq: judgePlanEq, planKey: planKey, whySame: whySame,
     whyConvert: whyConvert, unitName: unitName, convText: convText, CONV: CONV, INEQ: INEQ };
   if (typeof window !== 'undefined') window.SFEqReal = api;
 })();
