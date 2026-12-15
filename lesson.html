@@ -1870,6 +1870,7 @@
   .ae-fig .ae-ray { stroke:#1a1d2e; stroke-width:2.5; stroke-linecap:round; stroke-linejoin:round; fill:none; }
   .ae-arc { fill:none; stroke:#5b6378; stroke-width:1.5; }
   .ae-arc.ae-ask { stroke:#3567e0; stroke-width:3; }
+  .ae-lead { fill:none; stroke:#3567e0; stroke-width:1.2; }
   .sp-lab.ae-ask { fill:#2452bd; font-weight:600; }
   .ae-rel { display:grid; grid-template-columns:repeat(auto-fit,minmax(150px,1fr)); gap:.5rem; margin-bottom:.8rem; }
   .ae-rel .em-op, .se-pick .em-op { min-height:48px; font-size:.95rem; padding:0 .5rem; }
@@ -15124,9 +15125,13 @@ window.SF_TRANSLATE_AHEAD = (function () {
         lab(cx, cy, ray0 / 2, 40, t.known[0] + '°') + lab(cx, cy, (ray0 + 180) / 2, 34, t.expr, ask);
       h = 165;
     } else if (t.shape === 'right') {
-      var ox = 70, oy = 160, k = t.known[0];
+      var ox = 112, oy = 160, k = t.known[0];
       g = seg(ox, oy, 300, oy) + seg(ox, oy, ox, 12) + ray(ox, oy, k, 180) + '<path class="ae-arc" d="M' + ox + ' ' + (oy - 14) + 'h14v14"/>' +
-        arc(ox, oy, 0, k, 66) + arc(ox, oy, k, 90, 48, ask) + lab(ox, oy, k / 2, 76, t.known[0] + '°') + lab(ox, oy, (k + 90) / 2, 62, t.expr, ask);
+        arc(ox, oy, 0, k, 66) + arc(ox, oy, k, 90, 48, ask) + lab(ox, oy, k / 2, 76, t.known[0] + '°');
+      /* the wedge above is too narrow for the words at some sizes, so the
+         label sits clear to the left with a leader into its arc */
+      var tip = at(ox, oy, (k + 90) / 2, 48);
+      g += '<path class="ae-lead" d="M' + (ox - 10) + ' 62L' + tip[0].toFixed(1) + ' ' + tip[1].toFixed(1) + '"/>' + L(ox - 13, 66, 'end', t.expr, ask);
       h = 175;
     } else if (t.shape === 'vert') {
       var mx = 160, my = 95, half = t.angle / 2;          /* the two marked angles open left and right */

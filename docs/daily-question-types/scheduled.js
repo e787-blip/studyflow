@@ -69,7 +69,7 @@ window.SF_SCHEDULED = [
     date: '2026-12-14', id: 'even', name: 'Same cost',
     what: 'Two plans with a start fee and a monthly rate. You try numbers of months with + and − and watch both costs, find where they cost the same, write that as an equation from tiles, then say which plan is cheaper for a longer stay and how much you save. A graph of the two lines appears after you answer.',
     graded: 'On the phone, every number made by the app. Credit needs the equation right first time, the right plan and the right saving. Trying numbers first follows research that students solve story problems well with that strategy (Koedinger & Nathan 2004).',
-    subjects: 'Maths days about systems of equations, variables on both sides or break-even (grade 8: 8.EE.C.8a and c; 7.EE.B.4a). Everyday use: gym fees, phone plans, rentals.',
+    subjects: 'Maths days about break-even, variables on both sides or comparing two plans (grade 8: 8.EE.C.8a and c; 7.EE.B.4a). Everyday use: gym fees, phone plans, rentals.',
     sample: { chip: 'Same cost', lesson: 'Variables on both sides', diff: 'Medium',
       stem: 'Gym A: $20 to join, then $10 a month. Gym B: $50 to join, then $5 a month.',
       hint: 'Each gym costs its joining fee plus its rate times the months.',

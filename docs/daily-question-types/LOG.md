@@ -32,6 +32,15 @@ updated, and eq_real, eq_ratio_rule and eq_split_pyth then pass. The other 4
 (school_net, language, languages, library) fail the same way on a clean copy
 of origin/main.
 
+**Fixed after review:** the micro-topic fallback would have put "Find the rule"
+on two-step days ("linear equations" matched it), so that word is out of its
+pattern. A plain systems day no longer gets Same cost (it keeps its x-and-y
+cards, the owner's Nov 24 ask); the older checks are back as they were. The
+right-angle label was crossed by a ray and moved. All four figures looked at.
+eq_angles_even (one flaky page load, then passed twice), eq_real,
+eq_ratio_rule, eq_split_pyth, math_day and mix pass. The full suite was not
+rerun after these last fixes.
+
 **Artifact:** Scheduled section updated (version 1797298982-c7cd, scheduled.js
 only), both cards answered in headless Chrome first at 375 light and 1280 dark.
 

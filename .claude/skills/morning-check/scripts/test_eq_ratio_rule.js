@@ -55,7 +55,7 @@ ok(R.ruleSlip('−' + Math.abs(r0.m), String(r0.b), r0).m === (r0.m < 0), 'reads
 // ── which days ──
 ok(R.kindsFor('Ratios and proportions').join() === 'ratio' && R.kindsFor('Unit rates').join() === 'ratio', 'ratio days: proportions');
 ok(R.kindsFor('Linear functions').join() === 'rule' && R.kindsFor('Rate of change and initial value').join() === 'rule' && R.kindsFor('Slope').join() === 'rule', 'linear days: find the rule');
-ok(R.kindsFor('Factoring quadratics').length === 0 && R.kindsFor('Two-step equations').length === 0 && R.kindsFor('Systems of equations').join() === 'even', 'other maths days get neither (a systems day gets only Same cost)');
+ok(R.kindsFor('Factoring quadratics').length === 0 && R.kindsFor('Two-step equations').length === 0 && R.kindsFor('Systems of equations').length === 0, 'other maths days get neither');
 const day = () => Array.from({ length: 20 }, (_, i) => ({ type: 'bigequation', q: { question: 'Solve for x', equation: 'x + ' + i + ' = ' + (i + 4), answer: '4', _generated: i >= 8 } }));
 let d = day();
 ok(R.assign(d, { title: 'Ratios and proportions', dayIndex: 1 }) === 2 && d.filter(c => c.q.realKind === 'ratio').length === 2, 'two proportion cards on a ratios day');

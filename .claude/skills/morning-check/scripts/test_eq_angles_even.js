@@ -66,7 +66,9 @@ ok(Object.keys(seen).length >= 4, 'at least four stories');
 const K = t => R.kindsFor(t).join();
 ok(K('Supplementary and complementary angles').includes('angles') && K('Angle relationships').includes('angles') && K('Angles in a triangle').includes('angles'), 'angle days');
 ok(!K('Trigonometry: finding angles').includes('angles') && !K('Angle of elevation and trigonometry').includes('angles'), 'trig days: no angle card');
-ok(K('Systems of linear equations').includes('even') && K('Variables on both sides').includes('even') && K('Break-even points').includes('even'), 'same-cost days');
+ok(K('Comparing two plans').includes('even') && K('Variables on both sides').includes('even') && K('Break-even points').includes('even'), 'same-cost days');
+ok(K('Systems of equations') === '' && K('Systems of linear equations') === '', 'a systems day keeps its x and y cards');
+ok(K('Linear equations Two-step equations') === '' && K('Linear equations Solving multi-step equations') === '', 'a two-step breadcrumb gets no Find the rule card');
 ok(!K('The solar system').includes('even') && !K('Systems of inequalities').includes('even') && !K('Linear and quadratic systems').includes('even'), 'no same-cost card off topic');
 ok(K('Statistics: summarizing test scores').includes('avg') && K('Measures of central tendency').includes('avg'), 'a real model title for averages routes');
 
@@ -84,8 +86,8 @@ const day = () => Array.from({ length: 20 }, (_, i) => ({ type: 'bigequation', q
 let d = day();
 ok(R.assign(d, { title: 'Angle relationships', dayIndex: 1 }) === 2 && d.filter(c => c.q.realKind === 'angles').length === 2 && d.length === 20, 'angle cards on an angle day, still 20 equations');
 d = day();
-ok(R.assign(d, { title: 'Systems of equations', dayIndex: 1 }) >= 1 && d.some(c => c.q.realKind === 'even'), 'same-cost card on a systems day');
-ok(R.assign(day(), { title: 'Angle relationships', method: true }) === 0 && R.assign(day(), { title: 'Systems of equations', method: true }) === 0, "the teacher's method: no card");
+ok(R.assign(d, { title: 'Break-even points', dayIndex: 1 }) >= 1 && d.some(c => c.q.realKind === 'even'), 'same-cost card on a break-even day');
+ok(R.assign(day(), { title: 'Angle relationships', method: true }) === 0 && R.assign(day(), { title: 'Break-even points', method: true }) === 0, "the teacher's method: no card");
 
 (async () => {
   const h = require('./harness'), fx = require('./fixture');

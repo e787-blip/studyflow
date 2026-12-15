@@ -824,7 +824,7 @@
        recipes) sets up proportions; a linear-functions day finds the rule. */
     if ((topic === 'ratios' && !/rate of change/.test(title)) || /proportion|\bratios?\b|unit rates?|scale (?:drawing|factor)|\bmap scale|recipe/.test(title)) out.push('ratio');
     if (topic !== 'quadratics' && topic !== 'systems' && topic !== 'exponents' &&
-        (topic === 'lines' || /rate of change|linear (?:function|relationship|model|equation)|\bslope|intercept|y\s*=\s*mx|function table|input.output|initial value/.test(title))) out.push('rule');
+        (topic === 'lines' || /rate of change|linear (?:function|relationship|model)|\bslope|intercept|y\s*=\s*mx|function table|input.output|initial value/.test(title))) out.push('rule');
     /* Dec 11. An inequalities day shades the answer, but not a systems,
        quadratic, compound or absolute-value day (one simple inequality would
        stand in for a harder kind). A day about converting units or
@@ -846,11 +846,13 @@
        day. Compound interest is a different formula, so not here. */
     if (/\binterest\b|\bloans?\b|\bsavings\b|\binvest|banking|financial literacy/.test(title) && !/compound|exponential|growth|decay/.test(title)) out.push('interest');
     if (/\b(?:mean|average|averages|measures? of (?:center|centre)|central tendency|test scores)\b/.test(title) && !/moving average|rate of change|average speed|weighted|standard deviation|variability/.test(title)) out.push('avg');
-    /* Dec 14. An angle-relationships day writes equations from a figure (not
-       trigonometry, a different method). A systems, both-sides or break-even
+    /* Dec 14. A plain systems day keeps its two-unknown cards (the owner asked
+       for x AND y there, Nov 24), so Same cost needs a title that compares.
+       An angle-relationships day writes equations from a figure (not
+       trigonometry, a different method). A both-sides or break-even
        day compares two plans (not inequalities or a quadratic system). */
     if (/\bangles?\b|supplementary|complementary|vertical angles/.test(title) && !/trigonometr|\bsine\b|cosine|tangent|elevation|depression|radian|circle|parallel|transversal|exterior|polygon/.test(title)) out.push('angles');
-    if ((topic === 'systems' || /break.?even|both sides|simultaneous equations|compar\w* (?:two )?(?:plans|costs)|\btwo plans\b/.test(title)) &&
+    if ((/break.?even|both sides|simultaneous equations|compar\w* (?:two )?(?:plans|costs)|\btwo plans\b/.test(title)) &&
         !/inequalit|quadratic|three variables/.test(title)) out.push('even');
     return out;
   }
