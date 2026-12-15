@@ -78,15 +78,26 @@ while the module itself tested fine from the console.
 **This section overrides the design skills in `.claude/skills/`**
 (`design-taste-frontend`, `redesign-existing-projects`). They are third-party
 and written for greenfield React + Next.js + Tailwind sites, so several of
-their defaults contradict decisions already made here: they ban Instrument
-Serif, discourage a blue accent, forbid linking Google Fonts, add hover motion
+their defaults contradict decisions already made here: they discourage a blue accent, forbid linking Google Fonts, add hover motion
 to buttons and ban em dashes in copy. Where they disagree with this section or
 the stack table, this file wins. Use them in **Redesign – Preserve** mode, for
 ideas about layout, spacing and copy, never as a reason to change the brand,
 the fonts or the no-build-step stack.
 
 - Brand blue `#4a7cf6`, ink `#1a1d2e`
-- Fonts: Instrument Serif (headings), DM Sans (body)
+- **Fonts: DM Sans for everything - headings at weight 650 (600 for a long
+  question or quote), body at 400.** The owner banned Instrument Serif for
+  headings (Dec 2026: "Didn't we ban that font? ... please don't") and chose
+  where it may stay: **the logo word "StudyFlow"** (the nav, sign-in pages and
+  the big footer word, `var(--logo)`) and **a slanted line** in Instrument
+  Serif italic (`var(--display-italic)`: the landing hero's "Know them by test
+  day.", the About pull quote, the landing marquee, an emphasised word in a
+  lesson question). Every page's `--serif` variable now holds DM Sans, so old
+  rules that say `var(--serif)` get DM Sans; a new heading should use
+  `var(--sans)` or `var(--serif)` with weight 650, never Instrument Serif.
+  A highlighted word inside a heading stays in the heading's face (the unslop
+  pass set those to `font-style: normal`). Diagram and chart titles are DM
+  Sans 650 at 15 (`SFDiagramKit` `TITLE_SIZE`, `sf-render.js`).
 - **Fonts are self-hosted (Nov 2026), never loaded from Google.** Every page
   links `/fonts/fonts.css` (19 woff2 files beside it, OFL): DM Sans
   variable 300-700 with optical size plus italic 400, Instrument Serif
@@ -181,11 +192,12 @@ the fonts or the no-build-step stack.
   node to. Amber stays where it *means* something: hints, flagged questions, the
   unsure button, the struggling header. Check by rendering and scanning output
   for hues 25–70°, never by grepping source.
-- **Instrument Serif has ONE weight - every serif heading is `font-weight:400`.**
-  `lesson.html` and `dashboard.html` never set it, so every `h1`-`h3` was a
-  browser-faked bold, and with the tightened letter-spacing "The heart and
-  blood vessels" read as one smeared word. `font-synthesis-weight:none` on the
-  global heading rule stops a later `bold` bringing it back.
+- **Headings are a real DM Sans weight (650).** When they were Instrument
+  Serif (one weight), pages that never set the weight got a browser-faked
+  bold; DM Sans is variable 300-700, so 650 is drawn, not faked.
+  `test_visuals.js` checks the card headings are 650. DM Sans italic is
+  self-hosted at 400 only: a slanted heading in DM Sans would be faked, which
+  is one more reason slanted lines are Instrument Serif italic.
 - **One chip style for question types** (`.q-type-label`, blue tint) and a
   **neutral difficulty chip with a three-bar meter** (`.q-difficulty`). Each
   format used to set its own inline colour - eleven hues, red on "Find the
@@ -1471,7 +1483,7 @@ every flow chart was a rainbow. What replaced it:
   `pal()` one flat tint; `FOCAL` (solid `#3563e9`, white type) the one node a
   diagram is about; `OTHER` (slate) the second set of a compare or venn. No
   amber anywhere in the kit, so nothing it draws can put amber on a board.
-- **`MAX_W = 400`**, node type 12, secondary 10.5, titles in Instrument Serif.
+- **`MAX_W = 400`**, node type 12, secondary 10.5, titles in DM Sans 650 (Instrument Serif until Dec 2026).
 - **`legible(svg)` - the phone floor.** Raises any font-size that would land
   under 9px on a 375px phone, per SVG, from its own viewBox and max-width. Runs
   in `generateDiagramSVG` and on `diagramForDay`'s direct template path (which
@@ -3659,8 +3671,8 @@ no Duolingo vibe."* So a session is:
   the streak in a hairline chip. No 12px pill track, no shine on the fill.
 - **A PAPER page**: a white card (24px radius, hairline, soft shadow) on a
   soft paper ground (`#f3f5fa`, dark `#0c0f17`), 720px wide; the question in
-  Instrument Serif (`.q-text`, one weight - emphasis is the italic, never
-  bold); the type chip a blue-tint pill.
+  DM Sans 600 (`.q-text`; Instrument Serif until Dec 2026) - emphasis is the
+  Instrument Serif italic, never bold; the type chip a blue-tint pill.
 - **Paper's buttons, flat**: hairline answer tiles (1.5px, 14px radius, a
   30px letter key; picked = blue tint + ring); Next and the in-card Checks a
   blue PILL with a soft glow (green or red after a verdict); Hint and Flag
