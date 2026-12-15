@@ -70,6 +70,11 @@ ok(K('Systems of linear equations').includes('even') && K('Variables on both sid
 ok(!K('The solar system').includes('even') && !K('Systems of inequalities').includes('even') && !K('Linear and quadratic systems').includes('even'), 'no same-cost card off topic');
 ok(K('Statistics: summarizing test scores').includes('avg') && K('Measures of central tendency').includes('avg'), 'a real model title for averages routes');
 
+/* real titles from claude-haiku-4-5, Dec 14 */
+{
+  const d0 = Array.from({ length: 20 }, (_, i) => ({ type: 'bigequation', q: { question: 'Solve', equation: 'x = ' + i, answer: String(i), _generated: i >= 8 } }));
+  ok(R.assign(d0, { title: 'Tables and patterns', microTopic: 'Algebra > Linear functions > Finding slope and initial value from tables', dayIndex: 1 }) >= 1 && d0.some(c => c.q.realKind === 'rule'), 'a vague title falls back to the micro-topic');
+}
 const day = () => Array.from({ length: 20 }, (_, i) => ({ type: 'bigequation', q: { question: 'Solve for x', equation: 'x + ' + i + ' = ' + (i + 4), answer: '4', _generated: i >= 8 } }));
 let d = day();
 ok(R.assign(d, { title: 'Angle relationships', dayIndex: 1 }) === 2 && d.filter(c => c.q.realKind === 'angles').length === 2 && d.length === 20, 'angle cards on an angle day, still 20 equations');

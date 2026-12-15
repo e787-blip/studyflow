@@ -866,7 +866,12 @@
        rates or a ratio table. Find the rule asks only for numbers. */
     /* Dec 11: the number line (open and closed dots) and the factor-label
        chain are one way each to show the work; a teacher's own method wins. */
-    var kinds = kindsFor(opts.title).filter(function (k) { return !((k === 'price' || k === 'ratio' || k === 'shade' || k === 'units' || k === 'split' || k === 'pythag' || k === 'interest' || k === 'avg' || k === 'angles' || k === 'even') && opts.method); });
+    /* Real titles can be vague ("Tables and patterns"); the lesson's
+       micro-topic breadcrumb names the skill. Only its last two steps, and
+       only when the title names none. */
+    var found = kindsFor(opts.title);
+    if (!found.length && opts.microTopic) found = kindsFor(String(opts.microTopic).split(/\s*[>›]\s*/).slice(-2).join(' '));
+    var kinds = found.filter(function (k) { return !((k === 'price' || k === 'ratio' || k === 'shade' || k === 'units' || k === 'split' || k === 'pythag' || k === 'interest' || k === 'avg' || k === 'angles' || k === 'even') && opts.method); });
     if (!kinds.length) return 0;
     var n = 0, idx = [], done = 0;
     var special = function (c) { return !!(c && (c.mode || (c.q && c.q.realKind))); };

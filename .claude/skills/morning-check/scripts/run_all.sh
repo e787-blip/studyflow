@@ -7,7 +7,7 @@ HERE="$(cd "$(dirname "$0")" && pwd)"
 REPO="$(cd "$HERE/../../../.." && pwd)"
 OUT="${1:-/tmp/sf-morning}"
 mkdir -p "$OUT"; cd "$OUT" || exit 2
-PORT=8765
+PORT="${SF_PORT:-8765}"   # another checkout may hold 8765; it would test the wrong folder
 if ! curl -s -o /dev/null "http://localhost:$PORT/lesson.html"; then
   (cd "$REPO" && python3 -m http.server $PORT >"$OUT/server.log" 2>&1 &)
   for i in 1 2 3 4 5 6 7 8 9 10; do curl -s -o /dev/null "http://localhost:$PORT/lesson.html" && break; sleep 1; done
