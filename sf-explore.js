@@ -554,7 +554,7 @@
     /* a fixed height, so a long name never moves the picture under a finger */
     '.sfx-ask{min-height:58px}',
     '.sfx-step{margin:0;font-size:13px;color:var(--muted,#5b6275)}',
-    '.sfx-q{margin:0;font:400 25px/1.2 "Instrument Serif",Georgia,serif;color:var(--ink,#1a1d2e)}',
+    '.sfx-q{margin:0;font:650 22px/1.25 "DM Sans",system-ui,sans-serif;color:var(--ink,#1a1d2e)}',
     '.sfx-q.sfx-long{font-size:20px}',
     '.sfx-stage{background:#f7f9fe;border:1px solid rgba(120,130,160,.28);border-radius:14px;padding:6px}',
     '.sfx-stage.sfx-night{background:#0b1026}',        /* the space pictures bring their own night */

@@ -28,7 +28,7 @@
     --paper: #f5f7fc; --line-strong: #c9d4ea; --blue-btn: #3567e0; --blue-deep: #2851c8; --blue-mist: #eef3ff;
     --ok: #117a5a; --ok-soft: #e0f4ec; --bad: #c4312f; --bad-soft: #fdeeee;
     --rule: rgba(74, 124, 246, .055);
-    --serif: 'Instrument Serif', Georgia, serif; --sans: 'DM Sans', system-ui, -apple-system, sans-serif;
+    --serif: 'DM Sans', system-ui, -apple-system, sans-serif; --display-italic: 'Instrument Serif', Georgia, serif; --logo: 'Instrument Serif', Georgia, serif; --sans: 'DM Sans', system-ui, -apple-system, sans-serif;
     --mono: 'DM Mono', ui-monospace, Menlo, Consolas, monospace;
     --ease-out: cubic-bezier(.16, 1, .3, 1);
     --shadow-card: 0 1px 2px rgba(26, 40, 90, .05), 0 18px 40px -18px rgba(26, 40, 90, .22);
@@ -65,7 +65,7 @@
   /* The top bar is sf-nav.js (app mode), the same bar as every page. */
 
   .app-container { max-width: 660px; margin: 0 auto; padding: 1.4rem max(16px, 1.5rem) 7rem; }
-  h1, h2, h3 { font-family: var(--serif); font-weight: 400; letter-spacing: -.02em; }
+  h1, h2, h3 { font-family:var(--serif); font-weight:650;  letter-spacing: -.02em; }
 
   /* ── Progress: back, a determinate bar, "2 of 7" ── */
   .flow-top { display: flex; align-items: center; gap: .8rem; margin: .4rem 0 1.2rem; min-height: 40px; }
@@ -86,7 +86,7 @@
   .card.active.from-back { animation-name: stepBack; }
   .kicker { font-size: .9rem; font-weight: 600; color: var(--blue-deep); margin-bottom: .7rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .card h1, .card h2 { font-size: clamp(1.9rem, 5.2vw, 2.45rem); line-height: 1.06; color: var(--ink); margin-bottom: .45rem; outline: none; text-wrap: balance; }
-  .card h1 em, .card h2 em { font-style: normal; color: inherit; }
+  .card h1 em, .card h2 em { color: inherit; }
   .card-sub { color: var(--muted); font-size: .96rem; line-height: 1.6; margin-bottom: 1.6rem; max-width: 52ch; }
 
   /* Block, not flex: as a flex row the label shrank and "Your notes" broke
@@ -212,7 +212,7 @@
   .drop-veil { position: fixed; inset: 0; z-index: 400; display: none; align-items: center; justify-content: center; padding: 1.5rem;
     background: rgba(14, 20, 42, .55); -webkit-backdrop-filter: blur(4px); backdrop-filter: blur(4px); pointer-events: none; }
   .drop-veil.show { display: flex; }
-  .drop-veil div { border: 2.5px dashed #fff; border-radius: 24px; padding: 2.4rem 2rem; color: #fff; text-align: center; font-family: var(--serif); font-size: clamp(1.7rem, 5vw, 2.4rem); max-width: 520px; }
+  .drop-veil div { border: 2.5px dashed #fff; border-radius: 24px; padding: 2.4rem 2rem; color: #fff; text-align: center; font-family:var(--serif); font-weight:650; font-size: clamp(1.7rem, 5vw, 2.4rem); max-width: 520px; }
   .drop-veil small { display: block; font-family: var(--sans); font-size: .9rem; opacity: .85; margin-top: .4rem; }
 
   /* ── Building ── */
@@ -271,6 +271,21 @@
     animation:sfToastIn .28s cubic-bezier(.22,.61,.36,1) both; }
   .sf-toast.is-info { border-left-color:#4A7CF6; }
   .sf-toast.is-out { animation:sfToastOut .24s ease both; }
+
+  /* Headings are DM Sans (the owner, Dec 2026). Instrument Serif is kept for the
+     logo word (var(--logo)) and slanted lines such as a pull quote
+     (var(--display-italic)). A slanted word inside a heading is balanced below. */
+
+  /* A heading that mixes the two faces (Dec 2026, the owner: "the balance between
+     them should be equal"). Measured: the same x-height, but Instrument Serif
+     italic is 76% as wide with half the stroke, so beside DM Sans 650 it read as
+     a smaller, fainter word. DM Sans 500 with the italic at 1.14em puts both at
+     the same weight and size. Headings with no slanted words stay 650. */
+  /* #sf-mix matches nothing; it is there so this beats a page's own heading
+     weight (.h2, .cta h2...) without !important. */
+  :is(h1,h2,h3,h4,#sf-mix):has(em) { font-weight: 500; }
+  :is(h1,h2,h3,h4) em { font-family: var(--display-italic); font-style: italic; font-weight: 400;
+    font-size: 1.14em; line-height: .9; letter-spacing: -.005em; font-synthesis: none; }
 </style>
 </head>
 <body>
@@ -290,7 +305,7 @@
       <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
     </div>
     <div style="font-size:.9rem;font-weight:600;color:var(--blue-deep);margin-bottom:.4rem;" id="upgrade-modal-days">X days until exam</div>
-    <h2 style="font-family:var(--serif);font-size:1.4rem;letter-spacing:-0.02em;margin-bottom:.5rem;color:#1a1d2e;">Unlock more days</h2>
+    <h2 style="font-family:var(--serif);font-weight:650;font-size:1.4rem;letter-spacing:-0.02em;margin-bottom:.5rem;color:#1a1d2e;">Unlock more days</h2>
     <p style="color:#5b6378;font-size:0.88rem;line-height:1.6;margin-bottom:1.5rem;" id="upgrade-modal-msg">Upgrade to get more days.</p>
     <div style="display:flex;flex-direction:column;gap:.6rem;margin-bottom:1.2rem;">
       <div style="display:flex;align-items:center;justify-content:space-between;padding:.75rem 1rem;background:#e3ecff;border-radius:12px;border:1.5px solid var(--blue);">
@@ -2571,7 +2586,7 @@
                 'polynomial', 'logarithm', 'quadratic', 'theorem', 'pythagorean',
                 'factorise', 'factorize', 'differentiate']],
            [2, ['geometry', 'equation', 'fraction', 'arithmetic', 'matrix',
-                'coefficient', 'exponent', 'numerator', 'denominator', 'slope']],
+                'coefficient', 'exponent', 'ratio', 'proportion', 'numerator', 'denominator', 'slope']],
            [1, ['math', 'maths', 'statistics', 'probability', 'linear', 'vector', 'angle']]],
 
     science: [[3, ['photosynthesis', 'mitosis', 'meiosis', 'chloroplast', 'thermodynamics',
@@ -2672,18 +2687,18 @@
        or given the lowest weight, because a tie sends the plan to general. */
     arts: [[3, ['music theory', 'key signature', 'time signature', 'treble clef', 'chord progression',
                 'impressionism', 'cubism', 'color theory', 'cinematography', 'choreography',
-                'orchestra', 'symphony', 'sculpture', 'watercolor', 'screenplay', 'sonata']],
+                'orchestra', 'symphony', 'watercolor', 'screenplay', 'sonata']],
            [2, ['melody', 'harmony', 'rhythm', 'tempo', 'composer', 'painting', 'sketch',
                 'photography', 'theatre', 'theater', 'ballet', 'graphic design', 'ceramics',
-                'art history', 'instrument', 'jazz', 'drawing', 'film', 'dance']],
-           [1, ['music', 'artist', 'art', 'drama', 'design']]],
+                'art history', 'instrument', 'jazz', 'sculpture', 'shading', 'film', 'dance']],
+           [1, ['music', 'artist', 'art', 'drama', 'design', 'drawing']]],
 
     health: [[3, ['nutrition', 'calorie', 'macronutrient', 'vitamin', 'first aid', 'cpr',
                   'pharmacology', 'dosage', 'nursing', 'vital signs', 'medical terminology',
                   'mental health', 'public health', 'epidemiology', 'physical education',
                   'cardiovascular fitness', 'wellness']],
-             [2, ['patient', 'symptom', 'diagnosis', 'medication', 'fitness', 'diet',
-                  'infection', 'vaccine', 'hygiene', 'addiction', 'clinical',
+             [2, ['patient', 'medication', 'fitness', 'diet',
+                  'hygiene', 'addiction', 'clinical',
                   'healthcare', 'health']],
              [1, ['medicine', 'doctor', 'sports']]],
 
@@ -2694,23 +2709,23 @@
                [2, ['business', 'marketing', 'management', 'leadership', 'brand', 'revenue',
                     'expense', 'customer', 'stakeholder', 'shareholder', 'strategy', 'operations',
                     'human resources', 'invoice', 'audit']],
-               [1, ['company', 'sales', 'profit', 'employee', 'manager']]],
+               [1, ['sales', 'profit', 'employee', 'manager']]],
 
     social: [[3, ['philosophy', 'ethics', 'utilitarian', 'sociology', 'anthropology',
                   'world religions', 'logical fallacy', 'moral dilemma', 'categorical imperative',
                   'criminal law', 'contract law', 'plaintiff', 'defendant', 'precedent',
                   'political science', 'human rights', 'social norm', 'cultural relativism']],
-             [2, ['law', 'legal', 'court', 'judge', 'jury', 'verdict', 'statute',
+             [2, ['legal', 'jury', 'verdict', 'statute',
                   'morality', 'religion', 'buddhism', 'hinduism', 'islam', 'christianity',
-                  'judaism', 'society', 'ideology', 'argument', 'premise', 'kant', 'socrates']],
+                  'judaism', 'society', 'ideology', 'premise', 'kant', 'socrates']],
              [1, ['culture', 'belief', 'justice', 'citizen', 'community']]],
 
     practical: [[3, ['driver\'s ed', 'drivers ed', 'driving test', 'road sign', 'right of way',
-                     'speed limit', 'recipe', 'food safety', 'knife skills', 'woodworking',
+                     'speed limit', 'food safety', 'knife skills', 'woodworking',
                      'carpentry', 'auto mechanic', 'oil change', 'citizenship test',
-                     'life jacket', 'aviation', 'pilot', 'welding', 'plumbing', 'gardening',
+                     'life jacket', 'aviation', 'student pilot', 'welding', 'plumbing', 'gardening',
                      'compost', 'sewing']],
-                [2, ['driving', 'license', 'licence', 'permit', 'traffic', 'cooking', 'baking',
+                [2, ['recipe', 'driving', 'driver\'s license', 'learner permit', 'traffic', 'cooking', 'baking',
                      'kitchen', 'ingredient', 'workshop', 'apprentice',
                      'referee', 'rulebook', 'boating', 'handbook']],
                 [1, ['practical', 'hands-on', 'repair']]],

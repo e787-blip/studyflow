@@ -69,7 +69,7 @@
     --shadow-2:0 1px 2px rgba(26,29,46,.05), 0 14px 34px -12px rgba(26,29,46,.16);
     --r-lg:22px; --r-md:16px; --r-sm:12px;
     --sans:'DM Sans', system-ui, -apple-system, 'Segoe UI', sans-serif;
-    --serif:'Instrument Serif', Georgia, 'Times New Roman', serif;
+    --serif: 'DM Sans', system-ui, -apple-system, sans-serif; --display-italic: 'Instrument Serif', Georgia, serif; --logo: 'Instrument Serif', Georgia, serif;
     --spring:cubic-bezier(.22,1,.36,1); --spring-ms:560ms;
     --spring-fast:cubic-bezier(.22,1,.36,1); --spring-fast-ms:340ms;
     --spring-slow:cubic-bezier(.16,1,.3,1); --spring-slow-ms:820ms;
@@ -94,8 +94,8 @@
   body { font-family:var(--sans); color:var(--ink); min-height:100vh; line-height:1.5; -webkit-font-smoothing:antialiased; }
   button, input, textarea, select { font:inherit; color:inherit; }
   a { color:var(--blue-ink); }
-  /* Instrument Serif has one weight; never a faked bold. */
-  h1, h2, h3 { font-family:var(--serif); font-weight:400; font-synthesis-weight:none; letter-spacing:-0.015em; }
+  /* Headings are DM Sans 650 (Dec 2026, the owner: Instrument Serif only for the logo word and a slanted highlight word). */
+  h1, h2, h3 { font-family:var(--serif); font-weight:650;  letter-spacing:-0.015em; }
   :focus-visible { outline:2px solid var(--blue); outline-offset:2px; border-radius:8px; }
 
   /* The bar is sf-nav.js (app mode), the same bar as every page. */
@@ -118,7 +118,7 @@
   .page-header { display:flex; align-items:flex-end; justify-content:space-between; gap:1.2rem; flex-wrap:wrap; margin-bottom:1.6rem; }
   .greet { font-size:.92rem; color:var(--muted); margin-bottom:.25rem; }
   .page-header h1 { font-size:clamp(2rem,4.2vw,2.8rem); line-height:1.05; letter-spacing:-0.02em; }
-  .page-header h1 em { font-style: normal; color: inherit; }
+  .page-header h1 em { color: inherit; }
   .page-header p#teacher-welcome { color:var(--muted); font-size:.95rem; margin-top:.35rem; }
 
   /* ── CLASS CODE: information, not a billboard ── */
@@ -203,7 +203,7 @@
   /* ── SHARE NOTES ── */
   .assign-card { background:var(--surface); border:1px solid var(--line); border-radius:var(--r-lg); padding:1.5rem; box-shadow:var(--shadow-1); }
   .assign-card h3 { font-size:1.5rem; line-height:1.1; margin-bottom:.35rem; }
-  .assign-card h3 em { font-style: normal; color: inherit; }
+  .assign-card h3 em { color: inherit; }
   .assign-card p { color:var(--muted); font-size:.9rem; margin-bottom:1.3rem; max-width:640px; }
   .assign-form { display:grid; grid-template-columns:1fr 1fr; gap:.9rem; }
   .form-field { display:flex; flex-direction:column; gap:.35rem; }
@@ -306,6 +306,21 @@
   @media (prefers-contrast: more) {
     .stat-card, .table-card, .insight-card, .asg-item, .res-card, .class-code-card { border-color:var(--line-2); }
   }
+
+  /* Headings are DM Sans (the owner, Dec 2026). Instrument Serif is kept for the
+     logo word (var(--logo)) and slanted lines such as a pull quote
+     (var(--display-italic)). A slanted word inside a heading is balanced below. */
+
+  /* A heading that mixes the two faces (Dec 2026, the owner: "the balance between
+     them should be equal"). Measured: the same x-height, but Instrument Serif
+     italic is 76% as wide with half the stroke, so beside DM Sans 650 it read as
+     a smaller, fainter word. DM Sans 500 with the italic at 1.14em puts both at
+     the same weight and size. Headings with no slanted words stay 650. */
+  /* #sf-mix matches nothing; it is there so this beats a page's own heading
+     weight (.h2, .cta h2...) without !important. */
+  :is(h1,h2,h3,h4,#sf-mix):has(em) { font-weight: 500; }
+  :is(h1,h2,h3,h4) em { font-family: var(--display-italic); font-style: italic; font-weight: 400;
+    font-size: 1.14em; line-height: .9; letter-spacing: -.005em; font-synthesis: none; }
 </style>
 </head>
 <body>
