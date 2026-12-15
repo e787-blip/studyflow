@@ -75,6 +75,11 @@ ok(K('Statistics: summarizing test scores').includes('avg') && K('Measures of ce
   const d0 = Array.from({ length: 20 }, (_, i) => ({ type: 'bigequation', q: { question: 'Solve', equation: 'x = ' + i, answer: String(i), _generated: i >= 8 } }));
   ok(R.assign(d0, { title: 'Tables and patterns', microTopic: 'Algebra > Linear functions > Finding slope and initial value from tables', dayIndex: 1 }) >= 1 && d0.some(c => c.q.realKind === 'rule'), 'a vague title falls back to the micro-topic');
 }
+{
+  const d1 = Array.from({ length: 20 }, (_, i) => ({ type: 'bigequation', q: { question: 'Solve', equation: 'x = ' + i, answer: String(i), _generated: i >= 8 } }));
+  R.assign(d1, { title: 'Solving and graphing on a number line', microTopic: 'algebra > linear inequalities > solving and representing solutions', dayIndex: 1 });
+  ok(d1.some(c => c.q.realKind === 'shade') && !d1.some(c => c.q.realKind === 'rule'), 'a number-line inequalities day shades, and is not a lines day');
+}
 const day = () => Array.from({ length: 20 }, (_, i) => ({ type: 'bigequation', q: { question: 'Solve for x', equation: 'x + ' + i + ' = ' + (i + 4), answer: '4', _generated: i >= 8 } }));
 let d = day();
 ok(R.assign(d, { title: 'Angle relationships', dayIndex: 1 }) === 2 && d.filter(c => c.q.realKind === 'angles').length === 2 && d.length === 20, 'angle cards on an angle day, still 20 equations');
