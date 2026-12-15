@@ -60,7 +60,7 @@ const K = t => R.kindsFor(t).join();
 ok(K('Area of composite figures') === 'split' && K('Composite shapes') === 'split' && K('Area of irregular figures') === 'split', 'composite-figure days: split (not Get it alone)');
 ok(K('Measurement: area and perimeter') === 'alone', 'a plain area day keeps Get it alone');
 ok(K('The Pythagorean theorem') === 'pythag' && K('Right triangles') === 'pythag' && K('Finding the hypotenuse') === 'pythag', 'Pythagoras days: pythag');
-ok(K('Right triangle trigonometry') === '' && K('Square roots and radicals') === '' && K('Triangles and angles') === '', 'trig, radicals and angle days: no triangle story');
+ok(K('Right triangle trigonometry') === '' && K('Square roots and radicals') === '' && K('Triangles and angles') === 'angles', 'trig, radicals and angle days: no triangle story');
 ok(M.topicFor('The metric system') !== 'systems' && M.topicFor('The solar system to scale') !== 'systems' && K('The metric system') === 'units', '"The metric system" is not a systems-of-equations day');
 ok(M.topicFor('Systems of equations') === 'systems' && M.topicFor('Solve the system') === 'systems' && M.topicFor('Systems of linear inequalities') === 'systems', 'real systems titles still route to systems');
 const day = () => Array.from({ length: 20 }, (_, i) => ({ type: 'bigequation', q: { question: 'Solve for x', equation: 'x + ' + i + ' = ' + (i + 4), answer: '4', _generated: i >= 8 } }));

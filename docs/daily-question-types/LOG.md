@@ -26,7 +26,11 @@ The report-writer step was skipped.
 
 **Tests:** `test_eq_angles_even.js` (3000 figures and 3000 plan stories checked
 by plugging in; routing; real sessions at 320 light and 1280 dark). It fails on
-the code before. Full suite: see below.
+the code before. Full suite on port 8801 (`SF_PORT`): 7 failures. 3 were
+older checks that expected systems and angle days to get no real-life card;
+updated, and eq_real, eq_ratio_rule and eq_split_pyth then pass. The other 4
+(school_net, language, languages, library) fail the same way on a clean copy
+of origin/main.
 
 **Artifact:** Scheduled section updated (version 1797298982-c7cd, scheduled.js
 only), both cards answered in headless Chrome first at 375 light and 1280 dark.
