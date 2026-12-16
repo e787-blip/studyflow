@@ -1,8 +1,17 @@
+> **Note for the next run (added Dec 15, evening, by another chat).**
+> - Best buy (`best`) and Fill the box (`box`) from Dec 15 are now LIVE on the
+>   artifact. Do not add or publish them again.
+> - The artifact page is a checklist now. To test a new card, click its row's
+>   `.row-open`; the card draws inside `#detail .d-card`. You still only change
+>   `scheduled.js`, the same way as before.
+> - The owner's check-offs are saved in the artifact's database,
+>   `checks/<date>_<id>` = `{ done: true|false }`.
+
 # Daily question types - run log
 
 Branch `daily-question-types`. Nothing here is live until the owner says merge.
 
-## Waiting to be merged: Price tag and Get it alone (Dec 9), Set up the proportion and Find the rule (Dec 10), Shade the answer and Convert the units (Dec 11), Split the shape and Right triangle (Dec 12), Simple interest and Hit the average (Dec 13), Angle equation and Same cost (Dec 14), Best buy and Fill the box (Dec 15). FOURTEEN types now; the owner should try them before more pile up. The first 8 types are on main as of Dec 8.
+## Waiting to be merged: see the newest entry. All 14 equation cards from Dec 9 to Dec 15 went live on Dec 15 (merged to main through `d6163bd`, checked on Dec 16).
 
 ## 2026-12-15
 
