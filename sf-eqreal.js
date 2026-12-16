@@ -906,8 +906,117 @@
       : 'One layer on the floor is ' + t.l + ' × ' + t.w + ' = ' + t.base + ' ' + sq + '. ' + t.V + ' ÷ ' + t.base + ' = ' + t.h + ' layers, so it is ' + t.h + ' ' + t.unit + ' ' + t.ht + '. A height is a length, so the unit is ' + t.unit + ', not cubed.';
   }
 
+  /* ── Around or inside (Dec 16) ─────────────────────────────────────────
+     A round thing with ONE length marked, the radius or the diameter. First
+     decide whether the story wants the edge or the space inside, then pick
+     the working, then work it out. CCSS 7.G.B.4; everyday: wheels, pizzas,
+     rugs, fences round a pond. r is never 2 (2r and r x r would be equal). */
+  var ROUND = [
+    { id: 'wheel', kind: 'around', given: 'd', unit: 'in', lo: 10, hi: 14, text: function (g) { return 'A bike wheel is ' + g + ' in across. How far does the bike roll when the wheel turns once?'; } },
+    { id: 'pond', kind: 'around', given: 'd', unit: 'm', lo: 3, hi: 9, text: function (g) { return 'You want a string of lights around the edge of a round pond that is ' + g + ' m across. How long does the string need to be?'; } },
+    { id: 'table', kind: 'around', given: 'r', unit: 'ft', lo: 3, hi: 6, text: function (g) { return 'A round table measures ' + g + ' ft from its centre to its edge. How much trim goes all the way around it?'; } },
+    { id: 'fountain', kind: 'around', given: 'r', unit: 'm', lo: 3, hi: 12, text: function (g) { return 'A round fountain has a radius of ' + g + ' m. How long is a fence that runs around its edge?'; } },
+    { id: 'pizza', kind: 'inside', given: 'd', unit: 'in', lo: 5, hi: 9, text: function (g) { return 'A pizza is ' + g + ' in across. How much pizza is there to put toppings on?'; } },
+    { id: 'trampoline', kind: 'inside', given: 'd', unit: 'ft', lo: 4, hi: 8, text: function (g) { return 'A round trampoline is ' + g + ' ft across. How much mat does it take to cover the top?'; } },
+    { id: 'rug', kind: 'inside', given: 'r', unit: 'ft', lo: 3, hi: 7, text: function (g) { return 'A round rug has a radius of ' + g + ' ft. How much floor does it cover?'; } },
+    { id: 'grass', kind: 'inside', given: 'r', unit: 'm', lo: 3, hi: 12, text: function (g) { return 'A sprinkler waters everything up to ' + g + ' m away from it, all the way round. How much lawn does it water?'; } }
+  ];
+  function circle(seed) {
+    var h = hash('circle|' + seed), s = ROUND[h % ROUND.length], g = hash(seed + '|r');
+    var r = s.lo + g % (s.hi - s.lo + 1), d = 2 * r;
+    var v = function (k) { return Math.round(314 * k) / 100; };
+    var o = {
+      d: { txt: '3.14 × ' + d, val: v(d) }, r: { txt: '3.14 × ' + r, val: v(r) },
+      rr: { txt: '3.14 × ' + r + ' × ' + r, val: v(r * r) }, dd: { txt: '3.14 × ' + d + ' × ' + d, val: v(d * d) }
+    };
+    var ids = s.kind === 'around'
+      ? [['ok', 'd'], ['radius', 'r'], ['area', 'rr'], ['square', 'dd']]
+      : [['ok', 'rr'], ['diameter', 'dd'], ['edge', 'd'], ['nosquare', 'r']];
+    var opts = ids.map(function (p) { return { id: p[0], txt: o[p[1]].txt, val: o[p[1]].val }; });
+    var k = s.kind === 'around' ? d : r * r;
+    return { kind: s.kind, id: s.id, given: s.given, unit: s.unit, r: r, d: d, k: k, answer: v(k), opts: opts,
+      text: s.text(s.given === 'r' ? r : d), note: 'Use 3.14 for π.' };
+  }
+  function typedNumber(raw) {
+    var x = String(raw).replace(/(?:in|ft|m)\s*(?:²|\^?2)\s*$/i, '').replace(/,/g, '').replace(/[^0-9.]/g, '');
+    return /^\d+(\.\d+)?$/.test(x) ? parseFloat(x) : NaN;
+  }
+  /* 3.14 and a calculator's pi both count, to the nearest tenth. */
+  function judgeCircle(raw, t) {
+    var n = typedNumber(raw);
+    return Math.abs(n - t.answer) < 0.051 || Math.abs(n - Math.PI * t.k) < 0.051;
+  }
+  function circleSlip(raw, t) {
+    var n = typedNumber(raw);
+    if (isNaN(n) || judgeCircle(raw, t)) return '';
+    if (Math.abs(n - t.k) < 0.011) return 'nopi';
+    for (var i = 1; i < t.opts.length; i++) if (Math.abs(n - t.opts[i].val) < Math.max(0.06, t.opts[i].val * 0.001)) return t.opts[i].id;
+    return '';
+  }
+  function circleOptWhy(id, t) {
+    var dbl = t.given === 'r' ? 'The diameter is twice the radius: ' + t.d + ' ' + t.unit + '. ' : '';
+    var half = t.given === 'd' ? 'The radius is half of the ' + t.d + ' ' + t.unit + ' across: ' + t.r + ' ' + t.unit + '. ' : '';
+    if (id === 'radius') return 'That uses the radius. The distance around is π × the DIAMETER. ' + dbl;
+    if (id === 'area') return 'That is the space inside. The distance around the edge is π × diameter.';
+    if (id === 'square') return 'Nothing is squared for a distance. Around the edge is π × diameter.';
+    if (id === 'diameter') return 'That squares the diameter. Area uses the RADIUS: π × r × r. ' + half;
+    if (id === 'edge') return 'That is the distance around the edge. The space inside is π × r × r.';
+    if (id === 'nosquare') return 'The radius is only there once. Area is π × r × r.';
+    if (id === 'nopi') return 'π is missing. Multiply by 3.14 as well.';
+    return '';
+  }
+  function whyCircle(t) {
+    return t.kind === 'around'
+      ? 'The story wants the distance around the edge, the circumference: π × diameter. The diameter is ' + (t.given === 'r' ? '2 × ' + t.r + ' = ' : '') + t.d + ' ' + t.unit + ', so 3.14 × ' + t.d + ' = ' + t.answer + ' ' + t.unit + '.'
+      : 'The story wants the space inside, the area: π × r × r. The radius is ' + (t.given === 'd' ? t.d + ' ÷ 2 = ' : '') + t.r + ' ' + t.unit + ', so 3.14 × ' + t.r + ' × ' + t.r + ' = ' + t.answer + ' ' + t.unit + '².';
+  }
+
+  /* ── How big a change (Dec 16) ─────────────────────────────────────────
+     Two bars, before and after. Tap the bar that counts as 100% (where it
+     started), type the change, then the percent. CCSS 7.RP.A.3; everyday:
+     prices, sales, pay, scores. Keys are whole percents, and percents where
+     "divide by the new amount" would land within a point of the key are out. */
+  var MOVES = [
+    { id: 'ticket', kind: 'up', lo: 20, hi: 120, pre: '$', suf: '', lab: ['Last year', 'This year'], verb: 'did the price go up', text: function (a, b) { return 'A concert ticket was $' + a + ' last year. This year it is $' + b + '.'; } },
+    { id: 'plant', kind: 'up', lo: 12, hi: 80, pre: '', suf: ' cm', lab: ['May', 'June'], verb: 'did the plant grow', text: function (a, b) { return 'A tomato plant was ' + a + ' cm tall in May. In June it is ' + b + ' cm tall.'; } },
+    { id: 'club', kind: 'up', lo: 20, hi: 90, pre: '', suf: '', lab: ['September', 'January'], verb: 'did the club grow', text: function (a, b) { return 'The robotics club had ' + a + ' members in September and has ' + b + ' in January.'; } },
+    { id: 'rent', kind: 'up', lo: 400, hi: 1600, pre: '$', suf: '', lab: ['Old rent', 'New rent'], verb: 'did the rent go up', text: function (a, b) { return 'A family’s rent was $' + a + ' a month. The landlord raised it to $' + b + '.'; } },
+    { id: 'shoes', kind: 'down', lo: 40, hi: 160, pre: '$', suf: '', lab: ['Before', 'Now'], verb: 'did the price go down', text: function (a, b) { return 'Running shoes cost $' + a + ' before the sale. Now they cost $' + b + '.'; } },
+    { id: 'screen', kind: 'down', lo: 80, hi: 300, pre: '', suf: ' min', lab: ['Last week', 'This week'], verb: 'did the screen time go down', text: function (a, b) { return 'Kai’s screen time was ' + a + ' minutes a day last week and ' + b + ' minutes a day this week.'; } },
+    { id: 'bus', kind: 'down', lo: 200, hi: 900, pre: '', suf: '', lab: ['2024', '2025'], verb: 'did ridership fall', text: function (a, b) { return 'A bus line carried ' + a + ' riders a day in 2024 and ' + b + ' a day in 2025.'; } },
+    { id: 'phone', kind: 'down', lo: 200, hi: 900, pre: '$', suf: '', lab: ['At launch', 'Today'], verb: 'did the price fall', text: function (a, b) { return 'A phone cost $' + a + ' at launch. Today the same phone costs $' + b + '.'; } }
+  ];
+  var MOVE_PCT = { up: [15, 20, 25, 30, 40, 50, 60, 75], down: [15, 20, 25, 30, 40, 60] };
+  function change(seed) {
+    var h = hash('change|' + seed), s = MOVES[h % MOVES.length], list = MOVE_PCT[s.kind];
+    for (var k = 0; k < 120; k++) {
+      var g = hash(seed + '|c' + k), p = list[g % list.length], step = 100 / gcd(100, p);
+      var a = Math.ceil(s.lo / step) * step + step * ((g >> 5) % (Math.floor((s.hi - Math.ceil(s.lo / step) * step) / step) + 1));
+      var diff = a * p / 100, b = s.kind === 'up' ? a + diff : a - diff;
+      var byNew = diff / b * 100, ratio = b / a * 100;
+      if (a === 100 || diff === p || diff === ratio || ratio === p || Math.abs(diff - byNew) < 1 || Math.abs(ratio - byNew) < 1 || Math.abs(byNew - p) < 1.5) continue;
+      return { kind: s.kind, id: s.id, oldV: a, newV: b, diff: diff, pct: p, pre: s.pre, suf: s.suf, lab: s.lab,
+        text: s.text(a, b) + ' By what percent ' + s.verb + '?' };
+    }
+    return null;
+  }
+  function changeSlip(raw, t) {
+    var n = typedNumber(raw);
+    if (isNaN(n) || n === t.pct) return '';
+    if (n === t.diff) return 'amount';
+    if (Math.abs(n - t.newV / t.oldV * 100) < 0.51) return 'ratio';
+    if (Math.abs(n - t.diff / t.newV * 100) < 0.51) return 'new';
+    return '';
+  }
+  function whyChange(t) {
+    var f = function (n) { return t.pre + n + t.suf; };
+    return 'It went from ' + f(t.oldV) + ' to ' + f(t.newV) + ', a change of ' + f(t.diff) + '. Compare the change with where it started: ' + t.diff + ' ÷ ' + t.oldV + ' = ' + (t.pct / 100) + ', which is ' + t.pct + '%. It is ' + (t.kind === 'up' ? 'an increase' : 'a decrease') + ' of ' + t.pct + '%.';
+  }
+
   function model(q) {
     if (!q || !q.realSeed) return null;
+    if (q.realKind === 'circle') return circle(q.realSeed);
+    if (q.realKind === 'change') return change(q.realSeed);
     if (q.realKind === 'price') return priceTag(q.realSeed);
     if (q.realKind === 'alone') return getItAlone(q.realSeed);
     if (q.realKind === 'ratio') return proportion(q.realSeed);
@@ -975,6 +1084,15 @@
        other formulas; not displacement or density). */
     if (/unit (?:price|cost)s?|best buy|better (?:buy|deal)|compar\w* (?:prices|deals|unit)|price per|grocery|shopping/.test(title)) out.push('best');
     if (/\bvolumes?\b|\bcubic\b|rectangular prisms?|\bprisms?\b|\bcapacity\b/.test(title) && !/cylinder|\bcones?\b|sphere|pyramid|displace|density|surface area only/.test(title)) out.push('box');
+    /* Dec 16. A circles day is about the circle's own two formulas, so the
+       rectangle cards step aside (the real model titles one "Circles:
+       Circumference and Area", which the word "area" sent to Get it alone).
+       A day that names percent change, increase or decrease measures one. */
+    if (/circumference|\bcircles?\b/.test(title) && !/graph|pie chart|unit circle|trig|radian|\barcs?\b|sector|equation|theorem|inscribed|tangent|chord|venn|cylinder|\bcones?\b|sphere|volume/.test(title)) {
+      out = out.filter(function (k) { return k !== 'alone' && k !== 'split'; });
+      out.push('circle');
+    }
+    if (/percent(?:age)? (?:of )?(?:change|increase|decrease)/.test(title) && !/compound|exponential|growth|decay/.test(title)) out.unshift('change');
     return out;
   }
   /* At most two cards a day, only in place of the app's own generated
@@ -994,7 +1112,7 @@
        only when the title names none. */
     var found = kindsFor(opts.title);
     if (!found.length && opts.microTopic) found = kindsFor(String(opts.microTopic).split(/\s*[>›]\s*/).slice(-2).join(' '));
-    var kinds = found.filter(function (k) { return !((k === 'price' || k === 'ratio' || k === 'shade' || k === 'units' || k === 'split' || k === 'pythag' || k === 'interest' || k === 'avg' || k === 'angles' || k === 'even' || k === 'best' || k === 'box') && opts.method); });
+    var kinds = found.filter(function (k) { return !((k === 'price' || k === 'ratio' || k === 'shade' || k === 'units' || k === 'split' || k === 'pythag' || k === 'interest' || k === 'avg' || k === 'angles' || k === 'even' || k === 'best' || k === 'box' || k === 'circle' || k === 'change') && opts.method); });
     if (!kinds.length) return 0;
     var n = 0, idx = [], done = 0;
     var special = function (c) { return !!(c && (c.mode || (c.q && c.q.realKind))); };
@@ -1089,6 +1207,19 @@
           realKind: 'box', realSeed: seed, _generated: true,
           hint: 'One layer on the floor is length × width. Then count how many layers, and remember volume is in cubic units.',
           explanation: whyBox(bx) };
+      } else if (kind === 'circle') {
+        var ci = circle(seed);
+        q = { type: 'bigequation', question: 'Around or inside', equation: ci.text + ' ' + ci.note, answer: String(ci.answer), difficulty: 'Medium',
+          realKind: 'circle', realSeed: seed, _generated: true,
+          hint: 'Around the edge is π × diameter. The space inside is π × radius × radius. The radius is half the diameter.',
+          explanation: whyCircle(ci) };
+      } else if (kind === 'change') {
+        var ch = change(seed);
+        if (!ch) return;
+        q = { type: 'bigequation', question: 'How big a change', equation: ch.text, answer: String(ch.pct), difficulty: 'Medium',
+          realKind: 'change', realSeed: seed, _generated: true,
+          hint: 'Find the change first. Then divide it by the amount you STARTED with, and write that as a percent.',
+          explanation: whyChange(ch) };
       } else if (kind === 'rule') {
         var ru = rule(seed);
         if (!ru) return;
@@ -1109,7 +1240,8 @@
     return done;
   }
 
-  var api = { priceTag: priceTag, judgeMoney: judgeMoney, multText: multText, why: why, getItAlone: getItAlone,
+  var api = { circle: circle, judgeCircle: judgeCircle, circleSlip: circleSlip, circleOptWhy: circleOptWhy, whyCircle: whyCircle,
+    change: change, changeSlip: changeSlip, whyChange: whyChange, typedNumber: typedNumber, priceTag: priceTag, judgeMoney: judgeMoney, multText: multText, why: why, getItAlone: getItAlone,
     judgeRearr: judgeRearr, judgeNumber: judgeNumber, evalExpr: evalExpr, model: model, kindsFor: kindsFor,
     assign: assign, money: money, FORMS: FORMS,
     proportion: proportion, judgeProportion: judgeProportion, whyProportion: whyProportion,

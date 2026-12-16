@@ -1921,6 +1921,35 @@
   .bx-units { grid-template-columns:repeat(3,minmax(0,1fr)); margin-top:.6rem; }
   .bb-pick .em-op[aria-pressed="true"], .bx-units .em-op[aria-pressed="true"] { border-color:var(--blue); background:var(--blue-light); }
   body.dark .bb-pick .em-op[aria-pressed="true"], body.dark .bx-units .em-op[aria-pressed="true"] { background:rgba(74,124,246,.2); color:#eef2ff; }
+  .ci-disk { fill:#4a7cf6; fill-opacity:0; transition:fill-opacity .3s cubic-bezier(.23,1,.32,1); }
+  .ci-inside .ci-disk { fill-opacity:.3; }
+  .ci-line { fill:none; stroke:#1a1d2e; stroke-width:2; }
+  .ci-edge { fill:none; stroke:#4a7cf6; stroke-width:6; stroke-linecap:round; stroke-dasharray:1 1; stroke-dashoffset:1; opacity:0; transition:stroke-dashoffset .5s cubic-bezier(.23,1,.32,1), opacity .1s ease; }
+  .ci-around .ci-edge { stroke-dashoffset:0; opacity:1; }
+  .ci-len { stroke:#1a1d2e; stroke-width:1.6; }
+  .ci-dot { fill:#1a1d2e; }
+  .ci-mid { fill:#f7f9fe; stroke:#1a1d2e; stroke-width:1.6; }
+  .ci-what { display:grid; grid-template-columns:1fr 1fr; gap:.5rem; margin-bottom:.6rem; }
+  .ci-what .em-op { min-height:52px; font-size:.95rem; padding:.35rem .5rem; white-space:normal; line-height:1.25; }
+  #ci-work { margin-bottom:.6rem; }
+  .pc-bars { display:flex; flex-direction:column; gap:.5rem; margin:.2rem 0 .7rem; }
+  .pc-bar { position:relative; display:flex; flex-direction:column; align-items:stretch; justify-content:flex-start; gap:.4rem; width:100%; padding:.6rem .7rem .55rem; border:1.5px solid var(--border); border-radius:12px; background:transparent; color:var(--ink); font:inherit; text-align:left; cursor:pointer; transition:border-color .15s ease, background-color .15s ease; }
+  .pc-bar:disabled { cursor:default; color:var(--ink); opacity:1; }
+  .pc-bar:focus-visible { outline:2px solid #3567e0; outline-offset:2px; }
+  @media (hover:hover) and (pointer:fine) { .pc-bar:not(:disabled):hover { border-color:var(--blue); } }
+  .pc-bar.sel-right, .pc-bar.sel-wrong { color:var(--ink) !important; }
+  .pc-head { display:flex; justify-content:space-between; align-items:baseline; gap:.5rem; }
+  .pc-lab { font-size:.82rem; color:var(--muted); }
+  .pc-val { font-size:1.15rem; font-weight:600; font-variant-numeric:tabular-nums; }
+  .pc-track { position:relative; display:block; height:14px; }
+  .pc-fill { position:absolute; top:0; bottom:0; left:0; border-radius:4px; background:#b9ccf7; }
+  body.dark .pc-fill { background:#3a4d80; }
+  .pc-seg { position:absolute; top:0; bottom:0; border-radius:4px; background:repeating-linear-gradient(-45deg, #3567e0 0 5px, #6f97f2 5px 10px); transform:scaleX(0); transform-origin:left center; opacity:0; transition:transform .3s cubic-bezier(.23,1,.32,1), opacity .15s ease; }
+  .pc-on .pc-seg { transform:scaleX(1); opacity:1; }
+  .pc-tag { font-size:.78rem; font-weight:600; color:#2452bd; font-variant-numeric:tabular-nums; }
+  body.dark .pc-tag { color:#9db8fa; }
+  .pc-tag:empty { display:none; }
+  @media (prefers-reduced-motion: reduce) { .ci-disk, .ci-edge, .pc-seg { transition:none; } }
   .bb-lab { margin:.3rem 0 .25rem; color:var(--ink); font-weight:600; }
   #bb-units .em-row { margin-bottom:.3rem; } #bb-units .em-amt { max-width:140px; }
   #bb-pick .em-row, #bx-vol .em-row { margin-bottom:.5rem; } #bx-vol .em-amt { max-width:140px; } #bx-r1 .em-amt { max-width:140px; }
@@ -8623,7 +8652,8 @@ window.SF_TRANSLATE_AHEAD = (function () {
           : card.q.realKind === 'pythag' ? renderPythag(card.q, card)
           : card.q.realKind === 'interest' ? renderInterest(card.q, card) : card.q.realKind === 'avg' ? renderAverage(card.q, card)
           : card.q.realKind === 'angles' ? renderAngles(card.q, card) : card.q.realKind === 'even' ? renderSameCost(card.q, card)
-          : card.q.realKind === 'best' ? renderBestBuy(card.q, card) : card.q.realKind === 'box' ? renderBox(card.q, card) : renderGetAlone(card.q, card))
+          : card.q.realKind === 'best' ? renderBestBuy(card.q, card) : card.q.realKind === 'box' ? renderBox(card.q, card)
+          : card.q.realKind === 'circle' ? renderCircle(card.q, card) : card.q.realKind === 'change' ? renderChange(card.q, card) : renderGetAlone(card.q, card))
         : (card.mode && window.SFEqMoves)
         ? (card.mode === 'moves' ? renderEqMoves(card.q, card) : renderEqWrite(card.q, card))
         : renderBigEquation(card.q);
@@ -15547,6 +15577,165 @@ window.SF_TRANSLATE_AHEAD = (function () {
     dtFinish(st.baseOk && st.baseWrong === 0 && okN && okU, lead + SFEqReal.whyBox(t), box.value.trim() + ' ' + [t.unit, t.unit + '²', t.unit + '³'][st.unit]);
   }
 
+  /* ── Around or inside, and How big a change (Dec 16) ────────────────────
+     Rules and keys are in sf-eqreal.js (circle, change); no model text or
+     numbers. Circle: the edge or the space inside, then the working, then
+     the number (CCSS 7.G.B.4). Change: which bar is 100%, the change, then
+     the percent (CCSS 7.RP.A.3). */
+  function ciSvg(t) {
+    var c = 160, y = 100, R = 78, lab = (t.given === 'r' ? t.r : t.d) + ' ' + t.unit;
+    var x1 = t.given === 'r' ? c : c - R, x2 = c + R, lx = t.given === 'r' ? c + R / 2 : c;
+    return '<svg class="sp-svg ci-svg" viewBox="0 0 320 200" role="img" aria-label="' + escHtml('A circle with ' + lab + (t.given === 'r' ? ' marked from the centre to the edge.' : ' marked straight across, through the centre.')) + '">' +
+      '<circle class="ci-disk" cx="' + c + '" cy="' + y + '" r="' + R + '"/>' +
+      '<circle class="ci-line" cx="' + c + '" cy="' + y + '" r="' + R + '"/>' +
+      '<circle class="ci-edge" cx="' + c + '" cy="' + y + '" r="' + R + '" pathLength="1" transform="rotate(-90 ' + c + ' ' + y + ')"/>' +
+      '<line class="ci-len" x1="' + x1 + '" y1="' + y + '" x2="' + x2 + '" y2="' + y + '"/>' +
+      '<circle class="ci-dot" cx="' + x1 + '" cy="' + y + '" r="4"/><circle class="ci-dot" cx="' + x2 + '" cy="' + y + '" r="4"/>' +
+      (t.given === 'd' ? '<circle class="ci-mid" cx="' + c + '" cy="' + y + '" r="3.5"/>' : '') +
+      '<text class="sp-lab" x="' + lx + '" y="' + (y - 12) + '" text-anchor="middle">' + escHtml(lab) + '</text></svg>';
+  }
+  function renderCircle(q, card) {
+    var t = SFEqReal.model(q);
+    if (!t) return renderBigEquation(q);
+    window._ciState = { q: q, t: t, whatOk: null, workOk: null, done: false, order: shuf3(q.realSeed, 4) };
+    var body = nfMeta('Around or inside', q) +
+      '<div class="sp-card">' +
+      '<div class="q-text">' + escHtml(t.text) + '</div>' +
+      '<div class="art-paper sp-fig ci-fig">' + ciSvg(t) + '</div>' +
+      '<p class="ew-let" id="ci-let" role="status">First: what does the story want to know?</p>' +
+      '<div class="em-ops ci-what" id="ci-what" role="group" aria-label="What the story wants">' + ['The distance around the edge', 'The space inside'].map(function (s, i) {
+        return '<button type="button" class="em-op" data-i="' + i + '" onclick="ciWhat(' + i + ')">' + s + '</button>'; }).join('') + '</div>' +
+      '<div id="ci-step"></div>' +
+      '</div>' +
+      '<div class="feedback-box" id="feedback-box"></div>';
+    return nfShell('Equation', body, card);
+  }
+  function ciWhat(i) {
+    var st = window._ciState;
+    if (!st || st.whatOk !== null || st.done || currentAnswered) return;
+    var t = st.t, want = t.kind === 'around' ? 0 : 1;
+    st.whatOk = i === want;
+    Array.prototype.forEach.call(document.querySelectorAll('#ci-what .em-op'), function (b) {
+      b.disabled = true; var j = +b.getAttribute('data-i');
+      if (j === want) b.classList.add('sel-right'); else if (j === i) b.classList.add('sel-wrong');
+    });
+    var svg = document.querySelector('.ci-svg'); if (svg) svg.classList.add('ci-' + t.kind);
+    document.getElementById('ci-let').textContent = (st.whatOk ? 'Yes. ' : 'Not quite. ') +
+      (t.kind === 'around' ? 'It is the edge: the blue line, the circumference.' : 'It is the space inside: the blue part, the area.') + ' ' + t.note + ' Which working gives it?';
+    document.getElementById('ci-step').innerHTML = '<div class="em-ops pt-eqs" id="ci-work" role="group" aria-label="Pick the working">' + st.order.map(function (k) {
+      return '<button type="button" class="em-op pt-eqo" data-i="' + k + '" onclick="ciWork(' + k + ')">' + escHtml(t.opts[k].txt) + '</button>'; }).join('') + '</div><div id="ci-solve"></div>';
+  }
+  function ciWork(i) {
+    var st = window._ciState;
+    if (!st || st.whatOk === null || st.workOk !== null || st.done || currentAnswered) return;
+    var t = st.t;
+    st.workOk = i === 0;
+    Array.prototype.forEach.call(document.querySelectorAll('#ci-work .em-op'), function (b) {
+      b.disabled = true; var j = +b.getAttribute('data-i');
+      if (j === 0) b.classList.add('sel-right'); else if (j === i) b.classList.add('sel-wrong');
+    });
+    var why = st.workOk ? 'Yes.' : SFEqReal.circleOptWhy(t.opts[i].id, t);
+    document.getElementById('ci-solve').innerHTML = '<p class="ew-let">' + escHtml(why) + ' Now work out <b>' + escHtml(t.opts[0].txt) + '</b>.</p>' +
+      aeBox('ci-ans', '=', escHtml(t.unit) + (t.kind === 'inside' ? '²' : '')) +
+      '<button type="button" class="btn btn-primary" id="ci-go" onclick="ciDone()">Check</button>';
+    var inp = document.getElementById('ci-ans');
+    inp.setAttribute('maxlength', '8'); inp.setAttribute('aria-label', t.kind === 'around' ? 'Distance around' : 'Area');
+    inp.setAttribute('data-sf-enter', 'self');
+    inp.onkeydown = function (e) { if (e.key === 'Enter') { e.preventDefault(); ciDone(); } };
+    inp.focus({ preventScroll: true });
+  }
+  function ciDone() {
+    var st = window._ciState, box = document.getElementById('ci-ans');
+    if (!st || st.workOk === null || st.done || currentAnswered || !box || !box.value.trim()) return;
+    st.done = true;
+    var t = st.t, ok = SFEqReal.judgeCircle(box.value, t), sl = ok ? '' : SFEqReal.circleSlip(box.value, t);
+    box.disabled = true; box.classList.add(ok ? 'sel-right' : 'sel-wrong');
+    document.getElementById('ci-go').hidden = true;
+    var lead = sl ? SFEqReal.circleOptWhy(sl, t) + ' ' : '';
+    dtFinish(st.whatOk && st.workOk && ok, lead + SFEqReal.whyCircle(t), box.value.trim() + ' ' + t.unit + (t.kind === 'inside' ? '²' : ''));
+  }
+
+  function renderChange(q, card) {
+    var t = SFEqReal.model(q);
+    if (!t) return renderBigEquation(q);
+    window._pcState = { q: q, t: t, barOk: null, diffOk: null, diffTries: 0, done: false };
+    var max = Math.max(t.oldV, t.newV), lo = Math.min(t.oldV, t.newV) / max * 100;
+    var bar = function (i) {
+      var v = i ? t.newV : t.oldV, txt = t.pre + v + t.suf;
+      return '<button type="button" class="pc-bar" data-i="' + i + '" onclick="pcBar(' + i + ')" aria-label="' + escHtml(t.lab[i] + ', ' + txt) + '">' +
+        '<span class="pc-head"><span class="pc-lab">' + escHtml(t.lab[i]) + '</span><span class="pc-val">' + escHtml(txt) + '</span></span>' +
+        '<span class="pc-track"><span class="pc-fill" style="width:' + (v / max * 100).toFixed(2) + '%"></span>' +
+        (v === max ? '<span class="pc-seg" style="left:' + lo.toFixed(2) + '%;width:' + (100 - lo).toFixed(2) + '%"></span>' : '') +
+        '</span><span class="pc-tag" data-tag="' + i + '"></span></button>';
+    };
+    var body = nfMeta('How big a change', q) +
+      '<div class="sp-card">' +
+      '<div class="q-text">' + escHtml(t.text) + '</div>' +
+      '<div class="pc-bars" id="pc-bars" role="group" aria-label="Before and after">' + bar(0) + bar(1) + '</div>' +
+      '<p class="ew-let" id="pc-let" role="status">A percent is always a percent of something. Tap the amount that counts as 100%.</p>' +
+      '<div id="pc-change"></div><div id="pc-solve"></div>' +
+      '</div>' +
+      '<div class="feedback-box" id="feedback-box"></div>';
+    return nfShell('Equation', body, card);
+  }
+  function pcBar(i) {
+    var st = window._pcState;
+    if (!st || st.barOk !== null || st.done || currentAnswered) return;
+    var t = st.t;
+    st.barOk = i === 0;
+    Array.prototype.forEach.call(document.querySelectorAll('#pc-bars .pc-bar'), function (b) {
+      b.disabled = true; var j = +b.getAttribute('data-i');
+      if (j === 0) b.classList.add('sel-right'); else if (j === i) b.classList.add('sel-wrong');
+    });
+    document.querySelector('.pc-tag[data-tag="0"]').textContent = '100%';
+    document.getElementById('pc-let').textContent = (st.barOk ? 'Yes.' : 'Not that one.') + ' A change is measured from where it started, so the amount before is the 100%.';
+    document.getElementById('pc-change').innerHTML = '<p class="ew-let">By how much did it go ' + t.kind + '?</p>' +
+      '<div class="em-row">' + (t.pre ? '<span class="ga-unit">' + escHtml(t.pre) + '</span>' : '') +
+      '<input class="em-amt" id="pc-diff" type="text" inputmode="decimal" maxlength="6" autocomplete="off" data-sf-enter="self" aria-label="The change">' +
+      (t.suf ? '<span class="ga-unit">' + escHtml(t.suf.trim()) + '</span>' : '') +
+      '<button type="button" class="btn btn-primary" id="pc-db" onclick="pcDiff()">Check</button></div>' +
+      '<p class="em-note" id="pc-note" role="status"></p>';
+    var inp = document.getElementById('pc-diff');
+    inp.onkeydown = function (e) { if (e.key === 'Enter') { e.preventDefault(); pcDiff(); } };
+    inp.focus({ preventScroll: true });
+  }
+  function pcDiff() {
+    var st = window._pcState, box = document.getElementById('pc-diff');
+    if (!st || st.barOk === null || st.diffOk !== null || st.done || currentAnswered || !box || !box.value.trim()) return;
+    var t = st.t, n = SFEqReal.typedNumber(box.value), ok = n === t.diff, note = document.getElementById('pc-note');
+    if (!ok && st.diffTries < 1) {
+      st.diffTries++;
+      note.textContent = n === t.newV ? 'That is the new amount, not the change. How far apart are the two bars?'
+        : n === t.oldV + t.newV ? 'That adds them. The change is how far apart they are.' : 'Not yet. Take the smaller amount from the bigger one.';
+      box.select(); return;
+    }
+    st.diffOk = ok && st.diffTries === 0;
+    box.disabled = true; box.classList.add(ok ? 'sel-right' : 'sel-wrong');
+    document.getElementById('pc-db').hidden = true;
+    note.textContent = ok ? '' : 'The change is ' + t.pre + t.diff + t.suf + '.';
+    var bars = document.getElementById('pc-bars'); if (bars) bars.classList.add('pc-on');
+    document.getElementById('pc-solve').innerHTML = '<p class="ew-let">The blue stripes are the change. What percent ' + (t.kind === 'up' ? 'increase' : 'decrease') + ' is that?</p>' +
+      aeBox('pc-pct', t.kind === 'up' ? 'Up' : 'Down', '%') +
+      '<button type="button" class="btn btn-primary" id="pc-go" onclick="pcDone()">Check</button>';
+    var inp = document.getElementById('pc-pct');
+    inp.setAttribute('data-sf-enter', 'self');
+    inp.onkeydown = function (e) { if (e.key === 'Enter') { e.preventDefault(); pcDone(); } };
+    inp.focus({ preventScroll: true });
+  }
+  function pcDone() {
+    var st = window._pcState, box = document.getElementById('pc-pct');
+    if (!st || st.diffTries + (st.diffOk !== null ? 1 : 0) === 0 || st.done || currentAnswered || !box || !box.value.trim()) return;
+    st.done = true;
+    var t = st.t, ok = SFEqReal.judgeNumber(box.value, t.pct), sl = ok ? '' : SFEqReal.changeSlip(box.value, t);
+    box.disabled = true; box.classList.add(ok ? 'sel-right' : 'sel-wrong');
+    document.getElementById('pc-go').hidden = true;
+    document.querySelector('.pc-tag[data-tag="1"]').textContent = (t.kind === 'up' ? 100 + t.pct : 100 - t.pct) + '%';
+    var lead = sl === 'new' ? 'You divided by the new amount, ' + t.newV + '. Divide by the amount it started at, ' + t.oldV + '. '
+      : sl === 'ratio' ? 'That is the new amount as a percent of the old one. The question asks how much it CHANGED, so compare that with 100%. '
+      : sl === 'amount' ? 'That is the change itself. Now ask what percent of ' + t.oldV + ' it is. ' : '';
+    dtFinish(st.barOk && st.diffOk && ok, lead + SFEqReal.whyChange(t), box.value.trim().replace(/%$/, '') + '%');
+  }
+
   function cuFrac(top, bot) {
     var u = function (n, k) { return n + ' <span class="cu-u" data-u="' + k + '">' + escHtml(SFEqReal.unitName(k, n)) + '</span>'; };
     return '<span class="cu-fr"><span class="cu-top">' + u(top[0], top[1]) + '</span><span class="cu-bot">' + u(bot[0], bot[1]) + '</span></span>';
@@ -17277,6 +17466,8 @@ window.SF_TRANSLATE_AHEAD = (function () {
       else if (q.realKind === 'interest' && window._inState && window._inState.q === q) sc.question = 'Simple interest: ' + window._inState.t.text + ' Match P, r and t to the three numbers, pick the working with the rate as a decimal and the time in years, then work it out.';
       else if (q.realKind === 'avg' && window._avState && window._avState.q === q) sc.question = 'Hit the average: ' + window._avState.t.text + ' First the total points needed in all ' + window._avState.t.n + ' (goal times how many, counting the new one), then take away what you have.';
       else if (q.realKind === 'best' && window._bbState && window._bbState.q === q) sc.question = 'Best buy: ' + window._bbState.t.text + ' First the price for ONE of each pack (price divided by amount, in cents), then the better buy, then what it saves on the amount needed.';
+      else if (q.realKind === 'circle' && window._ciState && window._ciState.q === q) sc.question = 'Around or inside: ' + window._ciState.t.text + ' ' + window._ciState.t.note + ' First decide whether the story wants the distance around the edge or the space inside, then pick the working, then work it out. One length is marked: check whether it is the radius or the diameter.';
+      else if (q.realKind === 'change' && window._pcState && window._pcState.q === q) sc.question = 'How big a change: ' + window._pcState.t.text + ' First tap the amount that counts as 100%, then work out how much it changed, then the percent.';
       else if (q.realKind === 'box' && window._bxState && window._bxState.q === q) sc.question = 'Fill the box: ' + window._bxState.t.text + ' First one layer on the floor (length times width), then the layers, then the unit: volume is in cubic units.';
       else if (q.realKind === 'pythag' && window._ptrState && window._ptrState.q === q) sc.question = 'Right triangle: ' + window._ptrState.t.text + ' Pick the hypotenuse, pick the working (add the squares for the hypotenuse, subtract for a shorter side), then work out the length.';
       else if (q.realKind === 'units' && window._cuState && window._cuState.q === q) sc.question = 'Convert the units: ' + window._cuState.t.text + ' Build a chain of conversion fractions, each turned so the unit to get rid of cancels, then work out the number.';
@@ -17881,6 +18072,8 @@ window.SF_TRANSLATE_AHEAD = (function () {
       if (rm && q.realKind === 'even') return SFEqReal.planKey(rm) + ', x = ' + rm.x + '; ' + rm.p[rm.cheaper].name + ' saves $' + rm.save;
       if (rm && q.realKind === 'best') return rm.lab[0] + ' ' + rm.u[0] + '¢, ' + rm.lab[1] + ' ' + rm.u[1] + '¢; ' + rm.lab[rm.better] + ' saves $' + rm.save;
       if (rm && q.realKind === 'box') return rm.l + ' × ' + rm.w + ' = ' + rm.base + (rm.kind === 'fill' ? ', × ' + rm.h + ' = ' + rm.V + ' ' + rm.unit + '³' : ', ' + rm.V + ' ÷ ' + rm.base + ' = ' + rm.h + ' ' + rm.unit);
+      if (rm && q.realKind === 'circle') return rm.opts[0].txt + ' = ' + rm.answer + ' ' + rm.unit + (rm.kind === 'inside' ? '²' : '');
+      if (rm && q.realKind === 'change') return rm.diff + ' ÷ ' + rm.oldV + ' = ' + rm.pct + '%';
       if (rm && q.realKind === 'avg') return rm.goal + ' × ' + rm.n + ' − ' + rm.sum + ' = ' + rm.answer;
       if (rm && q.realKind === 'units') return SFEqReal.convText(rm) + ' = ' + rm.answer + ' ' + SFEqReal.unitName(rm.to[0]) + (rm.to[1] ? ' per ' + SFEqReal.unitName(rm.to[1]) : '');
     }

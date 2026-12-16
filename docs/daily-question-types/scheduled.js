@@ -8,6 +8,87 @@
    optionsHtml, wireOptions, shuffle, insertAt, reduced. */
 window.SF_SCHEDULED = [
   {
+    date: '2026-12-16', id: 'circle', name: 'Around or inside',
+    what: 'A round thing from real life (a pizza, a bike wheel, a pond, a rug) with ONE length marked, sometimes the radius and sometimes the diameter. First you decide if the story wants the distance around the edge or the space inside, and the edge or the inside lights up blue. Then you pick the working from four and type the answer.',
+    graded: 'On the phone, every number made by the app. 3.14 and a calculator’s π both count. Credit needs all three steps. Named slips: using the diameter for area, using the radius for circumference, mixing up area and circumference, leaving out π.',
+    subjects: 'Maths days on circles, circumference or the area of a circle (7.G.B.4). Everyday use: pizzas, wheels, rugs, fences, sprinklers.',
+    sample: { chip: 'Around or inside', lesson: 'Circles: circumference and area', diff: 'Medium',
+      stem: 'A pizza is 12 in across. How much pizza is there to put toppings on?',
+      hint: 'Around the edge is π × diameter. The space inside is π × radius × radius. The radius is half the diameter.',
+      why: 'The story wants the space inside, the area: π × r × r. The radius is 12 ÷ 2 = 6 in, so 3.14 × 6 × 6 = 113.04 in².' },
+    draw: function (card, s, t) {
+      var ok1 = null, ok2 = null, tile = function (attr, label) { return '<button type="button" class="tile" ' + attr + ' style="min-height:48px;padding:6px 10px;font-size:.95rem;white-space:normal">' + t.esc(label) + '</button>'; };
+      var mark = function (sel, right, b) { t.$all(sel, card.body).forEach(function (x) { x.disabled = true; if (x.getAttribute('data-v') === right) x.style.borderColor = '#1f9d6b'; else if (x === b) x.style.borderColor = '#d64545'; }); };
+      card.body.innerHTML = '<div style="background:#f7f9fe;border-radius:14px;padding:6px;margin:6px 0"><svg viewBox="0 0 320 190" style="display:block;width:100%;max-width:320px;margin:auto" role="img" aria-label="A circle with 12 in marked straight across">' +
+        '<circle class="ci-in" cx="160" cy="95" r="78" fill="#4a7cf6" fill-opacity="0" style="' + (t.reduced ? '' : 'transition:fill-opacity .3s cubic-bezier(.23,1,.32,1)') + '"/><circle cx="160" cy="95" r="78" fill="none" stroke="#1a1d2e" stroke-width="2"/>' +
+        '<line x1="82" y1="95" x2="238" y2="95" stroke="#1a1d2e" stroke-width="1.6"/><circle cx="82" cy="95" r="4" fill="#1a1d2e"/><circle cx="238" cy="95" r="4" fill="#1a1d2e"/><text x="160" y="83" text-anchor="middle" font-size="14" fill="#1a1d2e">12 in</text></svg></div>' +
+        '<p class="sub ci-l">First: what does the story want to know?</p><div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">' + tile('data-a data-v="edge"', 'The distance around the edge') + tile('data-a data-v="in"', 'The space inside') + '</div><div class="ci-2" hidden></div>';
+      t.$all('[data-a]', card.body).forEach(function (b) {
+        b.addEventListener('click', function () {
+          if (ok1 !== null) return;
+          ok1 = b.getAttribute('data-v') === 'in';
+          mark('[data-a]', 'in', b);
+          t.$('.ci-in', card.body).setAttribute('fill-opacity', '0.3');
+          t.$('.ci-l', card.body).textContent = (ok1 ? 'Yes. ' : 'Not quite. ') + 'It is the space inside: the blue part, the area. Use 3.14 for π. Which working gives it?';
+          var two = t.$('.ci-2', card.body); two.hidden = false;
+          two.innerHTML = '<div style="display:grid;gap:8px;margin-top:8px">' + [['dd', '3.14 × 12 × 12'], ['ok', '3.14 × 6 × 6'], ['edge', '3.14 × 12'], ['r', '3.14 × 6']].map(function (o) { return tile('data-b data-v="' + o[0] + '"', o[1]); }).join('') + '</div><div class="ci-3" hidden></div>';
+          t.$all('[data-b]', two).forEach(function (w) {
+            w.addEventListener('click', function () {
+              if (ok2 !== null) return;
+              ok2 = w.getAttribute('data-v') === 'ok';
+              mark('[data-b]', 'ok', w);
+              var v = w.getAttribute('data-v');
+              var say = { ok: 'Yes.', dd: 'That squares the diameter. Area uses the RADIUS, half of 12.', edge: 'That is the distance around the edge. The space inside is π × r × r.', r: 'The radius is only there once. Area is π × r × r.' }[v];
+              var three = t.$('.ci-3', two); three.hidden = false;
+              three.innerHTML = '<p class="sub">' + t.esc(say + ' Now work out 3.14 × 6 × 6.') + '</p><p><label>= <input class="input ci-ans" inputmode="decimal" style="width:6.5em"> in²</label></p>';
+              t.$('.ci-ans', three).addEventListener('input', function (e) { card.ready(!!e.target.value.trim()); });
+            });
+          });
+        });
+      });
+      card.needsCheck(function () {
+        var n = Number(t.$('.ci-ans', card.body).value.replace(/[^0-9.]/g, ''));
+        card.grade(ok1 && ok2 && (Math.abs(n - 113.04) < 0.051 || Math.abs(n - Math.PI * 36) < 0.051), '3.14 × 6 × 6 = 113.04 in²', s.why);
+      });
+    }
+  },
+  {
+    date: '2026-12-16', id: 'change', name: 'How big a change',
+    what: 'A price, a rent or a club went up or down. Two bars show before and after, to scale. You tap the bar that counts as 100%, type how much it changed (the change lights up as blue stripes on the bar), then type the percent.',
+    graded: 'On the phone, every number made by the app, and the percent always comes out whole. Credit needs the right bar, the change and the percent. Named slips: dividing by the new amount, giving the new amount as a percent of the old one, typing the change itself.',
+    subjects: 'Maths days on percent change, increase or decrease (7.RP.A.3). Everyday use: prices, rent, sales, scores.',
+    sample: { chip: 'How big a change', lesson: 'Percent change: increase and decrease', diff: 'Medium',
+      stem: 'A concert ticket was $40 last year. This year it is $50. By what percent did the price go up?',
+      hint: 'Find the change first. Then divide it by the amount you STARTED with.',
+      why: 'It went from $40 to $50, a change of $10. Compare the change with where it started: 10 ÷ 40 = 0.25, which is 25%. It is an increase of 25%.' },
+    draw: function (card, s, t) {
+      var ok1 = null;
+      var bar = function (v, lab, val, w, seg) { return '<button type="button" class="tile pc-b" data-v="' + v + '" style="display:block;width:100%;text-align:left;padding:10px 12px;margin-top:8px;height:auto"><span style="display:flex;justify-content:space-between;align-items:baseline"><span style="font-size:.85rem">' + lab + '</span><b style="font-size:1.15rem">' + val + '</b></span><span style="display:block;position:relative;height:14px;margin-top:6px"><span style="position:absolute;top:0;bottom:0;left:0;width:' + w + '%;border-radius:4px;background:#8fabef"></span>' + (seg ? '<span class="pc-s" style="position:absolute;top:0;bottom:0;left:80%;width:20%;border-radius:4px;background:repeating-linear-gradient(-45deg,#3567e0 0 5px,#6f97f2 5px 10px);opacity:0;transform:scaleX(0);transform-origin:left center;' + (t.reduced ? '' : 'transition:transform .3s cubic-bezier(.23,1,.32,1),opacity .15s ease') + '"></span>' : '') + '</span></button>'; };
+      card.body.innerHTML = bar('old', 'Last year', '$40', 80, false) + bar('new', 'This year', '$50', 100, true) + '<p class="sub pc-l">A percent is always a percent of something. Tap the amount that counts as 100%.</p><div class="pc-2" hidden></div>';
+      t.$all('.pc-b', card.body).forEach(function (b) {
+        b.addEventListener('click', function () {
+          if (ok1 !== null) return;
+          ok1 = b.getAttribute('data-v') === 'old';
+          t.$all('.pc-b', card.body).forEach(function (x) { x.disabled = true; if (x.getAttribute('data-v') === 'old') x.style.borderColor = '#1f9d6b'; else if (x === b) x.style.borderColor = '#d64545'; });
+          t.$('.pc-l', card.body).textContent = (ok1 ? 'Yes. ' : 'Not that one. ') + 'A change is measured from where it started, so $40 is the 100%.';
+          var two = t.$('.pc-2', card.body); two.hidden = false;
+          two.innerHTML = '<p><label>It went up by $ <input class="input pc-d" inputmode="decimal" style="width:5em"></label></p><p><label>That is an increase of <input class="input pc-p" inputmode="decimal" style="width:5em"> %</label></p>';
+          var d = t.$('.pc-d', two), p = t.$('.pc-p', two);
+          var on = function () {
+            var hit = Number(d.value) === 10, seg = t.$('.pc-s', card.body);
+            seg.style.opacity = hit ? '1' : '0'; seg.style.transform = hit ? 'scaleX(1)' : 'scaleX(0)';
+            card.ready(!!d.value.trim() && !!p.value.trim());
+          };
+          d.addEventListener('input', on); p.addEventListener('input', on);
+        });
+      });
+      card.needsCheck(function () {
+        var d = Number(t.$('.pc-d', card.body).value.replace(/[^0-9.]/g, '')), p = Number(t.$('.pc-p', card.body).value.replace(/[^0-9.]/g, ''));
+        card.grade(ok1 && d === 10 && p === 25, 'up $10, which is 25% of $40', (p === 20 ? 'You divided by the new amount, 50. Divide by the amount it started at, 40. ' : '') + s.why);
+      });
+    }
+  },
+  {
     date: '2026-12-15', id: 'best', name: 'Best buy',
     what: 'Two sizes of the same thing at a shop. You pick the working that gives the price for ONE (price ÷ amount), type the price for one of each pack in cents, then pick the better buy and type how much you save on the amount you need. The bigger pack costs more in all, and it is not always the better buy.',
     graded: 'On the phone, every price made by the app and checked by plugging in. Credit needs the right working, both prices, the right pack and the right saving. Named slips: price × amount, amount ÷ price, typing the whole price, typing the saving on just one, giving cents when dollars were asked.',

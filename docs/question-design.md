@@ -946,3 +946,29 @@ made by code.
   cards name. The research helper was cut off when the computer slept, so the
   claims above are from reading that one paper's results directly.
 
+
+## 22. Around or inside, and How big a change (Dec 16)
+
+Two equation cards (`sf-eqreal.js`, kinds `circle` and `change`), for 7.G.B.4 and
+7.RP.A.3. Notes with sources: `research_notes/Circles and percent change cards/`.
+
+What was read:
+
+- [CCSS 7.G.B.4](https://www.thecorestandards.org/Math/Content/7/G/B/4/) asks for
+  both circle formulas, using them, and an informal derivation. These cards do the
+  first two; nothing here covers the derivation.
+- [CCSS 7.RP.A.3](https://www.thecorestandards.org/Math/Content/7/RP/A/3/) lists
+  percent increase and decrease and prescribes no method.
+- The circle slips the card names (diameter used as radius, area and circumference
+  swapped) are listed as expected errors in an
+  [i-Ready Grade 7 teacher guide](https://capubstore.blob.core.windows.net/mathresources/resources/Grade_07_Concept_4/I-Ready_At-Home_Math_G7_C4_Teacher_Guide.pdf).
+  That is a curriculum guide; no readable study with circle error rates was found.
+- For percent change, [Jitendra et al. 2017](https://files.eric.ed.gov/fulltext/EJ1139512.pdf)
+  taught diagrams relating the change to the original amount (806 students, as part
+  of a multi-week program): the percent gain was significant at posttest (p = .002)
+  and not after 9 weeks (p = .286). [Dole 1999](https://merga.net.au/wp-content/uploads/DOCS/common/Uploaded%20files/Annual%20Conference%20Proceedings/1999%20Annual%20Conference%20Proceedings/Practical_Dole_1999.pdf)
+  put the original at 100% on a double number line (one class, no control group).
+
+What this does not establish: no trial of a "tap the 100%" or "around or inside"
+first step was found, and nothing specific to phones. The first steps are a
+reasoned design, not a tested one.
