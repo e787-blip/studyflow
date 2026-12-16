@@ -329,6 +329,10 @@ nav.site-nav.on-dark { background: #181f3d; border-color: rgba(255, 255, 255, .1
   opacity: var(--kb);
   transform: translate3d(0, calc((1 - var(--kb)) * 12px), 0);
 }
+/* On arrival the headline finishes and holds for a beat before the line under
+   it and the buttons come in (loadK in the script stops at .84 for that beat). */
+.js .is-journey .band-1 .hero-sub { --ks: clamp(0, (var(--k, 1) - .845) * 9, 1); }
+.js .is-journey .band-1 .hero-ctas { --kb: clamp(0, (var(--k, 1) - .89) * 9.2, 1); }
 
 /* The phone hero is for TALL screens. A narrow but very short window (a
    laptop zoomed to 175-200%) keeps the side-by-side one: stacked, the cards
@@ -2304,7 +2308,11 @@ body.paused *, body.paused *::before, body.paused *::after { animation-play-stat
       target = heroProgress();
       shown += (target - shown) * follow(.12, dt);
       if (Math.abs(target - shown) < 0.0004) shown = target;
-      if (loadStart) loadK = easeOut3((now - loadStart) / 1500);
+      if (loadStart) {
+        /* headline in 0.9s, a 0.35s hold on it, then the rest in 0.5s */
+        var lt = now - loadStart;
+        loadK = lt < 1250 ? .84 * easeOut3(lt / 900) : .84 + .16 * easeOut3((lt - 1250) / 500);
+      }
       day = smooth(shown, .6, .74);
       if (Math.abs(day - lastDay) > 0.003 || ((day === 0 || day === 1) && day !== lastDay)) {
         lastDay = day;
