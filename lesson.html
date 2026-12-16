@@ -15594,6 +15594,14 @@ window.SF_TRANSLATE_AHEAD = (function () {
       (t.given === 'd' ? '<circle class="ci-mid" cx="' + c + '" cy="' + y + '" r="3.5"/>' : '') +
       '<text class="sp-lab" x="' + lx + '" y="' + (y - 12) + '" text-anchor="middle">' + escHtml(lab) + '</text></svg>';
   }
+  /* The sticky footer covers the bottom of the screen: a Check button that
+     arrives under it is brought up above it. */
+  function dtReveal(id) {
+    var b = document.getElementById(id);
+    if (!b) return;
+    var under = b.getBoundingClientRect().bottom - (window.innerHeight - 84);
+    if (under > 0) window.scrollBy(0, under);
+  }
   function renderCircle(q, card) {
     var t = SFEqReal.model(q);
     if (!t) return renderBigEquation(q);
@@ -15643,6 +15651,7 @@ window.SF_TRANSLATE_AHEAD = (function () {
     inp.setAttribute('data-sf-enter', 'self');
     inp.onkeydown = function (e) { if (e.key === 'Enter') { e.preventDefault(); ciDone(); } };
     inp.focus({ preventScroll: true });
+    dtReveal('ci-go');
   }
   function ciDone() {
     var st = window._ciState, box = document.getElementById('ci-ans');
@@ -15721,6 +15730,7 @@ window.SF_TRANSLATE_AHEAD = (function () {
     inp.setAttribute('data-sf-enter', 'self');
     inp.onkeydown = function (e) { if (e.key === 'Enter') { e.preventDefault(); pcDone(); } };
     inp.focus({ preventScroll: true });
+    dtReveal('pc-go');
   }
   function pcDone() {
     var st = window._pcState, box = document.getElementById('pc-pct');
@@ -28096,7 +28106,11 @@ var SFBoard = (function () {
     if (!correct) correct = clean(q.correct);
 
     /* Prefer a walkthrough shaped by the question type. */
-    var typed = typedWalkthrough(q, day, correct);
+    /* The real-life equation cards explain themselves in sentences with
+       working inside them. The equation scraper cut "18 ÷ 2 = 9 in, so
+       3.14 × 9 × 9 = 254.34" into "2 = 9 in" and "9 = 254.34", which is
+       false, so they are walked sentence by sentence instead. */
+    var typed = q.realKind ? null : typedWalkthrough(q, day, correct);
     if (typed) return typed;
 
     /* A worked calculation is a genuine equation scene. */
@@ -28120,7 +28134,9 @@ var SFBoard = (function () {
 
     var why = clean(q.explanation);
     if (why) {
-      var sentences = why.match(/[^.!?]+[.!?]*/g) || [why];
+      /* a full stop with no space after it is a decimal point, not the end
+         of a sentence: "0.15" was coming out as "0. 15" */
+      var sentences = why.match(/(?:[^.!?]|[.!?](?=\S))+[.!?]*/g) || [why];
       var kept = [], si, sen;
       for (si = 0; si < sentences.length; si++) {
         sen = clean(sentences[si]);

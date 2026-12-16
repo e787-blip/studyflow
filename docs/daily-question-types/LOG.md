@@ -11,7 +11,56 @@
 
 Branch `daily-question-types`. Nothing here is live until the owner says merge.
 
-## Waiting to be merged: see the newest entry. All 14 equation cards from Dec 9 to Dec 15 went live on Dec 15 (merged to main through `d6163bd`, checked on Dec 16).
+## Waiting to be merged: Around or inside and How big a change (Dec 16). TWO types. All 14 equation cards from Dec 9 to Dec 15 went live on Dec 15 (merged to main through `d6163bd`).
+
+## 2026-12-16
+
+**2 new types, both equations people use.**
+
+- `circle`, "Around or inside": a pizza, wheel, pond, rug... with ONE length
+  marked, radius or diameter. Tap whether the story wants the edge or the space
+  inside (that part of the drawing lights up), pick the working from four, type
+  the number. 3.14 and a calculator's pi both count. A circumference-only
+  lesson gets only edge cards, an area-only one only inside cards. Named slips:
+  diameter for area, radius for circumference, area and circumference swapped,
+  no pi, decimals dropped. Serves 7.G.B.4.
+- `change`, "How big a change": two bars to scale. Tap the one that is 100%,
+  type the change (it lights up as stripes), type the percent. Whole-percent
+  keys. Named slips: dividing by the new amount, new as a percent of old, the
+  change itself. Serves 7.RP.A.3.
+
+**Improved first:** all 14 older cards opened at 375px (no errors, no sideways
+scroll). Best buy and Fill the box were checked against real model titles for
+the first time and both route. Found and fixed: a real title "Circles:
+Circumference and Area" was getting Get it alone (a rectangular rug) off the
+word "area". Also fixed in the quick walkthrough, for every card: a decimal
+point was read as a full stop ("0. 15"); and for the real-life equation cards
+the equation scraper printed false lines ("2 = 9 in"), so they are now walked
+sentence by sentence.
+
+**Research:** two helpers, notes in `research_notes/Circles and percent change
+cards/`; summary in `docs/question-design.md` section 22. No trial was found for
+either first step (tap the 100%, around or inside). The report-writer step was
+skipped.
+
+**Real model:** login works (credential shows an expiry of 2027-01-11). 11 small
+calls: one login check and 10 day titles from the app's real lesson prompt. It
+caught the rug card above and a mixed unit title ("Percent of Change, Percent
+Error, Markup, and Discount") that first got no change card; fixed. These cards
+use no model text or numbers, so there were no model answer keys to check.
+
+**Tests:** `test_eq_circle_change.js` (failed first). One older expectation
+changed on purpose: `test_eq_real.js` now expects a percent increase day to get
+`change,price`. Full suite on port 8801, twice: library fails (lungs file 80 KB;
+its files and test are identical to origin/main); shapes failed once under load
+in the second run, passed in the first and passes alone. Everything else passes.
+
+**Artifact:** Scheduled section updated (version 1797437869-557b, scheduled.js
+only), both cards answered in headless Chrome first at 375 light and 1280 dark.
+
+**Still needs work:** slope from a graph (8.EE.B.5); the informal derivation in
+7.G.B.4; "up 20% then down 20%"; neither card is in the teacher builder; not
+seen on a real phone, and motion was not watched frame by frame.
 
 ## 2026-12-15
 

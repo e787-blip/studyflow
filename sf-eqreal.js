@@ -922,7 +922,10 @@
     { id: 'grass', kind: 'inside', given: 'r', unit: 'm', lo: 3, hi: 12, text: function (g) { return 'A sprinkler waters everything up to ' + g + ' m away from it, all the way round. How much lawn does it water?'; } }
   ];
   function circle(seed) {
-    var h = hash('circle|' + seed), s = ROUND[h % ROUND.length], g = hash(seed + '|r');
+    /* a seed ending "|around" or "|inside" asks for that kind (see assign) */
+    var want = (String(seed).match(/\|(around|inside)$/) || [])[1];
+    var pool = want ? ROUND.filter(function (x) { return x.kind === want; }) : ROUND;
+    var h = hash('circle|' + seed), s = pool[h % pool.length], g = hash(seed + '|r');
     var r = s.lo + g % (s.hi - s.lo + 1), d = 2 * r;
     var v = function (k) { return Math.round(314 * k) / 100; };
     var o = {
@@ -951,6 +954,7 @@
     if (isNaN(n) || judgeCircle(raw, t)) return '';
     if (Math.abs(n - t.k) < 0.011) return 'nopi';
     for (var i = 1; i < t.opts.length; i++) if (Math.abs(n - t.opts[i].val) < Math.max(0.06, t.opts[i].val * 0.001)) return t.opts[i].id;
+    if (Math.abs(n - t.answer) < 1) return 'round';
     return '';
   }
   function circleOptWhy(id, t) {
@@ -962,6 +966,7 @@
     if (id === 'diameter') return 'That squares the diameter. Area uses the RADIUS: π × r × r. ' + half;
     if (id === 'edge') return 'That is the distance around the edge. The space inside is π × r × r.';
     if (id === 'nosquare') return 'The radius is only there once. Area is π × r × r.';
+    if (id === 'round') return 'So close. Keep the decimals, or round to the nearest tenth.';
     if (id === 'nopi') return 'π is missing. Multiply by 3.14 as well.';
     return '';
   }
@@ -1208,6 +1213,11 @@
           hint: 'One layer on the floor is length × width. Then count how many layers, and remember volume is in cubic units.',
           explanation: whyBox(bx) };
       } else if (kind === 'circle') {
+        /* A lesson on circumference alone never gets an area card, and the
+           other way round; a day with both gets one of each. */
+        var said = String(kindsFor(opts.title).length ? opts.title : opts.microTopic || '').toLowerCase();
+        var hasC = /circumference/.test(said), hasA = /\barea\b/.test(said);
+        seed += '|' + (hasC && !hasA ? 'around' : hasA && !hasC ? 'inside' : done % 2 ? 'inside' : 'around');
         var ci = circle(seed);
         q = { type: 'bigequation', question: 'Around or inside', equation: ci.text + ' ' + ci.note, answer: String(ci.answer), difficulty: 'Medium',
           realKind: 'circle', realSeed: seed, _generated: true,

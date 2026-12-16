@@ -73,6 +73,11 @@ ok(!K('Sales tax and tips').includes('change') && !K('Percent change and exponen
 const day = () => Array.from({ length: 20 }, (_, i) => ({ type: 'bigequation', q: { question: 'Solve for x', equation: 'x + ' + i + ' = ' + (i + 4), answer: '4', _generated: i >= 8 } }));
 let d = day();
 ok(R.assign(d, { title: 'Circles: Circumference and Area', dayIndex: 1 }) === 2 && d.filter(c => c.q.realKind === 'circle').length === 2 && d.length === 20, 'two circle cards on a circles day, still 20 equations');
+const what = title => { const c = day(); R.assign(c, { title, dayIndex: 1 }); return c.filter(x => x.q.realKind === 'circle').map(x => R.model(x.q).kind).sort().join(); };
+ok(what('Circumference of a Circle') === 'around,around', 'a circumference lesson gets only around cards');
+ok(what('Area of a Circle') === 'inside,inside', 'an area lesson gets only inside cards');
+ok(what('Circles: Circumference and Area') === 'around,inside', 'a lesson on both gets one of each');
+{ const t = R.circle('c1'); ok(R.circleSlip(String(Math.floor(t.answer)), t) === 'round' || Number.isInteger(t.answer), 'an answer cut to a whole number is named'); }
 d = day();
 ok(R.assign(d, { title: 'Percent Change: Increase and Decrease', dayIndex: 1 }) === 2 && d.filter(c => c.q.realKind === 'change').length === 1 && d.some(c => c.q.realKind === 'price'), 'a percent change day gets one change card and one price tag');
 ok(R.assign(day(), { title: 'Area of a circle', method: true }) === 0 && R.assign(day(), { title: 'Percent increase', method: true }) === 0, "the teacher's method: no card");
@@ -137,6 +142,13 @@ ok(R.assign(day(), { title: 'Area of a circle', method: true }) === 0 && R.assig
         ok(await page.evaluate(w => currentAnswered && wrongItems.length === w + 1, w), tag + ': dividing by the new amount is a miss');
         ok(/divided by the new/i.test(await text('feedback-box')), tag + ': and it is named');
       }
+      const walk = await page.evaluate(k => {
+        const seed = k === 'circle' ? 'x|inside' : 's4', t = SFEqReal.model({ realKind: k, realSeed: seed });
+        const spec = SFWhiteboard.fromWrongAnswer({ type: 'bigequation', question: k, equation: t.text, answer: '1', realKind: k, realSeed: seed, explanation: k === 'circle' ? SFEqReal.whyCircle(t) : SFEqReal.whyChange(t) }, {});
+        return { type: spec && spec.type, text: JSON.stringify(spec) };
+      }, kind);
+      ok(walk.type === 'steps', tag + ': the walkthrough is sentences, not scraped equations (' + walk.type + ')');
+      ok(kind === 'circle' ? walk.text.includes('18 ÷ 2 = 9 in, so 3.14 × 9 × 9 = 254.34') : walk.text.includes('45 ÷ 300 = 0.15'), tag + ': the walkthrough keeps the working whole, decimals included');
       const over = await page.evaluate(() => document.documentElement.scrollWidth - innerWidth);
       ok(over <= 1, tag + ': no sideways scroll (' + over + ')');
       ok(errors.length === 0, tag + ': no page errors ' + errors.join('|'));
