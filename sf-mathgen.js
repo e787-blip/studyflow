@@ -1001,8 +1001,13 @@
     ['arithmetic',   /order of operations|pemdas|bodmas|arithmetic|operations with whole/],
   ];
 
+  var NOT_SYSTEMS = /\b(?:metric|solar|number|numeral|nervous|digestive|immune|respiratory|circulatory|skeletal|muscular|endocrine|reproductive|excretory|decimal|imperial|customary|binary|base[- ]?\w+|us|english|political|economic|legal|operating|weather)\s+systems?\b|\bsystems? of (?:measure\w*|units|numbers?|numeration|government)\b/g;
   function topicFor(title) {
-    var t = String(title == null ? '' : title).toLowerCase();
+    /* Dec 12: "The metric system" is not a system of equations. Other
+       systems (solar, nervous, number...) are dropped before the test. */
+    var t = String(title == null ? '' : title).toLowerCase().replace(NOT_SYSTEMS, ' ')
+      /* Dec 14: graphing "on a number line" is not a day about lines */
+      .replace(/(?:graph\w* (?:on |with )?(?:a |the )?)?number[- ]lines?/g, ' ');
     for (var i = 0; i < TOPICS.length; i++) if (TOPICS[i][1].test(t)) return TOPICS[i][0];
     return '';
   }

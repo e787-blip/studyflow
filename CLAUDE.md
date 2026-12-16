@@ -4356,6 +4356,151 @@ pre-test, no second picture. `test_ripple_words.js`.
   "across". Mixes: `science/physical`, `psychology/bioCog`, `health/clinical`.
 - Not in the teacher builder's lists (it needs an editor per type).
 
+## Split the shape and Right triangle (Dec 12, branch `daily-question-types`, not merged)
+
+Two more `realKind`s in `sf-eqreal.js`, placed by `SFEqReal.assign` like the
+others (at most two a day, only in place of the app's OWN made equations; a
+day keeps 18 equations; none with `plan.method`). `kindsFor`: a title naming
+composite, compound or irregular figures, decomposing, L-shaped, a floor plan
+or "area of rooms/shapes/figures" -> **Split the shape** (and NOT Get it
+alone; a plain "area and perimeter" day keeps Get it alone); a title naming
+Pythagoras, the hypotenuse or right triangles -> **Right triangle**, but not
+trigonometry or the distance formula.
+
+- **Split the shape** (6.G.A.1, 7.G.B.6; flooring, grass, paving, carpet):
+  an L drawn to scale on paper (`spSvg`), four sides marked, the two sides of
+  the cut-out corner NOT marked (nowhere: not the SVG, not its label, not the
+  tutor). Tap Cut down or Cut across (both work; the pieces tint in), type the
+  unmarked side of the piece that needs one (two tries; named: a side already
+  marked, adding instead of subtracting), then each piece's area and the total
+  (`data-sf-enter="next"`). Credit needs the side first time and all three
+  areas. The total's slips are named: the perimeter, the whole box, the
+  overlap counted twice. `split(seed)`: every one of the six lengths
+  different, area at most 250.
+- **Right triangle** (8.G.B.7; ladder, TV diagonal, a path across a field, a
+  ramp, a kite string): whole-number triples (3-4-5, 5-12-13, 8-15-17,
+  7-24-25, 20-21-29, scaled). Tap the side that is the hypotenuse (named by
+  the story: "The ladder"), pick one of four workings (√ of the sum or the
+  difference of the squares, the squares without the root, the plain sum),
+  then type the length. Named: the side squared (no root), adding the squares
+  when a shorter side is asked, adding the sides. The asked side is "?" until
+  answered.
+
+Renderers `renderSplit` / `renderPythag` (prefixes `sp-`, `pt-`, state
+`_spState`, `_ptrState`), `correctAnswerText` and `chatScene` know them (the
+tutor gets the marked sides and the method, not the answer).
+`test_eq_split_pyth.js`. Evidence: `docs/question-design.md` §20.
+**Also fixed Dec 12: "The metric system" is not a systems-of-equations day.**
+`SFMathGen.topicFor`, `generatorsFor` (lesson.html) and `sysDay` (app.html)
+drop "metric/solar/number/nervous... system(s)" and "systems of measurement"
+before looking for "system". Not seen from a real model (login expired).
+
+## Shade the answer and Convert the units (Dec 11, branch `daily-question-types`, not merged)
+
+Two more `realKind`s in `sf-eqreal.js`, placed by `SFEqReal.assign` like the
+others (at most two a day, only in place of the app's OWN made equations; a
+day keeps 18 equations). `kindsFor`: a title naming inequalities ->
+**Shade the answer**, but NOT systems, compound, absolute-value, quadratic or
+two-variable inequalities; a title naming conversion, dimensional analysis,
+measurement units, metric or customary -> **Convert the units**, and
+"unit rates" stays with the proportion card. A plan with `plan.method` gets
+neither (each teaches one way to show the work).
+
+- **Shade the answer** (7.EE.B.4b, 6.EE.B.8): a story (fair rides, savings,
+  a lift's load, a tank draining, a phone battery); tap the sign the words
+  call for ("at most" ≤, "less than" <, "at least" ≥, "more than" >) into
+  `q + px ? r`; mark the line (tap a tick, Closed/Open dot, Smaller/Bigger,
+  all `aria-pressed` buttons, 7 ticks of 44px+); then type the whole-number
+  answer. `shade(seed)` builds q + p·x ⋈ r with a whole boundary; p < 0 flips
+  the sign; a strict sign moves the answer one past the boundary.
+  `shadeSlips` names the slips (where, dot, way, flip); typing the boundary on
+  a strict sign is named. Credit needs sign, line and number. The test plugs
+  every answer back into the story and checks the next whole number fails.
+- **Convert the units** (6.RP.A.3d, N-Q.A.1): nine conversions incl. two
+  rates (km/h to m/min, $/lb to ¢/oz); tap fraction tiles (each fact plus one
+  from another measure) into the chain, tap a placed one to turn it over;
+  units that cancel are struck through live. Check: right when the units
+  left are the ones asked; a wrong chain names the unit "still on top / on
+  the bottom" (two tries, only a first-try chain counts); then type the
+  number. Every answer is whole and at most 20 000.
+
+Renderers `renderShade` / `renderConvert` (prefixes `sh-`, `cu-`),
+`correctAnswerText` and `chatScene` know them. `test_eq_shade_units.js`.
+Evidence: `docs/question-design.md` §19. **Also Dec 11: Price tag has a
+backwards kind** (`was`): the sale price is given, the old one asked
+(old × 0.8 = 48); adding the percent back onto the sale price is named.
+**Not seen from a real model** (the local `claude` login had expired again).
+`SFMathGen.topicFor('The metric system')` returned `systems`; fixed Dec 12
+(see above).
+
+## Set up the proportion and Find the rule (Dec 10, branch `daily-question-types`, not merged)
+
+Two more `realKind`s in `sf-eqreal.js`, placed by the same `SFEqReal.assign`
+(at most two a day, only in place of the app's OWN made equations, so the day
+keeps 18 equations). `kindsFor`: a ratios day (`SFMathGen.topicFor` =
+`ratios`, or the title names proportion, ratio, unit rate, scale or recipe)
+-> **Set up the proportion**; a lines day or a title naming rate of change,
+linear function, slope, intercept or initial value -> **Find the rule**.
+**"Rate of change" is NOT a ratios day** (`\brates?\b` in the ratios family
+matched it). A plan with `plan.method` gets no proportion frame (it teaches
+one setup); Find the rule asks only for numbers, so it stays.
+
+- **Set up the proportion** (7.RP.A.2c, 6.RP.A.3b): a story (recipe, map
+  scale, price per pound, steady speed, paint, a drink mix); tap the three
+  numbers and x into a frame whose ROWS are named by unit, so like units sit
+  across; Check setup (any column first; two tries, then the right setup is
+  shown); then type x. Built as (p·s1, q·s1) and (p·s2, q·s2), p ≠ q
+  coprime, so x is whole and the "add the difference" answer differs; typing
+  that answer is named ("That adds the same amount to both numbers...").
+- **Find the rule** (8.F.B.4): a table (phone plan, taxi, savings, a candle
+  or a tank going down) that never starts at x = 0 and steps by 2 or 3; type
+  m and b into `y = __ × x + __`, then use the rule past the table.
+  `ruleSlip` names the two table slips (the step's change taken as the rate;
+  the first y taken as the start) and a sign slip; the change row is drawn
+  under the table after a check. Two tries at the rule; credit needs both.
+
+Renderers `renderRatioSetup` / `renderFindRule` (prefixes `rp-`, `fr-`),
+`correctAnswerText` and `chatScene` know them. `test_eq_ratio_rule.js`.
+Evidence: `docs/question-design.md` §18. **Not seen from a real model** (the
+local `claude` login had expired again). **The harness can serve a folder from
+disk without a server** (`SF_DISK=<folder> SF_BASE=http://sf.disk/`): a
+worktree's tests when another checkout holds 8765. Tests that open a page
+without `harness.open` do not get the route.
+
+## Price tag and Get it alone (Dec 9, branch `daily-question-types`, not merged)
+
+Two everyday equation cards, `sf-eqreal.js` (no DOM, no model number): the
+question carries only `{realKind, realSeed}` and the card is rebuilt from the
+seed every time, so a retry, review or reload draws the same problem.
+`SFEqReal.assign` runs after `SFEqMoves.assign` in `buildQueue` (maths only)
+and turns at most two of the app's OWN made equations (`_generated`) into one,
+never the model's, never in the first three, never next to another special
+equation card - so the day keeps its 18 equations (invariant 1). Only when
+the day's TITLE names the skill (`kindsFor`): percent, discount, tax, tips,
+markups -> **Price tag**; formula, literal, rearrange, area, perimeter,
+speed, distance, temperature -> **Get it alone**. A plan with `plan.method`
+gets no price tag (it teaches the multiplier method).
+
+- **Price tag** (7.EE.A.2, 7.RP.A.3): a shopping story; tap the ONE
+  multiplier (× 0.75 for 25% off; the three wrong ones are the percent alone,
+  the wrong direction and the percent as a whole number), then type the new
+  price. Credit needs both. Whole-dollar answers by construction; 50% left out
+  (× 0.5 would be both right and the "percent alone" mistake).
+- **Get it alone** (HSA.CED.A.4, 6.EE.A.2c): a story and a formula
+  (d = r × t, A = L × W, P = 2L + 2W, F = 9/5 × C + 32); build the formula for
+  the letter asked from tiles, then use it. `judgeRearr` evaluates the built
+  formula at six sets of numbers with a small reader (no eval), so ANY correct
+  form counts. Two tries, then the right form is shown and the number is
+  still asked; "Show me" is a miss. **Length and width are capitals** - a
+  lowercase l read as I or 1 on the tiles.
+
+Renderers `renderPriceTag` / `renderGetAlone` (prefixes `pt-`, `ga-`, reusing
+the `.em-` / `.ew-` parts), `correctAnswerText` and the tutor's `chatScene`
+know them. `test_eq_real.js`. Evidence: `docs/question-design.md` §17. **Not
+seen from a real model** (the local `claude` login had expired on Dec 9):
+whether Haiku's day titles on a percent or formulas plan name the skill, so
+that the cards appear at all.
+
 ## Same to both sides and Write the equation (Dec 3-4, branch `daily-question-types`, not merged)
 
 Two ways of ASKING a `bigequation` card (`card.mode` = `moves` / `write`), not
@@ -5242,3 +5387,8 @@ being built, ask before leaving (Back, reload, close). The lesson does not
 save its place: reopening starts at card 1, so the dashboard says "Start Day N
 again", never "Resume". Sign-in pages leave with `location.replace`. A new
 sheet or dialog should use `SFBack`.
+
+
+**Dec 13 (daily question types, branch `daily-question-types`, not on main).** Two more equation cards in `sf-eqreal.js` / `lesson.html` (kinds `interest` and `avg`): "Simple interest" (match P, r, t, pick the working, type the amount; 7.RP.A.3) and "Hit the average" (type the total needed for all scores, then the missing score; 6.SP.A.3). Same rules as the other real-life cards: seed-built, computed keys, replace only generated equations, off with a teacher's method. `test_eq_interest_avg.js`. Not seen from a real model.
+
+**Dec 14 (daily question types, branch `daily-question-types`, not on main).** Two more equation cards in `sf-eqreal.js` / `lesson.html`: kind `angles` ("Angle equation": a figure with one angle as (ax+b)°, name the relationship, build the equation from tiles, give x and the angle; 7.G.B.5) and kind `even` ("Same cost": try months until two plans cost the same, build the equation, pick the cheaper plan and the saving; the graph appears only after; 8.EE.C.8). Keys are computed; both are off with a teacher's method. A plain systems day gets neither (it keeps its x-and-y cards); Same cost needs a break-even, both-sides or two-plans title. `SFEqReal.assign` now falls back to the last two steps of `day.microTopic` when the title names no skill, and `SFMathGen.topicFor` no longer reads "graphing on a number line" as a lines day (both from real claude-haiku-4-5 titles). `run_all.sh` takes `SF_PORT`. `test_eq_angles_even.js`.

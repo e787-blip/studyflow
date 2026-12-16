@@ -7,7 +7,7 @@ HERE="$(cd "$(dirname "$0")" && pwd)"
 REPO="$(cd "$HERE/../../../.." && pwd)"
 OUT="${1:-/tmp/sf-morning}"
 mkdir -p "$OUT"; cd "$OUT" || exit 2
-PORT=8765
+PORT="${SF_PORT:-8765}"   # another checkout may hold 8765; it would test the wrong folder
 if ! curl -s -o /dev/null "http://localhost:$PORT/lesson.html"; then
   (cd "$REPO" && python3 -m http.server $PORT >"$OUT/server.log" 2>&1 &)
   for i in 1 2 3 4 5 6 7 8 9 10; do curl -s -o /dev/null "http://localhost:$PORT/lesson.html" && break; sleep 1; done
@@ -105,6 +105,13 @@ check fair_two     "FAIRTWO OK"            node "$HERE/test_fair_two.js"
 check ripple_words "RIPWORDS OK"           node "$HERE/test_ripple_words.js"
 check grid_steps   "GRIDSTEPS OK"          node "$HERE/test_grid_steps.js"
 check eq_moves     "EQ MOVES OK"           node "$HERE/test_eq_moves.js"
+check eq_real      "EQ REAL OK"            node "$HERE/test_eq_real.js"
+check eq_ratio_rule "EQ RATIO RULE OK"      node "$HERE/test_eq_ratio_rule.js"
+check eq_shade_units "EQ SHADE UNITS OK"     node "$HERE/test_eq_shade_units.js"
+check eq_split_pyth "EQ SPLIT PYTH OK"     node "$HERE/test_eq_split_pyth.js"
+check eq_interest_avg "EQ INTEREST AVG OK"  node "$HERE/test_eq_interest_avg.js"
+check eq_angles_even "EQ ANGLES EVEN OK"  node "$HERE/test_eq_angles_even.js"
+check eq_best_box "EQ BEST BOX OK"  node "$HERE/test_eq_best_box.js"
 check draw_on      "DRAWON OK"             node "$HERE/test_drawon.js"
 check icons        "ICONS OK"              node "$HERE/test_icons.js"
 check render       "RENDER OK"             node "$HERE/test_render.js"

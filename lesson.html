@@ -1731,6 +1731,210 @@
   .ew-tile:disabled { cursor:default; }
   .ew-bank .ew-tile:disabled { opacity:.35; }
   .ew-line .ew-tile:disabled { color:inherit; background:transparent; }
+  /* Price tag and Get it alone (Dec 9): the equation cards' own parts. */
+  .pt-mult { font-size:1.1rem; font-variant-numeric:tabular-nums; white-space:nowrap; }
+  .pt-price, #ga-use { margin-top:.9rem; }
+  .pt-price:not([hidden]), #ga-use:not([hidden]) { transition:opacity .2s cubic-bezier(.23,1,.32,1), transform .2s cubic-bezier(.23,1,.32,1); }
+  @starting-style { .pt-price:not([hidden]), #ga-use:not([hidden]) { opacity:0; transform:translateY(-6px); } }
+  #ae-build:not([hidden]), #ae-solve:not([hidden]), #se-dec:not([hidden]) { transition:opacity .2s cubic-bezier(.23,1,.32,1), transform .2s cubic-bezier(.23,1,.32,1); }
+  @starting-style { #ae-build:not([hidden]), #ae-solve:not([hidden]), #se-dec:not([hidden]) { opacity:0; transform:translateY(-6px); } }
+  .ga-f { font-weight:600; color:var(--ink); white-space:nowrap; }
+  .ga-lhs { font-size:1.2rem; font-weight:500; color:var(--ink); margin-right:.2rem; white-space:nowrap; }
+  .ga-unit { font-size:.92rem; color:var(--muted); white-space:nowrap; }
+  #ga-tools .em-row { justify-content:space-between; margin-top:.2rem; }
+  #ga-line { gap:.2rem; }
+  #ga-line .ew-tile { min-width:34px; min-height:44px; padding:0 .4rem; }
+  @media (prefers-reduced-motion: reduce) { .pt-price, #ga-use { transition:opacity .15s ease !important; transform:none !important; } }
+  /* Set up the proportion (Dec 10): rows named by unit, two fractions. */
+  .rp-frame { display:grid; grid-template-columns:minmax(0,max-content) 64px 28px 64px; grid-template-rows:auto 2px auto; align-items:center; column-gap:.6rem; row-gap:.4rem; justify-content:center; margin:.2rem 0 1rem; padding:.9rem .8rem; border:1.5px dashed var(--border); border-radius:14px; }
+  .rp-frame.sel-right, .rp-frame.sel-wrong { border-style:solid; }
+  .rp-u { font-size:.88rem; color:var(--muted); text-align:right; line-height:1.25; }
+  .rp-u1 { grid-area:1/1; } .rp-u2 { grid-area:3/1; }
+  .rp-s0 { grid-area:1/2; } .rp-s1 { grid-area:3/2; } .rp-s2 { grid-area:1/4; } .rp-s3 { grid-area:3/4; }
+  .rp-b1 { grid-area:2/2; } .rp-b2 { grid-area:2/4; }
+  .rp-eq { grid-area:1/3/4/4; text-align:center; font-size:1.4rem; color:var(--ink); }
+  .rp-bar { height:2px; border-radius:1px; background:var(--ink); }
+  .rp-slot { height:52px; border:1.5px dashed var(--border); border-radius:12px; background:transparent; color:var(--ink); font:500 1.3rem var(--sans); font-variant-numeric:tabular-nums; cursor:pointer; touch-action:manipulation; }
+  .rp-slot.is-full { border-style:solid; border-color:var(--blue); background:var(--blue-light); }
+  .rp-slot:disabled { cursor:default; }
+  body.dark .rp-slot.is-full { background:rgba(74,124,246,.2); color:#eef2ff; }
+  body.dark .rp-bar { background:#e6e9f2; }
+  .rp-slot.is-full span { display:inline-block; transition:opacity .16s cubic-bezier(.23,1,.32,1), transform .16s cubic-bezier(.23,1,.32,1); }
+  @starting-style { .rp-slot.is-full span { opacity:0; transform:scale(.9); } }
+  .rp-slot:focus-visible { outline:2px solid var(--blue); outline-offset:2px; }
+  #rp-bank .rp-chip { min-width:56px; font-variant-numeric:tabular-nums; }
+  #rp-solve, #fr-use { margin-top:.9rem; }
+  #rp-solve:not([hidden]), #fr-use:not([hidden]) { transition:opacity .2s cubic-bezier(.23,1,.32,1), transform .2s cubic-bezier(.23,1,.32,1); }
+  @starting-style { #rp-solve:not([hidden]), #fr-use:not([hidden]) { opacity:0; transform:translateY(-6px); } }
+  @media (max-width:380px) { .rp-frame { grid-template-columns:minmax(0,max-content) 56px 22px 56px; column-gap:.45rem; padding:.7rem .5rem; } .rp-u { font-size:.8rem; } }
+  /* Find the rule (Dec 10): the table, then the change drawn under it. */
+  .fr-wrap { overflow-x:auto; margin:.2rem 0 .9rem; }
+  .fr-table { border-collapse:collapse; font-variant-numeric:tabular-nums; width:100%; }
+  .fr-table th, .fr-table td { padding:.5rem .6rem; text-align:center; border-bottom:1px solid var(--border); color:var(--ink); }
+  .fr-table th { text-align:left; font-weight:500; color:var(--muted); font-size:.88rem; white-space:nowrap; }
+  .fr-table td { font-size:1.05rem; }
+  .fr-drow th, .fr-drow td { border-bottom:0; }
+  .fr-delta { display:inline-block; font-size:.88rem; font-weight:600; color:var(--blue); transition:opacity .2s cubic-bezier(.23,1,.32,1) calc(var(--i) * 60ms), transform .2s cubic-bezier(.23,1,.32,1) calc(var(--i) * 60ms); }
+  @starting-style { .fr-delta { opacity:0; transform:translateX(-8px); } }
+  .fr-rule { flex-wrap:wrap; align-items:center; gap:.5rem; }
+  .fr-rule .fr-in { flex:0 0 84px; text-align:center; }
+  @media (prefers-reduced-motion: reduce) { #rp-solve, #fr-use, .rp-slot.is-full span, .fr-delta { transition:opacity .15s ease !important; transform:none !important; } }
+
+  /* Shade the answer (Dec 11): pick the sign, mark the line, say it in whole things. */
+  .sh-ineq { display:flex; align-items:center; justify-content:center; gap:.6rem; margin:.1rem 0 .8rem; font:500 1.35rem var(--sans); color:var(--ink); font-variant-numeric:tabular-nums; }
+  .sh-gap { display:inline-grid; place-items:center; min-width:46px; height:46px; border:1.5px dashed var(--border); border-radius:12px; color:var(--muted); }
+  .sh-gap.is-set { border-style:solid; border-color:var(--blue); background:var(--blue-light); color:var(--ink); }
+  .sh-sign { font-size:1.45rem; }
+  #sh-line:not([hidden]), #sh-ans:not([hidden]), #cu-solve:not([hidden]) { transition:opacity .2s cubic-bezier(.23,1,.32,1), transform .2s cubic-bezier(.23,1,.32,1); }
+  @starting-style { #sh-line:not([hidden]), #sh-ans:not([hidden]), #cu-solve:not([hidden]) { opacity:0; transform:translateY(-6px); } }
+  #sh-line, #sh-ans { margin-top:.9rem; }
+  .sh-nl { position:relative; margin:.4rem 0 .8rem; padding-top:30px; --p:50%; }
+  .sh-axis { position:absolute; left:0; right:0; top:22px; height:2px; background:var(--ink); border-radius:1px; }
+  .sh-ray { position:absolute; left:2px; right:2px; top:16px; height:14px; clip-path:inset(0 calc(100% - var(--p)) 0 var(--p)); transition:clip-path .36s cubic-bezier(.22,1,.36,1); pointer-events:none; }
+  .sh-ray::before { content:''; position:absolute; left:8px; right:8px; top:4px; height:6px; border-radius:3px; background:var(--blue); }
+  .sh-ray::after, .sh-ray .sh-al { content:''; position:absolute; top:0; width:13px; height:14px; background:var(--blue); }
+  .sh-ray::after { right:0; clip-path:polygon(0 0, 100% 50%, 0 100%); }
+  .sh-ray .sh-al { left:0; clip-path:polygon(100% 0, 0 50%, 100% 100%); }
+  .sh-ray.to-right { clip-path:inset(0 0 0 var(--p)); }
+  .sh-ray.to-left { clip-path:inset(0 calc(100% - var(--p)) 0 0); }
+  .sh-dot { position:absolute; top:13px; left:var(--p); width:20px; height:20px; margin-left:-10px; border-radius:50%; border:3px dashed var(--muted); background:var(--white); box-sizing:border-box; z-index:1;
+    transition:left .34s cubic-bezier(.22,1,.36,1), background-color .16s ease, border-color .16s ease, opacity .18s ease, scale .18s cubic-bezier(.23,1,.32,1); }
+  @starting-style { .sh-dot { opacity:0; scale:.6; } }
+  .sh-dot.is-closed { border:3px solid var(--blue); background:var(--blue); }
+  .sh-dot.is-open { border:3px solid var(--blue); background:var(--white); }
+  .sh-ticks { display:grid; grid-template-columns:repeat(7,minmax(0,1fr)); }
+  .sh-tick { position:relative; min-height:48px; margin-top:-30px; padding:30px 0 0; border:0; background:transparent; color:var(--ink); font:500 1rem var(--sans); font-variant-numeric:tabular-nums; cursor:pointer; touch-action:manipulation; border-radius:10px; }
+  .sh-tick .sh-tk { position:absolute; top:16px; left:50%; width:2px; height:14px; margin-left:-1px; background:var(--ink); }
+  .sh-tick .sh-n { display:block; padding:.25rem 0 .2rem; }
+  .sh-tick[aria-pressed="true"] .sh-n { color:var(--blue); font-weight:600; }
+  .sh-tick:focus-visible { outline:2px solid var(--blue); outline-offset:-2px; }
+  .sh-tick:disabled { cursor:default; }
+  .sh-nl.sel-right .sh-axis, .sh-nl.sel-wrong .sh-axis { height:2px; }
+  .sh-ctl { display:grid; grid-template-columns:1fr 1fr; gap:.5rem; margin-bottom:.4rem; }
+  .sh-seg { display:grid; grid-template-columns:1fr 1fr; gap:.35rem; }
+  .sh-seg .em-op { font-size:.86rem; min-height:44px; padding:0 .3rem; line-height:1.15; }
+  @media (max-width:480px) { .sh-ctl { grid-template-columns:1fr; } }
+  body.dark .sh-gap.is-set, body.dark .sh-seg .em-op[aria-pressed="true"] { background:rgba(74,124,246,.2); color:#eef2ff; }
+  body.dark .sh-axis, body.dark .sh-tick .sh-tk { background:#e6e9f2; }
+  body.dark .sh-dot.is-open { background:#141826; }
+  /* Convert the units (Dec 11): a chain of fractions that equal 1. */
+  .cu-chain { display:flex; flex-wrap:wrap; align-items:center; justify-content:center; gap:.35rem .4rem; min-height:76px; padding:.6rem .5rem; margin:.1rem 0 .8rem; border:1.5px dashed var(--border); border-radius:14px; font:500 1.05rem var(--sans); color:var(--ink); font-variant-numeric:tabular-nums; }
+  .cu-chain.sel-right, .cu-chain.sel-wrong { border-style:solid; }
+  .cu-fr { display:inline-grid; grid-template-rows:auto 2px auto; justify-items:center; row-gap:.15rem; line-height:1.2; white-space:nowrap; }
+  .cu-fr::before { content:''; grid-row:2; width:100%; height:2px; border-radius:1px; background:currentColor; }
+  .cu-fr .cu-top { grid-row:1; } .cu-fr .cu-bot { grid-row:3; }
+  .cu-x { color:var(--muted); }
+  .cu-u { position:relative; display:inline-block; }
+  .cu-u.is-gone { color:var(--muted); }
+  .cu-u.is-gone::after { content:''; position:absolute; left:-2px; right:-2px; top:52%; height:2px; border-radius:1px; background:var(--blue); transform-origin:left center; transform:rotate(-12deg); }
+  .cu-u.is-new::after { animation:cuStrike .22s cubic-bezier(.23,1,.32,1) both; }
+  @keyframes cuStrike { from { transform:rotate(-12deg) scaleX(0); } }
+  .cu-slot { min-width:72px; min-height:56px; padding:.25rem .5rem; border:1.5px dashed var(--border); border-radius:12px; background:transparent; color:var(--ink); font:inherit; cursor:pointer; touch-action:manipulation; }
+  .cu-slot.is-full { border-style:solid; border-color:var(--blue); background:var(--blue-light); }
+  .cu-slot:disabled { cursor:default; }
+  .cu-slot:focus-visible { outline:2px solid var(--blue); outline-offset:2px; }
+  .cu-slot.cu-turn .cu-fr { animation:cuTurn .26s cubic-bezier(.23,1,.32,1) both; }
+  @keyframes cuTurn { from { transform:rotateX(75deg); opacity:.35; } }
+  .cu-bank .cu-tile { min-height:62px; padding:.3rem .7rem; font-size:1rem; }
+  .cu-ans { color:var(--muted); }
+  #cu-solve { margin-top:.9rem; }
+  body.dark .cu-slot.is-full { background:rgba(74,124,246,.2); color:#eef2ff; }
+  @media (prefers-reduced-motion: reduce) {
+    .sh-dot, .sh-ray { transition:opacity .15s ease !important; }
+    .cu-u.is-new::after, .cu-slot.cu-turn .cu-fr { animation:none !important; }
+    #sh-line, #sh-ans, #cu-solve { transition:opacity .15s ease !important; transform:none !important; }
+  }
+  /* Split the shape and Right triangle (Dec 12): a figure on paper, then the working. */
+  .sp-fig { margin:.2rem 0 .7rem; padding:.4rem .2rem; display:flex; justify-content:center; }
+  .sp-svg { display:block; width:100%; max-width:380px; height:auto; overflow:visible; }
+  .sp-out { fill:none; stroke:#1a1d2e; stroke-width:2.5; stroke-linejoin:round; }
+  .sp-cut { stroke:#8a93ad; stroke-width:2; stroke-dasharray:5 5; transition:stroke .18s ease; }
+  .sp-cut.is-on { stroke:#3567e0; stroke-width:2.5; stroke-dasharray:none; }
+  .sp-piece { transition:opacity .22s cubic-bezier(.23,1,.32,1); }
+  @starting-style { .sp-piece { opacity:0; } }
+  .sp-pa { fill:#dfe8fd; } .sp-pb { fill:#c9d8fb; }
+  .sp-lab { font:500 13px var(--sans); fill:#1a1d2e; font-variant-numeric:tabular-nums; }
+  .sp-pl { font-weight:600; fill:#3567e0; }
+  .sp-new { fill:#3567e0; font-weight:600; }
+  .pt-ask { font-weight:600; }
+  .pt-side { stroke:#1a1d2e; stroke-width:2.5; stroke-linecap:round; transition:stroke .18s ease, stroke-width .18s ease; }
+  .pt-side.is-on { stroke:#3567e0; stroke-width:4.5; }
+  .pt-sq { fill:none; stroke:#1a1d2e; stroke-width:1.5; }
+  .sp-cuts, .pt-sides { display:grid; grid-template-columns:repeat(auto-fit,minmax(120px,1fr)); gap:.5rem; }
+  .pt-eqs { display:grid; grid-template-columns:1fr 1fr; gap:.5rem; margin-top:.2rem; }
+  .pt-eqo { font-variant-numeric:tabular-nums; font-size:1.05rem; }
+  .sp-cuts .em-op, .pt-sides .em-op, .pt-eqo { min-height:48px; }
+  #sp-side, #sp-areas, #pt-eq, #pt-ans { margin-top:.9rem; }
+  #sp-side:not([hidden]), #sp-areas:not([hidden]), #pt-eq:not([hidden]), #pt-ans:not([hidden]) { transition:opacity .2s cubic-bezier(.23,1,.32,1), transform .2s cubic-bezier(.23,1,.32,1); }
+  @starting-style { #sp-side:not([hidden]), #sp-areas:not([hidden]), #pt-eq:not([hidden]), #pt-ans:not([hidden]) { opacity:0; transform:translateY(-6px); } }
+  .sp-row { align-items:center; margin-bottom:.45rem; }
+  .sp-name { min-width:44px; font-weight:600; color:var(--blue); }
+  .sp-dim { white-space:nowrap; font-variant-numeric:tabular-nums; color:var(--ink); }
+  .sp-row .em-amt { flex:0 1 140px; min-width:64px; }
+  .sp-card .em-amt { max-width:180px; }
+  .sp-tot { padding-top:.45rem; border-top:1px solid var(--border); }
+  .sp-cuts .em-op[aria-pressed="true"] { border-color:var(--blue); background:var(--blue-light); }
+  body.dark .sp-cuts .em-op[aria-pressed="true"] { background:rgba(74,124,246,.2); color:#eef2ff; }
+  .av-tiles { display:flex; flex-wrap:wrap; gap:.5rem; margin:.2rem 0 .6rem; }
+  .av-tile { min-width:52px; padding:.55rem .8rem; border:1.5px solid var(--border); border-radius:12px; background:var(--white); color:var(--ink); font:600 1.05rem var(--sans); text-align:center; font-variant-numeric:tabular-nums; }
+  .av-tile.av-q { border-style:dashed; color:var(--blue); }
+  .in-row { margin:.4rem 0 .6rem; } .in-lab { margin:0 0 .3rem; }
+  .in-pick { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:.5rem; }
+  .in-pick .em-op { min-height:48px; }
+  .ae-fig .ae-ray { stroke:#1a1d2e; stroke-width:2.5; stroke-linecap:round; stroke-linejoin:round; fill:none; }
+  .ae-arc { fill:none; stroke:#5b6378; stroke-width:1.5; }
+  .ae-arc.ae-ask { stroke:#3567e0; stroke-width:3; }
+  .ae-lead { fill:none; stroke:#3567e0; stroke-width:1.2; }
+  .sp-lab.ae-ask { fill:#2452bd; font-weight:600; }
+  .ae-rel { display:grid; grid-template-columns:repeat(auto-fit,minmax(150px,1fr)); gap:.5rem; margin-bottom:.8rem; }
+  .ae-rel .em-op, .se-pick .em-op { min-height:48px; font-size:.95rem; padding:0 .5rem; }
+  .ae-key { font-weight:600; font-variant-numeric:tabular-nums; }
+  #ae-solve .em-row, #se-dec .em-row { margin-bottom:.5rem; }
+  #ae-solve label, #se-dec label { min-width:5.2rem; font-size:1.05rem; }
+  /* the whole equation on one line of a 320px phone */
+  #ae-line { gap:.15rem; padding:.45rem .3rem; justify-content:center; }
+  #ae-line .ew-tile { min-width:28px; min-height:44px; padding:0 .25rem; font-size:1.05rem; }
+  .se-stepper { display:flex; align-items:center; justify-content:center; gap:1rem; margin-bottom:.6rem; }
+  .se-step { width:56px; }
+  .se-n { min-width:7.5rem; text-align:center; font-size:1.05rem; font-variant-numeric:tabular-nums; color:var(--ink); }
+  .se-n b { font-size:1.6rem; font-weight:600; }
+  .se-plans { display:grid; grid-template-columns:1fr 1fr; gap:.5rem; margin-bottom:.3rem; }
+  .se-plan { display:flex; flex-direction:column; align-items:center; gap:.15rem; padding:.6rem .4rem; border:1.5px solid var(--border); border-radius:12px; text-align:center; font-variant-numeric:tabular-nums; }
+  .se-name { font-size:.84rem; color:var(--muted); }
+  .se-rule { font-size:.8rem; color:var(--muted); }
+  .se-cost { font-size:1.5rem; font-weight:600; color:var(--ink); }
+  .se-pick { display:grid; grid-template-columns:1fr 1fr; gap:.5rem; margin-bottom:.6rem; }
+  .se-pick .em-op[aria-pressed="true"] { border-color:var(--blue); background:var(--blue-light); }
+  body.dark .se-pick .em-op[aria-pressed="true"] { background:rgba(74,124,246,.2); color:#eef2ff; }
+  .se-graph { margin-top:.8rem; }
+  .se-line { stroke:#3567e0; stroke-width:2.5; fill:none; }
+  .se-l1 { stroke:#1a1d2e; stroke-dasharray:.03 .02; }
+  .se-l0 { stroke-dasharray:1; animation:seDraw .7s cubic-bezier(.77,0,.175,1) both; }
+  .se-drop { stroke:#5b6378; stroke-width:1.2; stroke-dasharray:3 3; fill:none; }
+  .se-dot { fill:#3567e0; stroke:#f7f9fe; stroke-width:2; }
+  @keyframes seDraw { from { stroke-dashoffset:1; } to { stroke-dashoffset:0; } }
+  @media (prefers-reduced-motion: reduce) { .se-l0 { animation:none; } #ae-build, #ae-solve, #se-dec { transition:opacity .15s ease !important; transform:none !important; } }
+  #bb-units:not([hidden]), #bb-pick:not([hidden]), #bx-vol:not([hidden]) { transition:opacity .2s cubic-bezier(.23,1,.32,1), transform .2s cubic-bezier(.23,1,.32,1); margin-top:.7rem; }
+  @starting-style { #bb-units:not([hidden]), #bb-pick:not([hidden]), #bx-vol:not([hidden]) { opacity:0; transform:translateY(-6px); } }
+  .bb-pick { display:grid; grid-template-columns:1fr 1fr; gap:.5rem; margin-bottom:.6rem; }
+  .bb-pick .em-op, .bx-units .em-op { min-height:48px; font-size:.95rem; padding:0 .5rem; }
+  .bx-units { grid-template-columns:repeat(3,minmax(0,1fr)); margin-top:.6rem; }
+  .bb-pick .em-op[aria-pressed="true"], .bx-units .em-op[aria-pressed="true"] { border-color:var(--blue); background:var(--blue-light); }
+  body.dark .bb-pick .em-op[aria-pressed="true"], body.dark .bx-units .em-op[aria-pressed="true"] { background:rgba(74,124,246,.2); color:#eef2ff; }
+  .bb-lab { margin:.3rem 0 .25rem; color:var(--ink); font-weight:600; }
+  #bb-units .em-row { margin-bottom:.3rem; } #bb-units .em-amt { max-width:140px; }
+  #bb-pick .em-row, #bx-vol .em-row { margin-bottom:.5rem; } #bx-vol .em-amt { max-width:140px; } #bx-r1 .em-amt { max-width:140px; }
+  .bx-front { fill:#e6edfc; stroke:#1a1d2e; stroke-width:2; stroke-linejoin:round; }
+  .bx-top { fill:#f4f7ff; stroke:#1a1d2e; stroke-width:2; stroke-linejoin:round; }
+  .bx-side { fill:#d3dffa; stroke:#1a1d2e; stroke-width:2; stroke-linejoin:round; }
+  .bx-floor { fill:#4a7cf6; fill-opacity:0; stroke:none; transition:fill-opacity .35s cubic-bezier(.23,1,.32,1); }
+  .bx-on .bx-floor { fill-opacity:.45; }
+  .bx-lines { opacity:0; transition:opacity .35s cubic-bezier(.23,1,.32,1) .1s; stroke:#1a1d2e; stroke-width:1; stroke-opacity:.55; stroke-dasharray:3 3; }
+  .bx-lines.on { opacity:1; }
+  @media (prefers-reduced-motion: reduce) { .bx-floor, .bx-lines { transition:none; } #bb-units, #bb-pick, #bx-vol { transition:opacity .15s ease !important; transform:none !important; } }
+  .in-pick .em-op { padding-left:.3rem; padding-right:.3rem; font-size:.95rem; }
+  @media (max-width:360px) { .pt-eqs { grid-template-columns:1fr; } }
+  @media (prefers-reduced-motion: reduce) { .sp-piece, .sp-cut, .pt-side { transition:opacity .15s ease !important; } #sp-side, #sp-areas, #pt-eq, #pt-ans { transition:opacity .15s ease !important; transform:none !important; } }
   .ew-x { font-size:1.2rem; font-weight:500; white-space:nowrap; color:var(--ink); }
   @media (prefers-reduced-motion: reduce) { .em-line { transition:none !important; transform:none !important; } }
   .fair-grid { display:flex; flex-direction:column; gap:.5rem; }
@@ -2609,6 +2813,7 @@
 <script src="/sf-data.js"></script>
 <script src="/sf-mathgen.js"></script>
 <script src="/sf-eqmoves.js"></script>
+<script src="/sf-eqreal.js"></script>
 <script src="/sf-shapes.js"></script>
 <script src="/sf-guide.js"></script>
 <script src="/sf-auth.js"></script>
@@ -4105,6 +4310,10 @@ window.SF_TRANSLATE_AHEAD = (function () {
        same count (invariant 1) - and a retry comes back plain. A plan that
        carries the teacher's method never lets the learner pick another. */
     if (isMath && window.SFEqMoves) SFEqMoves.assign(sessionCards, { moves: !(plan && plan.method) });
+    /* Price tag and Get it alone (sf-eqreal.js): on a percent or formulas
+       day, up to two of the app's OWN made equations become an everyday
+       equation. Same count of equations (invariant 1); the model's are kept. */
+    if (isMath && window.SFEqReal) { try { SFEqReal.assign(sessionCards, { title: day.title, microTopic: day.microTopic, dayIndex: dayIndex, method: !!(plan && plan.method) }); } catch (eReal) {} }
 
     /* DATA CARDS (Oct 2026, sf-data.js). Built from the day's numbers, so
        every answer key is arithmetic on the learner's own figures. Placed by
@@ -8407,7 +8616,15 @@ window.SF_TRANSLATE_AHEAD = (function () {
       html = renderPassage(card.q);
     }
     else if (card.type === 'bigequation') {
-      html = (card.mode && window.SFEqMoves)
+      html = (card.q && card.q.realKind && window.SFEqReal)
+        ? (card.q.realKind === 'price' ? renderPriceTag(card.q, card) : card.q.realKind === 'ratio' ? renderRatioSetup(card.q, card)
+          : card.q.realKind === 'rule' ? renderFindRule(card.q, card) : card.q.realKind === 'shade' ? renderShade(card.q, card)
+          : card.q.realKind === 'units' ? renderConvert(card.q, card) : card.q.realKind === 'split' ? renderSplit(card.q, card)
+          : card.q.realKind === 'pythag' ? renderPythag(card.q, card)
+          : card.q.realKind === 'interest' ? renderInterest(card.q, card) : card.q.realKind === 'avg' ? renderAverage(card.q, card)
+          : card.q.realKind === 'angles' ? renderAngles(card.q, card) : card.q.realKind === 'even' ? renderSameCost(card.q, card)
+          : card.q.realKind === 'best' ? renderBestBuy(card.q, card) : card.q.realKind === 'box' ? renderBox(card.q, card) : renderGetAlone(card.q, card))
+        : (card.mode && window.SFEqMoves)
         ? (card.mode === 'moves' ? renderEqMoves(card.q, card) : renderEqWrite(card.q, card))
         : renderBigEquation(card.q);
     }
@@ -14118,6 +14335,1339 @@ window.SF_TRANSLATE_AHEAD = (function () {
     dtFinish(ok, ewKeyText(st.s) + ', so x = ' + st.s.answer + ' (' + st.s.unit + ').', 'x = ' + raw);
   }
 
+  /* ── PRICE TAG and GET IT ALONE (Dec 9) ─────────────────────────────────
+     Equations from everyday life. Evidence: docs/question-design.md §17.
+     Every number and key is sf-eqreal.js arithmetic, rebuilt from the
+     question's seed; nothing the model wrote is on these cards. */
+  function renderPriceTag(q, card) {
+    var t = SFEqReal.model(q);
+    if (!t) return renderBigEquation(q);
+    window._ptState = { q: q, t: t, pick: null, done: false };
+    var opts = t.opts.map(function (v) {
+      return '<button type="button" class="em-op pt-mult" data-v="' + v + '" onclick="ptPick(this)">× ' + SFEqReal.multText(v) + '</button>';
+    }).join('');
+    var body = nfMeta('Price tag', q) +
+      '<div class="q-text">' + escHtml(t.text) + '</div>' +
+      '<p class="ew-let">' + (t.kind === 'was' ? 'The sale price is the old price times ONE number. Which number?' : 'The new price is $' + t.n + ' times ONE number. Which number?') + '</p>' +
+      '<div class="em-ops pt-mults" role="group" aria-label="Multiply by">' + opts + '</div>' +
+      '<div id="pt-price" class="pt-price" hidden></div>' +
+      '<div class="feedback-box" id="feedback-box"></div>';
+    return nfShell('Equation', body, card);
+  }
+  function ptPick(btn) {
+    var st = window._ptState;
+    if (!st || st.pick !== null || st.done || currentAnswered) return;
+    var v = parseFloat(btn.getAttribute('data-v')), right = Math.abs(v - st.t.mult) < 1e-9;
+    st.pick = v; st.multOk = right;
+    Array.prototype.forEach.call(document.querySelectorAll('.pt-mult'), function (b) {
+      var bv = parseFloat(b.getAttribute('data-v'));
+      b.disabled = true;
+      if (Math.abs(bv - st.t.mult) < 1e-9) b.classList.add('sel-right');
+      else if (b === btn) b.classList.add('sel-wrong');
+    });
+    var box = document.getElementById('pt-price');
+    box.innerHTML = '<p class="ew-let">' + (right ? 'Yes. Now work it out.' : 'Not that one. The one number is × ' + SFEqReal.multText(st.t.mult) + '. Now work it out.') + '</p>' +
+      (st.t.kind === 'was'
+        ? '<div class="em-row"><label class="ew-x" for="pt-amt">Old price $</label>' +
+          '<input class="em-amt" id="pt-amt" type="text" inputmode="decimal" maxlength="9" autocomplete="off" data-sf-enter="self" aria-label="The price before the sale, in dollars" onkeydown="if(event.key===\'Enter\'){event.preventDefault();ptCheck();}">' +
+          '<span class="ew-x">× ' + SFEqReal.multText(st.t.mult) + ' = $' + st.t.n + '</span>'
+        : '<div class="em-row"><label class="ew-x" for="pt-amt">$' + st.t.n + ' × ' + SFEqReal.multText(st.t.mult) + ' = $</label>' +
+          '<input class="em-amt" id="pt-amt" type="text" inputmode="decimal" maxlength="9" autocomplete="off" data-sf-enter="self" aria-label="The new price in dollars" onkeydown="if(event.key===\'Enter\'){event.preventDefault();ptCheck();}">') +
+      '<button type="button" class="btn btn-primary" onclick="ptCheck()">Check</button></div>';
+    box.hidden = false;
+    var inp = document.getElementById('pt-amt');
+    if (inp) inp.focus({ preventScroll: true });
+  }
+  function ptCheck() {
+    var st = window._ptState, box = document.getElementById('pt-amt');
+    if (!st || st.pick === null || st.done || currentAnswered || !box || !box.value.trim()) return;
+    st.done = true;
+    var priceOk = SFEqReal.judgeMoney(box.value, st.t), ok = priceOk && st.multOk;
+    box.disabled = true;
+    box.classList.add(priceOk ? 'sel-right' : 'sel-wrong');
+    box.parentNode.querySelector('button').hidden = true;
+    var addBack = !priceOk && st.t.kind === 'was' && SFEqReal.judgeMoney(box.value, { cents: Math.round(parseFloat(st.t.addBack) * 100) });
+    dtFinish(ok, (addBack ? 'That adds ' + st.t.pct + '% of the SALE price back on. The ' + st.t.pct + '% came off the OLD price, so divide: ' + st.t.n + ' ÷ ' + SFEqReal.multText(st.t.mult) + '. ' : '') + (priceOk && !st.multOk ? 'Your total is right. The one number to multiply by is × ' + SFEqReal.multText(st.t.mult) + '. ' : '') + SFEqReal.why(st.t), '× ' + SFEqReal.multText(st.pick) + ', $' + box.value.trim().replace(/^\$/, ''));
+  }
+
+  function renderGetAlone(q, card) {
+    var g = SFEqReal.model(q);
+    if (!g) return renderBigEquation(q);
+    window._gaState = { q: q, g: g, placed: [], tries: 0, built: false, formOk: false, done: false };
+    var bank = g.tiles.map(function (t, i) {
+      var br = (i === g.tiles.length - 6) ? '<span class="ew-br"></span>' : '';
+      return br + '<button type="button" class="ew-tile" data-t="' + escHtml(t) + '" onclick="gaPut(' + i + ')">' + escHtml(t) + '</button>';
+    }).join('');
+    var body = nfMeta('Get it alone', q) +
+      '<div class="q-text">' + escHtml(g.story) + '</div>' +
+      '<p class="ew-let">Use <span class="ga-f">' + escHtml(g.formula) + '</span>. First get <i>' + escHtml(g.target) + '</i> alone.</p>' +
+      '<div class="ew-line" id="ga-line" aria-live="polite" aria-label="Your formula"></div>' +
+      '<div id="ga-tools"><div class="ew-bank" id="ga-bank">' + bank + '</div>' +
+      '<p class="em-note" id="ga-note" role="status">Tap tiles to build it. Tap a placed tile to take it back.</p>' +
+      '<div class="em-row"><button type="button" class="btn btn-primary" id="ga-check" onclick="gaCheck()" disabled>Check formula</button>' +
+      '<button type="button" class="btn btn-text btn-sm" id="ga-give" onclick="gaGiveUp()">Show me</button></div></div>' +
+      '<div id="ga-use" hidden></div>' +
+      '<div class="feedback-box" id="feedback-box"></div>';
+    setTimeout(gaPaint, 0);
+    return nfShell('Equation', body, card);
+  }
+  function gaPaint() {
+    var st = window._gaState, line = document.getElementById('ga-line');
+    if (!st || !line) return;
+    var lock = st.built || st.done;
+    line.innerHTML = '<span class="ga-lhs"><i>' + escHtml(st.g.target) + '</i> =</span>' + (st.placed.length ? st.placed.map(function (i, k) {
+      return '<button type="button" class="ew-tile is-placed" ' + (lock ? 'disabled ' : '') + 'onclick="gaTake(' + k + ')">' + escHtml(st.g.tiles[i]) + '</button>';
+    }).join('') : '<span class="ew-empty">build it here</span>');
+    var c = document.getElementById('ga-check');
+    if (c) c.disabled = !st.placed.length;
+  }
+  function gaPut(i) {
+    var st = window._gaState;
+    if (!st || st.built || st.done || st.placed.length >= 14) return;
+    st.placed.push(i); gaPaint();
+  }
+  function gaTake(k) {
+    var st = window._gaState;
+    if (!st || st.built || st.done) return;
+    st.placed.splice(k, 1); gaPaint();
+  }
+  function gaSaid(st) { return st.placed.map(function (i) { return st.g.tiles[i]; }).join(' '); }
+  function gaUse(note) {
+    var st = window._gaState, g = st.g;
+    st.built = true; gaPaint();
+    document.getElementById('ga-tools').hidden = true;
+    var box = document.getElementById('ga-use');
+    box.hidden = false;
+    box.innerHTML = '<p class="ew-let">' + note + ' Now use it with the numbers in the story.</p>' +
+      '<div class="em-row"><label class="ew-x" for="ga-num"><i>' + escHtml(g.target) + '</i> =</label>' +
+      '<input class="em-amt" id="ga-num" type="text" inputmode="decimal" maxlength="9" autocomplete="off" data-sf-enter="self" aria-label="' + escHtml(g.target) + ' in ' + escHtml(g.unit) + '" onkeydown="if(event.key===\'Enter\'){event.preventDefault();gaSolve();}">' +
+      '<span class="ga-unit">' + escHtml(g.unit) + '</span>' +
+      '<button type="button" class="btn btn-primary" onclick="gaSolve()">Check</button></div>';
+    var inp = document.getElementById('ga-num');
+    if (inp) inp.focus({ preventScroll: true });
+  }
+  function gaCheck() {
+    var st = window._gaState, line = document.getElementById('ga-line');
+    if (!st || st.built || st.done || currentAnswered || !st.placed.length) return;
+    st.said = gaSaid(st);
+    if (SFEqReal.judgeRearr(st.said, st.g)) {
+      st.formOk = true; line.classList.add('sel-right');
+      gaUse('That gets ' + escHtml(st.g.target) + ' alone.');
+      return;
+    }
+    if (++st.tries < 2) {
+      document.getElementById('ga-note').textContent = 'Not yet. What is done to ' + st.g.target + '? Undo it, in the reverse order.';
+      return;
+    }
+    line.classList.add('sel-wrong');
+    gaUse('One right way is <b>' + escHtml(st.g.shown) + '</b>.');
+  }
+  function gaGiveUp() {
+    var st = window._gaState;
+    if (!st || st.built || st.done || currentAnswered) return;
+    st.done = true; gaPaint();
+    document.getElementById('ga-tools').hidden = true;
+    dtFinish(false, st.g.shown + ', so ' + st.g.target + ' = ' + st.g.answer + ' ' + st.g.unit + '.', 'Asked to be shown');
+  }
+  function gaSolve() {
+    var st = window._gaState, box = document.getElementById('ga-num');
+    if (!st || !st.built || st.done || currentAnswered || !box || !box.value.trim()) return;
+    st.done = true;
+    var numOk = SFEqReal.judgeNumber(box.value, st.g.answer);
+    box.disabled = true;
+    box.classList.add(numOk ? 'sel-right' : 'sel-wrong');
+    box.parentNode.querySelector('button').hidden = true;
+    dtFinish(numOk && st.formOk, st.g.shown + ', so ' + st.g.target + ' = ' + st.g.answer + ' ' + st.g.unit + '.',
+      (st.said ? st.g.target + ' = ' + st.said + '; ' : '') + st.g.target + ' = ' + box.value.trim());
+  }
+
+  /* ── SET UP THE PROPORTION and FIND THE RULE (Dec 10) ───────────────────
+     Evidence: docs/question-design.md §18. Every number and key is
+     sf-eqreal.js arithmetic, rebuilt from the seed; no model text. */
+  function renderRatioSetup(q, card) {
+    var t = SFEqReal.model(q);
+    if (!t) return renderBigEquation(q);
+    window._rpState = { q: q, t: t, slots: [null, null, null, null], tries: 0, setupOk: false, solving: false, done: false };
+    var chips = t.chips.map(function (c) {
+      return '<button type="button" class="ew-tile rp-chip" data-c="' + escHtml(c) + '" onclick="rpPut(this)">' + (c === 'x' ? '<i>x</i>' : escHtml(c)) + '</button>';
+    }).join('');
+    var slot = function (i) { return '<button type="button" class="rp-slot" data-i="' + i + '" onclick="rpTake(' + i + ')" aria-label="Empty box"></button>'; };
+    var body = nfMeta('Set up the proportion', q) +
+      '<div class="q-text">' + escHtml(t.text) + '</div>' +
+      '<p class="ew-let">Put like units across. Each number goes in the next empty box.</p>' +
+      '<div class="rp-frame" role="group" aria-label="Your proportion">' +
+        '<span class="rp-u rp-u1">' + escHtml(t.top) + '</span>' + slot(0).replace('rp-slot', 'rp-slot rp-s0') +
+        '<span class="rp-eq">=</span>' + slot(2).replace('rp-slot', 'rp-slot rp-s2') +
+        '<span class="rp-bar rp-b1"></span><span class="rp-bar rp-b2"></span>' +
+        '<span class="rp-u rp-u2">' + escHtml(t.bot) + '</span>' + slot(1).replace('rp-slot', 'rp-slot rp-s1') + slot(3).replace('rp-slot', 'rp-slot rp-s3') +
+      '</div>' +
+      '<div id="rp-tools"><div class="ew-bank" id="rp-bank">' + chips + '</div>' +
+      '<p class="em-note" id="rp-note" role="status">Tap a box to take its number back.</p>' +
+      '<button type="button" class="btn btn-primary" id="rp-check" onclick="rpCheck()" disabled>Check setup</button></div>' +
+      '<div id="rp-solve" hidden></div>' +
+      '<div class="feedback-box" id="feedback-box"></div>';
+    setTimeout(rpPaint, 0);
+    return nfShell('Equation', body, card);
+  }
+  function rpPaint() {
+    var st = window._rpState;
+    if (!st) return;
+    var lock = st.solving || st.done;
+    Array.prototype.forEach.call(document.querySelectorAll('.rp-slot'), function (b) {
+      var c = st.slots[+b.getAttribute('data-i')];
+      b.classList.toggle('is-full', !!c);
+      b.innerHTML = c ? '<span>' + (c === 'x' ? '<i>x</i>' : escHtml(c)) + '</span>' : '';
+      b.setAttribute('aria-label', c ? 'Holds ' + c + (lock ? '' : ', tap to take it back') : 'Empty box');
+      b.disabled = lock || !c;
+    });
+    Array.prototype.forEach.call(document.querySelectorAll('#rp-bank .rp-chip'), function (b) {
+      b.disabled = lock || st.slots.indexOf(b.getAttribute('data-c')) >= 0;
+    });
+    var ck = document.getElementById('rp-check');
+    if (ck) ck.disabled = st.slots.indexOf(null) >= 0;
+  }
+  function rpPut(btn) {
+    var st = window._rpState, c = btn.getAttribute('data-c'), i = st ? st.slots.indexOf(null) : -1;
+    if (!st || st.solving || st.done || i < 0 || st.slots.indexOf(c) >= 0) return;
+    st.slots[i] = c; rpPaint();
+  }
+  function rpTake(i) {
+    var st = window._rpState;
+    if (!st || st.solving || st.done || !st.slots[i]) return;
+    st.slots[i] = null; rpPaint();
+  }
+  function rpCheck() {
+    var st = window._rpState, t = st && st.t;
+    if (!st || st.solving || st.done || currentAnswered || st.slots.indexOf(null) >= 0) return;
+    var frame = document.querySelector('.rp-frame');
+    if (SFEqReal.judgeProportion(st.slots, t)) { st.setupOk = true; frame.classList.add('sel-right'); rpSolve('Like units are across.'); return; }
+    if (++st.tries < 2) {
+      document.getElementById('rp-note').textContent = 'Not yet. The top row is ' + t.top + ' only, the bottom row ' + t.bot + ' only, and each side is one situation from the story.';
+      return;
+    }
+    var B = t.ask === 'top' ? ['x', String(t.known)] : [String(t.known), 'x'];
+    st.slots = [String(t.top1), String(t.bot1), B[0], B[1]];
+    frame.classList.add('sel-wrong');
+    rpSolve('Here is one right setup.');
+  }
+  function rpSolve(note) {
+    var st = window._rpState, t = st.t;
+    st.solving = true; rpPaint();
+    document.getElementById('rp-tools').hidden = true;
+    var box = document.getElementById('rp-solve');
+    box.hidden = false;
+    box.innerHTML = '<p class="ew-let">' + escHtml(note) + ' Now solve for x.</p>' +
+      '<div class="em-row"><label class="ew-x" for="rp-x"><i>x</i> =</label>' +
+      '<input class="em-amt" id="rp-x" type="text" inputmode="decimal" maxlength="9" autocomplete="off" data-sf-enter="self" aria-label="x in ' + escHtml(t.ask === 'top' ? t.top : t.bot) + '" onkeydown="if(event.key===\'Enter\'){event.preventDefault();rpDone();}">' +
+      '<span class="ga-unit">' + escHtml(t.ask === 'top' ? t.top : t.bot) + '</span>' +
+      '<button type="button" class="btn btn-primary" onclick="rpDone()">Check</button></div>';
+    var inp = document.getElementById('rp-x');
+    if (inp) inp.focus({ preventScroll: true });
+  }
+  function rpDone() {
+    var st = window._rpState, box = document.getElementById('rp-x');
+    if (!st || !st.solving || st.done || currentAnswered || !box || !box.value.trim()) return;
+    st.done = true;
+    var t = st.t, numOk = SFEqReal.judgeNumber(box.value, t.answer), add = !numOk && SFEqReal.judgeNumber(box.value, t.additive);
+    box.disabled = true;
+    box.classList.add(numOk ? 'sel-right' : 'sel-wrong');
+    box.parentNode.querySelector('button').hidden = true;
+    var lead = add ? 'That adds the same amount to both numbers. A proportion keeps the RATIO the same, so the numbers multiply, not add. ' : '';
+    dtFinish(numOk && st.setupOk, lead + SFEqReal.whyProportion(t), st.slots[0] + '/' + st.slots[1] + ' = ' + st.slots[2] + '/' + st.slots[3] + ', x = ' + box.value.trim());
+  }
+
+  function renderFindRule(q, card) {
+    var r = SFEqReal.model(q);
+    if (!r) return renderBigEquation(q);
+    window._frState = { q: q, r: r, tries: 0, formOk: false, using: false, done: false };
+    var cur = function (v) { return (r.money ? '$' : '') + v; };
+    var head = '<th scope="row">' + escHtml(r.xName) + '</th>' + r.xs.map(function (x) { return '<td>' + x + '</td>'; }).join('');
+    var vals = '<th scope="row">' + escHtml(r.yName) + '</th>' + r.ys.map(function (y) { return '<td>' + cur(y) + '</td>'; }).join('');
+    var body = nfMeta('Find the rule', q) +
+      '<div class="q-text">' + escHtml(r.say) + '</div>' +
+      '<div class="fr-wrap"><table class="fr-table"><tbody><tr>' + head + '</tr><tr>' + vals + '</tr><tr class="fr-drow" hidden></tr></tbody></table></div>' +
+      '<p class="ew-let">Write the rule: <i>x</i> is ' + escHtml(r.xName.toLowerCase()) + ', <i>y</i> is ' + escHtml(r.yName.replace(/\s*\(.*\)$/, '').toLowerCase()) + '.</p>' +
+      '<div id="fr-tools"><div class="em-row fr-rule"><span class="ew-x"><i>y</i> =</span>' +
+        '<input class="em-amt fr-in" id="fr-m" type="text" maxlength="6" autocomplete="off" aria-label="The change for each 1">' +
+        '<span class="ew-x">× <i>x</i> +</span>' +
+        '<input class="em-amt fr-in" id="fr-b" type="text" inputmode="decimal" maxlength="6" autocomplete="off" aria-label="The value at 0" data-sf-enter="self" onkeydown="if(event.key===\'Enter\'){event.preventDefault();frCheck();}"></div>' +
+      '<p class="em-note" id="fr-note" role="status">The first box is the change for each 1. The second is the value at 0.</p>' +
+      '<button type="button" class="btn btn-primary" id="fr-check" onclick="frCheck()">Check rule</button></div>' +
+      '<div id="fr-use" hidden></div>' +
+      '<div class="feedback-box" id="feedback-box"></div>';
+    return nfShell('Equation', body, card);
+  }
+  function frDeltas() {
+    var r = window._frState.r, row = document.querySelector('.fr-drow');
+    if (!row || !row.hidden) return;
+    var s = (r.dy < 0 ? '−' : '+') + (r.money ? '$' : '') + Math.abs(r.dy);
+    row.innerHTML = '<th scope="row">Change for +' + r.dx + '</th><td></td>' + r.xs.slice(1).map(function (x, i) {
+      return '<td><span class="fr-delta" style="--i:' + i + '">' + s + '</span></td>';
+    }).join('');
+    row.hidden = false;
+  }
+  function frCheck() {
+    var st = window._frState;
+    if (!st || st.using || st.done || currentAnswered) return;
+    var mIn = document.getElementById('fr-m'), bIn = document.getElementById('fr-b');
+    if (!mIn.value.trim() || !bIn.value.trim()) { document.getElementById('fr-note').textContent = 'Fill in both boxes.'; return; }
+    var r = st.r, sl = SFEqReal.ruleSlip(mIn.value, bIn.value, r);
+    st.said = 'y = ' + mIn.value.trim() + 'x + ' + bIn.value.trim();
+    if (sl.m && sl.b) { st.formOk = true; mIn.classList.add('sel-right'); bIn.classList.add('sel-right'); frUse('That is the rule.'); return; }
+    if (++st.tries < 2) {
+      var say = [];
+      if (sl.slips.indexOf('step') >= 0) say.push('The table goes up ' + r.dx + ' at a time, so that is the change for each ' + r.dx + '. Find the change for each 1.');
+      else if (sl.slips.indexOf('sign') >= 0) say.push('It goes down, so the change for each 1 is negative.');
+      else if (!sl.m) say.push('Check the change for each 1.');
+      if (sl.slips.indexOf('first') >= 0) say.push((r.money ? '$' : '') + r.ys[0] + ' is y when x is ' + r.xs[0] + ' (the first column), not at 0. Work back to 0.');
+      else if (!sl.b) say.push('Check the value at 0.');
+      document.getElementById('fr-note').textContent = 'Not yet. ' + say.join(' ');
+      frDeltas();
+      return;
+    }
+    if (!sl.m) mIn.classList.add('sel-wrong');
+    if (!sl.b) bIn.classList.add('sel-wrong');
+    frUse('The rule is y = ' + SFEqReal.ruleText(r) + '.');
+  }
+  function frUse(note) {
+    var st = window._frState, r = st.r;
+    st.using = true;
+    frDeltas();
+    document.getElementById('fr-m').disabled = true; document.getElementById('fr-b').disabled = true;
+    document.getElementById('fr-check').hidden = true;
+    document.getElementById('fr-note').hidden = true;
+    var box = document.getElementById('fr-use');
+    box.hidden = false;
+    box.innerHTML = '<p class="ew-let">' + escHtml(note) + ' Now use it. ' + escHtml(r.ask) + '</p>' +
+      '<div class="em-row"><label class="ew-x" for="fr-y"><i>x</i> = ' + r.xp + ', <i>y</i> =' + (r.money ? ' $' : '') + '</label>' +
+      '<input class="em-amt" id="fr-y" type="text" inputmode="decimal" maxlength="9" autocomplete="off" data-sf-enter="self" aria-label="y when x is ' + r.xp + '" onkeydown="if(event.key===\'Enter\'){event.preventDefault();frDone();}">' +
+      '<button type="button" class="btn btn-primary" onclick="frDone()">Check</button></div>';
+    var inp = document.getElementById('fr-y');
+    if (inp) inp.focus({ preventScroll: true });
+  }
+  function frDone() {
+    var st = window._frState, box = document.getElementById('fr-y');
+    if (!st || !st.using || st.done || currentAnswered || !box || !box.value.trim()) return;
+    st.done = true;
+    var numOk = SFEqReal.judgeNumber(box.value, st.r.answer);
+    box.disabled = true;
+    box.classList.add(numOk ? 'sel-right' : 'sel-wrong');
+    box.parentNode.querySelector('button').hidden = true;
+    dtFinish(numOk && st.formOk, SFEqReal.whyRule(st.r), (st.said ? st.said + '; ' : '') + 'y = ' + box.value.trim());
+  }
+
+  /* ── SHADE THE ANSWER and CONVERT THE UNITS (Dec 11) ─────────────────────
+     Evidence: docs/question-design.md §19. Every number and key is
+     sf-eqreal.js arithmetic, rebuilt from the seed; no model text. */
+  var SH_NAME = { '≤': 'at most, less than or equal to', '≥': 'at least, greater than or equal to', '<': 'less than', '>': 'more than' };
+  function shNum(v) { return v < 0 ? '−' + (-v) : String(v); }
+  function renderShade(q, card) {
+    var t = SFEqReal.model(q);
+    if (!t) return renderBigEquation(q);
+    window._shState = { q: q, t: t, sign: null, signOk: false, line: { at: null, closed: null, right: null }, lineOk: false, counting: false, done: false };
+    var signs = SFEqReal.SIGNS.map(function (g) {
+      return '<button type="button" class="em-op sh-sign" data-s="' + g + '" aria-label="' + SH_NAME[g] + '" onclick="shSign(this)">' + g + '</button>';
+    }).join('');
+    var ticks = t.ticks.map(function (v, i) {
+      return '<button type="button" class="sh-tick" data-v="' + v + '" aria-pressed="false" aria-label="Dot at ' + shNum(v) + '" onclick="shAt(' + i + ')"><span class="sh-tk"></span><span class="sh-n">' + shNum(v) + '</span></button>';
+    }).join('');
+    var opt = function (id, label, fn) { return '<button type="button" class="em-op sh-opt" id="' + id + '" aria-pressed="false" onclick="' + fn + '">' + label + '</button>'; };
+    var body = nfMeta('Shade the answer', q) +
+      '<div class="sh-card">' +
+      '<div class="q-text">' + escHtml(t.text) + '</div>' +
+      '<p class="ew-let">Let <i>x</i> be the number of ' + escHtml(t.unit) + '. Which sign fits the story?</p>' +
+      '<div class="sh-ineq"><span>' + escHtml(t.lhs) + '</span><span class="sh-gap" id="sh-gap">?</span><span>' + t.r + '</span></div>' +
+      '<div class="em-ops" id="sh-signs" role="group" aria-label="Pick the sign">' + signs + '</div>' +
+      '<div id="sh-line" hidden>' +
+        '<p class="ew-let" id="sh-let"></p>' +
+        '<div class="sh-nl" id="sh-nl"><div class="sh-axis"></div><div class="sh-ray" id="sh-ray"><i class="sh-al"></i></div><div class="sh-dot" id="sh-dot" hidden></div>' +
+        '<div class="sh-ticks" role="group" aria-label="Number line">' + ticks + '</div></div>' +
+        '<div class="sh-ctl"><div class="sh-seg" role="group" aria-label="The dot">' + opt('sh-closed', 'Closed dot', 'shDot(true)') + opt('sh-open', 'Open dot', 'shDot(false)') + '</div>' +
+        '<div class="sh-seg" role="group" aria-label="Which way">' + opt('sh-left', '← Smaller', 'shWay(false)') + opt('sh-right', 'Bigger →', 'shWay(true)') + '</div></div>' +
+        '<p class="em-note" id="sh-note" role="status">Tap the number where the dot goes.</p>' +
+        '<button type="button" class="btn btn-primary" id="sh-check" onclick="shCheck()" disabled>Check line</button>' +
+      '</div>' +
+      '<div id="sh-ans" hidden></div>' +
+      '</div>' +
+      '<div class="feedback-box" id="feedback-box"></div>';
+    return nfShell('Equation', body, card);
+  }
+  function shSign(btn) {
+    var st = window._shState;
+    if (!st || st.sign || st.done || currentAnswered) return;
+    var g = btn.getAttribute('data-s'), t = st.t;
+    st.sign = g; st.signOk = g === t.sign;
+    Array.prototype.forEach.call(document.querySelectorAll('.sh-sign'), function (b) {
+      b.disabled = true;
+      if (b.getAttribute('data-s') === t.sign) b.classList.add('sel-right');
+      else if (b === btn) b.classList.add('sel-wrong');
+    });
+    var gap = document.getElementById('sh-gap');
+    gap.textContent = t.sign; gap.classList.add('is-set');
+    var word = (t.text.match(/\b(at most|at least|less than|more than)\b/) || [])[1] || '';
+    document.getElementById('sh-let').textContent = (st.signOk ? 'Yes. ' : 'The story says "' + word + '", so the sign is ' + t.sign + '. ') +
+      'Now solve it, and mark every x that works.';
+    document.getElementById('sh-line').hidden = false;
+  }
+  function shPaint() {
+    var st = window._shState, L = st.line, t = st.t;
+    var nl = document.getElementById('sh-nl'), dot = document.getElementById('sh-dot'), ray = document.getElementById('sh-ray');
+    if (!nl) return;
+    if (L.at != null) {
+      nl.style.setProperty('--p', ((L.at + 0.5) / 7 * 100) + '%');
+      dot.hidden = false;
+      dot.className = 'sh-dot' + (L.closed === true ? ' is-closed' : L.closed === false ? ' is-open' : '');
+    }
+    ray.className = 'sh-ray' + (L.at != null && L.right === true ? ' to-right' : L.at != null && L.right === false ? ' to-left' : '');
+    Array.prototype.forEach.call(document.querySelectorAll('.sh-tick'), function (b, i) { b.setAttribute('aria-pressed', String(i === L.at)); });
+    var press = function (id, on) { var b = document.getElementById(id); if (b) b.setAttribute('aria-pressed', String(!!on)); };
+    press('sh-closed', L.closed === true); press('sh-open', L.closed === false);
+    press('sh-left', L.right === false); press('sh-right', L.right === true);
+    var ck = document.getElementById('sh-check');
+    if (ck) ck.disabled = L.at == null || L.closed == null || L.right == null;
+    var note = document.getElementById('sh-note');
+    if (note && !st.counting) note.textContent = L.at == null ? 'Tap the number where the dot goes.'
+      : L.closed == null ? 'Does ' + shNum(t.ticks[L.at]) + ' itself work? Pick the dot.' : L.right == null ? 'Which way do the answers go?' : 'Check when it shows every x that works.';
+  }
+  function shAt(i) { var st = window._shState; if (!st || st.counting || st.done || currentAnswered) return; st.line.at = i; shPaint(); }
+  function shDot(c) { var st = window._shState; if (!st || st.counting || st.done || currentAnswered || st.line.at == null) return; st.line.closed = c; shPaint(); }
+  function shWay(r) { var st = window._shState; if (!st || st.counting || st.done || currentAnswered || st.line.at == null) return; st.line.right = r; shPaint(); }
+  function shCheck() {
+    var st = window._shState, t = st && st.t;
+    if (!st || st.counting || st.done || currentAnswered) return;
+    var L = st.line, mark = { at: L.at == null ? null : t.ticks[L.at], closed: L.closed, right: L.right };
+    var slips = SFEqReal.shadeSlips(mark, t), say = [];
+    st.lineOk = !slips.length;
+    if (slips.indexOf('where') >= 0) say.push('The dot goes where ' + t.lhs + ' is exactly ' + t.r + ': at ' + shNum(t.b) + '.');
+    if (slips.indexOf('flip') >= 0) say.push('You divide by −' + (-t.p) + ', a negative, so the sign flips: ' + SFEqReal.solText(t) + '. The answers are ' + (t.right ? 'bigger' : 'smaller') + ' than ' + t.b + '.');
+    if (slips.indexOf('way') >= 0) say.push(SFEqReal.solText(t) + ' means numbers ' + (t.right ? 'bigger' : 'smaller') + ' than ' + t.b + '.');
+    if (slips.indexOf('dot') >= 0) say.push(t.closed ? t.b + ' itself works (' + t.sol + ' includes equal), so the dot is closed.' : t.b + ' itself does not work (' + t.sol + ' leaves equal out), so the dot is open.');
+    st.counting = true;
+    st.line = { at: t.ticks.indexOf(t.b), closed: t.closed, right: t.right };
+    shPaint();
+    document.getElementById('sh-nl').classList.add(st.lineOk ? 'sel-right' : 'sel-wrong');
+    Array.prototype.forEach.call(document.querySelectorAll('#sh-line button'), function (b) { b.disabled = true; });
+    document.getElementById('sh-check').hidden = true;
+    document.getElementById('sh-note').textContent = st.lineOk ? 'That is ' + SFEqReal.solText(t) + '.' : 'Not quite. ' + say.join(' ');
+    var box = document.getElementById('sh-ans');
+    box.hidden = false;
+    box.innerHTML = '<p class="ew-let">' + escHtml(t.q2) + '</p>' +
+      '<div class="em-row"><input class="em-amt" id="sh-count" type="text" inputmode="numeric" maxlength="4" autocomplete="off" data-sf-enter="self" aria-label="' + escHtml(t.q2) + '" onkeydown="if(event.key===\'Enter\'){event.preventDefault();shDone();}">' +
+      '<span class="ga-unit">' + escHtml(t.unit) + '</span>' +
+      '<button type="button" class="btn btn-primary" onclick="shDone()">Check</button></div>';
+    var inp = document.getElementById('sh-count');
+    if (inp) inp.focus({ preventScroll: true });
+  }
+  function shDone() {
+    var st = window._shState, box = document.getElementById('sh-count');
+    if (!st || !st.counting || st.done || currentAnswered || !box || !box.value.trim()) return;
+    st.done = true;
+    var t = st.t, numOk = SFEqReal.judgeNumber(box.value, t.answer);
+    var edge = !numOk && t.answer !== t.b && SFEqReal.judgeNumber(box.value, t.b);
+    box.disabled = true;
+    box.classList.add(numOk ? 'sel-right' : 'sel-wrong');
+    box.parentNode.querySelector('button').hidden = true;
+    var lead = edge ? t.b + ' itself does not count: ' + t.sol + ' leaves equal out, so the ' + t.ask + ' whole number is ' + t.answer + '. ' : '';
+    dtFinish(st.signOk && st.lineOk && numOk, lead + SFEqReal.whyShade(t), st.sign + ', ' + box.value.trim() + ' ' + t.unit);
+  }
+
+  /* ── SPLIT THE SHAPE and RIGHT TRIANGLE (Dec 12) ────────────────────────
+     Area of an L-shaped room (6.G.A.1, 7.G.B.6) and the Pythagorean theorem
+     in a story (8.G.B.7). Every number is sf-eqreal.js arithmetic rebuilt
+     from the seed. The unmarked sides of the L and the asked side of the
+     triangle are never printed before the learner gives them (invariant 7).
+     The figures sit on .art-paper, so they keep a light ground in dark mode. */
+  function spUnit(t) { return t.unit === 'ft' ? 'ft' : 'm'; }
+  function spSvg(t, cut, filled) {
+    var s = Math.min(230 / t.W, 150 / t.H), ox = 34, oy = 26, X = function (v) { return ox + v * s; }, Y = function (v) { return oy + v * s; };
+    var W = t.W, H = t.H, tw = t.tw, ch = t.ch, u = spUnit(t);
+    var path = 'M' + X(0) + ' ' + Y(0) + 'H' + X(tw) + 'V' + Y(ch) + 'H' + X(W) + 'V' + Y(H) + 'H' + X(0) + 'Z';
+    var lab = function (x, y, txt, anchor, cls) { return '<text x="' + x.toFixed(1) + '" y="' + y.toFixed(1) + '" text-anchor="' + (anchor || 'middle') + '" class="sp-lab' + (cls ? ' ' + cls : '') + '">' + escHtml(txt) + '</text>'; };
+    var pieces = '';
+    if (cut) {
+      var A = cut === 'v' ? [0, 0, tw, H] : [0, 0, tw, ch], B = cut === 'v' ? [tw, ch, W - tw, H - ch] : [0, ch, W, H - ch];
+      pieces = '<rect class="sp-piece sp-pa" x="' + X(A[0]) + '" y="' + Y(A[1]) + '" width="' + (A[2] * s) + '" height="' + (A[3] * s) + '"/>' +
+        '<rect class="sp-piece sp-pb" x="' + X(B[0]) + '" y="' + Y(B[1]) + '" width="' + (B[2] * s) + '" height="' + (B[3] * s) + '"/>' +
+        lab(X(A[0] + A[2] / 2), Y(A[1] + A[3] / 2) + 5, 'A', 'middle', 'sp-pl') + lab(X(B[0] + B[2] / 2), Y(B[1] + B[3] / 2) + 5, 'B', 'middle', 'sp-pl');
+    }
+    var cutV = '<line class="sp-cut' + (cut === 'v' ? ' is-on' : '') + '" x1="' + X(tw) + '" y1="' + Y(ch) + '" x2="' + X(tw) + '" y2="' + Y(H) + '"/>';
+    var cutH = '<line class="sp-cut' + (cut === 'h' ? ' is-on' : '') + '" x1="' + X(0) + '" y1="' + Y(ch) + '" x2="' + X(tw) + '" y2="' + Y(ch) + '"/>';
+    /* The notch's sides are marked only once found (filled). */
+    var notch = filled ? (cut === 'v' ? lab(X(tw + (W - tw) / 2), Y(ch) - 7, filled + ' ' + u, 'middle', 'sp-new') : lab(X(tw) + 7, Y(ch / 2) + 4, filled + ' ' + u, 'start', 'sp-new')) : '';
+    if (cut === 'v') cutH = ''; else if (cut === 'h') cutV = '';
+    return '<svg class="sp-svg" viewBox="0 0 ' + (X(W) + 34).toFixed(0) + ' ' + (Y(H) + 30).toFixed(0) + '" role="img" aria-label="An L-shaped plan. Marked sides: bottom ' + W + ' ' + u + ', left ' + H + ' ' + u + ', top ' + tw + ' ' + u + ', right ' + t.rh + ' ' + u + '. The two sides of the corner cut out are not marked.">' +
+      pieces + '<path class="sp-out" d="' + path + '"/>' + cutV + cutH +
+      lab(X(W / 2), Y(H) + 20, W + ' ' + u) + lab(X(0) - 7, Y(H / 2) + 4, H + ' ' + u, 'end') +
+      lab(X(tw / 2), Y(0) - 8, tw + ' ' + u) + lab(X(W) + 7, Y(ch + (H - ch) / 2) + 4, t.rh + ' ' + u, 'start') + notch + '</svg>';
+  }
+  function renderSplit(q, card) {
+    var t = SFEqReal.model(q);
+    if (!t) return renderBigEquation(q);
+    window._spState = { q: q, t: t, cut: null, sideTries: 0, sideOk: false, done: false };
+    var body = nfMeta('Split the shape', q) +
+      '<div class="sp-card">' +
+      '<div class="q-text">' + escHtml(t.text) + '</div>' +
+      '<div class="art-paper sp-fig" id="sp-fig">' + spSvg(t, null) + '</div>' +
+      '<p class="ew-let" id="sp-let">Split it into two rectangles. Where do you cut?</p>' +
+      '<div class="em-ops sp-cuts" id="sp-cuts" role="group" aria-label="Where to cut">' +
+        '<button type="button" class="em-op" data-c="v" onclick="spCut(\'v\')">Cut down</button>' +
+        '<button type="button" class="em-op" data-c="h" onclick="spCut(\'h\')">Cut across</button></div>' +
+      '<div id="sp-side" hidden></div><div id="sp-areas" hidden></div>' +
+      '</div>' +
+      '<div class="feedback-box" id="feedback-box"></div>';
+    return nfShell('Equation', body, card);
+  }
+  function spCut(c) {
+    var st = window._spState;
+    if (!st || st.cut || st.done || currentAnswered) return;
+    st.cut = c;
+    var t = st.t, cc = t.cuts[c], u = spUnit(t);
+    document.getElementById('sp-fig').innerHTML = spSvg(t, c);
+    Array.prototype.forEach.call(document.querySelectorAll('#sp-cuts .em-op'), function (b) { b.disabled = true; b.setAttribute('aria-pressed', String(b.getAttribute('data-c') === c)); });
+    var which = c === 'v' ? 'wide' : 'tall', piece = c === 'v' ? 'B' : 'A';
+    document.getElementById('sp-let').textContent = 'Two rectangles, A and B. Either cut works.';
+    var box = document.getElementById('sp-side');
+    box.hidden = false;
+    box.innerHTML = '<p class="ew-let">Piece ' + piece + ' has a side that is not marked. How ' + which + ' is piece ' + piece + '?</p>' +
+      '<div class="em-row"><input class="em-amt" id="sp-miss" type="text" inputmode="numeric" maxlength="4" autocomplete="off" data-sf-enter="self" aria-label="How ' + which + ' piece ' + piece + ' is, in ' + u + '" onkeydown="if(event.key===\'Enter\'){event.preventDefault();spSide();}">' +
+      '<span class="ga-unit">' + u + '</span><button type="button" class="btn btn-primary" onclick="spSide()">Check</button></div>' +
+      '<p class="em-note" id="sp-note" role="status">Use the whole side and the part you know.</p>';
+    var inp = document.getElementById('sp-miss'); if (inp) inp.focus({ preventScroll: true });
+  }
+  function spSide() {
+    var st = window._spState, box = document.getElementById('sp-miss');
+    if (!st || !st.cut || st.sideOk || st.done || currentAnswered || !box || !box.value.trim()) return;
+    var t = st.t, cc = t.cuts[st.cut], u = spUnit(t), raw = box.value.trim();
+    if (SFEqReal.judgeNumber(raw, cc.missing)) { st.sideOk = st.sideTries === 0; return spAreas(true); }
+    var n = Number(raw.replace(/[^0-9.]/g, ''));
+    var note = cc.from.indexOf(n) >= 0 || n === (st.cut === 'v' ? t.W : t.H)
+      ? 'That is a side already marked. The whole side is ' + cc.from[0] + ' ' + u + ', and ' + cc.from[1] + ' ' + u + ' of it is the other piece.'
+      : n === cc.from[0] + cc.from[1] ? 'Adding gives more than the whole side. Take the part you know away from the whole: ' + cc.from[0] + ' − ' + cc.from[1] + '.'
+      : 'Not yet. The whole side is ' + cc.from[0] + ' ' + u + '; how much is left once ' + cc.from[1] + ' ' + u + ' is taken off?';
+    if (++st.sideTries < 2) { document.getElementById('sp-note').textContent = note; box.select(); return; }
+    spAreas(false);
+  }
+  function spAreas(right) {
+    var st = window._spState, t = st.t, cc = t.cuts[st.cut], u = spUnit(t), p = cc.pieces;
+    /* The walkthrough and results list read the saved explanation: show the
+       cut the learner actually made, not always the one down. */
+    st.q.explanation = SFEqReal.whySplit(t, st.cut);
+    var miss = document.getElementById('sp-miss');
+    miss.disabled = true; miss.value = cc.missing; miss.classList.add(right ? 'sel-right' : 'sel-wrong');
+    miss.parentNode.querySelector('button').hidden = true;
+    document.getElementById('sp-note').textContent = (right ? 'Yes: ' : 'It is ') + cc.from[0] + ' − ' + cc.from[1] + ' = ' + cc.missing + ' ' + u + '.';
+    document.getElementById('sp-fig').innerHTML = spSvg(t, st.cut, cc.missing);
+    var sq = 'sq ' + u, row = function (k, pc) {
+      return '<div class="em-row sp-row"><span class="sp-name">' + k + '</span><span class="sp-dim">' + pc.w + ' × ' + pc.h + ' =</span>' +
+        '<input class="em-amt" id="sp-a' + k + '" type="text" inputmode="numeric" maxlength="5" autocomplete="off" data-sf-enter="next" aria-label="Area of piece ' + k + ', square ' + u + '"><span class="ga-unit">' + sq + '</span></div>';
+    };
+    var box = document.getElementById('sp-areas');
+    box.hidden = false;
+    box.innerHTML = '<p class="ew-let">Now the area of each piece, then the whole floor.</p>' + row('A', p[0]) + row('B', p[1]) +
+      '<div class="em-row sp-row sp-tot"><span class="sp-name">A + B</span><span class="sp-dim">=</span>' +
+      '<input class="em-amt" id="sp-tot" type="text" inputmode="numeric" maxlength="5" autocomplete="off" data-sf-enter="self" aria-label="Whole area, square ' + u + '" onkeydown="if(event.key===\'Enter\'){event.preventDefault();spDone();}"><span class="ga-unit">' + sq + '</span></div>' +
+      '<button type="button" class="btn btn-primary" id="sp-check" onclick="spDone()">Check</button>';
+    var a = document.getElementById('sp-aA'); if (a) a.focus({ preventScroll: true });
+  }
+  function spDone() {
+    var st = window._spState;
+    if (!st || st.done || currentAnswered) return;
+    var t = st.t, cc = t.cuts[st.cut], p = cc.pieces;
+    var ia = document.getElementById('sp-aA'), ib = document.getElementById('sp-aB'), it = document.getElementById('sp-tot');
+    if (!ia || !ib || !it || !it.value.trim()) return;
+    st.done = true;
+    var okA = SFEqReal.judgeNumber(ia.value, p[0].w * p[0].h), okB = SFEqReal.judgeNumber(ib.value, p[1].w * p[1].h), okT = SFEqReal.judgeNumber(it.value, t.answer);
+    [[ia, okA], [ib, okB], [it, okT]].forEach(function (x) { x[0].disabled = true; x[0].classList.add(x[1] ? 'sel-right' : 'sel-wrong'); });
+    document.getElementById('sp-check').hidden = true;
+    var slip = okT ? '' : SFEqReal.splitSlip(it.value.replace(/[^0-9.]/g, ''), t);
+    var lead = slip === 'perimeter' ? 'That adds the sides, which is the distance AROUND (the perimeter), not the floor inside. '
+      : slip === 'whole' ? 'That is the whole ' + t.W + ' × ' + t.H + ' box, with the cut-out corner still in it. '
+      : slip === 'overlap' ? 'That counts the overlap twice: one piece must not use the whole length. ' : '';
+    dtFinish(st.sideOk && okA && okB && okT, lead + SFEqReal.whySplit(t, st.cut), 'A ' + ia.value.trim() + ', B ' + ib.value.trim() + ', total ' + it.value.trim());
+  }
+
+  function ptSvg(t, pick, showAns) {
+    var s = Math.min(210 / t.H, 140 / t.V), ox = 66, oy = 18, bx = ox, by = oy + t.V * s, rx = ox + t.H * s;
+    var v = function (k) { var n = k === 'h' ? t.H : k === 'v' ? t.V : t.C; return t.ask === k && !showAns ? '?' : n + ' ' + t.unit; };
+    var lab = function (x, y, a, txt, k) { return '<text x="' + x.toFixed(1) + '" y="' + y.toFixed(1) + '" text-anchor="' + a + '" class="sp-lab' + (pick === k ? ' sp-new' : '') + (t.ask === k ? ' pt-ask' : '') + '">' + escHtml(txt) + '</text>'; };
+    var side = function (k, x1, y1, x2, y2) { return '<line class="pt-side' + (pick === k ? ' is-on' : '') + '" data-k="' + k + '" x1="' + x1 + '" y1="' + y1.toFixed(1) + '" x2="' + x2.toFixed(1) + '" y2="' + y2.toFixed(1) + '"/>'; };
+    var mx = (bx + rx) / 2, my = (oy + by) / 2;
+    var vbw = Math.max(rx + 30, mx + 14 + (t.names.c.length + 2 + String(t.C).length + t.unit.length + 1) * 7.6);
+    return '<svg class="sp-svg" viewBox="0 0 ' + vbw.toFixed(0) + ' ' + (by + 34).toFixed(0) + '" role="img" aria-label="A right triangle. ' +
+      escHtml(t.names.h) + ': ' + v('h') + '. ' + escHtml(t.names.v) + ': ' + v('v') + '. ' + escHtml(t.names.c) + ': ' + v('c') + '. The square corner is between the ' + escHtml(t.names.h) + ' and the ' + escHtml(t.names.v) + '.">' +
+      side('h', bx, by, rx, by) + side('v', bx, by, bx, oy) + side('c', bx, oy, rx, by) +
+      '<path class="pt-sq" d="M' + bx + ' ' + (by - 14) + 'h14v14"/>' +
+      lab(mx, by + 18, 'middle', t.names.h + ': ' + v('h'), 'h') +
+      lab(bx - 7, my - 4, 'end', t.names.v, 'v') + lab(bx - 7, my + 12, 'end', v('v'), 'v') +
+      lab(mx + 8, my - 8, 'start', t.names.c + ': ' + v('c'), 'c') + '</svg>';
+  }
+  function renderPythag(q, card) {
+    var t = SFEqReal.model(q);
+    if (!t) return renderBigEquation(q);
+    var order = [0, 1, 2, 3], h = 0, sd = String(q.realSeed);
+    for (var i = 0; i < sd.length; i++) h = (h * 31 + sd.charCodeAt(i)) | 0;
+    order.sort(function (a, b) { return ((a * 7 + h) & 3) - ((b * 7 + h) & 3) || a - b; });
+    window._ptrState = { q: q, t: t, hypOk: null, eqOk: null, order: order, done: false };
+    var sides = ['h', 'v', 'c'].map(function (k) { return '<button type="button" class="em-op" data-k="' + k + '" onclick="ptrHyp(\'' + k + '\')">The ' + escHtml(t.names[k]) + '</button>'; }).join('');
+    var body = nfMeta('Right triangle', q) +
+      '<div class="sp-card">' +
+      '<div class="q-text">' + escHtml(t.text) + '</div>' +
+      '<div class="art-paper sp-fig" id="pt-fig">' + ptSvg(t, null) + '</div>' +
+      '<p class="ew-let" id="pt-let">Which side is the hypotenuse?</p>' +
+      '<div class="em-ops pt-sides" id="pt-sides" role="group" aria-label="Pick the hypotenuse">' + sides + '</div>' +
+      '<div id="pt-eq" hidden></div><div id="pt-ans" hidden></div>' +
+      '</div>' +
+      '<div class="feedback-box" id="feedback-box"></div>';
+    return nfShell('Equation', body, card);
+  }
+  function ptrHyp(k) {
+    var st = window._ptrState;
+    if (!st || st.hypOk !== null || st.done || currentAnswered) return;
+    var t = st.t;
+    st.hypOk = k === 'c';
+    Array.prototype.forEach.call(document.querySelectorAll('#pt-sides .em-op'), function (b) {
+      b.disabled = true;
+      if (b.getAttribute('data-k') === 'c') b.classList.add('sel-right'); else if (b.getAttribute('data-k') === k) b.classList.add('sel-wrong');
+    });
+    document.getElementById('pt-fig').innerHTML = ptSvg(t, 'c');
+    document.getElementById('pt-let').textContent = (st.hypOk ? 'Yes. ' : 'It is the ' + t.names.c + ': the longest side, across from the square corner. ') +
+      (t.ask === 'c' ? 'You want the hypotenuse.' : 'You want a shorter side.') + ' Which works it out?';
+    var box = document.getElementById('pt-eq');
+    box.hidden = false;
+    box.innerHTML = '<div class="em-ops pt-eqs" role="group" aria-label="Pick the working">' + st.order.map(function (i) {
+      return '<button type="button" class="em-op pt-eqo" data-i="' + i + '" onclick="ptrEq(' + i + ')">' + escHtml(SFEqReal.pythOptText(t.opts[i])) + '</button>';
+    }).join('') + '</div>';
+  }
+  function ptrEq(i) {
+    var st = window._ptrState;
+    if (!st || st.hypOk === null || st.eqOk !== null || st.done || currentAnswered) return;
+    var t = st.t, o = t.opts[i];
+    st.eqOk = i === 0;
+    Array.prototype.forEach.call(document.querySelectorAll('.pt-eqo'), function (b) {
+      b.disabled = true;
+      var j = +b.getAttribute('data-i');
+      if (j === 0) b.classList.add('sel-right'); else if (j === i) b.classList.add('sel-wrong');
+    });
+    var why = st.eqOk ? 'Yes.' : o.op === 'sum' ? 'Not the sides themselves: their SQUARES. ' : o.op === 'noroot' ? 'Close, but that is the side squared; it still needs the square root. '
+      : t.ask === 'c' ? 'To find the hypotenuse, add the squares. ' : 'The hypotenuse is the biggest square, so a shorter side is the hypotenuse squared MINUS the other side squared. ';
+    var box = document.getElementById('pt-ans');
+    box.hidden = false;
+    box.innerHTML = '<p class="ew-let">' + escHtml(why) + (st.eqOk ? '' : ' It is ' + SFEqReal.pythOptText(t.opts[0]) + '.') + ' Now work it out.</p>' +
+      '<div class="em-row"><label class="ew-x" for="pt-x">' + escHtml(t.names[t.ask]) + ' =</label>' +
+      '<input class="em-amt" id="pt-x" type="text" inputmode="decimal" maxlength="6" autocomplete="off" data-sf-enter="self" aria-label="The ' + escHtml(t.names[t.ask]) + ' in ' + escHtml(t.unit) + '" onkeydown="if(event.key===\'Enter\'){event.preventDefault();ptrDone();}">' +
+      '<span class="ga-unit">' + escHtml(t.unit) + '</span><button type="button" class="btn btn-primary" onclick="ptrDone()">Check</button></div>';
+    var inp = document.getElementById('pt-x'); if (inp) inp.focus({ preventScroll: true });
+  }
+  function ptrDone() {
+    var st = window._ptrState, box = document.getElementById('pt-x');
+    if (!st || st.eqOk === null || st.done || currentAnswered || !box || !box.value.trim()) return;
+    st.done = true;
+    var t = st.t, ok = SFEqReal.judgeNumber(box.value, t.answer), slip = ok ? '' : SFEqReal.pythSlip(box.value.replace(/[^0-9.]/g, ''), t);
+    box.disabled = true; box.classList.add(ok ? 'sel-right' : 'sel-wrong');
+    box.parentNode.querySelector('button').hidden = true;
+    if (ok) document.getElementById('pt-fig').innerHTML = ptSvg(t, 'c', true);
+    var lead = slip === 'root' ? 'That is the side SQUARED. Take the square root: √' + t.squared + ' = ' + t.answer + '. '
+      : slip === 'added' ? 'That adds the squares, which gives a side LONGER than the ' + t.names.c + '. A shorter side means subtract. '
+      : slip === 'sum' ? 'Adding the sides does not work on a slant; square them first. ' : '';
+    dtFinish(st.hypOk && st.eqOk && ok, lead + SFEqReal.whyPyth(t), box.value.trim() + ' ' + t.unit);
+  }
+
+
+  /* ── Simple interest and Hit the average (Dec 13) ───────────────────────
+     Rules and keys are in sf-eqreal.js (interest, average). Two steps of
+     picking, then a typed number; every wrong pick is named, credit needs
+     all of them first time. Model text is not involved: the story is built
+     from the seed. */
+  function shuf3(seed, n) {
+    var order = [], h = 0, sd = String(seed);
+    for (var i = 0; i < n; i++) order.push(i);
+    for (var j = 0; j < sd.length; j++) h = (h * 31 + sd.charCodeAt(j)) | 0;
+    order.sort(function (a, b) { return ((a * 7 + h) & 7) - ((b * 7 + h) & 7) || a - b; });
+    return order;
+  }
+  function renderInterest(q, card) {
+    var t = SFEqReal.model(q);
+    if (!t) return renderBigEquation(q);
+    var vals = [['P', 'The money you start with', '$' + t.P], ['r', 'The rate each year', t.r + '%'], ['t', 'The time', t.tt]];
+    window._inState = { q: q, t: t, rows: [null, null, null], wrong: 0, nOk: 0, workOk: null, order: shuf3(q.realSeed, 4), done: false };
+    var rows = vals.map(function (v, ri) {
+      var ord = shuf3(q.realSeed + ri, 3);
+      return '<div class="in-row" data-r="' + ri + '"><p class="ew-let in-lab">' + escHtml(v[1]) + '</p><div class="em-ops in-pick" role="group" aria-label="' + escHtml(v[1]) + '">' +
+        ord.map(function (ci) { return '<button type="button" class="em-op" data-c="' + ci + '" onclick="inPick(' + ri + ',' + ci + ',this)">' + escHtml(vals[ci][2]) + '</button>'; }).join('') + '</div></div>';
+    }).join('');
+    var body = nfMeta('Simple interest', q) +
+      '<div class="sp-card">' +
+      '<div class="q-text">' + escHtml(t.text) + '</div>' +
+      '<p class="ew-let">Interest = <b>P</b> × <b>r</b> × <b>t</b>. First, which number is which?</p>' +
+      '<div id="in-rows">' + rows + '</div>' +
+      '<div id="in-eq" hidden></div><div id="in-ans" hidden></div>' +
+      '</div>' +
+      '<div class="feedback-box" id="feedback-box"></div>';
+    return nfShell('Equation', body, card);
+  }
+  function inPick(ri, ci, btn) {
+    var st = window._inState;
+    if (!st || st.done || currentAnswered || st.rows[ri] === true) return;
+    if (ri === ci) {
+      st.rows[ri] = true; st.nOk++;
+      Array.prototype.forEach.call(btn.parentNode.querySelectorAll('.em-op'), function (b) { b.disabled = true; });
+      btn.classList.add('sel-right');
+    } else {
+      st.wrong++; btn.disabled = true; btn.classList.add('sel-wrong');
+    }
+    if (st.nOk < 3) return;
+    var t = st.t, box = document.getElementById('in-eq');
+    box.hidden = false;
+    box.innerHTML = '<p class="ew-let">' + (st.wrong ? 'Now they are in place. ' : 'Yes. ') + 'The rate must be a decimal and the time must be in YEARS. Which working does that?</p><div class="em-ops pt-eqs" role="group" aria-label="Pick the working">' + st.order.map(function (i) {
+      return '<button type="button" class="em-op pt-eqo" data-i="' + i + '" onclick="inWork(' + i + ')">' + escHtml(t.opts[i].txt) + '</button>';
+    }).join('') + '</div>';
+  }
+  function inWork(i) {
+    var st = window._inState;
+    if (!st || st.nOk < 3 || st.workOk !== null || st.done || currentAnswered) return;
+    var t = st.t, o = t.opts[i];
+    st.workOk = i === 0;
+    Array.prototype.forEach.call(document.querySelectorAll('.pt-eqo'), function (b) {
+      b.disabled = true; var j = +b.getAttribute('data-i');
+      if (j === 0) b.classList.add('sel-right'); else if (j === i) b.classList.add('sel-wrong');
+    });
+    var why = st.workOk ? 'Yes.' : o.id === 'pct' ? t.r + '% is ' + (t.r / 100) + ' as a decimal. ' : o.id === 'mon' ? 'The rate is per YEAR, so the ' + t.months + ' months must be ' + (Math.round(t.yrs * 1000) / 1000) + ' years. ' : o.id === 'not' ? 'That leaves out the time. ' : 'Interest is multiplied, not added. ';
+    var box = document.getElementById('in-ans');
+    box.hidden = false;
+    var lab = t.ask === 'I' ? 'Interest' : 'Total';
+    box.innerHTML = '<p class="ew-let">' + escHtml(why) + (st.workOk ? '' : ' It is ' + t.opts[0].txt + '.') + ' Now work it out' + (t.ask === 'T' ? ' (what you hold or owe in all, not just the interest)' : '') + '.</p>' +
+      '<div class="em-row"><label class="ew-x" for="in-x">' + lab + ' = $</label>' +
+      '<input class="em-amt" id="in-x" type="text" inputmode="decimal" maxlength="7" autocomplete="off" data-sf-enter="self" aria-label="' + lab + ' in dollars" onkeydown="if(event.key===\'Enter\'){event.preventDefault();inDone();}">' +
+      '<button type="button" class="btn btn-primary" onclick="inDone()">Check</button></div>';
+    var inp = document.getElementById('in-x'); if (inp) inp.focus({ preventScroll: true });
+  }
+  function inDone() {
+    var st = window._inState, box = document.getElementById('in-x');
+    if (!st || st.workOk === null || st.done || currentAnswered || !box || !box.value.trim()) return;
+    st.done = true;
+    var t = st.t, ok = SFEqReal.judgeNumber(box.value, t.answer), slip = ok ? '' : SFEqReal.interestSlip(box.value.replace(/[^0-9.]/g, ''), t);
+    box.disabled = true; box.classList.add(ok ? 'sel-right' : 'sel-wrong');
+    box.parentNode.querySelector('button').hidden = true;
+    var lead = slip === 'forgotP' ? 'That is only the interest. The question asks for the total, so add the starting $' + t.P + '. '
+      : slip === 'pct' ? 'The ' + t.r + '% must be ' + (t.r / 100) + ' before you multiply. '
+      : slip === 'mon' ? 'The rate is per year, so use ' + (Math.round(t.yrs * 1000) / 1000) + ' years, not ' + t.months + ' months. '
+      : slip === 'minus' ? 'Interest is added on, not taken away. ' : '';
+    dtFinish(st.wrong === 0 && st.workOk && ok, lead + SFEqReal.whyInterest(t), '$' + box.value.trim());
+  }
+
+  function renderAverage(q, card) {
+    var t = SFEqReal.model(q);
+    if (!t) return renderBigEquation(q);
+    window._avState = { q: q, t: t, totalOk: null, slips: 0, done: false };
+    var tiles = t.scores.map(function (v) { return '<span class="av-tile">' + v + '</span>'; }).join('') + '<span class="av-tile av-q" aria-label="the score you need">?</span>';
+    var body = nfMeta('Hit the average', q) +
+      '<div class="sp-card">' +
+      '<div class="q-text">' + escHtml(t.text) + '</div>' +
+      '<div class="av-tiles" role="img" aria-label="Scores so far: ' + t.scores.join(', ') + ', and one still to come">' + tiles + '</div>' +
+      '<p class="ew-let" id="av-let">The average of ' + t.n + ' scores is their total ÷ ' + t.n + '. To average ' + t.goal + ', how many points do you need in ALL ' + t.n + ' (the new one too)?</p>' +
+      '<div class="em-row"><label class="ew-x" for="av-t">In all =</label>' +
+      '<input class="em-amt" id="av-t" type="text" inputmode="numeric" maxlength="5" autocomplete="off" data-sf-enter="self" aria-label="Points needed in all" onkeydown="if(event.key===\'Enter\'){event.preventDefault();avTotal();}">' +
+      '<button type="button" class="btn btn-primary" id="av-tb" onclick="avTotal()">Check</button></div>' +
+      '<p class="em-note" id="av-note" role="status"></p>' +
+      '<div id="av-ans" hidden></div>' +
+      '</div>' +
+      '<div class="feedback-box" id="feedback-box"></div>';
+    return nfShell('Equation', body, card);
+  }
+  function avTotal() {
+    var st = window._avState, box = document.getElementById('av-t');
+    if (!st || st.totalOk !== null && st.totalOk || st.done || currentAnswered || !box || !box.value.trim()) return;
+    var t = st.t, v = box.value;
+    if (SFEqReal.judgeNumber(v, t.total)) {
+      st.totalOk = true; box.disabled = true; box.classList.add('sel-right'); document.getElementById('av-tb').hidden = true;
+      document.getElementById('av-note').textContent = '';
+      var a = document.getElementById('av-ans'); a.hidden = false;
+      a.innerHTML = '<p class="ew-let">Yes: ' + t.goal + ' × ' + t.n + ' = ' + t.total + '. You already have ' + t.scores.join(' + ') + ' = ' + t.sum + '. What do you need on the next ' + escHtml(t.what) + '?</p>' +
+        '<div class="em-row"><label class="ew-x" for="av-x">Next ' + escHtml(t.what) + ' =</label>' +
+        '<input class="em-amt" id="av-x" type="text" inputmode="numeric" maxlength="5" autocomplete="off" data-sf-enter="self" aria-label="Score needed" onkeydown="if(event.key===\'Enter\'){event.preventDefault();avDone();}">' +
+        '<button type="button" class="btn btn-primary" onclick="avDone()">Check</button></div>';
+      var inp = document.getElementById('av-x'); if (inp) inp.focus({ preventScroll: true });
+      return;
+    }
+    st.totalOk = false; st.slips++;
+    var sl = SFEqReal.avgTotalSlip(String(v).replace(/[^0-9.]/g, ''), t);
+    document.getElementById('av-note').textContent = sl === 'count' ? 'That counts only the ' + t.count + ' scores you have. The new ' + t.what + ' counts too: ' + t.n + ' in all.'
+      : sl === 'sum' ? 'That is the points you already have. How many do you need ALL together, to average ' + t.goal + '?' : 'Not yet. Total = average × how many scores, counting the new one.';
+    box.select();
+  }
+  function avDone() {
+    var st = window._avState, box = document.getElementById('av-x');
+    if (!st || !st.totalOk || st.done || currentAnswered || !box || !box.value.trim()) return;
+    st.done = true;
+    var t = st.t, ok = SFEqReal.judgeNumber(box.value, t.answer), slip = ok ? '' : SFEqReal.avgSlip(box.value.replace(/[^0-9.]/g, ''), t);
+    box.disabled = true; box.classList.add(ok ? 'sel-right' : 'sel-wrong');
+    box.parentNode.querySelector('button').hidden = true;
+    var lead = slip === 'total' ? 'That is the total for all ' + t.n + '. Take away the ' + t.sum + ' you already have. '
+      : slip === 'goal' ? 'The average is not the score: you are below it so far, so you need more than ' + t.goal + '. ' : slip === 'count' ? 'The new one counts too, so the total is ' + t.total + ', not ' + t.wrongTotal + '. ' : '';
+    dtFinish(st.slips === 0 && ok, lead + SFEqReal.whyAvg(t), box.value.trim());
+  }
+
+  /* ── Angle equation and Same cost (Dec 14) ──────────────────────────────
+     Rules and keys are in sf-eqreal.js (angles, sameCost). Both build the
+     equation from tiles; the figure and the prices come from the seed, so no
+     model text is involved. Trying numbers first on Same cost is the informal
+     strategy students succeed with (Koedinger & Nathan 2004). */
+  function aeTiles(tiles, order) {
+    return order.map(function (i) { return '<button type="button" class="ew-tile" data-t="' + escHtml(tiles[i]) + '" onclick="aePut(' + i + ')" data-i="' + i + '">' + escHtml(tiles[i]) + '</button>'; }).join('');
+  }
+  function aeBuilder(tiles) {
+    return '<div class="ew-line" id="ae-line" aria-live="polite" aria-label="Your equation"></div>' +
+      '<div id="ae-tools"><div class="ew-bank" id="ae-bank">' + aeTiles(tiles, tiles.map(function (t, i) { return i; })) + '</div>' +
+      '<p class="em-note" id="ae-note" role="status">Tap tiles to build it. Tap a placed tile to take it back.</p>' +
+      '<button type="button" class="btn btn-primary btn-block" id="ae-check" onclick="aeCheck()" disabled>Check equation</button></div>';
+  }
+  function aePaint() {
+    var st = window._aeState, line = document.getElementById('ae-line');
+    if (!st || !line) return;
+    line.innerHTML = st.placed.length ? st.placed.map(function (i, k) {
+      return '<button type="button" class="ew-tile is-placed" ' + (st.built || st.done ? 'disabled ' : '') + 'onclick="aeTake(' + k + ')">' + escHtml(st.tiles[i]) + '</button>';
+    }).join('') : '<span class="ew-empty">Your equation</span>';
+    Array.prototype.forEach.call(document.querySelectorAll('#ae-bank .ew-tile'), function (b) {
+      /* numbers and x terms are used once; the signs stay available */
+      b.disabled = !/^[+−=]$/.test(b.getAttribute('data-t')) && st.placed.indexOf(+b.getAttribute('data-i')) !== -1;
+    });
+    var c = document.getElementById('ae-check');
+    if (c) c.disabled = st.placed.length < 3;
+  }
+  function aePut(i) {
+    var st = window._aeState;
+    if (!st || st.built || st.done || st.placed.length >= 11) return;
+    st.placed.push(i); aePaint();
+  }
+  function aeTake(k) {
+    var st = window._aeState;
+    if (!st || st.built || st.done) return;
+    st.placed.splice(k, 1); aePaint();
+  }
+  function aeCheck() {
+    var st = window._aeState, line = document.getElementById('ae-line');
+    if (!st || st.built || st.done || currentAnswered || st.placed.length < 3) return;
+    var said = st.placed.map(function (i) { return st.tiles[i]; }), ok = st.judge(said);
+    if (!ok && ++st.tries < 2) { document.getElementById('ae-note').textContent = st.nudge(said); return; }
+    st.built = true; st.eqOk = ok && st.tries === 0;
+    line.classList.add(ok ? 'sel-right' : 'sel-wrong');
+    if (ok) aePaint();
+    else line.innerHTML = '<span class="ae-key">' + escHtml(st.key) + '</span>';
+    document.getElementById('ae-tools').hidden = true;
+    st.next(ok);
+  }
+  function aeBox(id, label, unit, pre) {
+    return '<div class="em-row"><label class="ew-x" for="' + id + '">' + label + '</label>' + (pre ? '<span class="ga-unit">' + pre + '</span>' : '') +
+      '<input class="em-amt" id="' + id + '" type="text" inputmode="decimal" maxlength="6" autocomplete="off">' + (unit ? '<span class="ga-unit">' + unit + '</span>' : '') + '</div>';
+  }
+
+  function aeSvg(t) {
+    var W = 320, L = function (x, y, a, txt, cls) { return '<text x="' + x.toFixed(1) + '" y="' + y.toFixed(1) + '" text-anchor="' + a + '" class="sp-lab' + (cls ? ' ' + cls : '') + '">' + escHtml(txt) + '</text>'; };
+    var seg = function (x1, y1, x2, y2) { return '<line class="ae-ray" x1="' + x1.toFixed(1) + '" y1="' + y1.toFixed(1) + '" x2="' + x2.toFixed(1) + '" y2="' + y2.toFixed(1) + '"/>'; };
+    var rad = function (d) { return d * Math.PI / 180; };
+    var at = function (cx, cy, d, r) { return [cx + r * Math.cos(rad(d)), cy - r * Math.sin(rad(d))]; };
+    var ray = function (cx, cy, d, r) { var p = at(cx, cy, d, r); return seg(cx, cy, p[0], p[1]); };
+    var arc = function (cx, cy, from, to, r, cls) { var p = at(cx, cy, from, r), q = at(cx, cy, to, r); return '<path class="ae-arc' + (cls ? ' ' + cls : '') + '" d="M' + p[0].toFixed(1) + ' ' + p[1].toFixed(1) + 'A' + r + ' ' + r + ' 0 0 0 ' + q[0].toFixed(1) + ' ' + q[1].toFixed(1) + '"/>'; };
+    var lab = function (cx, cy, d, r, txt, cls) { var p = at(cx, cy, d, r), c = Math.cos(rad(d)); return L(p[0], p[1] + 4, c > 0.35 ? 'start' : c < -0.35 ? 'end' : 'middle', txt, cls); };
+    var g = '', h = 190, ask = 'ae-ask';
+    if (t.shape === 'line') {
+      var cx = 160, cy = 150, ray0 = t.known[0];          /* known angle on the right, asked on the left */
+      g = seg(20, cy, 300, cy) + ray(cx, cy, ray0, 120) + arc(cx, cy, 0, ray0, 30) + arc(cx, cy, ray0, 180, 22, ask) +
+        lab(cx, cy, ray0 / 2, 40, t.known[0] + '°') + lab(cx, cy, (ray0 + 180) / 2, 34, t.expr, ask);
+      h = 165;
+    } else if (t.shape === 'right') {
+      var ox = 112, oy = 160, k = t.known[0];
+      g = seg(ox, oy, 300, oy) + seg(ox, oy, ox, 12) + ray(ox, oy, k, 180) + '<path class="ae-arc" d="M' + ox + ' ' + (oy - 14) + 'h14v14"/>' +
+        arc(ox, oy, 0, k, 66) + arc(ox, oy, k, 90, 48, ask) + lab(ox, oy, k / 2, 76, t.known[0] + '°');
+      /* the wedge above is too narrow for the words at some sizes, so the
+         label sits clear to the left with a leader into its arc */
+      var tip = at(ox, oy, (k + 90) / 2, 48);
+      g += '<path class="ae-lead" d="M' + (ox - 10) + ' 62L' + tip[0].toFixed(1) + ' ' + tip[1].toFixed(1) + '"/>' + L(ox - 13, 66, 'end', t.expr, ask);
+      h = 175;
+    } else if (t.shape === 'vert') {
+      var mx = 160, my = 95, half = t.angle / 2;          /* the two marked angles open left and right */
+      g = ray(mx, my, half, 88) + ray(mx, my, 180 + half, 88) + ray(mx, my, -half, 88) + ray(mx, my, 180 - half, 88) +
+        arc(mx, my, -half, half, 24, ask) + arc(mx, my, 180 - half, 180 + half, 24) +
+        lab(mx, my, 0, 34, t.expr, ask) + lab(mx, my, 180, 34, t.known[0] + '°');
+    } else {
+      var A = t.known[0], B = t.known[1], C = t.angle;    /* A bottom left, B bottom right, C top */
+      var side = Math.sin(rad(B)) / Math.sin(rad(C));     /* AC over AB */
+      var tx = side * Math.cos(rad(A)), ty = side * Math.sin(rad(A));
+      var lo = Math.min(0, tx), hi = Math.max(1, tx), sc = Math.min(230 / (hi - lo), 130 / ty);
+      var bx = 160 - (lo + hi) / 2 * sc, by = 22 + ty * sc + 14;
+      var P = [bx, by], Q = [bx + sc, by], R2 = [bx + tx * sc, by - ty * sc];
+      g = '<path class="ae-ray" d="M' + P[0].toFixed(1) + ' ' + P[1].toFixed(1) + 'L' + Q[0].toFixed(1) + ' ' + Q[1].toFixed(1) + 'L' + R2[0].toFixed(1) + ' ' + R2[1].toFixed(1) + 'Z" fill="none"/>' +
+        L(P[0] - 2, P[1] + 17, 'middle', A + '°') + L(Q[0] + 2, Q[1] + 17, 'middle', B + '°') + L(R2[0], R2[1] - 8, 'middle', t.expr, ask);
+      h = by + 26;
+    }
+    return '<svg class="sp-svg" viewBox="0 0 ' + W + ' ' + Math.round(h) + '" role="img" aria-label="' + escHtml(t.text + ' Marked: ' + t.expr + (t.shape === 'tri' ? ', ' + t.known[0] + ' degrees and ' + t.known[1] + ' degrees.' : ' and ' + t.known[0] + ' degrees.')) + '">' + g + '</svg>';
+  }
+  function renderAngles(q, card) {
+    var t = SFEqReal.model(q);
+    if (!t) return renderBigEquation(q);
+    var rels = [['180', t.shape === 'tri' ? 'All three add to 180°' : 'They add to 180°'], ['90', t.shape === 'tri' ? 'All three add to 90°' : 'They add to 90°'], ['eq', 'They are equal']];
+    window._aeState = { q: q, t: t, tiles: t.tiles, placed: [], tries: 0, built: false, done: false, relOk: null, key: SFEqReal.angleKey(t),
+      judge: function (said) { return SFEqReal.judgeAngleEq(said, t); },
+      nudge: function (said) {
+        var wrongTotal = t.rel !== 'eq' && said.indexOf(String(t.total === 180 ? 90 : 180)) >= 0;
+        return wrongTotal ? 'Check the total. These angles add to ' + t.total + '°.'
+          : t.rel === 'eq' ? 'Opposite angles are equal: one side is each angle, with = between them.' : 'Add every angle in the figure, and set that equal to ' + t.total + '.';
+      },
+      next: function () {
+        var box = document.getElementById('ae-solve');
+        box.hidden = false;
+        box.innerHTML = '<p class="ew-let">Now solve it, then use x to find the angle.</p>' + aeBox('ae-x', 'x =') + aeBox('ae-ang', 'Angle =', '°') +
+          '<button type="button" class="btn btn-primary" onclick="aeAngleDone()">Check</button>';
+        var x = document.getElementById('ae-x'), a = document.getElementById('ae-ang');
+        x.setAttribute('data-sf-enter', 'next'); a.setAttribute('data-sf-enter', 'self');
+        a.onkeydown = function (e) { if (e.key === 'Enter') { e.preventDefault(); aeAngleDone(); } };
+        x.focus({ preventScroll: true });
+      } };
+    var body = nfMeta('Angle equation', q) +
+      '<div class="sp-card">' +
+      '<div class="q-text">' + escHtml(t.text) + '</div>' +
+      '<div class="art-paper sp-fig ae-fig">' + aeSvg(t) + '</div>' +
+      '<p class="ew-let" id="ae-let">First: what do these angles make together?</p>' +
+      '<div class="ae-rel" role="group" aria-label="How the angles fit">' + rels.map(function (r) {
+        return '<button type="button" class="em-op" data-r="' + r[0] + '" onclick="aeRel(\'' + r[0] + '\')">' + r[1] + '</button>'; }).join('') + '</div>' +
+      '<div id="ae-build" hidden></div><div id="ae-solve" hidden></div>' +
+      '</div>' +
+      '<div class="feedback-box" id="feedback-box"></div>';
+    return nfShell('Equation', body, card);
+  }
+  function aeRel(r) {
+    var st = window._aeState;
+    if (!st || st.relOk !== null || st.done || currentAnswered) return;
+    var t = st.t;
+    st.relOk = r === t.rel;
+    Array.prototype.forEach.call(document.querySelectorAll('.ae-rel .em-op'), function (b) {
+      b.disabled = true;
+      if (b.getAttribute('data-r') === t.rel) b.classList.add('sel-right'); else if (b.getAttribute('data-r') === r) b.classList.add('sel-wrong');
+    });
+    var fact = t.shape === 'line' ? 'a straight line is 180°' : t.shape === 'right' ? 'a square corner is 90°' : t.shape === 'vert' ? 'opposite angles are equal' : 'a triangle is 180°';
+    document.getElementById('ae-let').textContent = (st.relOk ? 'Yes: ' : 'Not quite: ') + fact + '. Write that as an equation.';
+    var box = document.getElementById('ae-build');
+    box.hidden = false; box.innerHTML = aeBuilder(st.tiles); aePaint();
+  }
+  function aeAngleDone() {
+    var st = window._aeState, x = document.getElementById('ae-x'), a = document.getElementById('ae-ang');
+    if (!st || !st.built || st.done || currentAnswered || !x || !a || !x.value.trim() || !a.value.trim()) return;
+    st.done = true;
+    var t = st.t, okX = SFEqReal.judgeNumber(x.value, t.x), okA = SFEqReal.judgeNumber(a.value, t.angle);
+    [[x, okX], [a, okA]].forEach(function (p) { p[0].disabled = true; p[0].classList.add(p[1] ? 'sel-right' : 'sel-wrong'); });
+    document.querySelector('#ae-solve button').hidden = true;
+    var lead = !okA && SFEqReal.judgeNumber(a.value, t.x) ? 'That is x, not the angle. Put x back into ' + t.expr.replace('°', '') + '. ' : '';
+    dtFinish(st.relOk && st.eqOk && okX && okA, lead + SFEqReal.whyAngles(t), 'x = ' + x.value.trim() + ', angle ' + a.value.trim() + '°');
+  }
+
+  function seCost(p, x) { return p.start + p.rate * x; }
+  function renderSameCost(q, card) {
+    var t = SFEqReal.model(q);
+    if (!t) return renderBigEquation(q);
+    var tiles = [String(t.p[0].start), t.p[0].rate + 'x', String(t.p[1].start), t.p[1].rate + 'x', '+', '−', '='];
+    window._seState = { t: t, try: 1 };
+    window._aeState = { q: q, t: t, tiles: tiles, placed: [], tries: 0, built: false, done: false, key: SFEqReal.planKey(t),
+      judge: function (said) { return SFEqReal.judgePlanEq(said, t); },
+      nudge: function () { return 'Each side is ONE plan: its start fee plus its own rate times x. Put = between the two plans.'; },
+      next: seDecide };
+    var col = function (i) { return '<div class="se-plan"><span class="se-name">' + escHtml(t.p[i].name) + '</span><span class="se-rule">$' + t.p[i].start + ' + $' + t.p[i].rate + ' × <span class="se-x">1</span></span><span class="se-cost" data-i="' + i + '">$' + seCost(t.p[i], 1) + '</span></div>'; };
+    var body = nfMeta('Same cost', q) +
+      '<div class="sp-card">' +
+      '<div class="q-text">' + escHtml(t.text) + '</div>' +
+      '<div id="se-try"><p class="ew-let">Try numbers of ' + t.units + '. Where do the two cost the same?</p>' +
+      '<div class="se-stepper"><button type="button" class="em-op se-step" data-d="-1" onclick="seStep(-1)" aria-label="One ' + t.unit + ' fewer">−</button>' +
+      '<span class="se-n" aria-live="polite"><b id="se-n">1</b> <span id="se-u">' + t.unit + '</span></span>' +
+      '<button type="button" class="em-op se-step" data-d="1" onclick="seStep(1)" aria-label="One ' + t.unit + ' more">+</button></div>' +
+      '<div class="se-plans">' + col(0) + col(1) + '</div>' +
+      '<p class="em-note" id="se-note" role="status"></p>' +
+      '<button type="button" class="btn btn-secondary btn-block" id="se-same" onclick="seSame()">They cost the same here</button></div>' +
+      '<div id="ae-build" hidden></div><div id="se-dec" hidden></div>' +
+      '</div>' +
+      '<div class="feedback-box" id="feedback-box"></div>';
+    return nfShell('Equation', body, card);
+  }
+  function seStep(d) {
+    var st = window._seState;
+    if (!st || st.found || currentAnswered) return;
+    st.try = Math.max(1, Math.min(15, st.try + d));
+    document.getElementById('se-n').textContent = st.try;
+    document.getElementById('se-u').textContent = st.try === 1 ? st.t.unit : st.t.units;
+    Array.prototype.forEach.call(document.querySelectorAll('.se-x'), function (e) { e.textContent = st.try; });
+    Array.prototype.forEach.call(document.querySelectorAll('.se-cost'), function (e) { e.textContent = '$' + seCost(st.t.p[+e.getAttribute('data-i')], st.try); });
+    document.getElementById('se-note').textContent = '';
+  }
+  function seSame() {
+    var st = window._seState;
+    if (!st || st.found || currentAnswered) return;
+    var t = st.t, a = seCost(t.p[0], st.try), b = seCost(t.p[1], st.try);
+    if (a !== b) {
+      var lo = a < b ? 0 : 1;
+      document.getElementById('se-note').textContent = 'Not yet: ' + t.p[lo].name + ' costs less here, by $' + Math.abs(a - b) + '. Is the gap shrinking or growing as you go?';
+      return;
+    }
+    st.found = true;
+    Array.prototype.forEach.call(document.querySelectorAll('.se-step'), function (e) { e.disabled = true; });
+    document.getElementById('se-same').hidden = true;
+    Array.prototype.forEach.call(document.querySelectorAll('.se-plan'), function (e) { e.classList.add('sel-right'); });
+    document.getElementById('se-note').textContent = 'Both cost $' + a + '. Now write the equation that says so, with x for the number of ' + t.units + '.';
+    var box = document.getElementById('ae-build');
+    box.hidden = false; box.innerHTML = aeBuilder(window._aeState.tiles); aePaint();
+  }
+  function seDecide() {
+    var st = window._aeState, t = st.t, box = document.getElementById('se-dec');
+    box.hidden = false;
+    box.innerHTML = '<p class="ew-let">You will stay <b>' + t.n + ' ' + t.units + '</b>. Which costs less, and how much do you save?</p>' +
+      '<div class="em-ops se-pick" role="group" aria-label="Pick the cheaper plan">' + [0, 1].map(function (i) {
+        return '<button type="button" class="em-op" data-p="' + i + '" aria-pressed="false" onclick="sePick(' + i + ')">' + escHtml(t.p[i].name) + '</button>'; }).join('') + '</div>' +
+      aeBox('se-save', 'You save', '', '$') +
+      '<button type="button" class="btn btn-primary" onclick="seDone()">Check</button>';
+    var inp = document.getElementById('se-save');
+    inp.setAttribute('data-sf-enter', 'self');
+    inp.onkeydown = function (e) { if (e.key === 'Enter') { e.preventDefault(); seDone(); } };
+  }
+  function sePick(i) {
+    var st = window._aeState;
+    if (!st || st.done || currentAnswered) return;
+    st.pick = i;
+    Array.prototype.forEach.call(document.querySelectorAll('.se-pick .em-op'), function (b) { b.setAttribute('aria-pressed', String(+b.getAttribute('data-p') === i)); });
+    var inp = document.getElementById('se-save'); if (inp) inp.focus({ preventScroll: true });
+  }
+  function seGraph(t) {
+    var maxX = t.n + 1, maxY = Math.max(seCost(t.p[0], maxX), seCost(t.p[1], maxX));
+    var X = function (x) { return 34 + x / maxX * 262; }, Y = function (y) { return 150 - y / maxY * 132; };
+    var line = function (i) { return '<line class="se-line se-l' + i + '" pathLength="1" x1="' + X(0).toFixed(1) + '" y1="' + Y(t.p[i].start).toFixed(1) + '" x2="' + X(maxX).toFixed(1) + '" y2="' + Y(seCost(t.p[i], maxX)).toFixed(1) + '"/>'; };
+    var txt = function (x, y, a, v) { return '<text class="sp-lab" x="' + x.toFixed(1) + '" y="' + y.toFixed(1) + '" text-anchor="' + a + '">' + escHtml(v) + '</text>'; };
+    var mx = X(t.x), my = Y(t.at);
+    return '<svg class="sp-svg" viewBox="0 0 320 182" role="img" aria-label="' + escHtml('Cost graph. The lines cross at ' + t.x + ' ' + t.units + ', $' + t.at + '. Solid line ' + t.p[0].name + ', dashed line ' + t.p[1].name + '.') + '">' +
+      '<path class="ae-arc" d="M34 14V150H300"/>' + line(0) + line(1) +
+      '<path class="se-drop" d="M' + mx.toFixed(1) + ' ' + my.toFixed(1) + 'V150"/><circle class="se-dot" cx="' + mx.toFixed(1) + '" cy="' + my.toFixed(1) + '" r="5"/>' +
+      txt(mx, 165, 'middle', t.x + ' ' + t.units) + txt(mx - 8, my - 8, 'end', '$' + t.at) +
+      txt(34, 180, 'start', 'solid: ' + t.p[0].name) + txt(300, 180, 'end', 'dashed: ' + t.p[1].name) + '</svg>';
+  }
+  function seDone() {
+    var st = window._aeState, box = document.getElementById('se-save');
+    if (!st || !st.built || st.done || currentAnswered || st.pick === undefined || !box || !box.value.trim()) return;
+    st.done = true;
+    var t = st.t, okP = st.pick === t.cheaper, okS = SFEqReal.judgeNumber(box.value, t.save);
+    box.disabled = true; box.classList.add(okS ? 'sel-right' : 'sel-wrong');
+    Array.prototype.forEach.call(document.querySelectorAll('.se-pick .em-op'), function (b) {
+      b.disabled = true; var i = +b.getAttribute('data-p');
+      if (i === t.cheaper) b.classList.add('sel-right'); else if (i === st.pick) b.classList.add('sel-wrong');
+    });
+    document.querySelector('#se-dec > button').hidden = true;
+    document.getElementById('se-dec').insertAdjacentHTML('beforeend', '<div class="art-paper sp-fig se-graph">' + seGraph(t) + '</div>');
+    var lead = !okP ? 'Past ' + t.x + ' ' + t.units + ', the plan with the lower rate wins. ' : '';
+    dtFinish(st.eqOk && okP && okS, lead + SFEqReal.whySame(t), t.p[st.pick].name + ', $' + box.value.trim().replace(/^\$/, ''));
+  }
+
+  /* ── Best buy and Fill the box (Dec 15) ─────────────────────────────────
+     Rules and keys are in sf-eqreal.js (best, box); no model text or numbers.
+     Best buy: price ÷ amount for each pack, then the better buy and what it
+     saves (CCSS 6.RP.A.2, 6.RP.A.3b). Fill the box: one layer, then the
+     layers, then the CUBIC unit (CCSS 6.G.A.2, 7.G.B.6). */
+  function bbPer(t) { return t.each ? 'each' : 'per ' + t.unit; }
+  function renderBestBuy(q, card) {
+    var t = SFEqReal.model(q);
+    if (!t) return renderBigEquation(q);
+    window._bbState = { q: q, t: t, workOk: null, unitsOk: null, pick: undefined, done: false, order: shuf3(q.realSeed, 4) };
+    var pack = function (i) { return '<div class="se-plan"><span class="se-name">' + escHtml(t.lab[i]) + '</span><span class="se-cost">' + SFEqReal.usd(t.p[i]) + '</span></div>'; };
+    var body = nfMeta('Best buy', q) +
+      '<div class="sp-card">' +
+      '<div class="q-text">' + escHtml(t.text) + '</div>' +
+      '<div class="se-plans" role="img" aria-label="' + escHtml(t.lab[0] + ' for ' + SFEqReal.usd(t.p[0]) + ', ' + t.lab[1] + ' for ' + SFEqReal.usd(t.p[1])) + '">' + pack(0) + pack(1) + '</div>' +
+      '<p class="ew-let" id="bb-let">The bigger total is not the point. Compare the price for ONE. Which working gives it for the ' + escHtml(t.lab[0]) + '?</p>' +
+      '<div class="em-ops pt-eqs" id="bb-work" role="group" aria-label="Pick the working">' + window._bbState.order.map(function (i) {
+        return '<button type="button" class="em-op pt-eqo" data-i="' + i + '" onclick="bbWork(' + i + ')">' + escHtml(t.opts[i].txt) + '</button>'; }).join('') + '</div>' +
+      '<div id="bb-units" hidden></div><div id="bb-pick" hidden></div>' +
+      '</div>' +
+      '<div class="feedback-box" id="feedback-box"></div>';
+    return nfShell('Equation', body, card);
+  }
+  function bbWork(i) {
+    var st = window._bbState;
+    if (!st || st.workOk !== null || st.done || currentAnswered) return;
+    var t = st.t, o = t.opts[i];
+    st.workOk = i === 0;
+    Array.prototype.forEach.call(document.querySelectorAll('#bb-work .em-op'), function (b) {
+      b.disabled = true; var j = +b.getAttribute('data-i');
+      if (j === 0) b.classList.add('sel-right'); else if (j === i) b.classList.add('sel-wrong');
+    });
+    var why = st.workOk ? 'Yes: price ÷ amount.' : o.id === 'flip' ? 'That is how many ' + (t.each ? t.unit + 's' : t.unit) + ' you get for one dollar. The price for ONE is price ÷ amount.' : o.id === 'sub' ? 'You cannot take ' + t.unit + 's away from dollars. Share the price out: price ÷ amount.' : 'Multiplying makes the price bigger. Share it out: price ÷ amount.';
+    document.getElementById('bb-let').textContent = why + ' Work out both, in cents (' + SFEqReal.usd(t.p[0]) + ' is ' + (t.p[0]) + '¢).';
+    var row = function (id, i2) {
+      return '<p class="ew-let bb-lab">' + escHtml(t.lab[i2]) + '</p><div class="em-row"><input class="em-amt" id="' + id + '" type="text" inputmode="decimal" maxlength="6" autocomplete="off" aria-label="Cents ' + bbPer(t) + ' for the ' + escHtml(t.lab[i2]) + '"><span class="ga-unit">¢ ' + bbPer(t) + '</span></div>';
+    };
+    var box = document.getElementById('bb-units');
+    box.hidden = false;
+    box.innerHTML = row('bb-u0', 0) + row('bb-u1', 1) + '<p class="em-note" id="bb-note" role="status"></p><button type="button" class="btn btn-primary" onclick="bbUnits()">Check</button>';
+    var a = document.getElementById('bb-u0'), b = document.getElementById('bb-u1');
+    a.setAttribute('data-sf-enter', 'next'); b.setAttribute('data-sf-enter', 'self');
+    b.onkeydown = function (e) { if (e.key === 'Enter') { e.preventDefault(); bbUnits(); } };
+    a.focus({ preventScroll: true });
+  }
+  function bbUnits() {
+    var st = window._bbState, a = document.getElementById('bb-u0'), b = document.getElementById('bb-u1');
+    if (!st || st.workOk === null || st.unitsOk !== null || st.done || currentAnswered || !a || !b || !a.value.trim() || !b.value.trim()) return;
+    var t = st.t, ok = [SFEqReal.judgeNumber(a.value, t.u[0]), SFEqReal.judgeNumber(b.value, t.u[1])], notes = [];
+    st.unitsOk = ok[0] && ok[1];
+    [a, b].forEach(function (inp, i) {
+      inp.disabled = true; inp.classList.add(ok[i] ? 'sel-right' : 'sel-wrong');
+      if (!ok[i]) {
+        var sl = SFEqReal.bestSlip(inp.value.replace(/[^0-9.]/g, ''), t, i);
+        notes.push(sl === 'total' ? 'The ' + t.lab[i] + ' costs ' + t.p[i] + '¢ in all; divide by ' + t.a[i] + '.' : sl === 'other' ? 'That is the price for one of the OTHER pack.' : sl === 'amount' ? 'That is how many you get, not the price for one.' : 'The ' + t.lab[i] + ' is ' + t.p[i] + ' ÷ ' + t.a[i] + ' = ' + t.u[i] + '¢.');
+      }
+    });
+    document.querySelector('#bb-units > button').hidden = true;
+    document.getElementById('bb-note').textContent = notes.join(' ');
+    var box = document.getElementById('bb-pick');
+    box.hidden = false;
+    box.innerHTML = '<p class="ew-let">' + escHtml(t.lab[0]) + ': ' + t.u[0] + '¢ ' + bbPer(t) + '. ' + escHtml(t.lab[1]) + ': ' + t.u[1] + '¢ ' + bbPer(t) + '. Which is the better buy, and how much do you save on all ' + t.N + (t.each ? ' ' + t.unit + 's' : ' ' + t.unit) + '?</p>' +
+      '<div class="em-ops bb-pick" role="group" aria-label="Pick the better buy">' + [0, 1].map(function (i) {
+        return '<button type="button" class="em-op" data-p="' + i + '" aria-pressed="false" onclick="bbPickBuy(' + i + ')">' + escHtml(t.lab[i]) + '</button>'; }).join('') + '</div>' +
+      aeBox('bb-save', 'You save', '', '$') + '<button type="button" class="btn btn-primary" onclick="bbDone()">Check</button>';
+    var inp = document.getElementById('bb-save');
+    inp.setAttribute('data-sf-enter', 'self');
+    inp.onkeydown = function (e) { if (e.key === 'Enter') { e.preventDefault(); bbDone(); } };
+  }
+  function bbPickBuy(i) {
+    var st = window._bbState;
+    if (!st || st.done || currentAnswered) return;
+    st.pick = i;
+    Array.prototype.forEach.call(document.querySelectorAll('.bb-pick .em-op'), function (b) { b.setAttribute('aria-pressed', String(+b.getAttribute('data-p') === i)); });
+    var inp = document.getElementById('bb-save'); if (inp) inp.focus({ preventScroll: true });
+  }
+  function bbDone() {
+    var st = window._bbState, box = document.getElementById('bb-save');
+    if (!st || st.unitsOk === null || st.done || currentAnswered || st.pick === undefined || !box || !box.value.trim()) return;
+    st.done = true;
+    var t = st.t, okP = st.pick === t.better, okS = SFEqReal.judgeNumber(box.value, t.saveD);
+    box.disabled = true; box.classList.add(okS ? 'sel-right' : 'sel-wrong');
+    Array.prototype.forEach.call(document.querySelectorAll('.bb-pick .em-op'), function (b) {
+      b.disabled = true; var i = +b.getAttribute('data-p');
+      if (i === t.better) b.classList.add('sel-right'); else if (i === st.pick) b.classList.add('sel-wrong');
+    });
+    document.querySelector('#bb-pick > button').hidden = true;
+    var sl = okS ? '' : SFEqReal.bestSaveSlip(box.value.replace(/[^0-9.]/g, ''), t);
+    var lead = !okP ? 'The smaller price for ONE wins, even when the pack costs more in all. ' : '';
+    lead += sl === 'perunit' ? 'That is the saving on ONE ' + t.unit + ' (' + t.diff + '¢). You need ' + t.N + ', so multiply. ' : sl === 'cents' ? 'That is in cents; the box wants dollars. ' : sl === 'total' ? 'That is what the ' + t.N + ' cost, not what you save. Subtract the two. ' : '';
+    dtFinish(st.workOk && st.unitsOk && okP && okS, lead + SFEqReal.whyBest(t), t.lab[st.pick] + ', $' + box.value.trim().replace(/^\$/, ''));
+  }
+
+  function bxSvg(t) {
+    var k = Math.min(200 / (t.l + t.w * 0.45), 128 / (t.h + t.w * 0.45)), dx = t.w * k * 0.45, dy = t.w * k * 0.3, fw = t.l * k, fh = t.h * k;
+    var x0 = (320 - fw - dx) / 2, yb = 12 + dy + fh, H = yb + 30, f = function (n) { return n.toFixed(1); };
+    var poly = function (pts, cls) { return '<polygon class="' + cls + '" points="' + pts.map(function (p) { return f(p[0]) + ',' + f(p[1]); }).join(' ') + '"/>'; };
+    var lines = '', i;
+    for (i = 1; i < t.h; i++) {
+      var y = yb - i * k;
+      lines += '<line x1="' + f(x0) + '" y1="' + f(y) + '" x2="' + f(x0 + fw) + '" y2="' + f(y) + '"/><line x1="' + f(x0 + fw) + '" y1="' + f(y) + '" x2="' + f(x0 + fw + dx) + '" y2="' + f(y - dy) + '"/>';
+    }
+    var tx = function (x, y, a, s, id) { return '<text class="sp-lab" x="' + f(x) + '" y="' + f(y) + '" text-anchor="' + a + '"' + (id ? ' id="' + id + '"' : '') + '>' + escHtml(s) + '</text>'; };
+    var u = t.unit;
+    return '<svg class="sp-svg bx-svg" viewBox="0 0 320 ' + Math.round(H) + '" role="img" aria-label="' + escHtml('A box ' + t.l + ' ' + u + ' long and ' + t.w + ' ' + u + ' wide' + (t.kind === 'fill' ? ', ' + t.h + ' ' + u + ' high.' : ', height not given.')) + '">' +
+      poly([[x0, yb - fh], [x0 + fw, yb - fh], [x0 + fw, yb], [x0, yb]], 'bx-front') +
+      poly([[x0, yb - fh], [x0 + fw, yb - fh], [x0 + fw + dx, yb - fh - dy], [x0 + dx, yb - fh - dy]], 'bx-top') +
+      poly([[x0 + fw, yb - fh], [x0 + fw + dx, yb - fh - dy], [x0 + fw + dx, yb - dy], [x0 + fw, yb]], 'bx-side') +
+      poly([[x0, yb - k], [x0 + fw, yb - k], [x0 + fw, yb], [x0, yb]], 'bx-floor') +
+      poly([[x0 + fw, yb - k], [x0 + fw + dx, yb - k - dy], [x0 + fw + dx, yb - dy], [x0 + fw, yb]], 'bx-floor') +
+      '<g class="bx-lines" id="bx-lines">' + lines + '</g>' +
+      tx(x0 + fw / 2, yb + 18, 'middle', t.l + ' ' + u) + tx(x0 - 7, yb - fh / 2 + 4, 'end', t.kind === 'fill' ? t.h + ' ' + u : '?', 'bx-hl') +
+      tx(x0 + fw + dx / 2 + 8, yb - dy / 2 + 17, 'start', t.w + ' ' + u) + '</svg>';
+  }
+  function renderBox(q, card) {
+    var t = SFEqReal.model(q);
+    if (!t) return renderBigEquation(q);
+    window._bxState = { q: q, t: t, baseOk: null, baseWrong: 0, done: false, unit: null };
+    var body = nfMeta('Fill the box', q) +
+      '<div class="sp-card">' +
+      '<div class="q-text">' + escHtml(t.text) + '</div>' +
+      '<div class="art-paper sp-fig bx-fig">' + bxSvg(t) + '</div>' +
+      '<p class="ew-let" id="bx-let">Picture the floor of the box covered with cubes, one layer. How many square ' + escHtml(t.unit) + ' does one layer cover?</p>' +
+      '<div class="em-row" id="bx-r1"><input class="em-amt" id="bx-base" type="text" inputmode="numeric" maxlength="5" autocomplete="off" data-sf-enter="self" aria-label="Area of one layer" onkeydown="if(event.key===\'Enter\'){event.preventDefault();bxBase();}"><span class="ga-unit">' + escHtml(t.unit) + '²</span>' +
+      '<button type="button" class="btn btn-primary" id="bx-bb" onclick="bxBase()">Check</button></div>' +
+      '<p class="em-note" id="bx-note" role="status"></p>' +
+      '<div id="bx-vol" hidden></div>' +
+      '</div>' +
+      '<div class="feedback-box" id="feedback-box"></div>';
+    return nfShell('Equation', body, card);
+  }
+  function bxBase() {
+    var st = window._bxState, box = document.getElementById('bx-base');
+    if (!st || st.baseOk !== null || st.done || currentAnswered || !box || !box.value.trim()) return;
+    var t = st.t, ok = SFEqReal.judgeNumber(box.value, t.base), note = document.getElementById('bx-note');
+    if (!ok && st.baseWrong < 1) {
+      st.baseWrong++;
+      var n = Number(box.value.replace(/[^0-9.]/g, ''));
+      note.textContent = n === t.l + t.w ? 'Adding gives the distance along two sides. The cubes cover a rectangle: length × width.'
+        : n === 2 * (t.l + t.w) ? 'That is the distance round the edge. A layer is the whole floor: length × width.' : 'Not yet. A layer is a rectangle, so its area is length × width.';
+      box.select(); return;
+    }
+    st.baseOk = ok; box.disabled = true; box.classList.add(ok ? 'sel-right' : 'sel-wrong');
+    document.getElementById('bx-bb').hidden = true;
+    note.textContent = ok ? '' : 'One layer is ' + t.l + ' × ' + t.w + ' = ' + t.base + ' ' + t.unit + '².';
+    var svg = document.querySelector('.bx-svg');
+    if (svg) { svg.classList.add('bx-on'); if (t.kind === 'fill') document.getElementById('bx-lines').classList.add('on'); }
+    var chips = [t.unit, t.unit + '²', t.unit + '³'], vol = document.getElementById('bx-vol');
+    vol.hidden = false;
+    vol.innerHTML = (t.kind === 'fill'
+      ? '<p class="ew-let">The blue slab is one layer. The box is <b>' + t.h + '</b> layers high. How much does it hold? Type the number, then pick the unit.</p>'
+      : '<p class="ew-let">The blue slab is one layer. The box holds <b>' + t.V + ' ' + escHtml(t.cu) + '</b> in all. How ' + escHtml(t.ht) + ' is it? Type the number, then pick the unit.</p>') +
+      '<div class="em-row"><label class="ew-x" for="bx-ans">' + (t.kind === 'fill' ? 'Volume =' : 'Height =') + '</label>' +
+      '<input class="em-amt" id="bx-ans" type="text" inputmode="numeric" maxlength="5" autocomplete="off" data-sf-enter="self" aria-label="' + (t.kind === 'fill' ? 'Volume' : 'Height') + '" onkeydown="if(event.key===\'Enter\'){event.preventDefault();bxDone();}"></div>' +
+      '<div class="em-ops bx-units" role="group" aria-label="Unit">' + chips.map(function (c, i) {
+        return '<button type="button" class="em-op" data-u="' + i + '" aria-pressed="false" onclick="bxUnit(' + i + ')">' + escHtml(c) + '</button>'; }).join('') + '</div>' +
+      '<button type="button" class="btn btn-primary" id="bx-db" onclick="bxDone()">Check</button><p class="em-note" id="bx-note2" role="status"></p>';
+    var inp = document.getElementById('bx-ans'); if (inp) inp.focus({ preventScroll: true });
+  }
+  function bxUnit(i) {
+    var st = window._bxState;
+    if (!st || st.done || currentAnswered) return;
+    st.unit = i;
+    Array.prototype.forEach.call(document.querySelectorAll('.bx-units .em-op'), function (b) { b.setAttribute('aria-pressed', String(+b.getAttribute('data-u') === i)); });
+  }
+  function bxDone() {
+    var st = window._bxState, box = document.getElementById('bx-ans');
+    if (!st || st.baseOk === null || st.done || currentAnswered || !box || !box.value.trim()) return;
+    if (st.unit === null) { document.getElementById('bx-note2').textContent = 'Pick the unit too: length, square or cubic.'; return; }
+    st.done = true;
+    var t = st.t, want = t.kind === 'fill' ? 3 : 1, okN = SFEqReal.judgeNumber(box.value, t.answer), okU = st.unit === want;
+    box.disabled = true; box.classList.add(okN ? 'sel-right' : 'sel-wrong');
+    Array.prototype.forEach.call(document.querySelectorAll('.bx-units .em-op'), function (b) {
+      b.disabled = true; var i = +b.getAttribute('data-u');
+      if (i === want) b.classList.add('sel-right'); else if (i === st.unit) b.classList.add('sel-wrong');
+    });
+    document.getElementById('bx-db').hidden = true;
+    var svg = document.querySelector('.bx-svg'), hl = document.getElementById('bx-hl');
+    if (svg) { document.getElementById('bx-lines').classList.add('on'); }
+    if (hl && t.kind === 'find') hl.textContent = t.h + ' ' + t.unit;
+    var sl = okN ? '' : SFEqReal.boxSlip(box.value.replace(/[^0-9.]/g, ''), t);
+    var lead = sl === 'base' ? (t.kind === 'fill' ? 'That is only ONE layer. Stack all ' + t.h + ' of them. ' : 'That is the area of one layer. The question asks how many layers high. ') : sl === 'sum' ? 'Volume multiplies the three sides; it does not add them. '
+      : sl === 'perim' ? 'That is the distance round the floor, not a volume. ' : sl === 'same' ? 'That is the volume you were given. ' : sl === 'one' ? 'Divide by the WHOLE layer (' + t.base + '), not one side. ' : '';
+    if (!okU) lead += st.unit === 1 ? 'Square units measure a flat floor, not what fills a box. ' : st.unit === 2 && t.kind === 'find' ? 'A height is a length, so the unit is ' + t.unit + ', not cubed. ' : st.unit === 0 ? 'Volume counts cubes, so the unit is cubed. ' : '';
+    dtFinish(st.baseOk && st.baseWrong === 0 && okN && okU, lead + SFEqReal.whyBox(t), box.value.trim() + ' ' + [t.unit, t.unit + '²', t.unit + '³'][st.unit]);
+  }
+
+  function cuFrac(top, bot) {
+    var u = function (n, k) { return n + ' <span class="cu-u" data-u="' + k + '">' + escHtml(SFEqReal.unitName(k, n)) + '</span>'; };
+    return '<span class="cu-fr"><span class="cu-top">' + u(top[0], top[1]) + '</span><span class="cu-bot">' + u(bot[0], bot[1]) + '</span></span>';
+  }
+  function cuSay(tl) { var pp = SFEqReal.tileParts(tl); return pp.top[0] + ' ' + SFEqReal.unitName(pp.top[1], pp.top[0]) + ' over ' + pp.bot[0] + ' ' + SFEqReal.unitName(pp.bot[1], pp.bot[0]); }
+  function renderConvert(q, card) {
+    var t = SFEqReal.model(q);
+    if (!t) return renderBigEquation(q);
+    window._cuState = { q: q, t: t, slots: t.path.map(function () { return null; }), tries: 0, setupOk: false, solving: false, done: false, gone: {}, turned: -1 };
+    var bank = t.bank.map(function (tl) {
+      var pp = SFEqReal.tileParts(tl);
+      return '<button type="button" class="ew-tile cu-tile" data-f="' + tl.f + '" data-up="' + (tl.up ? 1 : 0) + '" aria-label="' + escHtml(cuSay(tl)) + '" onclick="cuPut(this)">' + cuFrac(pp.top, pp.bot) + '</button>';
+    }).join('');
+    var body = nfMeta('Convert the units', q) +
+      '<div class="cu-card">' +
+      '<div class="q-text">' + escHtml(t.text) + '</div>' +
+      '<p class="ew-let">Each fraction is two equal amounts, so it equals 1. Tap them into the chain; tap one in the chain to turn it over.</p>' +
+      '<div class="cu-chain" id="cu-chain" aria-live="polite"></div>' +
+      '<div id="cu-tools"><div class="ew-bank cu-bank" id="cu-bank">' + bank + '</div>' +
+      '<p class="em-note" id="cu-note" role="status">A unit on top and the same unit underneath cancel.</p>' +
+      '<div class="em-foot"><button type="button" class="btn btn-text btn-sm" id="cu-clear" onclick="cuClear()">Start over</button>' +
+      '<button type="button" class="btn btn-primary" id="cu-check" onclick="cuCheck()" disabled>Check chain</button></div></div>' +
+      '<div id="cu-solve" hidden></div>' +
+      '</div>' +
+      '<div class="feedback-box" id="feedback-box"></div>';
+    setTimeout(cuPaint, 0);
+    return nfShell('Equation', body, card);
+  }
+  function cuPaint() {
+    var st = window._cuState, chain = document.getElementById('cu-chain');
+    if (!st || !chain) return;
+    var t = st.t, lock = st.solving || st.done, net = SFEqReal.unitsOf(t, st.slots);
+    var start = t.from[1] ? cuFrac([t.v, t.from[0]], [1, t.from[1]])
+      : (t.from[0] === 'usd' ? '$' + t.v : t.v + ' <span class="cu-u" data-u="' + t.from[0] + '">' + escHtml(SFEqReal.unitName(t.from[0])) + '</span>');
+    var html = '<span class="cu-start">' + start + '</span>';
+    st.slots.forEach(function (tl, i) {
+      html += '<span class="cu-x" aria-hidden="true">×</span>';
+      if (!tl) { html += '<button type="button" class="cu-slot" data-i="' + i + '" disabled aria-label="Empty place in the chain">?</button>'; return; }
+      var pp = SFEqReal.tileParts(tl);
+      html += '<button type="button" class="cu-slot is-full' + (st.turned === i ? ' cu-turn' : '') + '" data-i="' + i + '" data-f="' + tl.f + '" onclick="cuTurn(' + i + ')"' + (lock ? ' disabled' : '') +
+        ' aria-label="' + escHtml(cuSay(tl)) + (lock ? '' : ', tap to turn it over') + '">' + cuFrac(pp.top, pp.bot) + '</button>';
+    });
+    var tu = SFEqReal.unitName(t.to[0]) + (t.to[1] ? ' per ' + SFEqReal.unitName(t.to[1]) : '');
+    html += '<span class="cu-x" aria-hidden="true">=</span><span class="cu-ans">? ' + escHtml(tu) + '</span>';
+    chain.innerHTML = html;
+    var gone = {};
+    Array.prototype.forEach.call(chain.querySelectorAll('.cu-u'), function (el) {
+      var k = el.getAttribute('data-u');
+      if (net[k] === undefined) { el.classList.add('is-gone'); gone[k] = 1; if (!st.gone[k]) el.classList.add('is-new'); }
+    });
+    st.gone = gone; st.turned = -1;
+    Array.prototype.forEach.call(document.querySelectorAll('#cu-bank .cu-tile'), function (b) {
+      var f = b.getAttribute('data-f');
+      b.disabled = lock || st.slots.some(function (x) { return x && x.f === f; }) || st.slots.indexOf(null) < 0;
+    });
+    var ck = document.getElementById('cu-check');
+    if (ck) ck.disabled = st.slots.indexOf(null) >= 0;
+  }
+  function cuPut(btn) {
+    var st = window._cuState, i = st ? st.slots.indexOf(null) : -1, f = btn.getAttribute('data-f');
+    if (!st || st.solving || st.done || i < 0 || st.slots.some(function (x) { return x && x.f === f; })) return;
+    st.slots[i] = { f: f, up: btn.getAttribute('data-up') === '1' };
+    cuPaint();
+  }
+  function cuTurn(i) {
+    var st = window._cuState;
+    if (!st || st.solving || st.done || !st.slots[i]) return;
+    st.slots[i] = { f: st.slots[i].f, up: !st.slots[i].up }; st.turned = i;
+    cuPaint();
+    var el = document.querySelector('.cu-slot[data-i="' + i + '"]');
+    if (el) el.focus({ preventScroll: true });
+  }
+  function cuClear() {
+    var st = window._cuState;
+    if (!st || st.solving || st.done) return;
+    st.slots = st.slots.map(function () { return null; });
+    document.getElementById('cu-note').textContent = 'A unit on top and the same unit underneath cancel.';
+    cuPaint();
+  }
+  function cuCheck() {
+    var st = window._cuState, t = st && st.t;
+    if (!st || st.solving || st.done || currentAnswered || st.slots.indexOf(null) >= 0) return;
+    var chain = document.getElementById('cu-chain');
+    if (SFEqReal.judgeChain(st.slots, t)) { st.setupOk = st.tries === 0; chain.classList.add('sel-right'); cuSolve('The units that are left are the ones asked for.'); return; }
+    var odd = st.slots.some(function (x) { return x.f === t.odd; });
+    if (++st.tries < 2) {
+      document.getElementById('cu-note').textContent = 'Not yet. ' + SFEqReal.chainLeft(st.slots, t).join(', and ') + '.' +
+        (odd ? ' One fraction is from a different measure.' : ' Turn a fraction over so that unit is across from itself.');
+      return;
+    }
+    st.slots = t.right.slice();
+    chain.classList.add('sel-wrong');
+    cuSolve('Here is a chain that works.');
+  }
+  function cuSolve(note) {
+    var st = window._cuState, t = st.t;
+    st.solving = true; cuPaint();
+    document.getElementById('cu-tools').hidden = true;
+    var steps = t.right.map(function (tl) { var pp = SFEqReal.tileParts(tl); return pp.top[0] === 1 ? '÷ ' + pp.bot[0] : '× ' + pp.top[0]; }).join(' ');
+    var tu = SFEqReal.unitName(t.to[0]) + (t.to[1] ? ' per ' + SFEqReal.unitName(t.to[1]) : '');
+    var box = document.getElementById('cu-solve');
+    box.hidden = false;
+    box.innerHTML = '<p class="ew-let">' + escHtml(note) + ' Multiply by the top numbers and divide by the bottom ones.</p>' +
+      '<div class="em-row"><label class="ew-x" for="cu-num">' + t.v + ' ' + escHtml(steps) + ' =</label>' +
+      '<input class="em-amt" id="cu-num" type="text" inputmode="decimal" maxlength="9" autocomplete="off" data-sf-enter="self" aria-label="The answer in ' + escHtml(tu) + '" onkeydown="if(event.key===\'Enter\'){event.preventDefault();cuDone();}">' +
+      '<span class="ga-unit">' + escHtml(tu) + '</span>' +
+      '<button type="button" class="btn btn-primary" onclick="cuDone()">Check</button></div>';
+    var inp = document.getElementById('cu-num');
+    if (inp) inp.focus({ preventScroll: true });
+  }
+  function cuDone() {
+    var st = window._cuState, box = document.getElementById('cu-num');
+    if (!st || !st.solving || st.done || currentAnswered || !box || !box.value.trim()) return;
+    st.done = true;
+    var t = st.t, numOk = SFEqReal.judgeNumber(box.value.replace(/,/g, ''), t.answer);
+    box.disabled = true;
+    box.classList.add(numOk ? 'sel-right' : 'sel-wrong');
+    box.parentNode.querySelector('button').hidden = true;
+    dtFinish(numOk && st.setupOk, SFEqReal.whyConvert(t), st.slots.map(cuSay).join(' × ') + ', ' + box.value.trim());
+  }
+
   function wsModel(q) {
     if (!q) return null;
     var problem = fmStr(q.problem).trim(), bad = false;
@@ -15718,6 +17268,18 @@ window.SF_TRANSLATE_AHEAD = (function () {
       sc.question = fmStr(q.question || q.prompt || q.text).replace(/\s+/g, ' ').slice(0, 400);
       /* The two equation cards show more (or other) than the stem "Solve for x". */
       if (card.mode === 'moves') sc.question = 'Solve by doing the same to both sides: ' + fmStr(q.equation);
+      else if (q.realKind === 'price' && window._ptState && window._ptState.q === q) sc.question = 'Price tag: ' + window._ptState.t.text + ' Write the new price as the old price times one number, then work it out.';
+      else if (q.realKind === 'ratio' && window._rpState && window._rpState.q === q) sc.question = 'Set up the proportion: ' + window._rpState.t.text + ' Put like units across (' + window._rpState.t.top + ' on top, ' + window._rpState.t.bot + ' underneath), then solve for x.';
+      else if (q.realKind === 'rule' && window._frState && window._frState.q === q) sc.question = 'Find the rule: ' + window._frState.r.say + ' Table: ' + window._frState.r.xName + ' ' + window._frState.r.xs.join(', ') + '; ' + window._frState.r.yName + ' ' + window._frState.r.ys.join(', ') + '. Write y = mx + b, then: ' + window._frState.r.ask;
+      else if (q.realKind === 'alone' && window._gaState && window._gaState.q === q) sc.question = 'Get it alone: ' + window._gaState.g.story + ' Use ' + window._gaState.g.formula + ': first get ' + window._gaState.g.target + ' alone, then put the numbers in.';
+      else if (q.realKind === 'shade' && window._shState && window._shState.q === q) sc.question = 'Shade the answer: ' + window._shState.t.text + ' ' + window._shState.t.q2 + ' Pick the sign for ' + window._shState.t.lhs + ' ? ' + window._shState.t.r + ', mark every x that works on a number line (open or closed dot, which way), then give a whole number.';
+      else if (q.realKind === 'split' && window._spState && window._spState.q === q) sc.question = 'Split the shape: ' + window._spState.t.text + ' The L-shaped plan is ' + window._spState.t.W + ' by ' + window._spState.t.H + ' ' + window._spState.t.unit + ' with a corner cut out; the top is ' + window._spState.t.tw + ' and the right side ' + window._spState.t.rh + '. Cut it into two rectangles, find the side that is not marked, then add the two areas.';
+      else if (q.realKind === 'interest' && window._inState && window._inState.q === q) sc.question = 'Simple interest: ' + window._inState.t.text + ' Match P, r and t to the three numbers, pick the working with the rate as a decimal and the time in years, then work it out.';
+      else if (q.realKind === 'avg' && window._avState && window._avState.q === q) sc.question = 'Hit the average: ' + window._avState.t.text + ' First the total points needed in all ' + window._avState.t.n + ' (goal times how many, counting the new one), then take away what you have.';
+      else if (q.realKind === 'best' && window._bbState && window._bbState.q === q) sc.question = 'Best buy: ' + window._bbState.t.text + ' First the price for ONE of each pack (price divided by amount, in cents), then the better buy, then what it saves on the amount needed.';
+      else if (q.realKind === 'box' && window._bxState && window._bxState.q === q) sc.question = 'Fill the box: ' + window._bxState.t.text + ' First one layer on the floor (length times width), then the layers, then the unit: volume is in cubic units.';
+      else if (q.realKind === 'pythag' && window._ptrState && window._ptrState.q === q) sc.question = 'Right triangle: ' + window._ptrState.t.text + ' Pick the hypotenuse, pick the working (add the squares for the hypotenuse, subtract for a shorter side), then work out the length.';
+      else if (q.realKind === 'units' && window._cuState && window._cuState.q === q) sc.question = 'Convert the units: ' + window._cuState.t.text + ' Build a chain of conversion fractions, each turned so the unit to get rid of cancels, then work out the number.';
       else if (card.mode === 'write' && window._ewState) sc.question = 'Write an equation, then solve: ' + window._ewState.s.text + ' Let x be ' + window._ewState.s.x + '.';
       sc.answered = !!currentAnswered;
       sc.label = sc.answered ? 'Looking at your answer' : 'Looking at this question';
@@ -16305,6 +17867,23 @@ window.SF_TRANSLATE_AHEAD = (function () {
   function correctAnswerText(q) {
     q = q || {};
     var t = fmStr(q.type).toLowerCase();
+    if (q.realKind && window.SFEqReal) {
+      var rm = SFEqReal.model(q);
+      if (rm && q.realKind === 'price') return '× ' + SFEqReal.multText(rm.mult) + ', so $' + rm.answer;
+      if (rm && q.realKind === 'alone') return rm.shown + ', so ' + rm.target + ' = ' + rm.answer + ' ' + rm.unit;
+      if (rm && q.realKind === 'ratio') return rm.top1 + '/' + rm.bot1 + ' = ' + (rm.ask === 'top' ? 'x/' + rm.known : rm.known + '/x') + ', so x = ' + rm.answer;
+      if (rm && q.realKind === 'rule') return 'y = ' + SFEqReal.ruleText(rm) + ', so at ' + rm.xp + ', y = ' + rm.answer;
+      if (rm && q.realKind === 'shade') return SFEqReal.solText(rm) + ', so the ' + rm.ask + ' is ' + rm.answer + ' ' + rm.unit;
+      if (rm && q.realKind === 'split') return rm.W + ' × ' + rm.H + ' − ' + rm.cw + ' × ' + rm.ch + ' = ' + rm.answer + ' square ' + (rm.unit === 'ft' ? 'feet' : 'metres');
+      if (rm && q.realKind === 'pythag') return SFEqReal.pythOptText(rm.opts[0]) + ' = ' + rm.answer + ' ' + rm.unit;
+      if (rm && q.realKind === 'interest') return rm.opts[0].txt + ' = ' + rm.I + (rm.ask === 'T' ? ', plus ' + rm.P + ' = $' + rm.answer : ' dollars');
+      if (rm && q.realKind === 'angles') return SFEqReal.angleKey(rm) + ', x = ' + rm.x + ', angle = ' + rm.angle + '°';
+      if (rm && q.realKind === 'even') return SFEqReal.planKey(rm) + ', x = ' + rm.x + '; ' + rm.p[rm.cheaper].name + ' saves $' + rm.save;
+      if (rm && q.realKind === 'best') return rm.lab[0] + ' ' + rm.u[0] + '¢, ' + rm.lab[1] + ' ' + rm.u[1] + '¢; ' + rm.lab[rm.better] + ' saves $' + rm.save;
+      if (rm && q.realKind === 'box') return rm.l + ' × ' + rm.w + ' = ' + rm.base + (rm.kind === 'fill' ? ', × ' + rm.h + ' = ' + rm.V + ' ' + rm.unit + '³' : ', ' + rm.V + ' ÷ ' + rm.base + ' = ' + rm.h + ' ' + rm.unit);
+      if (rm && q.realKind === 'avg') return rm.goal + ' × ' + rm.n + ' − ' + rm.sum + ' = ' + rm.answer;
+      if (rm && q.realKind === 'units') return SFEqReal.convText(rm) + ' = ' + rm.answer + ' ' + SFEqReal.unitName(rm.to[0]) + (rm.to[1] ? ' per ' + SFEqReal.unitName(rm.to[1]) : '');
+    }
     function pick(arr, f) { return (Object.prototype.toString.call(arr) === '[object Array]' ? arr : []).map(f).filter(Boolean); }
     if (t === 'truefalse') return fmStr(q.correct);
     if (t === 'findit') return (q.missedNames || []).join(', ');
@@ -17192,7 +18771,8 @@ window.SF_TRANSLATE_AHEAD = (function () {
     var t = fmStr(title).toLowerCase();
     /* Systems come first: "Systems of equations by elimination" would otherwise
        match nothing here and get the general one-variable mix. */
-    if (/system|simultaneous|elimination|two equations|two unknowns|two variables/.test(t)) return [genSystemEasy, genSystemSub, genSystemElim];
+    /* Dec 12: "The metric system" (and solar, nervous...) is not a system of equations. */
+    if (/system|simultaneous|elimination|two equations|two unknowns|two variables/.test(t.replace(/\b(?:metric|solar|number|numeral|nervous|digestive|immune|respiratory|circulatory|skeletal|muscular|endocrine|reproductive|excretory|decimal|imperial|customary|binary|base[- ]?\w+|us|english|political|economic|legal|operating|weather)\s+systems?\b|\bsystems? of (?:measure\w*|units|numbers?|numeration|government)\b/g, ' '))) return [genSystemEasy, genSystemSub, genSystemElim];
     /* A family named by the title (fractions, quadratics, inequalities, geometry,
        percent, statistics...): sf-mathgen.js. It goes before the generic rules
        below, or "Simplifying radicals" would get like-terms filler. */
