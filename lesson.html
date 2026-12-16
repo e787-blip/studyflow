@@ -66,7 +66,7 @@
   }
   body { -webkit-font-smoothing:antialiased; -moz-osx-font-smoothing:grayscale; font-optical-sizing:auto; }
   .logo-ink { fill: var(--ink); }
-  body { font-family: var(--sans); color: var(--ink); background: var(--soft); min-height: 100vh; }
+  body { font-family: var(--sans); color: var(--ink); background: var(--soft); min-height: 100vh; min-height: 100dvh; }
 
   @keyframes fadeUp { from{opacity:0;transform:translateY(18px)} to{opacity:1;transform:translateY(0)} }
   @keyframes fadeIn { from{opacity:0} to{opacity:1} }
@@ -1057,10 +1057,10 @@
   .chat-fab:focus-visible { outline:2px solid var(--blue); outline-offset:3px; }
   /* The mark and the close glyph trade places when the panel is open. */
   .chat-fab .cf-mark, .chat-fab .cf-x { position:absolute; display:flex;
-    transition:opacity .16s ease-out, transform var(--spring-ms) var(--spring); }
-  .chat-fab .cf-x { opacity:0; transform:rotate(-90deg) scale(.6); }
-  .chat-fab.is-open .cf-mark { opacity:0; transform:rotate(90deg) scale(.6); }
-  .chat-fab.is-open .cf-x { opacity:1; transform:none; }
+    transition:opacity .16s ease-out, filter .16s ease-out, transform var(--spring-ms) var(--spring); }
+  .chat-fab .cf-x { opacity:0; filter:blur(4px); transform:rotate(-90deg) scale(.6); }
+  .chat-fab.is-open .cf-mark { opacity:0; filter:blur(4px); transform:rotate(90deg) scale(.6); }
+  .chat-fab.is-open .cf-x { opacity:1; filter:none; transform:none; }
 
   .chat-scrim { position:fixed; inset:0; z-index:300; background:rgba(14,18,32,.34);
     opacity:0; visibility:hidden; transition:opacity .22s ease-out, visibility 0s linear .22s; }
@@ -1152,8 +1152,10 @@
   .chat-sugg { display:flex; gap:.45rem; padding:0 1rem .55rem; flex-shrink:0;
     overflow-x:auto; scroll-snap-type:x proximity; scroll-padding-inline:1rem; scrollbar-width:none; }
   .chat-sugg::-webkit-scrollbar { display:none; }
+  .chat-sugg { -webkit-mask-image:linear-gradient(90deg, transparent, #000 16px, #000 calc(100% - 16px), transparent);
+    mask-image:linear-gradient(90deg, transparent, #000 16px, #000 calc(100% - 16px), transparent); }
   .chat-sugg:empty { display:none; }
-  .chat-panel.is-empty .chat-sugg { flex-direction:column; align-items:flex-start; overflow:visible; }
+  .chat-panel.is-empty .chat-sugg { flex-direction:column; align-items:flex-start; overflow:visible; -webkit-mask-image:none; mask-image:none; }
   .chat-chip { flex-shrink:0; scroll-snap-align:start; max-width:100%;
     border:1px solid rgba(74,124,246,.28); background:rgba(255,255,255,.7); color:#2f5fd9;
     font-family:var(--sans); font-size:.82rem; font-weight:550; line-height:1.25;
@@ -2005,7 +2007,7 @@
     opacity:0; visibility:hidden; transform:translateY(-4px) scale(.98); transform-origin:top right;
     transition:opacity .15s ease, transform .2s var(--fx-ease), visibility 0s linear .2s; }
   .fx-menu.is-open .fx-menu-pop { opacity:1; visibility:visible; transform:none; transition:opacity .15s ease, transform .2s var(--fx-ease); }
-  .fx-menu-item { display:flex; align-items:center; gap:10px; width:100%; padding:11px 12px; border-radius:10px; border:0; background:none;
+  .fx-menu-item { display:flex; align-items:center; gap:10px; width:100%; padding:11px 12px; border-radius:8px; border:0; background:none;
     font-family:var(--sans); font-size:15px; font-weight:600; color:var(--ink); text-align:left; text-decoration:none; cursor:pointer; }
   .fx-menu-item > svg { width:18px; height:18px; color:var(--muted); flex:none; }
   .fx-menu-item .theme-ico { width:18px; height:18px; color:var(--muted); }
@@ -2328,7 +2330,9 @@
     .chat-panel { right:calc(1.5rem + 66px); bottom:12px; height:calc(100vh - 70px); height:calc(100dvh - 70px);
       transform-origin:calc(100% + 40px) calc(100% - 27px); }
     .chat-head { padding-top:.6rem; padding-bottom:.4rem; }
-    .chat-panel.is-empty .chat-sugg { flex-direction:row; align-items:center; overflow-x:auto; }
+    .chat-panel.is-empty .chat-sugg { flex-direction:row; align-items:center; overflow-x:auto;
+      -webkit-mask-image:linear-gradient(90deg, transparent, #000 16px, #000 calc(100% - 16px), transparent);
+      mask-image:linear-gradient(90deg, transparent, #000 16px, #000 calc(100% - 16px), transparent); }
     .chat-panel.is-empty .chat-chip { white-space:nowrap; }
   }
 
