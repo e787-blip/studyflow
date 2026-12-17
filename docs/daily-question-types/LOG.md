@@ -11,7 +11,43 @@
 
 Branch `daily-question-types`. Nothing here is live until the owner says merge.
 
-## Waiting to be merged: Around or inside and How big a change (Dec 16). TWO types. All 14 equation cards from Dec 9 to Dec 15 went live on Dec 15 (merged to main through `d6163bd`).
+## Waiting to be merged: Around or inside, How big a change (Dec 16), Up then down, Steepness (Dec 17). FOUR types. All 14 equation cards from Dec 9 to Dec 15 went live on Dec 15 (merged to main through `d6163bd`).
+
+## 2026-12-17
+
+**2 new types, both equations people use.**
+
+- `twice`, "Up, then down" (7.RP.A.3; sale plus coupon, mark-up then sale, rent
+  rising two years): three bars to scale. Type the amount after change 1, the
+  final amount (the second percent comes off the NEW amount), then the overall
+  percent change. Amounts are multiples of 100 and the percents are picked so
+  every amount and the overall percent are whole. Named slips: adding the
+  percents, taking the second off the start, stopping after change 1, wrong sign.
+- `slope`, "Steepness" (8.EE.B.5, 8.F.B.4; speed from a distance graph, savings
+  a week, a draining tank): a drawn line with A and B. Type the rise (its dashed
+  leg lights), the run, rise ÷ run, then pick what it means. Rising and falling
+  lines. Named slips: rise/run swapped, run ÷ rise, sign, height at B.
+
+Days: percent, discount, sale, mark-up titles get `twice` (after price, so a
+"percent increase" day with change + price still gets those two); slope,
+steepness, rate of change, ramp titles get `slope` first (then Find the rule).
+Both replace only the app's own generated equations, so the day keeps 18+
+equations (invariant 1); both are off with a teacher's method (plan.method).
+
+**Improved first:** nothing opened by hand. Three older test expectations
+updated for the new routing (percent days list `twice`, slope days list `slope`).
+**Research:** only the standards named; no new studies read, no new evidence
+claimed. **Real model: NOT checked** (the cards use no model text or numbers;
+unknown is whether Haiku's titles reach them). **Tests:** `test_eq_twice_slope.js`
+(3000 stories and 3000 graphs plugged back in; routing; real sessions at 320
+light and 1280 dark; fails on the code before). eq_circle_change, eq_real,
+eq_ratio_rule, eq_best_box, eq_interest_avg and math_day pass. Full suite NOT run.
+**Artifact:** Scheduled section updated (version 1797524207-217d, scheduled.js
+only). The new entries parse, but were NOT drawn in headless Chrome this run.
+
+**Still needs work:** a falling-line and fraction slope; slope read off a graph
+with no coordinates printed; "up 20% then down 20%" with percent of a percent;
+not in the teacher builder; not seen on a real phone.
 
 ## 2026-12-16
 

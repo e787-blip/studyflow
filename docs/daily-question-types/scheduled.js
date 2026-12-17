@@ -8,6 +8,61 @@
    optionsHtml, wireOptions, shuffle, insertAt, reduced. */
 window.SF_SCHEDULED = [
   {
+    date: '2026-12-17', id: 'twice', name: 'Up, then down',
+    what: 'Two percent changes in a row: a price marked up then put on sale, a sale plus a coupon, a rent that rises two years running. Three bars show Start, After the first change and After the second, growing to scale as you answer. You type the amount after change 1, the final amount (the second percent comes off the NEW amount), then the overall percent change from the start.',
+    graded: 'On the phone, every amount made by the app, and the amounts and the overall percent always come out whole. Credit needs all three right first time (one retry each). Named slips: adding the two percents, taking the second percent off the start, stopping after the first change, the wrong sign.',
+    subjects: 'Maths days on percents, discounts, sales, mark-ups and increase or decrease (7.RP.A.3). Everyday use: sale plus coupon, a price that rises then drops.',
+    sample: { chip: 'Up, then down', lesson: 'Discounts and sales', diff: 'Medium',
+      stem: 'A store marks a jacket up 25% from $200. Later it puts the jacket on sale for 20% off the new price.',
+      hint: 'Work out the first change. The second change is a percent of the NEW amount, not of the start.',
+      why: 'First change: $200 × 1.25 = $250. The second change starts from THAT amount: $250 × 0.8 = $200. Together that is × 1, so the overall change is 0% (back where it started), not +5%. Percents of different amounts cannot just be added.' },
+    draw: function (card, s, t) {
+      card.body.innerHTML = '<div class="panel" style="padding:8px 10px;margin-top:8px"><span style="display:flex;justify-content:space-between"><span class="sub">Start</span><b>$200</b></span><div style="height:12px;margin-top:6px;border-radius:4px;background:#b9ccf7;width:80%"></div></div>' +
+        '<p><label>After the mark-up (+25%) it costs $ <input class="input tw-a" inputmode="decimal" style="width:5em"></label></p>' +
+        '<p><label>After the sale (−20% of THAT) it costs $ <input class="input tw-b" inputmode="decimal" style="width:5em"></label></p>' +
+        '<p><label>Overall change from the start (+ up, − down, or 0): <input class="input tw-c" style="width:5em"> %</label></p>';
+      var on = function () { card.ready(!!t.$('.tw-a', card.body).value.trim() && !!t.$('.tw-b', card.body).value.trim() && !!t.$('.tw-c', card.body).value.trim()); };
+      t.$all('input', card.body).forEach(function (i) { i.addEventListener('input', on); });
+      card.needsCheck(function () {
+        var n = function (c) { return Number(t.$(c, card.body).value.replace(/[−–]/g, '-').replace(/[^0-9.\-]/g, '')); };
+        var a = n('.tw-a'), b = n('.tw-b'), c = n('.tw-c');
+        card.grade(a === 250 && b === 200 && c === 0, '$250, then $200, overall 0%', (c === 5 ? 'You added the two percents. ' : '') + s.why);
+      });
+    }
+  },
+  {
+    date: '2026-12-17', id: 'slope', name: 'Steepness',
+    what: 'A line graph from real life (a bike ride, a savings jar, a draining tank, a phone battery) with two points A and B marked. You type the rise (up is positive, down is negative; its dashed leg lights up), the run (the other leg lights up), the slope = rise ÷ run, then pick the sentence that says what the slope means.',
+    graded: 'On the phone, every graph made by the app, with whole-number rise, run and slope. Credit needs all four right first time (one retry on each number). Named slips: swapping rise and run, run ÷ rise, a wrong sign on a falling line, giving the height at B instead of the rate.',
+    subjects: 'Maths days on slope, rate of change and unit rates on graphs (8.EE.B.5, 8.F.B.4). Everyday use: speed from a distance graph, savings per week, a draining tank.',
+    sample: { chip: 'Steepness', lesson: 'Slope and rate of change', diff: 'Medium',
+      stem: 'A graph shows how far Maya has biked. A is at (2, 20) hours and miles, B is at (4, 40). Find the slope of the line.',
+      hint: 'Slope is rise ÷ run: up or down, divided by across.',
+      why: 'From A (2, 20) to B (4, 40): the rise is 40 − 20 = 20 and the run is 4 − 2 = 2. Slope = rise ÷ run = 20 ÷ 2 = 10. Each 1 hour adds 10 miles.' },
+    draw: function (card, s, t) {
+      var svg = '<svg viewBox="0 0 320 200" style="width:100%;max-width:360px;display:block;margin:6px auto;background:#f7f9fe;border-radius:12px" role="img" aria-label="Line graph with points A at 2, 20 and B at 4, 40">' +
+        '<line x1="40" y1="170" x2="300" y2="170" stroke="#1a1d2e" stroke-width="1.5"/><line x1="40" y1="170" x2="40" y2="15" stroke="#1a1d2e" stroke-width="1.5"/>' +
+        '<line x1="40" y1="170" x2="300" y2="10" stroke="#3567e0" stroke-width="3" stroke-linecap="round"/>' +
+        '<line class="sl-v" x1="170" y1="90" x2="170" y2="50" stroke="#1a1d2e" stroke-width="2" stroke-dasharray="5 4" opacity="0"/><line class="sl-h" x1="105" y1="90" x2="170" y2="90" stroke="#1a1d2e" stroke-width="2" stroke-dasharray="5 4" opacity="0"/>' +
+        '<circle cx="105" cy="90" r="5.5" fill="#3567e0" stroke="#fff" stroke-width="2"/><circle cx="170" cy="50" r="5.5" fill="#3567e0" stroke="#fff" stroke-width="2"/>' +
+        '<text x="114" y="107" font-size="12" font-weight="600" fill="#1a1d2e">A (2, 20)</text><text x="124" y="44" font-size="12" font-weight="600" fill="#1a1d2e">B (4, 40)</text>' +
+        '<text x="170" y="190" font-size="11" text-anchor="middle" fill="#2a3350">Hours</text><text x="40" y="11" font-size="11" fill="#2a3350">Miles</text></svg>';
+      var opts = [['Each 1 hour adds 10 miles', true], ['Each 10 hours adds 1 mile', false], ['At B it is 40 miles', false]], pick = null;
+      card.body.innerHTML = svg + '<p><label>Rise <input class="input sl-a" inputmode="decimal" style="width:5em"></label> &nbsp; <label>Run <input class="input sl-b" inputmode="decimal" style="width:5em"></label></p>' +
+        '<p><label>Slope = rise ÷ run = <input class="input sl-c" inputmode="decimal" style="width:5em"></label></p><p class="sub">What does the slope mean?</p><div class="sl-o" style="display:grid;gap:8px">' +
+        opts.map(function (o, i) { return '<button type="button" class="tile" data-o="' + i + '" style="min-height:48px;padding:0 10px;text-align:left">' + t.esc(o[0]) + '</button>'; }).join('') + '</div>';
+      var on = function () { card.ready(!!t.$('.sl-a', card.body).value.trim() && !!t.$('.sl-b', card.body).value.trim() && !!t.$('.sl-c', card.body).value.trim() && pick !== null); };
+      t.$('.sl-a', card.body).addEventListener('input', function () { t.$('.sl-v', card.body).setAttribute('opacity', '1'); on(); });
+      t.$('.sl-b', card.body).addEventListener('input', function () { t.$('.sl-h', card.body).setAttribute('opacity', '1'); on(); });
+      t.$('.sl-c', card.body).addEventListener('input', on);
+      t.$all('.sl-o [data-o]', card.body).forEach(function (b) { b.addEventListener('click', function () { pick = +b.getAttribute('data-o'); t.$all('.sl-o [data-o]', card.body).forEach(function (x) { x.style.borderColor = x === b ? '#3567e0' : ''; }); on(); }); });
+      card.needsCheck(function () {
+        var n = function (c) { return Number(t.$(c, card.body).value.replace(/[−–]/g, '-').replace(/[^0-9.\-]/g, '')); };
+        card.grade(n('.sl-a') === 20 && n('.sl-b') === 2 && n('.sl-c') === 10 && pick === 0, 'rise 20, run 2, slope 10: each hour adds 10 miles', s.why);
+      });
+    }
+  },
+  {
     date: '2026-12-16', id: 'circle', name: 'Around or inside',
     what: 'A round thing from real life (a pizza, a bike wheel, a pond, a rug) with ONE length marked, sometimes the radius and sometimes the diameter. First you decide if the story wants the distance around the edge or the space inside, and the edge or the inside lights up blue. Then you pick the working from four and type the answer.',
     graded: 'On the phone, every number made by the app. 3.14 and a calculator’s π both count. Credit needs all three steps. Named slips: using the diameter for area, using the radius for circumference, mixing up area and circumference, leaving out π.',

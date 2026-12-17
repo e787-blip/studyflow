@@ -59,8 +59,8 @@ ok(Object.keys(seen).length === 7, 'seven formula targets appear: ' + Object.key
 ok(R.judgeNumber('12', 12) && R.judgeNumber('12 hours', 12) && R.judgeNumber('−10', -10) && !R.judgeNumber('13', 12), 'reads a typed number');
 
 // ── which days, which cards ──
-ok(R.kindsFor('Percent increase and decrease').join() === 'change,price', 'percent increase day: How big a change, then a price tag');
-ok(R.kindsFor('Sales tax and tips').join() === 'price', 'tax and tips day: price tags');
+ok(R.kindsFor('Percent increase and decrease').join() === 'change,price,twice', 'percent increase day: How big a change, then a price tag, then two changes in a row');
+ok(R.kindsFor('Sales tax and tips').join() === 'price,twice', 'tax and tips day: price tags, then two changes in a row');
 ok(R.kindsFor('Rearranging formulas').join() === 'alone' && R.kindsFor('Literal equations').join() === 'alone', 'formulas day: get it alone');
 ok(R.kindsFor('Two-step equations').length === 0 && R.kindsFor('Systems of equations').length === 0 && R.kindsFor('Factoring quadratics').length === 0, 'other maths days get neither');
 const day = () => Array.from({ length: 20 }, (_, i) => ({ type: 'bigequation', q: { question: 'Solve for x', equation: 'x + ' + i + ' = ' + (i + 4), answer: '4', _generated: i >= 8 } }));

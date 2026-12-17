@@ -1946,6 +1946,27 @@
   body.dark .pc-fill { background:#3a4d80; }
   .pc-seg { position:absolute; top:0; bottom:0; border-radius:4px; background:repeating-linear-gradient(-45deg, #3567e0 0 5px, #6f97f2 5px 10px); transform:scaleX(0); transform-origin:left center; opacity:0; transition:transform .3s cubic-bezier(.23,1,.32,1), opacity .15s ease; }
   .pc-on .pc-seg { transform:scaleX(1); opacity:1; }
+  /* Up, then down and Steepness (Dec 17) */
+  .tw-bars { display:flex; flex-direction:column; gap:.45rem; margin:.2rem 0 .7rem; }
+  .tw-row { padding:.5rem .7rem .5rem; border:1.5px solid var(--border); border-radius:12px; }
+  .tw-head { display:flex; justify-content:space-between; align-items:baseline; gap:.5rem; }
+  .tw-lab { font-size:.82rem; color:var(--muted); }
+  .tw-val { font-size:1.1rem; font-weight:600; font-variant-numeric:tabular-nums; }
+  .tw-track { display:block; position:relative; height:12px; margin-top:.35rem; }
+  .tw-fill { position:absolute; top:0; bottom:0; left:0; border-radius:4px; background:#b9ccf7; transition:width .35s cubic-bezier(.23,1,.32,1); }
+  body.dark .tw-fill { background:#3a4d80; }
+  .sl-fig { padding:.4rem; }
+  .sl-svg { display:block; width:100%; height:auto; max-width:380px; margin:0 auto; }
+  .sl-grid { stroke:#d6deef; stroke-width:1; }
+  .sl-axis { stroke:#1a1d2e; stroke-width:1.5; }
+  .sl-line { stroke:#3567e0; stroke-width:3; stroke-linecap:round; }
+  .sl-pt { fill:#3567e0; stroke:#fff; stroke-width:2; }
+  .sl-leg { stroke:#1a1d2e; stroke-width:2; stroke-dasharray:5 4; opacity:0; transition:opacity .3s ease; }
+  .sl-on-rise .sl-rise, .sl-on-run .sl-run { opacity:1; }
+  .sl-svg .sl-tick { font-size:10.5px; fill:#4b5470; }
+  .sl-svg .sl-name { font-size:12px; font-weight:600; fill:#1a1d2e; paint-order:stroke; stroke:#f7f9fe; stroke-width:3px; }
+  .sl-svg .sl-axname { font-size:11.5px; fill:#2a3350; }
+  @media (prefers-reduced-motion: reduce) { .tw-fill, .sl-leg { transition:none; } }
   .pc-tag { font-size:.78rem; font-weight:600; color:#2452bd; font-variant-numeric:tabular-nums; }
   body.dark .pc-tag { color:#9db8fa; }
   .pc-tag:empty { display:none; }
@@ -8653,7 +8674,8 @@ window.SF_TRANSLATE_AHEAD = (function () {
           : card.q.realKind === 'interest' ? renderInterest(card.q, card) : card.q.realKind === 'avg' ? renderAverage(card.q, card)
           : card.q.realKind === 'angles' ? renderAngles(card.q, card) : card.q.realKind === 'even' ? renderSameCost(card.q, card)
           : card.q.realKind === 'best' ? renderBestBuy(card.q, card) : card.q.realKind === 'box' ? renderBox(card.q, card)
-          : card.q.realKind === 'circle' ? renderCircle(card.q, card) : card.q.realKind === 'change' ? renderChange(card.q, card) : renderGetAlone(card.q, card))
+          : card.q.realKind === 'circle' ? renderCircle(card.q, card) : card.q.realKind === 'change' ? renderChange(card.q, card)
+          : card.q.realKind === 'twice' ? renderTwice(card.q, card) : card.q.realKind === 'slope' ? renderSlope(card.q, card) : renderGetAlone(card.q, card))
         : (card.mode && window.SFEqMoves)
         ? (card.mode === 'moves' ? renderEqMoves(card.q, card) : renderEqWrite(card.q, card))
         : renderBigEquation(card.q);
@@ -15746,6 +15768,165 @@ window.SF_TRANSLATE_AHEAD = (function () {
     dtFinish(st.barOk && st.diffOk && ok, lead + SFEqReal.whyChange(t), box.value.trim().replace(/%$/, '') + '%');
   }
 
+  /* ── UP, THEN DOWN (Dec 17) ─────────────────────────────────────────────
+     Two percent changes in a row; the second is taken from the NEW amount.
+     Type the amount after change 1, the final amount, then the overall
+     percent change. Keys come from sf-eqreal.js (twice). */
+  function twBox(id, label, pre, suf, go, btn) {
+    return '<div class="em-row"><label class="ew-x" for="' + id + '">' + label + '</label>' + (pre ? '<span class="ga-unit">' + escHtml(pre) + '</span>' : '') +
+      '<input class="em-amt" id="' + id + '" type="text" inputmode="text" maxlength="7" autocomplete="off" data-sf-enter="self" onkeydown="if(event.key===\'Enter\'){event.preventDefault();' + go + '();}">' +
+      (suf ? '<span class="ga-unit">' + escHtml(suf) + '</span>' : '') + '<button type="button" class="btn btn-primary" id="' + btn + '" onclick="' + go + '()">Check</button></div>';
+  }
+  function renderTwice(q, card) {
+    var t = SFEqReal.model(q);
+    if (!t) return renderBigEquation(q);
+    window._twState = { q: q, t: t, step: 0, tries: 0, allOk: true, done: false };
+    var max = Math.max(t.a, t.b, t.c), f = function (n) { return t.pre + n + t.suf; };
+    var row = function (i, v) {
+      return '<div class="tw-row" data-i="' + i + '"><span class="tw-head"><span class="tw-lab">' + escHtml(t.lab[i]) + '</span><span class="tw-val" data-v="' + i + '">' + (i === 0 ? escHtml(f(v)) : '?') + '</span></span>' +
+        '<span class="tw-track"><span class="tw-fill" data-fill="' + i + '" style="width:' + (i === 0 ? (v / max * 100).toFixed(2) : 0) + '%"></span></span></div>';
+    };
+    var body = nfMeta('Up, then down', q) +
+      '<div class="sp-card">' +
+      '<div class="q-text">' + escHtml(t.text) + '</div>' +
+      '<div class="tw-bars" id="tw-bars" role="group" aria-label="The amount at each step">' + row(0, t.a) + row(1, t.b) + row(2, t.c) + '</div>' +
+      '<p class="ew-let" id="tw-let" role="status">The first change ' + (t.d1 > 0 ? 'adds ' : 'takes off ') + t.p + '%. What is the amount after it?</p>' +
+      '<div id="tw-in">' + twBox('tw-box', 'After', t.pre, t.suf.trim(), 'twGo', 'tw-go') + '</div>' +
+      '<p class="em-note" id="tw-note" role="status"></p>' +
+      '</div>' +
+      '<div class="feedback-box" id="feedback-box"></div>';
+    setTimeout(function () { var b = document.getElementById('tw-box'); if (b) b.focus({ preventScroll: true }); }, 60);
+    return nfShell('Equation', body, card);
+  }
+  function twGo() {
+    var st = window._twState, box = document.getElementById('tw-box');
+    if (!st || st.done || currentAnswered || !box || !box.value.trim() || box.disabled) return;
+    var t = st.t, stage = ['mid', 'end', 'net'][st.step], want = [t.b, t.c, t.net][st.step];
+    var ok = SFEqReal.judgeNumber(stage === 'net' ? box.value : String(SFEqReal.typedNumber(box.value)), want);
+    var sl = ok ? '' : SFEqReal.twiceSlip(stage === 'mid' ? 'end' : stage, box.value, stage === 'mid' ? { a: t.a, b: t.b, c: t.b, p: t.p, q: t.p, d2: t.d1, add: t.d1 * t.p, net: t.d1 * t.p } : t);
+    var note = document.getElementById('tw-note');
+    if (!ok && st.tries < 1) {
+      st.tries++;
+      var n = SFEqReal.typedNumber(box.value);
+      note.textContent = stage === 'net' ? (sl === 'add' ? 'That just adds the two percents. The second one is a percent of a different amount, so find where the amount ended up first.' : sl === 'sign' ? 'Check the sign: did the amount end up higher or lower than it started?' : 'Not yet. Compare the final amount with the start: (final − start) ÷ start.')
+        : stage === 'end' ? (sl === 'stop' ? 'That is the amount after the FIRST change. Now apply the second change to it.' : sl === 'add' ? 'The second percent is of the new amount, not of the start. Multiply the amount after change 1.' : sl === 'orig' ? 'That takes the second percent off the START. It has to come off the amount after change 1.' : 'Not yet. Multiply the amount after change 1 by the second multiplier.')
+        : (n === t.a * t.p / 100 ? 'That is the size of the change. Add it to (or take it from) the start.' : 'Not yet. ' + (t.d1 > 0 ? 'Add ' : 'Take off ') + t.p + '% of ' + t.a + '.');
+      box.select(); return;
+    }
+    if (!ok) st.allOk = false;
+    box.disabled = true; box.classList.add(ok ? 'sel-right' : 'sel-wrong');
+    document.getElementById('tw-go').hidden = true;
+    if (stage !== 'net') {
+      var i = st.step + 1, v = want, f = function (x) { return t.pre + x + t.suf; };
+      document.querySelector('.tw-val[data-v="' + i + '"]').textContent = f(v);
+      var fill = document.querySelector('.tw-fill[data-fill="' + i + '"]'); fill.style.width = (v / Math.max(t.a, t.b, t.c) * 100).toFixed(2) + '%';
+      note.textContent = ok ? '' : 'It is ' + f(v) + '.';
+      st.step++; st.tries = 0;
+      var next = st.step === 1
+        ? ['The second change ' + (t.d2 > 0 ? 'adds ' : 'takes off ') + t.q + '% of THAT new amount. What is the final amount?', twBox('tw-box', 'Now', t.pre, t.suf.trim(), 'twGo', 'tw-go')]
+        : ['Compared with the very start (' + f(t.a) + '), how much did it change overall? Write + for up, − for down, or 0.', twBox('tw-box', 'Overall', '', '%', 'twGo', 'tw-go')];
+      document.getElementById('tw-let').textContent = next[0];
+      document.getElementById('tw-in').innerHTML = next[1];
+      var nb = document.getElementById('tw-box'); if (nb) nb.focus({ preventScroll: true });
+      dtReveal('tw-go');
+      return;
+    }
+    st.done = true;
+    var lead = sl === 'add' ? 'You added the two percents. ' : sl === 'sign' ? 'The sign is the other way round. ' : '';
+    dtFinish(st.allOk && ok, lead + SFEqReal.whyTwice(t), box.value.trim().replace(/%$/, '') + '%');
+  }
+
+  /* ── STEEPNESS (Dec 17) ─────────────────────────────────────────────────
+     Slope from two marked points on a graph: rise, run, rise ÷ run, then
+     which sentence says what it means. Keys from sf-eqreal.js (slope). */
+  function slSvg(t) {
+    var W = 320, H = 236, L = 46, R = 16, T = 22, B = 40, pw = W - L - R, ph = H - T - B;
+    var px = function (x) { return L + x / t.xmax * pw; }, py = function (y) { return T + (1 - y / t.ymax) * ph; };
+    var tx = function (x, y, a, s, c) { return '<text x="' + x.toFixed(1) + '" y="' + y.toFixed(1) + '" text-anchor="' + a + '" class="sp-lab ' + (c || '') + '">' + escHtml(s) + '</text>'; };
+    var grid = '', i;
+    for (i = 0; i <= t.xmax; i++) grid += '<line class="sl-grid" x1="' + px(i).toFixed(1) + '" y1="' + T + '" x2="' + px(i).toFixed(1) + '" y2="' + (T + ph) + '"/>' + tx(px(i), T + ph + 15, 'middle', String(i), 'sl-tick');
+    for (i = 0; i <= t.ymax; i += t.ystep) grid += '<line class="sl-grid" x1="' + L + '" y1="' + py(i).toFixed(1) + '" x2="' + (L + pw) + '" y2="' + py(i).toFixed(1) + '"/>' + tx(L - 6, py(i) + 4, 'end', String(i), 'sl-tick');
+    var pt = function (x, y, name) {
+      var left = x > 4;
+      return '<circle class="sl-pt" cx="' + px(x).toFixed(1) + '" cy="' + py(y).toFixed(1) + '" r="5.5"/>' +
+        tx(px(x) + (left ? -9 : 9), py(y) + (left ? (t.dir > 0 ? -9 : 17) : (t.dir > 0 ? 17 : -9)), left ? 'end' : 'start', name + ' (' + x + ', ' + y + ')', 'sl-name');
+    };
+    return '<svg class="sl-svg" viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="' + escHtml('A line graph of ' + t.yName + ' against ' + t.xName + '. Point A is at ' + t.x1 + ', ' + t.y1 + ' and point B is at ' + t.x2 + ', ' + t.y2 + '.') + '">' +
+      grid + '<line class="sl-axis" x1="' + L + '" y1="' + T + '" x2="' + L + '" y2="' + (T + ph) + '"/><line class="sl-axis" x1="' + L + '" y1="' + (T + ph) + '" x2="' + (L + pw) + '" y2="' + (T + ph) + '"/>' +
+      tx(L + pw / 2, H - 6, 'middle', t.xName, 'sl-axname') + tx(L, 12, 'start', t.yName, 'sl-axname') +
+      '<line class="sl-line" x1="' + px(0).toFixed(1) + '" y1="' + py(t.b).toFixed(1) + '" x2="' + px(t.xmax).toFixed(1) + '" y2="' + py(t.b + t.m * t.xmax).toFixed(1) + '"/>' +
+      '<line class="sl-leg sl-rise" id="sl-rise-leg" x1="' + px(t.x2).toFixed(1) + '" y1="' + py(t.y1).toFixed(1) + '" x2="' + px(t.x2).toFixed(1) + '" y2="' + py(t.y2).toFixed(1) + '"/>' +
+      '<line class="sl-leg sl-run" id="sl-run-leg" x1="' + px(t.x1).toFixed(1) + '" y1="' + py(t.y1).toFixed(1) + '" x2="' + px(t.x2).toFixed(1) + '" y2="' + py(t.y1).toFixed(1) + '"/>' +
+      pt(t.x1, t.y1, 'A') + pt(t.x2, t.y2, 'B') + '</svg>';
+  }
+  function renderSlope(q, card) {
+    var t = SFEqReal.model(q);
+    if (!t) return renderBigEquation(q);
+    window._slState = { q: q, t: t, step: 0, tries: 0, allOk: true, done: false };
+    var body = nfMeta('Steepness', q) +
+      '<div class="sp-card">' +
+      '<div class="q-text">' + escHtml(t.text) + ' Find the slope of the line.</div>' +
+      '<div class="art-paper sp-fig sl-fig" id="sl-fig">' + slSvg(t) + '</div>' +
+      '<p class="ew-let" id="sl-let" role="status">Go from A to B. How far does it go ' + (t.dir > 0 ? 'up' : 'up or down (down is negative)') + '? This is the rise.</p>' +
+      '<div id="sl-in">' + twBox('sl-box', 'Rise', '', '', 'slGo', 'sl-go') + '</div>' +
+      '<p class="em-note" id="sl-note" role="status"></p>' +
+      '</div>' +
+      '<div class="feedback-box" id="feedback-box"></div>';
+    setTimeout(function () { var b = document.getElementById('sl-box'); if (b) b.focus({ preventScroll: true }); }, 60);
+    return nfShell('Equation', body, card);
+  }
+  function slGo() {
+    var st = window._slState, box = document.getElementById('sl-box');
+    if (!st || st.done || currentAnswered || !box || !box.value.trim() || box.disabled) return;
+    var t = st.t, stage = ['rise', 'run', 'slope'][st.step], ok = SFEqReal.judgeSlope(stage, box.value, t), sl = ok ? '' : SFEqReal.slopeSlip(stage, box.value, t);
+    var note = document.getElementById('sl-note');
+    if (!ok && st.tries < 1) {
+      st.tries++;
+      note.textContent = sl === 'swap' ? 'That is the other leg. The rise is how far it goes up or down; the run is how far across.'
+        : sl === 'sign' ? 'Check the sign: going down is negative, going up is positive.'
+        : sl === 'flip' ? 'That is run ÷ rise. Slope is rise ÷ run: up or down on top.'
+        : sl === 'rise' ? 'That is only the rise. Divide it by the run.'
+        : stage === 'rise' ? 'Not yet. Take the y of A away from the y of B.' : stage === 'run' ? 'Not yet. Take the x of A away from the x of B.' : 'Not yet. Divide the rise by the run.';
+      box.select(); return;
+    }
+    if (!ok) st.allOk = false;
+    box.disabled = true; box.classList.add(ok ? 'sel-right' : 'sel-wrong');
+    document.getElementById('sl-go').hidden = true;
+    var fig = document.getElementById('sl-fig');
+    if (stage === 'rise') fig.classList.add('sl-on-rise'); else if (stage === 'run') fig.classList.add('sl-on-run');
+    note.textContent = ok ? '' : 'It is ' + SFEqReal.sg(stage === 'rise' ? t.rise : stage === 'run' ? t.run : t.m) + '.';
+    st.step++; st.tries = 0;
+    var let_ = document.getElementById('sl-let'), box_ = document.getElementById('sl-in');
+    if (st.step === 1) {
+      let_.textContent = 'Now how far across, from A to B? This is the run.';
+      box_.innerHTML = twBox('sl-box', 'Run', '', '', 'slGo', 'sl-go');
+    } else if (st.step === 2) {
+      let_.textContent = 'Slope = rise ÷ run. What is the slope?';
+      box_.innerHTML = twBox('sl-box', 'Slope', '', '', 'slGo', 'sl-go');
+    } else {
+      let_.textContent = 'Which sentence says what that slope means?';
+      var order = t.opts.map(function (o, i) { return { o: o, k: (i * 7 + t.x1 * 3 + t.y2) % 5 }; }).sort(function (a, b) { return a.k - b.k; });
+      st.order = order.map(function (x) { return x.o; });
+      box_.innerHTML = '<div class="q-options" id="sl-opts">' + st.order.map(function (o, i) {
+        return '<button type="button" class="q-option" data-i="' + i + '" onclick="slPick(' + i + ')">' + escHtml(o.txt) + '</button>'; }).join('') + '</div>';
+      dtReveal('sl-opts');
+      return;
+    }
+    var nb = document.getElementById('sl-box'); if (nb) nb.focus({ preventScroll: true });
+    dtReveal('sl-go');
+  }
+  function slPick(i) {
+    var st = window._slState;
+    if (!st || st.done || currentAnswered || st.step < 3) return;
+    st.done = true;
+    var t = st.t, o = st.order[i], ok = o.id === 'right';
+    Array.prototype.forEach.call(document.querySelectorAll('#sl-opts .q-option'), function (b, j) {
+      b.disabled = true; if (st.order[j].id === 'right') b.classList.add('sel-right'); else if (j === i) b.classList.add('sel-wrong');
+    });
+    var lead = ok ? '' : o.id === 'flip' ? 'That turns the rate upside down: the slope tells how much y changes for each 1 of x. ' : 'That is the height at B, not the slope. ';
+    dtFinish(st.allOk && ok, lead + SFEqReal.whySlope(t), o.txt);
+  }
+
   function cuFrac(top, bot) {
     var u = function (n, k) { return n + ' <span class="cu-u" data-u="' + k + '">' + escHtml(SFEqReal.unitName(k, n)) + '</span>'; };
     return '<span class="cu-fr"><span class="cu-top">' + u(top[0], top[1]) + '</span><span class="cu-bot">' + u(bot[0], bot[1]) + '</span></span>';
@@ -17478,6 +17659,8 @@ window.SF_TRANSLATE_AHEAD = (function () {
       else if (q.realKind === 'best' && window._bbState && window._bbState.q === q) sc.question = 'Best buy: ' + window._bbState.t.text + ' First the price for ONE of each pack (price divided by amount, in cents), then the better buy, then what it saves on the amount needed.';
       else if (q.realKind === 'circle' && window._ciState && window._ciState.q === q) sc.question = 'Around or inside: ' + window._ciState.t.text + ' ' + window._ciState.t.note + ' First decide whether the story wants the distance around the edge or the space inside, then pick the working, then work it out. One length is marked: check whether it is the radius or the diameter.';
       else if (q.realKind === 'change' && window._pcState && window._pcState.q === q) sc.question = 'How big a change: ' + window._pcState.t.text + ' First tap the amount that counts as 100%, then work out how much it changed, then the percent.';
+      else if (q.realKind === 'twice' && window._twState && window._twState.q === q) sc.question = 'Up, then down: ' + window._twState.t.text + ' First the amount after the first change, then the final amount (the second change comes off the NEW amount), then the overall percent change from the start.';
+      else if (q.realKind === 'slope' && window._slState && window._slState.q === q) sc.question = 'Steepness: ' + window._slState.t.text + ' Point A is at (' + window._slState.t.x1 + ', ' + window._slState.t.y1 + ') and B at (' + window._slState.t.x2 + ', ' + window._slState.t.y2 + '). Find the rise, the run, then rise divided by run, then what it means.';
       else if (q.realKind === 'box' && window._bxState && window._bxState.q === q) sc.question = 'Fill the box: ' + window._bxState.t.text + ' First one layer on the floor (length times width), then the layers, then the unit: volume is in cubic units.';
       else if (q.realKind === 'pythag' && window._ptrState && window._ptrState.q === q) sc.question = 'Right triangle: ' + window._ptrState.t.text + ' Pick the hypotenuse, pick the working (add the squares for the hypotenuse, subtract for a shorter side), then work out the length.';
       else if (q.realKind === 'units' && window._cuState && window._cuState.q === q) sc.question = 'Convert the units: ' + window._cuState.t.text + ' Build a chain of conversion fractions, each turned so the unit to get rid of cancels, then work out the number.';
@@ -18083,6 +18266,8 @@ window.SF_TRANSLATE_AHEAD = (function () {
       if (rm && q.realKind === 'best') return rm.lab[0] + ' ' + rm.u[0] + '¢, ' + rm.lab[1] + ' ' + rm.u[1] + '¢; ' + rm.lab[rm.better] + ' saves $' + rm.save;
       if (rm && q.realKind === 'box') return rm.l + ' × ' + rm.w + ' = ' + rm.base + (rm.kind === 'fill' ? ', × ' + rm.h + ' = ' + rm.V + ' ' + rm.unit + '³' : ', ' + rm.V + ' ÷ ' + rm.base + ' = ' + rm.h + ' ' + rm.unit);
       if (rm && q.realKind === 'circle') return rm.opts[0].txt + ' = ' + rm.answer + ' ' + rm.unit + (rm.kind === 'inside' ? '²' : '');
+      if (rm && q.realKind === 'twice') return rm.pre + rm.a + rm.suf + ' × ' + rm.m1 + ' × ' + rm.m2 + ' = ' + rm.pre + rm.c + rm.suf + ', ' + SFEqReal.twiceNet(rm);
+      if (rm && q.realKind === 'slope') return SFEqReal.sg(rm.rise) + ' ÷ ' + rm.run + ' = ' + SFEqReal.sg(rm.m);
       if (rm && q.realKind === 'change') return rm.diff + ' ÷ ' + rm.oldV + ' = ' + rm.pct + '%';
       if (rm && q.realKind === 'avg') return rm.goal + ' × ' + rm.n + ' − ' + rm.sum + ' = ' + rm.answer;
       if (rm && q.realKind === 'units') return SFEqReal.convText(rm) + ' = ' + rm.answer + ' ' + SFEqReal.unitName(rm.to[0]) + (rm.to[1] ? ' per ' + SFEqReal.unitName(rm.to[1]) : '');

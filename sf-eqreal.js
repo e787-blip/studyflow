@@ -1018,10 +1018,135 @@
     return 'It went from ' + f(t.oldV) + ' to ' + f(t.newV) + ', a change of ' + f(t.diff) + '. Compare the change with where it started: ' + t.diff + ' ÷ ' + t.oldV + ' = ' + (t.pct / 100) + ', which is ' + t.pct + '%. It is ' + (t.kind === 'up' ? 'an increase' : 'a decrease') + ' of ' + t.pct + '%.';
   }
 
+  /* ── Up, then down (Dec 17) ────────────────────────────────────────────
+     Two percent changes in a row. The second one is taken from the NEW
+     amount, so the two do not cancel. CCSS 7.RP.A.3 (multi-step percent
+     problems). Everyday: a price marked up then put on sale, a sale plus a
+     coupon, a raise two years in a row. Amounts are multiples of 100 and
+     the two percents are chosen so every amount AND the overall percent are
+     whole numbers, and so "add the percents" gives a different answer. */
+  var TWICE = [
+    { id: 'jacket', kind: 'ud', pre: '$', suf: '', noun: 'price', lab: ['Start', 'After the mark-up', 'On sale'], text: function (a, p, q) { return 'A store marks a jacket up ' + p + '% from $' + a + '. Later it puts the jacket on sale for ' + q + '% off the new price.'; } },
+    { id: 'game', kind: 'ud', pre: '$', suf: '', noun: 'price', lab: ['Start', 'After the rise', 'After the drop'], text: function (a, p, q) { return 'A video game costs $' + a + '. The price rises ' + p + '% when it is popular, then drops ' + q + '% a month later.'; } },
+    { id: 'club', kind: 'ud', pre: '', suf: ' members', noun: 'number of members', lab: ['Start', 'After fall', 'After spring'], text: function (a, p, q) { return 'A chess club has ' + a + ' members. It grows ' + p + '% in the fall, then shrinks ' + q + '% in the spring.'; } },
+    { id: 'bike', kind: 'dd', pre: '$', suf: '', noun: 'price', lab: ['Start', 'After the sale', 'After the coupon'], text: function (a, p, q) { return 'A bike costs $' + a + '. It is ' + p + '% off in a sale. At the register a coupon takes ' + q + '% off the sale price.'; } },
+    { id: 'shoes', kind: 'dd', pre: '$', suf: '', noun: 'price', lab: ['Start', 'First markdown', 'Second markdown'], text: function (a, p, q) { return 'Shoes that cost $' + a + ' are marked down ' + p + '%. A week later they are marked down ' + q + '% more from that price.'; } },
+    { id: 'views', kind: 'uu', pre: '', suf: ' views', noun: 'number of views', lab: ['Start', 'Day 2', 'Day 3'], text: function (a, p, q) { return 'A video gets ' + a + ' views on Monday. Tuesday it gets ' + p + '% more than Monday. Wednesday it gets ' + q + '% more than Tuesday.'; } },
+    { id: 'rent', kind: 'uu', pre: '$', suf: '', noun: 'rent', lab: ['Start', 'Year 2', 'Year 3'], text: function (a, p, q) { return 'Rent is $' + a + ' a month. It goes up ' + p + '% the next year and then ' + q + '% the year after that.'; } }
+  ];
+  var TW_PCT = [10, 20, 25, 30, 40, 50], TW_AMT = [100, 200, 300, 400, 500, 600, 800, 1000];
+  function twice(seed) {
+    var h = hash('twice|' + seed), s = TWICE[h % TWICE.length];
+    var d1 = s.kind === 'dd' ? -1 : 1, d2 = s.kind === 'uu' ? 1 : -1;
+    for (var k = 0; k < 150; k++) {
+      var g = hash(seed + '|w' + k), p = TW_PCT[g % TW_PCT.length], q = TW_PCT[(g >> 4) % TW_PCT.length], a = TW_AMT[(g >> 8) % TW_AMT.length];
+      var prod = (100 + d1 * p) * (100 + d2 * q);
+      if (prod % 100) continue;
+      if (d1 < 0 && d2 < 0 && p + q >= 100) continue;
+      var b = a * (100 + d1 * p) / 100, c = b * (100 + d2 * q) / 100, net = (c - a) / a * 100, add = d1 * p + d2 * q;
+      if (net !== Math.round(net) || net === add || c === b || b === a) continue;
+      if (a * (100 + add) / 100 === c || a * (100 + d2 * q) / 100 === c || Math.abs(net) === Math.abs(add)) continue;
+      return { id: s.id, kind: s.kind, pre: s.pre, suf: s.suf, noun: s.noun, lab: s.lab, a: a, p: p, q: q, d1: d1, d2: d2, b: b, c: c, net: net, add: add,
+        m1: multText((100 + d1 * p) / 100), m2: multText((100 + d2 * q) / 100), m: multText(prod / 10000),
+        text: s.text(a, p, q) };
+    }
+    return null;
+  }
+  function twiceSlip(stage, raw, t) {
+    var n = typedNumber(raw);
+    if (stage === 'net') {
+      var s = String(raw).replace(/[−–]/g, '-'), v = parseFloat(s.replace(/[^0-9.\-]/g, ''));
+      if (isNaN(v) || v === t.net) return '';
+      if (v === t.add) return 'add';
+      if (t.net && v === -t.net) return 'sign';
+      return '';
+    }
+    if (isNaN(n)) return '';
+    if (stage === 'mid') return n === t.a * t.p / 100 ? 'amt' : '';
+    if (n === t.b) return 'stop';
+    if (n === t.a * (100 + t.add) / 100) return 'add';
+    if (n === t.a * (100 + t.d2 * t.q) / 100) return 'orig';
+    return '';
+  }
+  function twiceNet(t) { return (t.net > 0 ? '+' : t.net < 0 ? '−' : '') + Math.abs(t.net) + '%'; }
+  function whyTwice(t) {
+    var f = function (n) { return t.pre + n + t.suf; };
+    return 'First change: ' + f(t.a) + ' × ' + t.m1 + ' = ' + f(t.b) + '. The second change starts from THAT amount, not from ' + f(t.a) + ': ' + f(t.b) + ' × ' + t.m2 + ' = ' + f(t.c) +
+      '. Together that is × ' + t.m + ', so the overall change is ' + twiceNet(t) + (t.net === 0 ? ' (back where it started).' : ', not ' + (t.add > 0 ? '+' : t.add < 0 ? '−' : '') + Math.abs(t.add) + '%. Percents of different amounts cannot just be added.');
+  }
+
+  /* ── Steepness (Dec 17) ────────────────────────────────────────────────
+     Slope from two marked points on a line graph, with what it means.
+     CCSS 8.EE.B.5 (graph proportional relationships, unit rate as slope) and
+     8.F.B.4 (rate of change from two points). Everyday: speed from a
+     distance graph, savings per week, a tank draining. Rise, run, then the
+     slope, then which sentence says what it means. Whole numbers only. */
+  var SLOPES = [
+    { id: 'bike', dir: 1, xName: 'Hours', yName: 'Miles', xu: 'hour', yu: 'mile', yus: 'miles', ms: [4, 5, 6, 8, 10, 12], bs: [0, 0, 0],
+      text: 'The graph shows how far Maya has biked. Points A and B are marked on the line.', ask: 'How many miles does she ride in 1 hour?', mean: function (m, t) { return 'Each 1 hour adds ' + m + ' miles'; } },
+    { id: 'save', dir: 1, xName: 'Weeks', yName: 'Dollars', xu: 'week', yu: 'dollar', yus: 'dollars', ms: [2, 3, 4, 5, 10], bs: [0, 5, 10],
+      text: 'The graph shows the money in Leo’s savings jar. Points A and B are marked.', ask: 'How many dollars does he add each week?', mean: function (m) { return 'Each 1 week adds ' + m + ' dollars'; } },
+    { id: 'plant', dir: 1, xName: 'Weeks', yName: 'Height (cm)', xu: 'week', yu: 'cm', yus: 'cm', ms: [1, 2, 3, 4], bs: [2, 4, 6],
+      text: 'The graph shows a bean plant’s height. Points A and B are marked.', ask: 'How many cm does it grow each week?', mean: function (m) { return 'Each 1 week adds ' + m + ' cm'; } },
+    { id: 'taxi', dir: 1, xName: 'Miles', yName: 'Cost ($)', xu: 'mile', yu: 'dollar', yus: 'dollars', ms: [2, 3, 4], bs: [3, 4, 5],
+      text: 'The graph shows what a taxi ride costs, including a starting fee. Points A and B are marked.', ask: 'How many dollars does each extra mile cost?', mean: function (m) { return 'Each 1 mile adds ' + m + ' dollars'; } },
+    { id: 'water', dir: -1, xName: 'Minutes', yName: 'Gallons left', xu: 'minute', yu: 'gallon', yus: 'gallons', ms: [2, 3, 4, 5, 10], bs: [0, 2, 4],
+      text: 'The graph shows the water left in a tank as it drains. Points A and B are marked.', ask: 'How many gallons drain out each minute?', mean: function (m) { return 'Each 1 minute removes ' + m + ' gallons'; } },
+    { id: 'phone', dir: -1, xName: 'Hours', yName: 'Battery (%)', xu: 'hour', yu: 'percent', yus: 'percent', ms: [5, 8, 10, 12], bs: [0, 4, 8],
+      text: 'The graph shows a phone’s battery level while it plays video. Points A and B are marked.', ask: 'How many percent does the battery lose each hour?', mean: function (m) { return 'Each 1 hour removes ' + m + ' percent'; } }
+  ];
+  function niceStep(max) { var L = [1, 2, 5, 10, 20, 25, 50, 100]; for (var i = 0; i < L.length; i++) if (max / L[i] <= 6) return L[i]; return 100; }
+  function slope(seed) {
+    var h = hash('slope|' + seed), s = SLOPES[h % SLOPES.length];
+    for (var k = 0; k < 120; k++) {
+      var g = hash(seed + '|s' + k), mag = s.ms[g % s.ms.length], b = s.bs[(g >> 3) % s.bs.length];
+      var x1 = 1 + (g >> 6) % 3, run = 2 + (g >> 9) % 3, x2 = x1 + run;
+      if (x2 > 6) continue;
+      var m = s.dir * mag, top = s.dir > 0 ? b + 6 * mag : b + 6 * mag;
+      var y0 = s.dir > 0 ? b : b + 6 * mag;               /* the line's height at x = 0 */
+      var y1 = y0 + m * x1, y2 = y0 + m * x2, rise = y2 - y1;
+      var ymax = Math.ceil(y0 / niceStep(y0 + 1)) * niceStep(y0 + 1) + (s.dir > 0 ? 0 : 0);
+      var ystep = niceStep(Math.max(y0, y2, y1));
+      ymax = Math.ceil(Math.max(y0, y1, y2) / ystep) * ystep;
+      if (rise === run || Math.abs(m) === run || Math.abs(m) === Math.abs(rise) || y2 === m || y1 === 0 || y2 === 0) continue;
+      var lines = s.dir > 0 ? 'adds' : 'removes';
+      return { id: s.id, dir: s.dir, xName: s.xName, yName: s.yName, xu: s.xu, yu: s.yu, m: m, b: y0, x1: x1, y1: y1, x2: x2, y2: y2, rise: rise, run: run, ymax: ymax, ystep: ystep, xmax: 6,
+        text: s.text, ask: s.ask,
+        opts: [
+          { id: 'right', txt: s.mean(Math.abs(m)) },
+          { id: 'flip', txt: 'Each ' + Math.abs(m) + ' ' + s.xu + 's ' + lines + ' 1 ' + s.yu },
+          { id: 'total', txt: 'At B it is ' + y2 + ' ' + s.yus }
+        ] };
+    }
+    return null;
+  }
+  function slopeNum(raw) {
+    var v = parseFloat(String(raw).replace(/[−–]/g, '-').replace(/[^0-9.\-]/g, ''));
+    return isNaN(v) ? NaN : v;
+  }
+  function judgeSlope(stage, raw, t) { var v = slopeNum(raw); return !isNaN(v) && Math.abs(v - (stage === 'rise' ? t.rise : stage === 'run' ? t.run : t.m)) < 1e-9; }
+  function slopeSlip(stage, raw, t) {
+    var v = slopeNum(raw);
+    if (isNaN(v) || judgeSlope(stage, raw, t)) return '';
+    if (stage === 'rise') return v === t.run ? 'swap' : v === -t.rise ? 'sign' : '';
+    if (stage === 'run') return v === t.rise ? 'swap' : '';
+    if (v === -t.m) return 'sign';
+    if (Math.abs(v - t.run / t.rise) < 0.01) return 'flip';
+    if (v === t.rise) return 'rise';
+    return '';
+  }
+  function sg(n) { return (n < 0 ? '−' : '') + Math.abs(n); }
+  function whySlope(t) {
+    return 'From A (' + t.x1 + ', ' + t.y1 + ') to B (' + t.x2 + ', ' + t.y2 + '): the rise is ' + t.y2 + ' − ' + t.y1 + ' = ' + sg(t.rise) + ' and the run is ' + t.x2 + ' − ' + t.x1 + ' = ' + t.run +
+      '. Slope = rise ÷ run = ' + sg(t.rise) + ' ÷ ' + t.run + ' = ' + sg(t.m) + '. ' + t.opts[0].txt + '.';
+  }
+
   function model(q) {
     if (!q || !q.realSeed) return null;
     if (q.realKind === 'circle') return circle(q.realSeed);
     if (q.realKind === 'change') return change(q.realSeed);
+    if (q.realKind === 'twice') return twice(q.realSeed);
+    if (q.realKind === 'slope') return slope(q.realSeed);
     if (q.realKind === 'price') return priceTag(q.realSeed);
     if (q.realKind === 'alone') return getItAlone(q.realSeed);
     if (q.realKind === 'ratio') return proportion(q.realSeed);
@@ -1097,6 +1222,10 @@
       out = out.filter(function (k) { return k !== 'alone' && k !== 'split'; });
       out.push('circle');
     }
+    /* Dec 17. A percent day also gets two changes in a row; a slope or
+       rate-of-change day also reads the slope off a graph. */
+    if (topic === 'percent' || /percent|discount|mark-?ups?|mark-?downs?|\bsales?\b|successive/.test(title)) out.push('twice');
+    if (/\bslope|steepness|rate of change|\bpitch\b|\bramps?\b|unit rate.*graph|graph.*(?:proportional|rate)/.test(title) && !/quadratic|exponential|system|inequalit/.test(title)) out.unshift('slope');
     if (/percent(?:age)? (?:of )?(?:change|increase|decrease)/.test(title) && !/compound|exponential|growth|decay/.test(title)) out.unshift('change');
     return out;
   }
@@ -1117,7 +1246,7 @@
        only when the title names none. */
     var found = kindsFor(opts.title);
     if (!found.length && opts.microTopic) found = kindsFor(String(opts.microTopic).split(/\s*[>›]\s*/).slice(-2).join(' '));
-    var kinds = found.filter(function (k) { return !((k === 'price' || k === 'ratio' || k === 'shade' || k === 'units' || k === 'split' || k === 'pythag' || k === 'interest' || k === 'avg' || k === 'angles' || k === 'even' || k === 'best' || k === 'box' || k === 'circle' || k === 'change') && opts.method); });
+    var kinds = found.filter(function (k) { return !((k === 'price' || k === 'ratio' || k === 'shade' || k === 'units' || k === 'split' || k === 'pythag' || k === 'interest' || k === 'avg' || k === 'angles' || k === 'even' || k === 'best' || k === 'box' || k === 'circle' || k === 'change' || k === 'twice' || k === 'slope') && opts.method); });
     if (!kinds.length) return 0;
     var n = 0, idx = [], done = 0;
     var special = function (c) { return !!(c && (c.mode || (c.q && c.q.realKind))); };
@@ -1223,6 +1352,20 @@
           realKind: 'circle', realSeed: seed, _generated: true,
           hint: 'Around the edge is π × diameter. The space inside is π × radius × radius. The radius is half the diameter.',
           explanation: whyCircle(ci) };
+      } else if (kind === 'twice') {
+        var tw = twice(seed);
+        if (!tw) return;
+        q = { type: 'bigequation', question: 'Up, then down', equation: tw.text, answer: String(tw.c), difficulty: 'Medium',
+          realKind: 'twice', realSeed: seed, _generated: true,
+          hint: 'Work out the first change. The second change is a percent of the NEW amount, not of the start.',
+          explanation: whyTwice(tw) };
+      } else if (kind === 'slope') {
+        var sl = slope(seed);
+        if (!sl) return;
+        q = { type: 'bigequation', question: 'Steepness', equation: sl.text + ' Find the slope of the line.', answer: String(sl.m), difficulty: 'Medium',
+          realKind: 'slope', realSeed: seed, _generated: true,
+          hint: 'Slope is rise ÷ run: how far it goes up or down, divided by how far it goes across.',
+          explanation: whySlope(sl) };
       } else if (kind === 'change') {
         var ch = change(seed);
         if (!ch) return;
@@ -1250,7 +1393,7 @@
     return done;
   }
 
-  var api = { circle: circle, judgeCircle: judgeCircle, circleSlip: circleSlip, circleOptWhy: circleOptWhy, whyCircle: whyCircle,
+  var api = { twice: twice, twiceSlip: twiceSlip, twiceNet: twiceNet, whyTwice: whyTwice, slope: slope, sg: sg, judgeSlope: judgeSlope, slopeSlip: slopeSlip, slopeNum: slopeNum, whySlope: whySlope, circle: circle, judgeCircle: judgeCircle, circleSlip: circleSlip, circleOptWhy: circleOptWhy, whyCircle: whyCircle,
     change: change, changeSlip: changeSlip, whyChange: whyChange, typedNumber: typedNumber, priceTag: priceTag, judgeMoney: judgeMoney, multText: multText, why: why, getItAlone: getItAlone,
     judgeRearr: judgeRearr, judgeNumber: judgeNumber, evalExpr: evalExpr, model: model, kindsFor: kindsFor,
     assign: assign, money: money, FORMS: FORMS,
