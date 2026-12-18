@@ -6,7 +6,20 @@ async function open(opts) {
   opts = opts || {};
   const browser = await chromium.launch();
   const ctx = await browser.newContext({ ignoreHTTPSErrors: true, viewport: { width: opts.width || 390, height: opts.height || 844 }, deviceScaleFactor: 2, isMobile: !!opts.touch, hasTouch: !!opts.touch });
-  await require('./fontroute')(ctx); const page = await ctx.newPage();
+  await require('./fontroute')(ctx);
+  /* SF_DISK=<folder> with SF_BASE=http://sf.disk/ : the browser is answered
+     from that folder inside the test, with no server running - for a
+     worktree when another checkout's server holds the port. */
+  if (process.env.SF_DISK) {
+    const fs = require('fs'), p = require('path'), root = p.resolve(process.env.SF_DISK);
+    const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.svg': 'image/svg+xml', '.png': 'image/png', '.json': 'application/json', '.woff2': 'font/woff2' };
+    await ctx.route('http://sf.disk/**', route => {
+      const u = new URL(route.request().url()), f = p.resolve(root, '.' + decodeURIComponent(u.pathname));
+      if (!f.startsWith(root + p.sep) || !fs.existsSync(f) || fs.statSync(f).isDirectory()) return route.fulfill({ status: 404, body: '' });
+      return route.fulfill({ status: 200, contentType: TYPES[p.extname(f)] || 'application/octet-stream', body: fs.readFileSync(f) });
+    });
+  }
+  const page = await ctx.newPage();
   const errors = [];
   page.on('pageerror', e => errors.push('pageerror: ' + e.message));
   page.on('console', m => { if (m.type() === 'error' && !/ERR_CERT|favicon|Failed to load resource/.test(m.text())) errors.push('console: ' + m.text()); });

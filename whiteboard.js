@@ -103,7 +103,7 @@
       '.sfwbt-beat.is-current{opacity:1;color:var(--ink);}',
       '.sfwbt-beat.is-prior .sfwbt-head{color:var(--muted);}',
       /* three type sizes on the board, no more */
-      '.sfwbt-head{font-family:var(--serif),Georgia,serif;font-size:1.18rem;letter-spacing:-0.02em;',
+      '.sfwbt-head{font-family:var(--serif),system-ui,sans-serif;font-weight:650;font-size:1.18rem;letter-spacing:-0.02em;',
         'color:var(--ink);margin:0 0 8px;line-height:1.25;}',
       '.sfwbt-say{font-family:var(--sans),sans-serif;font-size:0.95rem;line-height:1.7;margin:0;}',
       /* Annotations share the body size - the board caps at three sizes:
@@ -117,7 +117,7 @@
          phone without overflowing a narrow board. */
       /* Matches the house maths visual in lesson.html (buildMathVisual): the
          theme serif with tabular figures, not monospace. Monospace was off
-         theme - StudyFlow is DM Sans and Instrument Serif throughout - and
+         theme - StudyFlow is DM Sans throughout - and
          tabular-nums keeps digits on a common width so columns of numbers
          line up instead of shimmying.
 
@@ -125,7 +125,7 @@
          ran off the right edge with the end of it simply not visible: it
          looked broken AND hid the answer. Wrapping plus fitEquations() below
          means nothing is ever cut off. */
-      '.sfwbt-eq{font-family:var(--serif),Georgia,serif;',
+      '.sfwbt-eq{font-family:var(--serif),system-ui,sans-serif;',
         'font-size:clamp(1.9rem,7vw,3rem);line-height:1.3;letter-spacing:.01em;font-weight:700;',
         'font-variant-numeric:tabular-nums;color:var(--ink);text-align:center;',
         'background:var(--soft);border-radius:16px;padding:28px 20px;',

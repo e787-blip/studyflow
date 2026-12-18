@@ -27,6 +27,7 @@
     ['review_change', 'REVIEW CHANGE OK', S + 'test_review_change.js'],
     ['mix', 'MIX OK', S + 'test_mix.js'],
     ['school_net', 'SCHOOL NET OK', S + 'test_school_net.js'],
+    ['topic_only', 'TOPIC ONLY OK', S + 'test_topic_only.js'],
     ['visuals', 'VISUALS OK', S + 'test_visuals.js'],
     ['eqcard', 'EQCARD OK', S + 'test_eqcard.js'],
     ['deck', 'DECK OK', S + 'test_deck.js'],

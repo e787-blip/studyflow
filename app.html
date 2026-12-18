@@ -30,13 +30,13 @@
     --ok: #117a5a; --ok-soft: #e0f4ec; --bad: #c4312f; --bad-soft: #fdeeee;
     --rule: rgba(74, 124, 246, .055);
     --ball: #4a7cf6; --ball-dk: #2851c8;   /* the loading ball: the brand blue, lit from the top left */
-    --sans: 'DM Sans', system-ui, -apple-system, sans-serif;
+    --serif: 'DM Sans', system-ui, -apple-system, sans-serif; --display-italic: 'Instrument Serif', Georgia, serif; --logo: 'Instrument Serif', Georgia, serif; --sans: 'DM Sans', system-ui, -apple-system, sans-serif;
     --mono: 'DM Mono', ui-monospace, Menlo, Consolas, monospace;
     --ease-out: cubic-bezier(.16, 1, .3, 1);
     --shadow-card: 0 1px 2px rgba(26, 40, 90, .05), 0 18px 40px -18px rgba(26, 40, 90, .22);
   }
   html { scroll-behavior: smooth; -webkit-text-size-adjust: 100%; }
-  body { font-family: var(--sans); color: var(--ink); background: var(--paper); min-height: 100vh; -webkit-font-smoothing: antialiased; }
+  body { font-family: var(--sans); color: var(--ink); background: var(--paper); min-height: 100vh; min-height: 100dvh; -webkit-font-smoothing: antialiased; }
   /* The notebook page from the landing: faint rules behind everything. */
   body::before { content: ""; position: fixed; inset: 0; z-index: -1; pointer-events: none;
     background: repeating-linear-gradient(to bottom, transparent 0, transparent 31px, var(--rule) 31px, var(--rule) 32px); }
@@ -69,7 +69,7 @@
   /* The top bar is sf-nav.js (app mode), the same bar as every page. */
 
   .app-container { max-width: 660px; margin: 0 auto; padding: 1.4rem max(16px, 1.5rem) 7rem; }
-  h1, h2, h3 { font-family: var(--sans); font-weight: 700; letter-spacing: -.025em; }
+  h1, h2, h3 { font-family:var(--serif); font-weight:650;  letter-spacing: -.02em; }
 
   /* ── Progress: back, a determinate bar, "2 of 7" ── */
   .flow-top { display: flex; align-items: center; gap: .8rem; margin: .4rem 0 1.2rem; min-height: 40px; }
@@ -89,7 +89,7 @@
   .card.active.from-back { animation-name: stepBack; }
   .kicker { font-size: .9rem; font-weight: 600; color: var(--blue-deep); margin-bottom: .7rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .card h1, .card h2 { font-size: clamp(1.7rem, 4.6vw, 2.15rem); line-height: 1.14; color: var(--ink); margin-bottom: .45rem; outline: none; text-wrap: balance; }
-  .card h1 em, .card h2 em { font-style: normal; color: inherit; }
+  .card h1 em, .card h2 em { color: inherit; }
   .card-sub { color: var(--muted); font-size: .96rem; line-height: 1.6; margin-bottom: 1.6rem; max-width: 52ch; }
 
   /* Block, not flex: as a flex row the label shrank and "Your notes" broke
@@ -341,6 +341,21 @@
     animation:sfToastIn .28s cubic-bezier(.22,.61,.36,1) both; }
   .sf-toast.is-info { border-color:#4A7CF6; }
   .sf-toast.is-out { animation:sfToastOut .24s ease both; }
+
+  /* Headings are DM Sans (the owner, Dec 2026). Instrument Serif is kept for the
+     logo word (var(--logo)) and slanted lines such as a pull quote
+     (var(--display-italic)). A slanted word inside a heading is balanced below. */
+
+  /* A heading that mixes the two faces (Dec 2026, the owner: "the balance between
+     them should be equal"). Measured: the same x-height, but Instrument Serif
+     italic is 76% as wide with half the stroke, so beside DM Sans 650 it read as
+     a smaller, fainter word. DM Sans 500 with the italic at 1.14em puts both at
+     the same weight and size. Headings with no slanted words stay 650. */
+  /* #sf-mix matches nothing; it is there so this beats a page's own heading
+     weight (.h2, .cta h2...) without !important. */
+  :is(h1,h2,h3,h4,#sf-mix):has(em) { font-weight: 500; }
+  :is(h1,h2,h3,h4) em { font-family: var(--display-italic); font-style: italic; font-weight: 400;
+    font-size: 1.14em; line-height: .9; letter-spacing: -.005em; font-synthesis: none; }
 </style>
 </head>
 <body>
@@ -391,7 +406,7 @@
       <input type="file" id="file-input" multiple accept=".pdf,.txt,.doc,.docx,.pptx,.md,.vtt,.srt,.sbv,.png,.jpg,.jpeg,.webp,.gif,.heic,.heif,.mp4,.mov,.m4v,.mp3,.m4a,.wav" hidden onchange="handleFiles(this.files)" />
       <input type="file" id="camera-input" accept="image/*" capture="environment" hidden onchange="handleFiles(this.files)" />
       <label class="sr-only" for="notes-input">Your notes</label>
-      <textarea id="notes-input" placeholder="Type or paste your notes, or drop a file here" aria-describedby="drop-types" oninput="notesChanged();autosaveNotes(this.value)"></textarea>
+      <textarea id="notes-input" placeholder="Type or paste your notes, or just a topic like “photosynthesis”" aria-describedby="drop-types" oninput="notesChanged();autosaveNotes(this.value)"></textarea>
       <ul class="sources" id="sources" aria-label="Files added to your lesson"></ul>
       <div class="composer-bar">
         <button type="button" class="btn btn-text btn-sm" id="file-btn" aria-label="Add a file"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21.44 11.05l-9.19 9.19a6 6 0 0 1-8.49-8.49l9.19-9.19a4 4 0 0 1 5.66 5.66l-9.2 9.19a2 2 0 0 1-2.83-2.83l8.49-8.48"/></svg><span class="lbl">File</span></button>
@@ -756,7 +771,7 @@
        notes themselves say. */
     var typedOk = typedSubject && !VAGUE_SUBJECT.test(typedSubject) &&
                   isUsableSubjectPhrase(typedSubject);
-    var subject = typedOk ? typedSubject : detectedSubject;
+    var subject = typedOk ? typedSubject : (isTopicOnly(notes) ? (topicFromText(notes) || detectedSubject) : detectedSubject);
     return { typed: typedSubject, detected: detectedSubject, subject: subject };
   }
 
@@ -1483,6 +1498,21 @@
 
   function wordCount(t) { t = String(t || '').trim(); return t ? t.split(/\s+/).length : 0; }
 
+  /* TOPIC ONLY (Nov 2026, the owner: "if they just type in one or two words
+     about the concept ... generate an entire lesson"). A few words is a topic
+     name, not notes. Every rule in the day prompt says "answerable from the
+     notes only", which with "photosynthesis" as the whole notes asks the
+     model for a lesson from nothing and forbids it to use what it knows. In
+     this mode the model teaches the topic from its own knowledge (see
+     topicOnlyBlock in startGeneration), the day's table of numbers is not
+     asked for (there are no figures to copy) and the lesson says so. */
+  var TOPIC_ONLY_WORDS = 14;
+  function isTopicOnly(t) { var n = wordCount(t); return n > 0 && n <= TOPIC_ONLY_WORDS && String(t).length <= 140; }
+  function topicFromText(t) {
+    t = String(t || '').replace(/\s+/g, ' ').replace(/[.:;,!?]+$/, '').trim().substring(0, 80);
+    return t ? t.charAt(0).toUpperCase() + t.slice(1) : '';
+  }
+
   function allNotes() {
     var parts = [];
     var typed = (document.getElementById('notes-input') || {}).value || '';
@@ -1651,7 +1681,8 @@
     if (counter) {
       counter.textContent = reading
         ? 'Reading ' + reading + ' file' + (reading === 1 ? '' : 's') + '…'
-        : (words ? words.toLocaleString() + ' words in your lesson' : '');
+        : (isTopicOnly(all) ? 'Just a topic? That’s enough. We’ll write the lesson from what we know about it.'
+          : (words ? words.toLocaleString() + ' words in your lesson' : ''));
     }
     var warn = document.getElementById('notes-warning');
     if (warn) {
@@ -1685,6 +1716,13 @@
     var hint = document.getElementById('topic-hint');
     var all = allNotes();
     if (!all.trim()) { input.value = ''; return; }
+    if (isTopicOnly(all)) {
+      input.value = topicFromText(all);
+      hint.textContent = 'Using what you typed as the topic. Change it if it’s not right.';
+      refreshTopicKickers();
+      saveIntakeDraft();
+      return;
+    }
     var d = detectSubject(all, '');
     if (d && d !== 'General Study') {
       input.value = d;
@@ -2647,7 +2685,7 @@
                 'polynomial', 'logarithm', 'quadratic', 'theorem', 'pythagorean',
                 'factorise', 'factorize', 'differentiate']],
            [2, ['geometry', 'equation', 'fraction', 'arithmetic', 'matrix',
-                'coefficient', 'exponent', 'numerator', 'denominator', 'slope']],
+                'coefficient', 'exponent', 'ratio', 'proportion', 'numerator', 'denominator', 'slope']],
            [1, ['math', 'maths', 'statistics', 'probability', 'linear', 'vector', 'angle']]],
 
     science: [[3, ['photosynthesis', 'mitosis', 'meiosis', 'chloroplast', 'thermodynamics',
@@ -2748,18 +2786,18 @@
        or given the lowest weight, because a tie sends the plan to general. */
     arts: [[3, ['music theory', 'key signature', 'time signature', 'treble clef', 'chord progression',
                 'impressionism', 'cubism', 'color theory', 'cinematography', 'choreography',
-                'orchestra', 'symphony', 'sculpture', 'watercolor', 'screenplay', 'sonata']],
+                'orchestra', 'symphony', 'watercolor', 'screenplay', 'sonata']],
            [2, ['melody', 'harmony', 'rhythm', 'tempo', 'composer', 'painting', 'sketch',
                 'photography', 'theatre', 'theater', 'ballet', 'graphic design', 'ceramics',
-                'art history', 'instrument', 'jazz', 'drawing', 'film', 'dance']],
-           [1, ['music', 'artist', 'art', 'drama', 'design']]],
+                'art history', 'instrument', 'jazz', 'sculpture', 'shading', 'film', 'dance']],
+           [1, ['music', 'artist', 'art', 'drama', 'design', 'drawing']]],
 
     health: [[3, ['nutrition', 'calorie', 'macronutrient', 'vitamin', 'first aid', 'cpr',
                   'pharmacology', 'dosage', 'nursing', 'vital signs', 'medical terminology',
                   'mental health', 'public health', 'epidemiology', 'physical education',
                   'cardiovascular fitness', 'wellness']],
-             [2, ['patient', 'symptom', 'diagnosis', 'medication', 'fitness', 'diet',
-                  'infection', 'vaccine', 'hygiene', 'addiction', 'clinical',
+             [2, ['patient', 'medication', 'fitness', 'diet',
+                  'hygiene', 'addiction', 'clinical',
                   'healthcare', 'health']],
              [1, ['medicine', 'doctor', 'sports']]],
 
@@ -2770,23 +2808,23 @@
                [2, ['business', 'marketing', 'management', 'leadership', 'brand', 'revenue',
                     'expense', 'customer', 'stakeholder', 'shareholder', 'strategy', 'operations',
                     'human resources', 'invoice', 'audit']],
-               [1, ['company', 'sales', 'profit', 'employee', 'manager']]],
+               [1, ['sales', 'profit', 'employee', 'manager']]],
 
     social: [[3, ['philosophy', 'ethics', 'utilitarian', 'sociology', 'anthropology',
                   'world religions', 'logical fallacy', 'moral dilemma', 'categorical imperative',
                   'criminal law', 'contract law', 'plaintiff', 'defendant', 'precedent',
                   'political science', 'human rights', 'social norm', 'cultural relativism']],
-             [2, ['law', 'legal', 'court', 'judge', 'jury', 'verdict', 'statute',
+             [2, ['legal', 'jury', 'verdict', 'statute',
                   'morality', 'religion', 'buddhism', 'hinduism', 'islam', 'christianity',
-                  'judaism', 'society', 'ideology', 'argument', 'premise', 'kant', 'socrates']],
+                  'judaism', 'society', 'ideology', 'premise', 'kant', 'socrates']],
              [1, ['culture', 'belief', 'justice', 'citizen', 'community']]],
 
     practical: [[3, ['driver\'s ed', 'drivers ed', 'driving test', 'road sign', 'right of way',
-                     'speed limit', 'recipe', 'food safety', 'knife skills', 'woodworking',
+                     'speed limit', 'food safety', 'knife skills', 'woodworking',
                      'carpentry', 'auto mechanic', 'oil change', 'citizenship test',
-                     'life jacket', 'aviation', 'pilot', 'welding', 'plumbing', 'gardening',
+                     'life jacket', 'aviation', 'student pilot', 'welding', 'plumbing', 'gardening',
                      'compost', 'sewing']],
-                [2, ['driving', 'license', 'licence', 'permit', 'traffic', 'cooking', 'baking',
+                [2, ['recipe', 'driving', 'driver\'s license', 'learner permit', 'traffic', 'cooking', 'baking',
                      'kitchen', 'ingredient', 'workshop', 'apprentice',
                      'referee', 'rulebook', 'boating', 'handbook']],
                 [1, ['practical', 'hands-on', 'repair']]],
@@ -3887,6 +3925,16 @@
     // Classify from what user typed — no extra API call
     var named = planSubject(notes);
     var typedSubject = named.typed, detectedSubject = named.detected, subject = named.subject;
+    var topicOnly = isTopicOnly(notes);
+    var topicOnlyBlock =
+      '\nTOPIC ONLY (highest priority after the topic lock): the student typed just the name of a topic, so there are NO notes.\n' +
+      'Write the whole day from your own accurate knowledge of the topic, the way a good teacher would teach it at the student\'s grade.\n' +
+      '- Wherever this prompt says "the notes", read it as "the standard school content of this topic, as today\'s lesson teaches it".\n' +
+      '  Every question must test what today\'s lesson teaches, and nothing the lesson leaves out.\n' +
+      '- Stay on widely taught, well-established content. State only facts you are sure of; leave out anything contested or obscure.\n' +
+      '- NEVER invent a statistic, date, quotation, person, source or measurement. If you are not sure of a figure, use no figure.\n' +
+      '- The days of this plan are a course on the topic, from the basics to applying them: Day N of M is part N of it. Teach the\n' +
+      '  part for today, and do not repeat what an earlier day would already have taught.\n';
     console.log('[StudyFlow] subject typed:', typedSubject || '(none)', '| detected:', detectedSubject, '| using:', subject);
     var subjectType = classifySubject(subject, notes);
     /* Persist the classification. lesson.html needs it to decide which question
@@ -3932,7 +3980,7 @@
           purpose: intake.purpose, known: selectedDifficulty, grade: intake.grade, focus: cleanFocus(intake.focus),
           edits: planEdits || undefined,
           method: planMethod || undefined,
-          subjectType: subjectType, topics: planTopics, days: allDays, _partial: allDays.length < numDays
+          subjectType: subjectType, topicOnly: topicOnly || undefined, topics: planTopics, days: allDays, _partial: allDays.length < numDays
         }));
       } catch(e) {}
     }
@@ -4090,7 +4138,7 @@
            card (lesson.html, sysSplit / sysAnswer) reads the two equations off one
            line and shows a box for each unknown. */
         var sysDay = false;
-        try { sysDay = edits && edits.mathTopic ? edits.mathTopic === 'systems' : /system|simultaneous|elimination|two equations|two unknowns|two variables/i.test(String(subject || '') + ' ' + String(allNotes() || '').substring(0, 3000)); } catch (eSys) { sysDay = false; }
+        try { sysDay = edits && edits.mathTopic ? edits.mathTopic === 'systems' : /system|simultaneous|elimination|two equations|two unknowns|two variables/i.test((String(subject || '') + ' ' + String(allNotes() || '').substring(0, 3000)).toLowerCase().replace(/\b(?:metric|solar|number|numeral|nervous|digestive|immune|respiratory|circulatory|skeletal|muscular|endocrine|reproductive|excretory|decimal|imperial|customary|binary|base[- ]?\w+|us|english|political|economic|legal|operating|weather)\s+systems?\b|\bsystems? of (?:measure\w*|units|numbers?|numeration|government)\b/g, ' ')); } catch (eSys) { sysDay = false; }
         if (sysDay) {
           questionInstructions = '\n\nMATH (a lesson on SYSTEMS of equations): ' + nEq + ' bigequation and ' + nEs + ' errorspot and ' + nWp + ' wordproblem. The first 2 bigequation may be one-variable warm-ups (question "Solve for x"); the other ' + (nEq - 2) + ' are SYSTEMS: question "Solve the system", equation = BOTH equations on one line separated by a semicolon (for example "x + y = 5; x - y = 1" or "y = 2x + 1; 3x + y = 11"), answer = EVERY unknown (for example "x = 3, y = 2"; whole numbers or simple fractions). Vary the method: adding or subtracting the equations, substitution, and elimination after multiplying. Different numbers every time; start easy and get harder. The explanation shows the method in two short steps. Keep every hint to one short line.\n';
           mathForms = mathForms.map(function (f, fi) { return fi < 2 ? 'Solve for x' : 'Solve the system'; });
@@ -4173,7 +4221,7 @@
       var promptHead =
         'You are a careful teacher preparing a study day for a ' + (strategy.label||'General') + ' student.\n' +
         'Your job is to test what the notes actually say, at the level the notes are written.\n\n' +
-        'SUBJECT: ' + subject + '\nSTUDENT NOTES:\n' + notesForPrompt + '\n\n' +
+        'SUBJECT: ' + subject + '\n' + (topicOnly ? 'TOPIC (the student typed only this; there are no notes):\n' : 'STUDENT NOTES:\n') + notesForPrompt + '\n\n' +
         'Day ' + dayNum + ' of ' + totalDays + '. Difficulty: ' + difficulty + '. Goal: ' + selectedGoal + '.\n' +
         /* The intake answers: grade, what the test is, what they know,
            the goal spelled out, and their own words. ~400-1100 chars. */
@@ -4192,6 +4240,7 @@
         'true/false, or a fill-in-the-blank, or applied to a fresh example. Do NOT reach for more advanced\n' +
         'material to fill space, and do NOT go sideways to a new topic.\n' +
         focusLine +
+        (topicOnly ? topicOnlyBlock : '') +
 
         '\nSTAY AT THE LEVEL OF THE NOTES (this is where generated questions most often go wrong):\n' +
         '- Every question must be answerable by someone who has read ONLY the notes above. If answering\n' +
@@ -4455,7 +4504,7 @@
            subjects that get data cards, and only when the notes hold real
            figures: the code builds the chart and every data question's answer
            key from this table, so a made-up row would teach a made-up fact. */
-        (window.SFData && SFData.allowed(subjectType) ?
+        (window.SFData && SFData.allowed(subjectType) && !topicOnly ?
         '10. data: ONLY if the notes give at least 3 rows of real numbers (a table, measurements, prices, amounts over time).\n' +
         '   Copy the numbers EXACTLY from the notes; never invent, estimate or round. Otherwise "data": null.\n' +
         '   {"title":"","cols":[{"name":"","unit":""},{"name":"","unit":""}],"rows":[["","",""]],"chart":"line|bars|donut|scatter|none",\n' +
@@ -4595,7 +4644,7 @@
         '"keyTerms":[{"term":"","definition":""},{"term":"","definition":""},{"term":"","definition":""},{"term":"","definition":""}],' +
         '"misconceptions":[{"believe":"","actually":"","why":""},{"believe":"","actually":"","why":""}],' +
         '"caseStudy":{"title":"","what":"","connection":""},' +
-        (window.SFData && SFData.allowed(subjectType) ? '"data":null,' : '') +
+        (window.SFData && SFData.allowed(subjectType) && !topicOnly ? '"data":null,' : '') +
         /* The opening whiteboard walks this one panel at a time. Without it in
            the schema the model never returns it, and the board falls back to
            the day's steps or concepts - which works, but is a procedure or a
@@ -4835,7 +4884,7 @@
              (3-12 rows, every value a number, no "example" table) and only on
              a subject that gets data cards. The raw table is stored; the
              session checks it again, because a stored plan can predate this. */
-          if (day.data && !(window.SFData && SFData.allowed(subjectType) && SFData.check(day.data))) day.data = null;
+          if (day.data && !(window.SFData && SFData.allowed(subjectType) && !topicOnly && SFData.check(day.data))) day.data = null;
           if (!day.data) delete day.data;
           day.duration   = day.duration   || 30;
 
@@ -5189,6 +5238,7 @@
                 edits: planEdits || undefined,
                 method: planMethod || undefined,
                 subjectType: subjectType,
+                topicOnly: topicOnly || undefined,
                 days: allDays
               };
               /* What sf-topics.js made of the notes: the field, the parts and
@@ -5296,7 +5346,7 @@
       var went = false;
       function go() { if (!went) { went = true; next(); } }
       setProgress('Reading your notes\u2026');
-      SFTopics.request(SFTopics.prompt({ subject: subject, notes: notesForPrompt, days: numDays,
+      SFTopics.request(SFTopics.prompt({ subject: subject, notes: notesForPrompt, topicOnly: topicOnly, days: numDays,
                                          archetypes: SUBTOPICS }), TOPICS_TIMEOUT_MS)
         .then(function (raw) {
           if (went) return;

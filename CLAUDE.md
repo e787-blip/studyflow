@@ -78,15 +78,31 @@ while the module itself tested fine from the console.
 **This section overrides the design skills in `.claude/skills/`**
 (`design-taste-frontend`, `redesign-existing-projects`). They are third-party
 and written for greenfield React + Next.js + Tailwind sites, so several of
-their defaults contradict decisions already made here: they ban Instrument
-Serif, discourage a blue accent, forbid linking Google Fonts, add hover motion
+their defaults contradict decisions already made here: they discourage a blue accent, forbid linking Google Fonts, add hover motion
 to buttons and ban em dashes in copy. Where they disagree with this section or
 the stack table, this file wins. Use them in **Redesign – Preserve** mode, for
 ideas about layout, spacing and copy, never as a reason to change the brand,
 the fonts or the no-build-step stack.
 
 - Brand blue `#4a7cf6`, ink `#1a1d2e`
-- Fonts: Instrument Serif (headings), DM Sans (body)
+- **Fonts: DM Sans for everything - headings at weight 650 (600 for a long
+  question or quote), body at 400.** The owner banned Instrument Serif for
+  headings (Dec 2026: "Didn't we ban that font? ... please don't") and chose
+  where it may stay: **the logo word "StudyFlow"** (the nav, sign-in pages and
+  the big footer word, `var(--logo)`) and **a slanted line** in Instrument
+  Serif italic (`var(--display-italic)`: the landing hero's "Know them by test
+  day.", the About pull quote, the landing marquee, an emphasised word in a
+  lesson question). Every page's `--serif` variable now holds DM Sans, so old
+  rules that say `var(--serif)` get DM Sans; a new heading should use
+  `var(--sans)` or `var(--serif)` with weight 650, never Instrument Serif.
+  **A heading that mixes the two is balanced** (the owner: "the balance
+  between them should be equal"): measured, the two have the same x-height
+  but the italic is 76% as wide with half the stroke, so a heading with an
+  `<em>` drops to DM Sans 500 and the `em` is Instrument Serif italic at
+  1.14em (`:is(h1,h2,h3,h4,#sf-mix):has(em)` in each page; the landing hero's
+  `.hero-em` line likewise). Headings with no slanted word stay 650. The
+  unslop pass's `em { font-style: normal }` overrides are gone. Diagram and chart titles are DM
+  Sans 650 at 15 (`SFDiagramKit` `TITLE_SIZE`, `sf-render.js`).
 - **Fonts are self-hosted (Nov 2026), never loaded from Google.** Every page
   links `/fonts/fonts.css` (19 woff2 files beside it, OFL): DM Sans
   variable 300-700 with optical size plus italic 400, Instrument Serif
@@ -181,11 +197,12 @@ the fonts or the no-build-step stack.
   node to. Amber stays where it *means* something: hints, flagged questions, the
   unsure button, the struggling header. Check by rendering and scanning output
   for hues 25–70°, never by grepping source.
-- **Instrument Serif has ONE weight - every serif heading is `font-weight:400`.**
-  `lesson.html` and `dashboard.html` never set it, so every `h1`-`h3` was a
-  browser-faked bold, and with the tightened letter-spacing "The heart and
-  blood vessels" read as one smeared word. `font-synthesis-weight:none` on the
-  global heading rule stops a later `bold` bringing it back.
+- **Headings are a real DM Sans weight (650).** When they were Instrument
+  Serif (one weight), pages that never set the weight got a browser-faked
+  bold; DM Sans is variable 300-700, so 650 is drawn, not faked.
+  `test_visuals.js` checks the card headings are 650. DM Sans italic is
+  self-hosted at 400 only: a slanted heading in DM Sans would be faked, which
+  is one more reason slanted lines are Instrument Serif italic.
 - **One chip style for question types** (`.q-type-label`, blue tint) and a
   **neutral difficulty chip with a three-bar meter** (`.q-difficulty`). Each
   format used to set its own inline colour - eleven hues, red on "Find the
@@ -1471,7 +1488,7 @@ every flow chart was a rainbow. What replaced it:
   `pal()` one flat tint; `FOCAL` (solid `#3563e9`, white type) the one node a
   diagram is about; `OTHER` (slate) the second set of a compare or venn. No
   amber anywhere in the kit, so nothing it draws can put amber on a board.
-- **`MAX_W = 400`**, node type 12, secondary 10.5, titles in Instrument Serif.
+- **`MAX_W = 400`**, node type 12, secondary 10.5, titles in DM Sans 650 (Instrument Serif until Dec 2026).
 - **`legible(svg)` - the phone floor.** Raises any font-size that would land
   under 9px on a 375px phone, per SVG, from its own viewBox and max-width. Runs
   in `generateDiagramSVG` and on `diagramForDay`'s direct template path (which
@@ -3342,6 +3359,37 @@ after the `Day N of M` line. `known` and `goal` keep their old values
 - A failed build shows its own card (`#gen-error`). It used to overwrite the
   questions card's `innerHTML`, destroying the questions.
 
+### A topic is enough (Nov 2026, `isTopicOnly`)
+
+The owner: if they just type one, two or three words, generate the whole lesson.
+Fourteen words or fewer (and under 140 characters) typed as the whole of the
+lesson is a **topic name, not notes** (`TOPIC_ONLY_WORDS`). Before this the prompt
+said "STUDENT NOTES: photosynthesis" and "answerable by someone who has read ONLY
+the notes above", so the model was asked for a lesson from nothing and forbidden
+to use what it knows. Now, `test_topic_only.js` (fails on the code before):
+
+- The title is what was typed (`topicFromText`), the notes box says "Just a
+  topic? That's enough", and the plan saves `topicOnly: true`.
+- Every day prompt carries `topicOnlyBlock` after the TOPIC LOCK: teach from your
+  own accurate knowledge at the learner's grade, read "the notes" as the standard
+  school content of the topic, widely taught facts only, **never invent a
+  statistic, date, quotation, person, source or measurement**, and Day N of M is
+  part N of a course on it. The header reads "TOPIC (the student typed only
+  this; there are no notes)".
+- The map call (`SFTopics.prompt({topicOnly})`) gets the same: parts of a school
+  course on the topic from the model's own knowledge. Its first line is unchanged,
+  so anything keyed on it still matches.
+- **No table of numbers** (`data`, item 10): there are no figures to copy, and a
+  made-up row would become a made-up chart and made-up answer keys.
+- The lesson's welcome card says "Written from the topic name, not from your
+  notes. If your class teaches it differently, go with your class."
+- Real notes (15+ words, or any file) get the old prompts byte for byte.
+- **Not seen from a real model.** Type "photosynthesis" and "causes of the French
+  Revolution" on the live site and read every day: are the facts right, do the days
+  go from basics to application without repeating, and does the model keep to
+  "no invented figures"? A topic like "the Cold War" has no notes to check against,
+  so this is the one place the lesson is the model's word alone.
+
 ### Sources, not a text box
 
 Every file is a card — reading (with a bar, per page for a scanned PDF), then
@@ -3682,8 +3730,8 @@ no Duolingo vibe."* So a session is:
   the streak in a hairline chip. No 12px pill track, no shine on the fill.
 - **A PAPER page**: a white card (24px radius, hairline, soft shadow) on a
   soft paper ground (`#f3f5fa`, dark `#0c0f17`), 720px wide; the question in
-  Instrument Serif (`.q-text`, one weight - emphasis is the italic, never
-  bold); the type chip a blue-tint pill.
+  DM Sans 600 (`.q-text`; Instrument Serif until Dec 2026) - emphasis is the
+  Instrument Serif italic, never bold; the type chip a blue-tint pill.
 - **Paper's buttons, flat**: hairline answer tiles (1.5px, 14px radius, a
   30px letter key; picked = blue tint + ring); Next and the in-card Checks a
   blue PILL with a soft glow (green or red after a verdict); Hint and Flag
@@ -4330,6 +4378,151 @@ pre-test, no second picture. `test_ripple_words.js`.
   plural ending ("ters") is refused; "trans means across" as a decoy keeps
   "across". Mixes: `science/physical`, `psychology/bioCog`, `health/clinical`.
 - Not in the teacher builder's lists (it needs an editor per type).
+
+## Split the shape and Right triangle (Dec 12, branch `daily-question-types`, not merged)
+
+Two more `realKind`s in `sf-eqreal.js`, placed by `SFEqReal.assign` like the
+others (at most two a day, only in place of the app's OWN made equations; a
+day keeps 18 equations; none with `plan.method`). `kindsFor`: a title naming
+composite, compound or irregular figures, decomposing, L-shaped, a floor plan
+or "area of rooms/shapes/figures" -> **Split the shape** (and NOT Get it
+alone; a plain "area and perimeter" day keeps Get it alone); a title naming
+Pythagoras, the hypotenuse or right triangles -> **Right triangle**, but not
+trigonometry or the distance formula.
+
+- **Split the shape** (6.G.A.1, 7.G.B.6; flooring, grass, paving, carpet):
+  an L drawn to scale on paper (`spSvg`), four sides marked, the two sides of
+  the cut-out corner NOT marked (nowhere: not the SVG, not its label, not the
+  tutor). Tap Cut down or Cut across (both work; the pieces tint in), type the
+  unmarked side of the piece that needs one (two tries; named: a side already
+  marked, adding instead of subtracting), then each piece's area and the total
+  (`data-sf-enter="next"`). Credit needs the side first time and all three
+  areas. The total's slips are named: the perimeter, the whole box, the
+  overlap counted twice. `split(seed)`: every one of the six lengths
+  different, area at most 250.
+- **Right triangle** (8.G.B.7; ladder, TV diagonal, a path across a field, a
+  ramp, a kite string): whole-number triples (3-4-5, 5-12-13, 8-15-17,
+  7-24-25, 20-21-29, scaled). Tap the side that is the hypotenuse (named by
+  the story: "The ladder"), pick one of four workings (√ of the sum or the
+  difference of the squares, the squares without the root, the plain sum),
+  then type the length. Named: the side squared (no root), adding the squares
+  when a shorter side is asked, adding the sides. The asked side is "?" until
+  answered.
+
+Renderers `renderSplit` / `renderPythag` (prefixes `sp-`, `pt-`, state
+`_spState`, `_ptrState`), `correctAnswerText` and `chatScene` know them (the
+tutor gets the marked sides and the method, not the answer).
+`test_eq_split_pyth.js`. Evidence: `docs/question-design.md` §20.
+**Also fixed Dec 12: "The metric system" is not a systems-of-equations day.**
+`SFMathGen.topicFor`, `generatorsFor` (lesson.html) and `sysDay` (app.html)
+drop "metric/solar/number/nervous... system(s)" and "systems of measurement"
+before looking for "system". Not seen from a real model (login expired).
+
+## Shade the answer and Convert the units (Dec 11, branch `daily-question-types`, not merged)
+
+Two more `realKind`s in `sf-eqreal.js`, placed by `SFEqReal.assign` like the
+others (at most two a day, only in place of the app's OWN made equations; a
+day keeps 18 equations). `kindsFor`: a title naming inequalities ->
+**Shade the answer**, but NOT systems, compound, absolute-value, quadratic or
+two-variable inequalities; a title naming conversion, dimensional analysis,
+measurement units, metric or customary -> **Convert the units**, and
+"unit rates" stays with the proportion card. A plan with `plan.method` gets
+neither (each teaches one way to show the work).
+
+- **Shade the answer** (7.EE.B.4b, 6.EE.B.8): a story (fair rides, savings,
+  a lift's load, a tank draining, a phone battery); tap the sign the words
+  call for ("at most" ≤, "less than" <, "at least" ≥, "more than" >) into
+  `q + px ? r`; mark the line (tap a tick, Closed/Open dot, Smaller/Bigger,
+  all `aria-pressed` buttons, 7 ticks of 44px+); then type the whole-number
+  answer. `shade(seed)` builds q + p·x ⋈ r with a whole boundary; p < 0 flips
+  the sign; a strict sign moves the answer one past the boundary.
+  `shadeSlips` names the slips (where, dot, way, flip); typing the boundary on
+  a strict sign is named. Credit needs sign, line and number. The test plugs
+  every answer back into the story and checks the next whole number fails.
+- **Convert the units** (6.RP.A.3d, N-Q.A.1): nine conversions incl. two
+  rates (km/h to m/min, $/lb to ¢/oz); tap fraction tiles (each fact plus one
+  from another measure) into the chain, tap a placed one to turn it over;
+  units that cancel are struck through live. Check: right when the units
+  left are the ones asked; a wrong chain names the unit "still on top / on
+  the bottom" (two tries, only a first-try chain counts); then type the
+  number. Every answer is whole and at most 20 000.
+
+Renderers `renderShade` / `renderConvert` (prefixes `sh-`, `cu-`),
+`correctAnswerText` and `chatScene` know them. `test_eq_shade_units.js`.
+Evidence: `docs/question-design.md` §19. **Also Dec 11: Price tag has a
+backwards kind** (`was`): the sale price is given, the old one asked
+(old × 0.8 = 48); adding the percent back onto the sale price is named.
+**Not seen from a real model** (the local `claude` login had expired again).
+`SFMathGen.topicFor('The metric system')` returned `systems`; fixed Dec 12
+(see above).
+
+## Set up the proportion and Find the rule (Dec 10, branch `daily-question-types`, not merged)
+
+Two more `realKind`s in `sf-eqreal.js`, placed by the same `SFEqReal.assign`
+(at most two a day, only in place of the app's OWN made equations, so the day
+keeps 18 equations). `kindsFor`: a ratios day (`SFMathGen.topicFor` =
+`ratios`, or the title names proportion, ratio, unit rate, scale or recipe)
+-> **Set up the proportion**; a lines day or a title naming rate of change,
+linear function, slope, intercept or initial value -> **Find the rule**.
+**"Rate of change" is NOT a ratios day** (`\brates?\b` in the ratios family
+matched it). A plan with `plan.method` gets no proportion frame (it teaches
+one setup); Find the rule asks only for numbers, so it stays.
+
+- **Set up the proportion** (7.RP.A.2c, 6.RP.A.3b): a story (recipe, map
+  scale, price per pound, steady speed, paint, a drink mix); tap the three
+  numbers and x into a frame whose ROWS are named by unit, so like units sit
+  across; Check setup (any column first; two tries, then the right setup is
+  shown); then type x. Built as (p·s1, q·s1) and (p·s2, q·s2), p ≠ q
+  coprime, so x is whole and the "add the difference" answer differs; typing
+  that answer is named ("That adds the same amount to both numbers...").
+- **Find the rule** (8.F.B.4): a table (phone plan, taxi, savings, a candle
+  or a tank going down) that never starts at x = 0 and steps by 2 or 3; type
+  m and b into `y = __ × x + __`, then use the rule past the table.
+  `ruleSlip` names the two table slips (the step's change taken as the rate;
+  the first y taken as the start) and a sign slip; the change row is drawn
+  under the table after a check. Two tries at the rule; credit needs both.
+
+Renderers `renderRatioSetup` / `renderFindRule` (prefixes `rp-`, `fr-`),
+`correctAnswerText` and `chatScene` know them. `test_eq_ratio_rule.js`.
+Evidence: `docs/question-design.md` §18. **Not seen from a real model** (the
+local `claude` login had expired again). **The harness can serve a folder from
+disk without a server** (`SF_DISK=<folder> SF_BASE=http://sf.disk/`): a
+worktree's tests when another checkout holds 8765. Tests that open a page
+without `harness.open` do not get the route.
+
+## Price tag and Get it alone (Dec 9, branch `daily-question-types`, not merged)
+
+Two everyday equation cards, `sf-eqreal.js` (no DOM, no model number): the
+question carries only `{realKind, realSeed}` and the card is rebuilt from the
+seed every time, so a retry, review or reload draws the same problem.
+`SFEqReal.assign` runs after `SFEqMoves.assign` in `buildQueue` (maths only)
+and turns at most two of the app's OWN made equations (`_generated`) into one,
+never the model's, never in the first three, never next to another special
+equation card - so the day keeps its 18 equations (invariant 1). Only when
+the day's TITLE names the skill (`kindsFor`): percent, discount, tax, tips,
+markups -> **Price tag**; formula, literal, rearrange, area, perimeter,
+speed, distance, temperature -> **Get it alone**. A plan with `plan.method`
+gets no price tag (it teaches the multiplier method).
+
+- **Price tag** (7.EE.A.2, 7.RP.A.3): a shopping story; tap the ONE
+  multiplier (× 0.75 for 25% off; the three wrong ones are the percent alone,
+  the wrong direction and the percent as a whole number), then type the new
+  price. Credit needs both. Whole-dollar answers by construction; 50% left out
+  (× 0.5 would be both right and the "percent alone" mistake).
+- **Get it alone** (HSA.CED.A.4, 6.EE.A.2c): a story and a formula
+  (d = r × t, A = L × W, P = 2L + 2W, F = 9/5 × C + 32); build the formula for
+  the letter asked from tiles, then use it. `judgeRearr` evaluates the built
+  formula at six sets of numbers with a small reader (no eval), so ANY correct
+  form counts. Two tries, then the right form is shown and the number is
+  still asked; "Show me" is a miss. **Length and width are capitals** - a
+  lowercase l read as I or 1 on the tiles.
+
+Renderers `renderPriceTag` / `renderGetAlone` (prefixes `pt-`, `ga-`, reusing
+the `.em-` / `.ew-` parts), `correctAnswerText` and the tutor's `chatScene`
+know them. `test_eq_real.js`. Evidence: `docs/question-design.md` §17. **Not
+seen from a real model** (the local `claude` login had expired on Dec 9):
+whether Haiku's day titles on a percent or formulas plan name the skill, so
+that the cards appear at all.
 
 ## Same to both sides and Write the equation (Dec 3-4, branch `daily-question-types`, not merged)
 
@@ -5217,3 +5410,8 @@ being built, ask before leaving (Back, reload, close). The lesson does not
 save its place: reopening starts at card 1, so the dashboard says "Start Day N
 again", never "Resume". Sign-in pages leave with `location.replace`. A new
 sheet or dialog should use `SFBack`.
+
+
+**Dec 13 (daily question types, branch `daily-question-types`, not on main).** Two more equation cards in `sf-eqreal.js` / `lesson.html` (kinds `interest` and `avg`): "Simple interest" (match P, r, t, pick the working, type the amount; 7.RP.A.3) and "Hit the average" (type the total needed for all scores, then the missing score; 6.SP.A.3). Same rules as the other real-life cards: seed-built, computed keys, replace only generated equations, off with a teacher's method. `test_eq_interest_avg.js`. Not seen from a real model.
+
+**Dec 14 (daily question types, branch `daily-question-types`, not on main).** Two more equation cards in `sf-eqreal.js` / `lesson.html`: kind `angles` ("Angle equation": a figure with one angle as (ax+b)°, name the relationship, build the equation from tiles, give x and the angle; 7.G.B.5) and kind `even` ("Same cost": try months until two plans cost the same, build the equation, pick the cheaper plan and the saving; the graph appears only after; 8.EE.C.8). Keys are computed; both are off with a teacher's method. A plain systems day gets neither (it keeps its x-and-y cards); Same cost needs a break-even, both-sides or two-plans title. `SFEqReal.assign` now falls back to the last two steps of `day.microTopic` when the title names no skill, and `SFMathGen.topicFor` no longer reads "graphing on a number line" as a lines day (both from real claude-haiku-4-5 titles). `run_all.sh` takes `SF_PORT`. `test_eq_angles_even.js`.

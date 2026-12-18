@@ -697,6 +697,152 @@ Notes: `docs/daily-question-types/research_notes/Equations/standards.md`.
 
 **What this does not establish:** that either card improves learning.
 
+## 17. Price tag, and get it alone (Dec 9, 2026)
+
+On branch `daily-question-types`, not merged. Two equations people use
+outside school, both computed by code (`sf-eqreal.js`).
+
+**Standards** (wording read on thecorestandards.org through a page fetch):
+7.EE.A.2, "Understand that rewriting an expression in different forms in a
+problem context can shed light on the problem... a + 0.05a = 1.05a means that
+'increase by 5%' is the same as 'multiply by 1.05'" (Price tag is exactly
+this); 7.RP.A.3 lists "simple interest, tax, markups and markdowns,
+gratuities and commissions, fees, percent increase and decrease" (its
+stories). HSA.CED.A.4, "Rearrange formulas to highlight a quantity of
+interest, using the same reasoning as in solving equations", and 6.EE.A.2c,
+evaluating formulas from real-world problems (Get it alone's two halves).
+
+**Evidence on percent** (papers read in full): Baratta et al. 2010 (677
+Australian Year 8-9 students) - only 39% found 30% of 60, and only 38%
+accepted the decimal calculation 0.43 × 65 as right; Burfitt 2013 (489
+students, Years 7-9) - on 90 to 99, about half of Years 8-9 answered 10%, and
+the commonest wrong answer was 9% (the change, not the change over the
+start), the mistake Price tag's "percent alone" choice names. Jitendra et al.
+2019, a WWC-reviewed trial (1,411 grade 7 students), taught percent change
+with taxes, discounts and tips inside a whole programme and found gains; it
+does not show the shopping stories help on their own. **No study was found
+that compares the one-multiplier method with the two-step method.**
+
+**Evidence on formulas:** Susac et al. 2014 (311 students aged 13-17) -
+younger students were slower and less accurate with equations in letters than
+with the same equations in numbers, a gap gone by 16-17 (read through a fetch
+summary). Rittle-Johnson & Star 2007 (70 seventh graders) is about number
+equations; applying it to formulas is inference. **No trial of a
+formula-rearranging card was found.**
+
+Notes: `docs/daily-question-types/research_notes/Percent multipliers and formulas 2/`.
+
+**What this does not establish:** that either card improves learning.
+
+## 18. Set up the proportion, and find the rule (Dec 10, 2026)
+
+On branch `daily-question-types`, not merged. Two equations people use,
+computed by code (`sf-eqreal.js`). Notes:
+`docs/daily-question-types/research_notes/Proportions and rules from tables/`.
+
+**Standards** (read on thecorestandards.org through a page fetch): 7.RP.A.2c,
+"Represent proportional relationships by equations"; 6.RP.A.3b, "Solve unit
+rate problems including those involving unit pricing and constant speed" (the
+card's prices and speeds); 8.F.B.4, "Construct a function to model a linear
+relationship between two quantities. Determine the rate of change and initial
+value of the function from a description of a relationship" (the standard
+names a table as one source).
+
+**Evidence, and how thin it is.**
+- Proportions: schema-based instruction on ratio and proportion word problems
+  in grade 7 is a line of work by Jitendra and colleagues; one record read
+  (Jitendra, Harwell, Dupuis & Karl 2017, *Journal of Learning Disabilities*)
+  drew 806 seventh graders with mathematical difficulties from 1,999. Its
+  RESULT was not read, so no effect is claimed here. The "add the
+  difference" mistake is the classic proportion error in teaching materials;
+  the primary source (Hart 1981) was not opened this run.
+- Rules from tables: slope and intercept errors are documented for ages about
+  13-17 (Birgin 2012, 115 eighth graders: point order reversed, the x
+  coefficient read as the slope; Hattikudur et al. 2012, grades 6-8 found the
+  y-intercept harder than slope; both on graphs and equations, not tables).
+  **No study of the two table slips this card targets was found** (first y
+  taken as the start; change not divided by the step); they are named in
+  teaching materials (Albert.io, Bootstrap), so the card cites them as that.
+- Neither card has a trial of its own. They are built because the owner asked
+  for equations people need, and grade themselves exactly.
+
+## 19. Shade the answer, and convert the units (Dec 11, 2026)
+
+On branch `daily-question-types`, not merged. Two more equations people
+use, computed by code (`sf-eqreal.js`). Notes:
+`docs/daily-question-types/research_notes/Inequality graphs and unit conversion/`.
+
+**Standards** (read on thecorestandards.org through page fetches by the
+research helpers): 7.EE.B.4b, "Solve word problems leading to inequalities of
+the form px + q > r or px + q < r ... Graph the solution set of the
+inequality and interpret it in the context of the problem"; 6.EE.B.8,
+"represent solutions of such inequalities on number line diagrams";
+6.RP.A.3d, "Use ratio reasoning to convert measurement units; manipulate and
+transform units appropriately when multiplying or dividing quantities";
+N-Q.A.1, "Use units as a way to understand problems and to guide the solution
+of multi-step problems". 7.RP does not name conversion.
+
+**Evidence, and how thin it is.**
+- Inequalities: **the research helper was cut off twice by the Mac sleeping**;
+  only the standards' wording was saved. No study of inequality errors or of
+  number-line practice was verified this run, so none is claimed. The card is
+  built on the standard itself (solve, graph, interpret in context), and the
+  two slips it names (not flipping the sign after dividing by a negative;
+  giving the boundary when a strict sign leaves it out) are the ones the
+  standard's "interpret it in context" makes visible.
+- Unit conversion (notes marked by how far each was checked): most studies
+  are high-school or college chemistry. Gabel, Sherwood & Enochs 1984 (266
+  high-school students, think-aloud) found most followed a procedure without
+  understanding it; Dahsah & Coll 2008 (97 grade 10-11 students) found under
+  half with an acceptable understanding; Page et al. 2018 (about 270 US
+  high-school students over a year, read through a summary article, not the
+  paper) found teaching by proportional reasoning did as well as or better
+  than dimensional analysis, most of all for lower-attaining students. So the
+  card shows each fraction as two EQUAL amounts that equal 1 (ratio reasoning
+  made visible), not a bare flip-and-cancel rule. **No study of the
+  factor-label method at ages 11-14 was found, and nothing tests feedback that
+  names the uncancelled unit**; the card does that because it is exact.
+- Neither card has a trial of its own. They are built because the owner asked
+  for equations people need, and they grade themselves exactly.
+
+## 20. Split the shape, and right triangle (Dec 12, 2026)
+
+On branch `daily-question-types`, not merged. Two more equations people
+use, computed by code (`sf-eqreal.js`). Notes:
+`docs/daily-question-types/research_notes/Composite area and Pythagoras/`.
+
+**Standards** (fetched from thecorestandards.org by the research helper):
+6.G.A.1, "Find the area of right triangles, other triangles, special
+quadrilaterals, and polygons by composing into rectangles or decomposing into
+triangles and other shapes; apply these techniques in the context of solving
+real-world and mathematical problems"; 7.G.B.6, "Solve real-world and
+mathematical problems involving area, volume and surface area of two- and
+three-dimensional objects composed of triangles, quadrilaterals, polygons,
+cubes, and right prisms"; 8.G.B.7, "Apply the Pythagorean Theorem to
+determine unknown side lengths in right triangles in real-world and
+mathematical problems in two and three dimensions."
+
+**Evidence, and how thin it is.**
+- Composite area: no study read this run measures the slips the card names
+  (area mixed up with perimeter on a composite shape, a side found by
+  subtraction, an overlap counted twice). Lehmann 2023 (Educational Studies
+  in Mathematics, 31 Year 8 students) says many middle school students
+  struggle with the area of even simple composite shapes: **abstract only**.
+  Bambiso 2026 (150 Grade 6 learners) found area and perimeter formulas mixed
+  up, not on composite shapes: **abstract only**. Zacharos 2006 was seen only
+  in other papers' summaries, so nothing from it is claimed.
+- Pythagoras: Taamneh, Díez-Palomar & Mallart-Solaz 2025 (Bolema; 67 Grade 10
+  students in Abu Dhabi, about 15-16), **read in full**: concept errors were
+  the most common, then errors turning the words into maths (36.4% / 32.2%),
+  e.g. "2 meters less than its hypotenuse" written as "side = 2". It does
+  NOT measure the three slips the card names (a leg taken as the hypotenuse,
+  adding the squares for a leg, no square root); those come from teacher
+  guidance that could not be read. The card's first two steps (name the
+  hypotenuse in the story, pick the working) target the word-to-maths step
+  that study found common.
+- Neither card has a trial of its own. They are built because the owner
+  asked for equations people need, and they grade themselves exactly.
+
 ## What none of this establishes
 
 - **The specific counts.** That reading comprehension gets four passage
@@ -777,3 +923,26 @@ Earlier sections:
 - [Multiple Representations — SERP Institute](https://www.serpinstitute.org/sensemaking/multiple-representations)
 - [Evidence-Based Selected Response questions](https://support.focalpointk12.com/hc/en-us/articles/115002565992-How-do-I-create-an-Evidence-Based-Selected-Response-Question-EBSR)
 - [Text Dependent Questions (Wisconsin DPI)](https://dpi.wi.gov/sites/default/files/imce/ela/bank/RI.RRTC_Text_Dependent_Questions.pdf)
+
+## 21. Angle equation and Same cost (Dec 14)
+
+Two equation cards, built in `sf-eqreal.js` and `lesson.html`; every number is
+made by code.
+
+- **Angle equation** serves CCSS 7.G.B.5: "Use facts about supplementary,
+  complementary, vertical, and adjacent angles in a multi-step problem to write
+  and solve simple equations for an unknown angle in a figure" (read on
+  Illustrative Mathematics; triangle angles are 8.G.A.5).
+- **Same cost** serves 8.EE.C.8 ("Analyze and solve pairs of simultaneous
+  linear equations"; part a, points of intersection satisfy both; part c,
+  real-world problems; read on Illustrative Mathematics).
+- **Why try numbers first:** Koedinger & Nathan (2004, Journal of the Learning
+  Sciences 13(2)) report 76 students doing better on story problems (66%) than
+  on equations (43%), and on start-unknown problems guess-and-test (71%) and
+  unwinding (69%) led to a right answer more often than symbol manipulation
+  (51%). This is about which strategies succeed, NOT a trial of this card:
+  no study here shows that trying numbers first teaches equation writing.
+- **Not verified:** no study read on angle-equation formats or on the slips the
+  cards name. The research helper was cut off when the computer slept, so the
+  claims above are from reading that one paper's results directly.
+

@@ -8,6 +8,724 @@
    optionsHtml, wireOptions, shuffle, insertAt, reduced. */
 window.SF_SCHEDULED = [
   {
+    date: '2026-12-15', id: 'best', name: 'Best buy',
+    what: 'Two sizes of the same thing at a shop. You pick the working that gives the price for ONE (price ÷ amount), type the price for one of each pack in cents, then pick the better buy and type how much you save on the amount you need. The bigger pack costs more in all, and it is not always the better buy.',
+    graded: 'On the phone, every price made by the app and checked by plugging in. Credit needs the right working, both prices, the right pack and the right saving. Named slips: price × amount, amount ÷ price, typing the whole price, typing the saving on just one, giving cents when dollars were asked.',
+    subjects: 'Maths days on unit price, unit rates or comparing prices (6.RP.A.2, 6.RP.A.3b). Everyday use: groceries and supplies.',
+    sample: { chip: 'Best buy', lesson: 'Unit price and best buy', diff: 'Medium',
+      stem: 'A shop sells juice two ways: the 12 oz bottle for $3.60, or the 20 oz bottle for $5.00. Which is the better buy? You will need 60 oz in all.',
+      hint: 'Find the price for ONE ounce of each. The smaller price for one is the better buy.',
+      why: '$3.60 ÷ 12 = 30¢ an ounce and $5.00 ÷ 20 = 25¢ an ounce. The 20 oz bottle is the better buy, 5¢ less per ounce. For 60 oz: 5 × 60 = 300¢ = $3 saved.' },
+    draw: function (card, s, t) {
+      var step = 0, ok1 = null, pick = null, tile = function (attr, label) { return '<button type="button" class="tile" ' + attr + ' style="min-height:48px;padding:0 10px;font-size:1rem">' + t.esc(label) + '</button>'; };
+      card.body.innerHTML = '<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:6px 0"><div class="panel" style="text-align:center;padding:8px">12 oz bottle<br><b style="font-size:1.4rem">$3.60</b></div><div class="panel" style="text-align:center;padding:8px">20 oz bottle<br><b style="font-size:1.4rem">$5.00</b></div></div>' +
+        '<p class="sub bb-l">Compare the price for ONE. Which working gives it for the 12 oz bottle?</p><div class="bb-w" style="display:grid;grid-template-columns:1fr 1fr;gap:8px">' +
+        ['3.60 × 12', '3.60 − 12', '12 ÷ 3.60', '3.60 ÷ 12'].map(function (w, i) { return tile('data-w="' + i + '"', '$' + w); }).join('') + '</div><div class="bb-2" hidden></div>';
+      t.$all('.bb-w [data-w]', card.body).forEach(function (b) {
+        b.addEventListener('click', function () {
+          if (ok1 !== null) return;
+          ok1 = b.getAttribute('data-w') === '3';
+          t.$all('.bb-w [data-w]', card.body).forEach(function (x) { x.disabled = true; if (x.getAttribute('data-w') === '3') x.style.borderColor = '#1f9d6b'; else if (x === b) x.style.borderColor = '#d64545'; });
+          t.$('.bb-l', card.body).textContent = ok1 ? 'Yes: price ÷ amount. Work out both, in cents.' : 'The price for one is price ÷ amount. Work out both, in cents.';
+          var two = t.$('.bb-2', card.body); two.hidden = false;
+          two.innerHTML = '<p><label>12 oz bottle <input class="input bb-a" inputmode="numeric" style="width:4.5em"> ¢ per oz</label></p><p><label>20 oz bottle <input class="input bb-b" inputmode="numeric" style="width:4.5em"> ¢ per oz</label></p>' +
+            '<p class="sub">Which is the better buy, and how much do you save on 60 oz?</p><div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">' + tile('data-p="0"', '12 oz bottle') + tile('data-p="1"', '20 oz bottle') + '</div><p><label>You save $ <input class="input bb-s" inputmode="decimal" style="width:5em"></label></p>';
+          var on = function () { card.ready(pick !== null && !!t.$('.bb-a', two).value && !!t.$('.bb-b', two).value && !!t.$('.bb-s', two).value); };
+          t.$all('input', two).forEach(function (i) { i.addEventListener('input', on); });
+          t.$all('[data-p]', two).forEach(function (x) { x.addEventListener('click', function () { pick = +x.getAttribute('data-p'); t.$all('[data-p]', two).forEach(function (y) { y.style.borderColor = y === x ? '#3567e0' : ''; y.setAttribute('aria-pressed', String(y === x)); }); on(); }); });
+        });
+      });
+      card.needsCheck(function () {
+        var a = Number(t.$('.bb-a', card.body).value.replace(/[^0-9.]/g, '')), b = Number(t.$('.bb-b', card.body).value.replace(/[^0-9.]/g, '')), v = Number(t.$('.bb-s', card.body).value.replace(/[^0-9.]/g, ''));
+        card.grade(ok1 && a === 30 && b === 25 && pick === 1 && v === 3, '30¢ and 25¢ an ounce; the 20 oz bottle saves $3', s.why);
+      });
+    }
+  },
+  {
+    date: '2026-12-15', id: 'box', name: 'Fill the box',
+    what: 'A box drawn with its length and width (a planter, tank, pool or shipping box). First one layer on the floor: type its area, and the layer turns blue. Then stack the layers: type the volume and pick the unit (length, square or cubic). Some cards give the volume and ask how tall the box is, so you divide by one layer.',
+    graded: 'On the phone, every number made by the app. Credit needs the layer right first time, the number and the unit. Named slips: adding the sides, the distance round the floor, giving one layer instead of all of them, square units for a volume, cubed units for a height.',
+    subjects: 'Maths days on volume of rectangular prisms (6.G.A.2, 7.G.B.6). Everyday use: soil, water, concrete, packing. Not cylinders or cones.',
+    sample: { chip: 'Fill the box', lesson: 'Volume of rectangular prisms', diff: 'Medium',
+      stem: 'A planter box is 6 ft long, 3 ft wide and 2 ft deep. How many cubic feet of soil fill it to the top?',
+      hint: 'One layer on the floor is length × width. Then count the layers.',
+      why: 'One layer on the floor is 6 × 3 = 18 ft². The box is 2 layers high, so 18 × 2 = 36 ft³. Volume counts cubes, so the unit is cubed.' },
+    draw: function (card, s, t) {
+      var baseOk = false, unit = null, tile = function (attr, label) { return '<button type="button" class="tile" ' + attr + ' style="min-height:48px;padding:0 10px;font-size:1rem">' + t.esc(label) + '</button>'; };
+      var fig = '<svg viewBox="0 0 320 150" style="width:100%;max-width:340px" role="img" aria-label="A box 6 feet long, 3 feet wide and 2 feet high"><polygon points="70,60 230,60 230,120 70,120" fill="#e6edfc" stroke="#1a1d2e" stroke-width="2"/><polygon points="70,60 230,60 260,35 100,35" fill="#f4f7ff" stroke="#1a1d2e" stroke-width="2"/><polygon points="230,60 260,35 260,95 230,120" fill="#d3dffa" stroke="#1a1d2e" stroke-width="2"/><g class="bx-fl" style="opacity:0;transition:opacity .35s"><polygon points="70,90 230,90 230,120 70,120" fill="#4a7cf6" fill-opacity=".45"/><polygon points="230,90 260,65 260,95 230,120" fill="#4a7cf6" fill-opacity=".45"/></g><text x="150" y="140" text-anchor="middle" font-size="13" fill="#1a1d2e">6 ft</text><text x="62" y="94" text-anchor="end" font-size="13" fill="#1a1d2e">2 ft</text><text x="270" y="110" font-size="13" fill="#1a1d2e">3 ft</text></svg>';
+      card.body.innerHTML = '<div class="panel" style="background:#f7f9fe;text-align:center;padding:6px">' + fig + '</div><p class="sub">Picture the floor covered with cubes, one layer. How many square feet does one layer cover?</p>' +
+        '<p><input class="input bx-b" inputmode="numeric" style="width:5em"> ft² ' + tile('data-c="1"', 'Check layer') + '</p><p class="sub bx-n" role="status"></p><div class="bx-2" hidden></div>';
+      t.$('[data-c]', card.body).addEventListener('click', function () {
+        if (baseOk) return;
+        var v = Number(t.$('.bx-b', card.body).value.trim());
+        if (v === 6 + 3) { t.$('.bx-n', card.body).textContent = 'Adding gives a distance along two sides. The cubes cover a rectangle: length × width.'; return; }
+        if (v !== 18) { t.$('.bx-n', card.body).textContent = 'Not yet. A layer is a rectangle, so its area is length × width.'; return; }
+        baseOk = true; this.hidden = true; t.$('.bx-b', card.body).disabled = true; t.$('.bx-n', card.body).textContent = '';
+        t.$('.bx-fl', card.body).style.opacity = reducedOr(t);
+        var two = t.$('.bx-2', card.body); two.hidden = false;
+        two.innerHTML = '<p class="sub">The blue slab is one layer. The box is 2 layers high. How much does it hold? Type the number, then pick the unit.</p><p><label>Volume = <input class="input bx-v" inputmode="numeric" style="width:5em"></label></p><div style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px">' +
+          ['ft', 'ft²', 'ft³'].map(function (u, i) { return tile('data-u="' + i + '"', u); }).join('') + '</div>';
+        var on = function () { card.ready(unit !== null && !!t.$('.bx-v', two).value); };
+        t.$('.bx-v', two).addEventListener('input', on);
+        t.$all('[data-u]', two).forEach(function (x) { x.addEventListener('click', function () { unit = +x.getAttribute('data-u'); t.$all('[data-u]', two).forEach(function (y) { y.style.borderColor = y === x ? '#3567e0' : ''; y.setAttribute('aria-pressed', String(y === x)); }); on(); }); });
+      });
+      function reducedOr(tt) { return '1'; }
+      card.needsCheck(function () {
+        card.grade(baseOk && Number(t.$('.bx-v', card.body).value.trim()) === 36 && unit === 2, '36 ft³', s.why);
+      });
+    }
+  },
+  {
+    date: '2026-12-14', id: 'angles', name: 'Angle equation',
+    what: 'A drawing with one angle written as an expression like (3x + 10)°. First you say how the angles fit together (a straight line is 180°, a square corner is 90°, opposite angles are equal, a triangle is 180°). Then you build the equation from tiles, solve for x, and put x back to get the angle.',
+    graded: 'On the phone, every number made by the app. Any order of the right equation is accepted. It names the slips: the wrong total (90 instead of 180) and giving x when the angle was asked.',
+    subjects: 'Maths days about angle relationships (grade 7: 7.G.B.5; triangle angles 8.G.A.5). Everyday use: corners, roofs, ramps, crossing streets.',
+    sample: { chip: 'Angle equation', lesson: 'Angle relationships', diff: 'Medium',
+      stem: 'These two angles sit on a straight line. Find x, then the size of the angle marked (3x + 10)°.',
+      hint: 'A straight line is 180°.',
+      why: 'Angles on a straight line add to 180°. So 3x + 10 + 137 = 180, x = 11, and the angle is 43°.' },
+    draw: function (card, s, t) {
+      var esc = t.esc, relOk = null, eqOk = null, placed = [], tries = 0, built = false;
+      var tiles = ['3x', '+', '10', '137', '−', '=', '90', '180'];
+      var tile = function (attr, label) { return '<button type="button" class="tile" ' + attr + ' style="min-height:48px;min-width:40px;font-size:1rem">' + esc(label) + '</button>'; };
+      card.body.innerHTML = '<svg viewBox="0 0 320 165" style="width:100%;max-width:360px;display:block;margin:0 auto;color:inherit" role="img" aria-label="A straight line with a ray. One side is (3x + 10) degrees, the other 137 degrees.">' +
+        '<path d="M20 150H300M160 150L72 68" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/>' +
+        '<path d="M190 150A30 30 0 0 0 138 130" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M144 135A22 22 0 0 0 138 150" fill="none" stroke="#3567e0" stroke-width="3"/>' +
+        '<text x="200" y="112" fill="currentColor" font-size="14">137°</text><text x="122" y="140" text-anchor="end" fill="#3567e0" font-size="14" font-weight="600">(3x + 10)°</text></svg>' +
+        '<p class="sub an-let">First: what do these angles make together?</p><div class="an-rel" style="display:grid;gap:8px">' +
+        tile('data-r="180"', 'They add to 180°') + tile('data-r="90"', 'They add to 90°') + tile('data-r="eq"', 'They are equal') + '</div>' +
+        '<div class="an-b" hidden style="margin-top:12px"><div class="panel an-line" style="min-height:60px;display:flex;flex-wrap:wrap;gap:4px;padding:6px;margin-bottom:8px"></div>' +
+        '<div style="display:flex;flex-wrap:wrap;gap:8px">' + tiles.map(function (v, i) { return tile('data-i="' + i + '"', v); }).join('') + '</div>' +
+        '<p class="sub an-n" role="status">Tap tiles to build it. Tap a placed tile to take it back.</p><button type="button" class="tile an-c" style="padding:10px 16px">Check equation</button></div>' +
+        '<div class="an-s" style="margin-top:12px"></div>';
+      var line = t.$('.an-line', card.body);
+      var paint = function () {
+        line.innerHTML = placed.map(function (i, k) { return tile('data-k="' + k + '"', tiles[i]); }).join('');
+        t.$all('button', line).forEach(function (b) { b.disabled = built; b.onclick = function () { placed.splice(+b.getAttribute('data-k'), 1); paint(); }; });
+      };
+      t.$all('.an-rel button', card.body).forEach(function (b) {
+        b.addEventListener('click', function () {
+          if (relOk !== null) return;
+          relOk = b.getAttribute('data-r') === '180';
+          t.$all('.an-rel button', card.body).forEach(function (x) { x.disabled = true; if (x.getAttribute('data-r') === '180') x.style.borderColor = '#1f9d6b'; else if (x === b) x.style.borderColor = '#d64545'; });
+          t.$('.an-let', card.body).textContent = (relOk ? 'Yes: ' : 'Not quite: ') + 'a straight line is 180°. Write that as an equation.';
+          t.$('.an-b', card.body).hidden = false;
+        });
+      });
+      t.$all('.an-b [data-i]', card.body).forEach(function (b) { b.addEventListener('click', function () { if (!built && placed.length < 11) { placed.push(+b.getAttribute('data-i')); paint(); } }); });
+      t.$('.an-c', card.body).addEventListener('click', function () {
+        if (built || placed.length < 3) return;
+        var said = placed.map(function (i) { return tiles[i]; }).join(' ');
+        var forms = ['3x + 10 + 137 = 180', '3x + 10 = 180 − 137', '137 + 3x + 10 = 180', '180 = 3x + 10 + 137', '180 − 137 = 3x + 10', '180 = 137 + 3x + 10', '10 + 3x + 137 = 180'];
+        var ok = forms.indexOf(said) >= 0;
+        if (!ok && ++tries < 2) { t.$('.an-n', card.body).textContent = 'Add the angles on the line and set that equal to 180.'; return; }
+        built = true; eqOk = ok && tries === 0; paint(); this.hidden = true;
+        line.style.borderColor = ok ? '#1f9d6b' : '#d64545';
+        if (!ok) line.textContent = '3x + 10 + 137 = 180';
+        t.$('.an-s', card.body).innerHTML = '<p class="sub">Now solve it, then find the angle.</p><p><label>x = <input class="input an-x" inputmode="numeric" style="width:5em"></label></p><p><label>Angle = <input class="input an-a" inputmode="numeric" style="width:5em">°</label></p>';
+        var x = t.$('.an-x', card.body), a = t.$('.an-a', card.body);
+        var on = function () { card.ready(!!(x.value.trim() && a.value.trim())); };
+        x.addEventListener('input', on); a.addEventListener('input', on); x.focus({ preventScroll: true });
+      });
+      card.needsCheck(function () {
+        var x = Number(t.$('.an-x', card.body).value.trim()), a = Number(t.$('.an-a', card.body).value.trim());
+        card.grade(relOk && eqOk && x === 11 && a === 43, 'x = 11, angle = 43°', (a === 11 ? 'That is x, not the angle. ' : '') + s.why);
+      });
+    }
+  },
+  {
+    date: '2026-12-14', id: 'even', name: 'Same cost',
+    what: 'Two plans with a start fee and a monthly rate. You try numbers of months with + and − and watch both costs, find where they cost the same, write that as an equation from tiles, then say which plan is cheaper for a longer stay and how much you save. A graph of the two lines appears after you answer.',
+    graded: 'On the phone, every number made by the app. Credit needs the equation right first time, the right plan and the right saving. Trying numbers first follows research that students solve story problems well with that strategy (Koedinger & Nathan 2004).',
+    subjects: 'Maths days about break-even, variables on both sides or comparing two plans (grade 8: 8.EE.C.8a and c; 7.EE.B.4a). Everyday use: gym fees, phone plans, rentals.',
+    sample: { chip: 'Same cost', lesson: 'Variables on both sides', diff: 'Medium',
+      stem: 'Gym A: $20 to join, then $10 a month. Gym B: $50 to join, then $5 a month.',
+      hint: 'Each gym costs its joining fee plus its rate times the months.',
+      why: '20 + 10x = 50 + 5x gives x = 6: after 6 months both cost $80. For 10 months Gym B is $100 and Gym A is $120, so Gym B saves $20.' },
+    draw: function (card, s, t) {
+      var esc = t.esc, n = 1, found = false, built = false, eqOk = null, placed = [], tries = 0, pick = null;
+      var tiles = ['20', '10x', '50', '5x', '+', '−', '='];
+      var tile = function (attr, label) { return '<button type="button" class="tile" ' + attr + ' style="min-height:48px;min-width:44px;font-size:1rem">' + esc(label) + '</button>'; };
+      card.body.innerHTML = '<p class="sub">Try numbers of months. Where do the two cost the same?</p>' +
+        '<div style="display:flex;gap:12px;align-items:center;justify-content:center">' + tile('data-d="-1" aria-label="One month fewer"', '−') + '<b class="sm-n" style="min-width:6em;text-align:center">1 month</b>' + tile('data-d="1" aria-label="One month more"', '+') + '</div>' +
+        '<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:8px 0"><div class="panel" style="text-align:center;padding:8px">Gym A<br><b class="sm-a" style="font-size:1.4rem">$30</b></div><div class="panel" style="text-align:center;padding:8px">Gym B<br><b class="sm-b" style="font-size:1.4rem">$55</b></div></div>' +
+        '<p class="sub sm-t" role="status"></p><button type="button" class="tile sm-same" style="padding:10px 16px">They cost the same here</button>' +
+        '<div class="sm-build" hidden style="margin-top:12px"><div class="panel sm-line" style="min-height:60px;display:flex;flex-wrap:wrap;gap:4px;padding:6px;margin-bottom:8px"></div><div style="display:flex;flex-wrap:wrap;gap:8px">' +
+        tiles.map(function (v, i) { return tile('data-i="' + i + '"', v); }).join('') + '</div><p class="sub sm-bn" role="status">x is the number of months.</p><button type="button" class="tile sm-c" style="padding:10px 16px">Check equation</button></div>' +
+        '<div class="sm-dec" style="margin-top:12px"></div>';
+      var line = t.$('.sm-line', card.body);
+      var paint = function () {
+        line.innerHTML = placed.map(function (i, k) { return tile('data-k="' + k + '"', tiles[i]); }).join('');
+        t.$all('button', line).forEach(function (b) { b.disabled = built; b.onclick = function () { placed.splice(+b.getAttribute('data-k'), 1); paint(); }; });
+      };
+      t.$all('[data-d]', card.body).forEach(function (b) {
+        b.addEventListener('click', function () {
+          if (found) return;
+          n = Math.max(1, Math.min(15, n + +b.getAttribute('data-d')));
+          t.$('.sm-n', card.body).textContent = n + (n === 1 ? ' month' : ' months');
+          t.$('.sm-a', card.body).textContent = '$' + (20 + 10 * n);
+          t.$('.sm-b', card.body).textContent = '$' + (50 + 5 * n);
+          t.$('.sm-t', card.body).textContent = '';
+        });
+      });
+      t.$('.sm-same', card.body).addEventListener('click', function () {
+        var a = 20 + 10 * n, b = 50 + 5 * n;
+        if (a !== b) { t.$('.sm-t', card.body).textContent = 'Not yet: ' + (a < b ? 'Gym A' : 'Gym B') + ' costs less here, by $' + Math.abs(a - b) + '.'; return; }
+        found = true; this.hidden = true;
+        t.$('.sm-t', card.body).textContent = 'Both cost $80. Now write the equation that says so.';
+        t.$('.sm-build', card.body).hidden = false;
+      });
+      t.$all('.sm-build [data-i]', card.body).forEach(function (b) { b.addEventListener('click', function () { if (!built && placed.length < 9) { placed.push(+b.getAttribute('data-i')); paint(); } }); });
+      t.$('.sm-c', card.body).addEventListener('click', function () {
+        if (built || placed.length < 3) return;
+        var sides = placed.map(function (i) { return tiles[i]; }).join(' ').split(' = ');
+        var A = ['20 + 10x', '10x + 20'], B = ['50 + 5x', '5x + 50'];
+        var ok = sides.length === 2 && ((A.indexOf(sides[0]) >= 0 && B.indexOf(sides[1]) >= 0) || (B.indexOf(sides[0]) >= 0 && A.indexOf(sides[1]) >= 0));
+        if (!ok && ++tries < 2) { t.$('.sm-bn', card.body).textContent = 'Each side is ONE gym: its joining fee plus its own rate times x.'; return; }
+        built = true; eqOk = ok && tries === 0; paint(); this.hidden = true;
+        line.style.borderColor = ok ? '#1f9d6b' : '#d64545';
+        if (!ok) line.textContent = '20 + 10x = 50 + 5x';
+        t.$('.sm-dec', card.body).innerHTML = '<p class="sub">You will stay 10 months. Which costs less, and how much do you save?</p><div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">' + tile('data-p="0"', 'Gym A') + tile('data-p="1"', 'Gym B') + '</div><p><label>You save $ <input class="input sm-s" inputmode="numeric" style="width:5em"></label></p>';
+        var inp = t.$('.sm-s', card.body), on = function () { card.ready(pick !== null && !!inp.value.trim()); };
+        inp.addEventListener('input', on);
+        t.$all('.sm-dec [data-p]', card.body).forEach(function (x) {
+          x.addEventListener('click', function () { pick = +x.getAttribute('data-p'); t.$all('.sm-dec [data-p]', card.body).forEach(function (y) { y.style.borderColor = y === x ? '#3567e0' : ''; y.setAttribute('aria-pressed', String(y === x)); }); on(); });
+        });
+      });
+      card.needsCheck(function () {
+        var v = Number(t.$('.sm-s', card.body).value.trim());
+        card.grade(eqOk && pick === 1 && v === 20, 'Gym B saves $20', s.why);
+      });
+    }
+  },
+  {
+    date: '2026-12-13', id: 'interest', name: 'Simple interest',
+    what: 'A savings or loan story with three numbers in it. You match each number to its job in the formula (the money you start with, the rate each year, the time), pick the working that has the percent as a decimal AND the time in years, then type the interest (or the total you hold or owe).',
+    graded: 'On the phone, every number made by the app, whole dollars only, so the key is exact. Full credit needs all three numbers placed right first time, the right working, and the right amount. It names the classic slips: using 5 instead of 0.05, using months where the rate is per year, leaving out the time, and giving only the interest when the question asks for the total.',
+    subjects: 'Maths days about simple interest, loans or savings (grade 7: 7.RP.A.3). Everyday use: savings accounts, loans, credit cards. Not compound interest.',
+    sample: { chip: 'Simple interest', lesson: 'Simple interest', diff: 'Medium',
+      stem: 'You put $400 in a savings account that pays 5% simple interest a year. How much interest do you earn in 18 months?',
+      hint: 'Interest = principal × rate × time. Write the rate as a decimal and the time in years.',
+      why: 'Interest = P × r × t = 400 × 0.05 × 1.5 = 30 dollars.', answer: 30 },
+    draw: function (card, s, t) {
+      var esc = t.esc, picked = 0, wrong = 0, workOk = null;
+      var vals = [['The money you start with', '$400'], ['The rate each year', '5%'], ['The time', '18 months']];
+      var tile = function (attr, label) { return '<button type="button" class="tile" ' + attr + ' style="min-height:48px;font-size:1rem">' + esc(label) + '</button>'; };
+      var rows = vals.map(function (v, ri) {
+        var order = [0, 1, 2].map(function (c) { return (c + ri) % 3; });
+        return '<div class="in-r" data-r="' + ri + '"><p class="sub" style="margin:8px 0 4px">' + esc(v[0]) + '</p><div style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px">' +
+          order.map(function (ci) { return tile('data-r="' + ri + '" data-c="' + ci + '"', vals[ci][1]); }).join('') + '</div></div>';
+      }).join('');
+      var opts = ['400 × 0.05 × 1.5', '400 × 5 × 1.5', '400 × 0.05 × 18', '400 + 0.05 + 1.5'];
+      card.body.innerHTML = '<p class="sub">Interest = P × r × t. First, which number is which?</p>' + rows +
+        '<div class="in-e" hidden style="margin-top:12px"><p class="sub">Now the rate must be a decimal and the time must be in YEARS. Which working does that?</p><div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">' +
+        opts.map(function (o, i) { return tile('data-i="' + i + '"', o); }).join('') + '</div></div><div class="in-a" style="margin-top:12px"></div>';
+      t.$all('.in-r button', card.body).forEach(function (b) {
+        b.addEventListener('click', function () {
+          var r = +b.getAttribute('data-r'), c = +b.getAttribute('data-c'), row = b.parentNode;
+          if (row.getAttribute('data-done')) return;
+          if (r === c) { row.setAttribute('data-done', '1'); picked++; t.$all('button', row).forEach(function (x) { x.disabled = true; }); b.style.borderColor = '#1f9d6b'; }
+          else { wrong++; b.disabled = true; b.style.borderColor = '#d64545'; }
+          if (picked === 3) t.$('.in-e', card.body).hidden = false;
+        });
+      });
+      t.$all('.in-e [data-i]', card.body).forEach(function (b) {
+        b.addEventListener('click', function () {
+          if (workOk !== null) return;
+          var i = +b.getAttribute('data-i'); workOk = i === 0;
+          t.$all('.in-e button', card.body).forEach(function (x) { x.disabled = true; if (x.getAttribute('data-i') === '0') x.style.borderColor = '#1f9d6b'; else if (x === b) x.style.borderColor = '#d64545'; });
+          var why = workOk ? 'Yes.' : i === 1 ? '5% is 0.05 as a decimal.' : i === 2 ? 'The rate is per YEAR, so 18 months must be 1.5 years.' : 'Interest is multiplied, not added.';
+          t.$('.in-a', card.body).innerHTML = '<p class="sub">' + esc(why) + ' Now work it out.</p><label>Interest = $ <input class="input" inputmode="decimal" style="width:5em"></label>';
+          var inp = t.$('.in-a input', card.body); inp.addEventListener('input', function () { card.ready(!!inp.value.trim()); }); inp.focus({ preventScroll: true });
+        });
+      });
+      card.needsCheck(function () {
+        var v = Number(t.$('.in-a input', card.body).value.trim());
+        var lead = v === 600 ? 'The 5% must be 0.05 before you multiply. ' : v === 720 ? 'The rate is per year, so use 1.5 years, not 18 months. ' : '';
+        card.grade(wrong === 0 && workOk && v === s.answer, '400 × 0.05 × 1.5 = $30', lead + s.why);
+      });
+    }
+  },
+  {
+    date: '2026-12-13', id: 'avg', name: 'Hit the average',
+    what: 'Your scores so far are shown as tiles with one empty "?" tile. First you type the total points you need in ALL the scores (the goal times how many, counting the new one). Then you type the score you need next (the total minus what you already have).',
+    graded: 'On the phone, every number made by the app. Credit needs the total right first time and then the score. It names the slips: counting only the scores you have (leaving out the new one), typing the total as if it were the score, and typing the goal itself.',
+    subjects: 'Maths days about the mean or average (grade 6: 6.SP.A.3, 6.SP.B.5c; also 7.EE.B.4a). Everyday use: grades, game scores, race times. Not average speed or moving averages.',
+    sample: { chip: 'Hit the average', lesson: 'Mean and average', diff: 'Medium',
+      stem: 'Your scores on your first three tests are 82, 90 and 76. What score do you need on the next test to bring your average to 85?',
+      hint: 'First find the total points you need for ALL the tests, then take away what you already have.',
+      why: 'An average is the total divided by how many. With the next test there are 4, so you need 85 × 4 = 340 in all. You have 82 + 90 + 76 = 248, so you need 340 − 248 = 92.', answer: 92 },
+    draw: function (card, s, t) {
+      var esc = t.esc, slips = 0, totalOk = false;
+      var tiles = [82, 90, 76].map(function (v) { return '<span style="min-width:52px;padding:8px 12px;border:1.5px solid var(--border,#d9e0f0);border-radius:12px;font-weight:600;text-align:center">' + v + '</span>'; }).join('') +
+        '<span style="min-width:52px;padding:8px 12px;border:1.5px dashed #3567e0;border-radius:12px;font-weight:600;color:#3567e0;text-align:center">?</span>';
+      card.body.innerHTML = '<div style="display:flex;flex-wrap:wrap;gap:8px;margin-bottom:10px">' + tiles + '</div>' +
+        '<p class="sub">The average of 4 scores is their total ÷ 4. To average 85, how many points do you need in ALL 4 (the new one too)?</p>' +
+        '<label>In all = <input class="input av-t" inputmode="numeric" style="width:5em"></label> <button type="button" class="tile av-tb" style="padding:8px 14px">Check total</button>' +
+        '<p class="sub av-n" role="status"></p><div class="av-a" style="margin-top:8px"></div>';
+      t.$('.av-tb', card.body).addEventListener('click', function () {
+        var inp = t.$('.av-t', card.body), v = Number(inp.value.trim());
+        if (!inp.value.trim() || totalOk) return;
+        if (v === 340) {
+          totalOk = true; inp.disabled = true; this.hidden = true; t.$('.av-n', card.body).textContent = '';
+          t.$('.av-a', card.body).innerHTML = '<p class="sub">Yes: 85 × 4 = 340. You already have 82 + 90 + 76 = 248. What do you need on the next test?</p><label>Next test = <input class="input av-x" inputmode="numeric" style="width:5em"></label>';
+          var x = t.$('.av-x', card.body); x.addEventListener('input', function () { card.ready(!!x.value.trim()); }); x.focus({ preventScroll: true });
+        } else {
+          slips++;
+          t.$('.av-n', card.body).textContent = v === 255 ? 'That counts only the 3 scores you have. The new test counts too: 4 in all.' : v === 248 ? 'That is the points you already have. How many do you need ALL together?' : 'Not yet. Total = average × how many scores, counting the new one.';
+        }
+      });
+      card.needsCheck(function () {
+        var v = Number(t.$('.av-x', card.body).value.trim());
+        var lead = v === 340 ? 'That is the total for all 4. Take away the 248 you already have. ' : v === 85 ? 'The average is not the score: you are below it so far, so you need more than 85. ' : '';
+        card.grade(slips === 0 && v === s.answer, '85 × 4 − 248 = 92', lead + s.why);
+      });
+    }
+  },
+  {
+    date: '2026-12-12', id: 'split', name: 'Split the shape',
+    what: 'An L-shaped room, yard or patio drawn to scale, with four sides marked. You choose where to cut it into two rectangles (down or across), type the one side that is not marked (whole side minus the part you know), then the area of each piece and the total.',
+    graded: 'On the phone, every number made by the app, so the key is exact. Full credit needs the missing side right first time and all three areas. It names the classic slips: typing a side already marked, adding instead of subtracting, adding the sides (the perimeter), using the whole box with the corner still in, and counting the overlap twice.',
+    subjects: 'Maths days about the area of composite or irregular figures (grade 6: 6.G.A.1; grade 7: 7.G.B.6). Everyday use: flooring, carpet, new grass, paving. A plain "area and perimeter" day keeps Get it alone.',
+    sample: { chip: 'Split the shape', lesson: 'Area of composite figures', diff: 'Medium',
+      stem: 'An L-shaped patio is being paved. How many square feet of paving stones cover it?',
+      hint: 'Cut it into two rectangles. One side of one piece is not marked: take it from the whole side.',
+      why: 'Cut down: the short piece is 9 − 4 = 5 ft wide. Pieces: 4 × 12 = 48 and 5 × 10 = 50. Total: 48 + 50 = 98 square feet. (Cutting across gives 4 × 2 = 8 and 9 × 10 = 90, also 98.)',
+      W: 9, H: 12, tw: 4, ch: 2, rh: 10, answer: 98 },
+    draw: function (card, s, t) {
+      var esc = t.esc, cut = null, sideOk = false, tries = 0, step = 0;
+      var k = 13, ox = 40, oy = 26, X = function (v) { return ox + v * k; }, Y = function (v) { return oy + v * k; };
+      function svg(filled) {
+        var lab = function (x, y, a, txt, c) { return '<text x="' + x + '" y="' + y + '" text-anchor="' + a + '" font-size="13" fill="' + (c || '#1a1d2e') + '">' + esc(txt) + '</text>'; };
+        var pcs = '';
+        if (cut) {
+          var A = cut === 'v' ? [0, 0, s.tw, s.H] : [0, 0, s.tw, s.ch], B = cut === 'v' ? [s.tw, s.ch, s.W - s.tw, s.rh] : [0, s.ch, s.W, s.rh];
+          pcs = '<rect x="' + X(A[0]) + '" y="' + Y(A[1]) + '" width="' + A[2] * k + '" height="' + A[3] * k + '" fill="#dfe8fd"/><rect x="' + X(B[0]) + '" y="' + Y(B[1]) + '" width="' + B[2] * k + '" height="' + B[3] * k + '" fill="#c9d8fb"/>' +
+            lab(X(A[0] + A[2] / 2), Y(A[1] + A[3] / 2) + 5, 'middle', 'A', '#3567e0') + lab(X(B[0] + B[2] / 2), Y(B[1] + B[3] / 2) + 5, 'middle', 'B', '#3567e0');
+        }
+        var cv = cut === 'h' ? '' : '<line x1="' + X(s.tw) + '" y1="' + Y(s.ch) + '" x2="' + X(s.tw) + '" y2="' + Y(s.H) + '" stroke="' + (cut === 'v' ? '#3567e0' : '#8a93ad') + '" stroke-width="2.5"' + (cut === 'v' ? '' : ' stroke-dasharray="5 5"') + '/>';
+        var ch = cut === 'v' ? '' : '<line x1="' + X(0) + '" y1="' + Y(s.ch) + '" x2="' + X(s.tw) + '" y2="' + Y(s.ch) + '" stroke="' + (cut === 'h' ? '#3567e0' : '#8a93ad') + '" stroke-width="2.5"' + (cut === 'h' ? '' : ' stroke-dasharray="5 5"') + '/>';
+        var note = filled ? (cut === 'v' ? lab(X(s.tw + (s.W - s.tw) / 2), Y(s.ch) - 7, 'middle', (s.W - s.tw) + ' ft', '#3567e0') : lab(X(s.tw) + 7, Y(s.ch / 2) + 4, 'start', s.ch + ' ft', '#3567e0')) : '';
+        return '<svg viewBox="0 0 ' + (X(s.W) + 40) + ' ' + (Y(s.H) + 30) + '" style="width:100%;max-width:260px;display:block;margin:auto" role="img" aria-label="An L-shaped patio. Bottom 9 ft, left 12 ft, top 4 ft, right 10 ft. The corner cut out is not marked.">' + pcs +
+          '<path d="M' + X(0) + ' ' + Y(0) + 'H' + X(s.tw) + 'V' + Y(s.ch) + 'H' + X(s.W) + 'V' + Y(s.H) + 'H' + X(0) + 'Z" fill="none" stroke="#1a1d2e" stroke-width="2.5"/>' + cv + ch +
+          lab(X(s.W / 2), Y(s.H) + 20, 'middle', s.W + ' ft') + lab(X(0) - 7, Y(s.H / 2) + 4, 'end', s.H + ' ft') + lab(X(s.tw / 2), Y(0) - 8, 'middle', s.tw + ' ft') + lab(X(s.W) + 7, Y(s.ch + s.rh / 2) + 4, 'start', s.rh + ' ft') + note + '</svg>';
+      }
+      var tile = function (attr, label) { return '<button type="button" class="tile" ' + attr + ' style="min-height:48px;font-size:1rem">' + label + '</button>'; };
+      card.body.innerHTML = '<div class="sp-f" style="background:#f7f9fe;border:1px solid #e3e9f7;border-radius:14px;padding:6px;margin-bottom:10px">' + svg() + '</div>' +
+        '<p class="sub sp-l">Split it into two rectangles. Where do you cut?</p>' +
+        '<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">' + tile('data-c="v"', 'Cut down') + tile('data-c="h"', 'Cut across') + '</div>' +
+        '<div class="sp-s" style="margin-top:12px"></div><div class="sp-a" style="margin-top:12px"></div>';
+      function paint(f) { t.$('.sp-f', card.body).innerHTML = svg(f); }
+      function inputs() { return t.$all('.sp-a input', card.body); }
+      t.$all('[data-c]', card.body).forEach(function (b) {
+        b.addEventListener('click', function () {
+          if (cut) return;
+          cut = b.getAttribute('data-c'); paint(); step = 1;
+          t.$all('[data-c]', card.body).forEach(function (x) { x.disabled = true; x.style.borderColor = x === b ? '#3567e0' : ''; });
+          t.$('.sp-l', card.body).textContent = 'Two rectangles, A and B. Either cut works.';
+          var which = cut === 'v' ? 'wide is piece B' : 'tall is piece A';
+          t.$('.sp-s', card.body).innerHTML = '<label>One side is not marked. How ' + which + '? <input class="input sp-m" inputmode="numeric" style="width:5em"> ft</label><p class="sub sp-n"></p>';
+          var m = t.$('.sp-m', card.body); m.addEventListener('input', function () { card.ready(!!m.value.trim()); }); m.focus({ preventScroll: true });
+        });
+      });
+      card.needsCheck(function () {
+        var miss = cut === 'v' ? s.W - s.tw : s.ch, whole = cut === 'v' ? s.W : s.H, part = cut === 'v' ? s.tw : s.rh;
+        if (step === 1) {
+          var v = Number(t.$('.sp-m', card.body).value.trim());
+          if (v !== miss && ++tries < 2) {
+            t.$('.sp-n', card.body).textContent = v === whole || v === part ? 'That side is already marked. Take ' + part + ' away from the whole ' + whole + '.' : v === whole + part ? 'Adding gives more than the whole side. Subtract: ' + whole + ' − ' + part + '.' : 'Not yet. The whole side is ' + whole + ' ft; how much is left once ' + part + ' ft is taken off?';
+            return;
+          }
+          sideOk = v === miss && tries === 0; step = 2; paint(true);
+          var m = t.$('.sp-m', card.body); m.disabled = true; m.value = miss;
+          t.$('.sp-n', card.body).textContent = (v === miss ? 'Yes: ' : 'It is ') + whole + ' − ' + part + ' = ' + miss + ' ft.';
+          var P = cut === 'v' ? [[s.tw, s.H], [miss, s.rh]] : [[s.tw, miss], [s.W, s.rh]];
+          var row = function (n, d) { return '<label style="display:block;margin:6px 0"><b style="color:#3567e0">' + n + '</b> ' + d + ' = <input class="input" inputmode="numeric" style="width:5em"> sq ft</label>'; };
+          t.$('.sp-a', card.body).innerHTML = '<p class="sub">Now each piece, then the whole patio.</p>' + row('A', P[0][0] + ' × ' + P[0][1]) + row('B', P[1][0] + ' × ' + P[1][1]) + row('A + B', '');
+          s._P = P;
+          inputs().forEach(function (i) { i.addEventListener('input', function () { card.ready(inputs().every(function (x) { return x.value.trim(); })); }); });
+          card.ready(false); inputs()[0].focus({ preventScroll: true });
+          return;
+        }
+        var vals = inputs().map(function (i) { return Number(i.value.trim()); }), P2 = s._P;
+        var ok = sideOk && vals[0] === P2[0][0] * P2[0][1] && vals[1] === P2[1][0] * P2[1][1] && vals[2] === s.answer;
+        var lead = vals[2] === 2 * (s.W + s.H) ? 'That adds the sides: the distance around (the perimeter), not the floor inside. ' : vals[2] === s.W * s.H ? 'That is the whole 9 × 12 box, with the cut-out corner still in it. ' : '';
+        card.grade(ok, '98 square feet', lead + s.why);
+      });
+    }
+  },
+  {
+    date: '2026-12-12', id: 'pythag', name: 'Right triangle',
+    what: 'A real story with a square corner in it (a ladder against a wall, a TV screen, a path across a field, a ramp, a kite string), drawn as a right triangle. You tap the side that is the hypotenuse, pick the working that finds the side asked for (add the squares for the long side, subtract for a short one, both under a square root), then type the length.',
+    graded: 'On the phone, three parts. Every story uses whole-number triangles (3-4-5, 5-12-13, 8-15-17, 7-24-25, 20-21-29, scaled), so the key is exact and made by the app. It names the classic slips: forgetting the square root, adding the squares when a shorter side is asked, and adding the sides themselves.',
+    subjects: 'Maths days about the Pythagorean theorem or right triangles (grade 8: 8.G.B.7). Not on trigonometry, distance-formula or square-root days.',
+    sample: { chip: 'Right triangle', lesson: 'The Pythagorean theorem', diff: 'Medium',
+      stem: 'A 13-foot ladder leans against a wall. Its foot is 5 feet from the wall. How high up the wall does it reach?',
+      hint: 'The hypotenuse is across from the square corner. Add the squares to find it; subtract to find a shorter side.',
+      why: 'The ladder (13 ft) is the hypotenuse, so it is the one you subtract from: 13² − 5² = 169 − 25 = 144, and √144 = 12 ft.',
+      answer: 12 },
+    draw: function (card, s, t) {
+      var esc = t.esc, step = 0, hypOk = false, eqOk = false;
+      function svg(lit, done) {
+        var lab = function (x, y, a, txt, c) { return '<text x="' + x + '" y="' + y + '" text-anchor="' + a + '" font-size="13" fill="' + (c || '#1a1d2e') + '">' + esc(txt) + '</text>'; };
+        var side = function (on, x1, y1, x2, y2) { return '<line x1="' + x1 + '" y1="' + y1 + '" x2="' + x2 + '" y2="' + y2 + '" stroke="' + (on ? '#3567e0' : '#1a1d2e') + '" stroke-width="' + (on ? 4.5 : 2.5) + '" stroke-linecap="round"/>'; };
+        return '<svg viewBox="0 0 230 190" style="width:100%;max-width:260px;display:block;margin:auto" role="img" aria-label="A right triangle. Ground 5 ft, wall unknown, ladder 13 ft. The square corner is between the ground and the wall.">' +
+          side(false, 70, 160, 120, 160) + side(false, 70, 160, 70, 40) + side(lit, 70, 40, 120, 160) + '<path d="M70 146h14v14" fill="none" stroke="#1a1d2e" stroke-width="1.5"/>' +
+          lab(95, 178, 'middle', 'ground: 5 ft') + lab(62, 96, 'end', 'wall') + lab(62, 112, 'end', done ? '12 ft' : '?', done ? '#3567e0' : '') + lab(102, 92, 'start', 'ladder: 13 ft', lit ? '#3567e0' : '') + '</svg>';
+      }
+      var tile = function (attr, label) { return '<button type="button" class="tile" ' + attr + ' style="min-height:48px;font-size:1rem">' + label + '</button>'; };
+      var opts = [['√(13² − 5²)', 1], ['√(13² + 5²)', 0], ['13 + 5', 0], ['13² − 5²', 0]];
+      card.body.innerHTML = '<div class="pt-f" style="background:#f7f9fe;border:1px solid #e3e9f7;border-radius:14px;padding:6px;margin-bottom:10px">' + svg() + '</div>' +
+        '<p class="sub pt-l">Which side is the hypotenuse?</p>' +
+        '<div class="pt-s" style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px">' + tile('data-k="g"', 'The ground') + tile('data-k="w"', 'The wall') + tile('data-k="c"', 'The ladder') + '</div>' +
+        '<div class="pt-e" hidden style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px">' + opts.map(function (o, i) { return tile('data-i="' + i + '"', esc(o[0])); }).join('') + '</div>' +
+        '<div class="pt-a" style="margin-top:12px"></div>';
+      t.$all('.pt-s [data-k]', card.body).forEach(function (b) {
+        b.addEventListener('click', function () {
+          if (step) return;
+          hypOk = b.getAttribute('data-k') === 'c'; step = 1;
+          t.$all('.pt-s button', card.body).forEach(function (x) { x.disabled = true; if (x.getAttribute('data-k') === 'c') x.style.borderColor = '#1f9d6b'; else if (x === b) x.style.borderColor = '#d64545'; });
+          t.$('.pt-f', card.body).innerHTML = svg(true);
+          t.$('.pt-l', card.body).textContent = (hypOk ? 'Yes. ' : 'It is the ladder: the longest side, across from the square corner. ') + 'You want a shorter side. Which works it out?';
+          t.$('.pt-e', card.body).hidden = false;
+        });
+      });
+      t.$all('.pt-e [data-i]', card.body).forEach(function (b) {
+        b.addEventListener('click', function () {
+          if (step !== 1) return;
+          var i = +b.getAttribute('data-i'); eqOk = i === 0; step = 2;
+          t.$all('.pt-e button', card.body).forEach(function (x) { x.disabled = true; if (x.getAttribute('data-i') === '0') x.style.borderColor = '#1f9d6b'; else if (x === b) x.style.borderColor = '#d64545'; });
+          var why = eqOk ? 'Yes.' : i === 3 ? 'Close, but that is the side squared; it still needs the square root. It is √(13² − 5²).' : i === 2 ? 'Not the sides themselves: their squares. It is √(13² − 5²).' : 'The ladder is the biggest square, so the wall is 13² MINUS 5². It is √(13² − 5²).';
+          t.$('.pt-a', card.body).innerHTML = '<p class="sub">' + esc(why) + ' Now work it out.</p><label>wall = <input class="input" inputmode="decimal" style="width:5em"> ft</label>';
+          var inp = t.$('.pt-a input', card.body); inp.addEventListener('input', function () { card.ready(!!inp.value.trim()); }); inp.focus({ preventScroll: true });
+        });
+      });
+      card.needsCheck(function () {
+        var v = Number(t.$('.pt-a input', card.body).value.trim());
+        if (v === s.answer) t.$('.pt-f', card.body).innerHTML = svg(true, true);
+        var lead = v === 144 ? 'That is the side squared. Take the square root: √144 = 12. ' : Math.abs(v - 13.9) < 0.06 ? 'That adds the squares, which gives a side longer than the ladder. A shorter side means subtract. ' : '';
+        card.grade(hypOk && eqOk && v === s.answer, '√(13² − 5²) = 12 ft', lead + s.why);
+      });
+    }
+  },
+  {
+    date: '2026-12-11', id: 'shade', name: 'Shade the answer',
+    what: 'A real story that needs an inequality (rides you can afford, weeks to save up, a tank draining, a phone battery running down). You pick the sign the story\'s words call for, mark every answer on a number line (where the dot goes, open or closed, which way), then say the answer as a whole number of things.',
+    graded: 'On the phone, three parts: the sign, the line, and the whole number. Every number is made by the app. It names the two classic slips: forgetting to flip the sign when you divide by a negative, and giving the boundary number when "less than" leaves it out.',
+    subjects: 'Maths days about inequalities (grade 7: 7.EE.B.4b; grade 6: 6.EE.B.8). Not on systems, compound, absolute-value or quadratic inequality days.',
+    sample: { chip: 'Shade the answer', lesson: 'Solving inequalities', diff: 'Medium',
+      stem: 'A tank holds 100 liters and drains 10 liters each minute. We wait until it holds less than 20 liters.',
+      hint: 'Solve it like an equation. If you divide by a negative, flip the sign.',
+      why: '100 − 10x < 20. Take away 100: −10x < −80. Divide by −10, and the sign flips: x > 8. The dot is open: 8 itself does not count. So the fewest whole minutes is 9.',
+      lhs: '100 − 10x', r: 20, sign: '<', b: 8, ticks: [7, 8, 9, 10, 11, 12, 13], closed: false, right: true, answer: 9, unit: 'minutes',
+      q2: 'What is the fewest whole minutes to wait?' },
+    draw: function (card, s, t) {
+      var esc = t.esc, step = 0, signOk = false, lineOk = false, L = { at: null, closed: null, right: null };
+      var btn = function (cls, attr, label) { return '<button type="button" class="tile ' + cls + '" ' + attr + ' style="min-height:46px;font-size:1rem">' + label + '</button>'; };
+      card.body.innerHTML = '<p class="sub">Let x be the number of ' + esc(s.unit) + '. Which sign fits the story?</p>' +
+        '<p style="text-align:center;font-size:1.3rem;margin:6px 0 10px">' + esc(s.lhs) + ' <b class="sh-g" style="display:inline-block;min-width:40px;border:1.5px dashed currentColor;border-radius:10px;padding:2px 8px">?</b> ' + s.r + '</p>' +
+        '<div class="sh-s" style="display:grid;grid-template-columns:repeat(4,1fr);gap:8px">' + ['≤', '≥', '<', '>'].map(function (g) { return btn('', 'data-s="' + g + '"', g); }).join('') + '</div>' +
+        '<div class="sh-l" hidden style="margin-top:12px"><p class="sub sh-let"></p>' +
+        '<div style="position:relative;padding-top:26px"><div style="position:absolute;left:0;right:0;top:20px;height:2px;background:currentColor"></div>' +
+        '<div class="sh-ray" style="position:absolute;top:17px;height:8px;border-radius:4px;background:#3567e0;opacity:0;transition:left .3s,width .3s,opacity .2s"></div>' +
+        '<div class="sh-dot" style="position:absolute;top:11px;width:20px;height:20px;margin-left:-10px;border-radius:50%;border:3px solid #3567e0;box-sizing:border-box;opacity:0;transition:left .3s cubic-bezier(.22,1,.36,1)"></div>' +
+        '<div style="display:grid;grid-template-columns:repeat(7,1fr)">' + s.ticks.map(function (v, i) { return '<button type="button" class="sh-t" data-i="' + i + '" style="min-height:46px;margin-top:-26px;padding-top:30px;border:0;background:none;color:inherit;font:inherit;cursor:pointer">' + v + '</button>'; }).join('') + '</div></div>' +
+        '<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:6px;margin-top:8px">' + btn('sh-c', 'data-c="1"', 'Closed dot') + btn('sh-c', 'data-c="0"', 'Open dot') + btn('sh-w', 'data-w="0"', '← Smaller') + btn('sh-w', 'data-w="1"', 'Bigger →') + '</div>' +
+        '<p class="sub sh-n"></p></div><div class="sh-a"></div>';
+      function paint() {
+        var dot = t.$('.sh-dot', card.body), ray = t.$('.sh-ray', card.body);
+        if (L.at != null) {
+          var p = (L.at + 0.5) / 7 * 100;
+          dot.style.left = p + '%'; dot.style.opacity = 1; dot.style.background = L.closed ? '#3567e0' : 'transparent';
+          if (L.right != null) { ray.style.opacity = 1; ray.style.left = (L.right ? p : 0) + '%'; ray.style.width = (L.right ? 100 - p : p) + '%'; }
+        }
+        t.$all('.sh-c', card.body).forEach(function (b) { b.setAttribute('aria-pressed', String(L.closed != null && (b.getAttribute('data-c') === '1') === L.closed)); b.style.borderColor = b.getAttribute('aria-pressed') === 'true' ? '#3567e0' : ''; });
+        t.$all('.sh-w', card.body).forEach(function (b) { b.setAttribute('aria-pressed', String(L.right != null && (b.getAttribute('data-w') === '1') === L.right)); b.style.borderColor = b.getAttribute('aria-pressed') === 'true' ? '#3567e0' : ''; });
+        card.ready(step === 1 ? L.at != null && L.closed != null && L.right != null : step === 2 ? !!(t.$('.sh-a input', card.body) || {}).value : false);
+      }
+      t.$all('.sh-s [data-s]', card.body).forEach(function (b) {
+        b.addEventListener('click', function () {
+          if (step) return;
+          signOk = b.getAttribute('data-s') === s.sign; step = 1;
+          t.$all('.sh-s button', card.body).forEach(function (x) { x.disabled = true; if (x.getAttribute('data-s') === s.sign) x.style.borderColor = '#1f9d6b'; else if (x === b) x.style.borderColor = '#d64545'; });
+          t.$('.sh-g', card.body).textContent = s.sign;
+          t.$('.sh-let', card.body).textContent = (signOk ? 'Yes. ' : 'The story says "less than", so the sign is <. ') + 'Now solve it, and mark every x that works.';
+          t.$('.sh-l', card.body).hidden = false; paint();
+        });
+      });
+      t.$all('.sh-t', card.body).forEach(function (b) { b.addEventListener('click', function () { if (step === 1) { L.at = +b.getAttribute('data-i'); paint(); } }); });
+      t.$all('.sh-c', card.body).forEach(function (b) { b.addEventListener('click', function () { if (step === 1 && L.at != null) { L.closed = b.getAttribute('data-c') === '1'; paint(); } }); });
+      t.$all('.sh-w', card.body).forEach(function (b) { b.addEventListener('click', function () { if (step === 1 && L.at != null) { L.right = b.getAttribute('data-w') === '1'; paint(); } }); });
+      card.needsCheck(function () {
+        if (step === 1) {
+          var say = [];
+          if (s.ticks[L.at] !== s.b) say.push('The dot goes where ' + s.lhs + ' is exactly ' + s.r + ': at ' + s.b + '.');
+          if (L.right !== s.right) say.push('You divide by −10, a negative, so the sign flips: x > 8.');
+          if (L.closed !== s.closed) say.push('8 itself does not work, so the dot is open.');
+          lineOk = !say.length; step = 2;
+          L = { at: s.ticks.indexOf(s.b), closed: s.closed, right: s.right };
+          t.$('.sh-n', card.body).textContent = lineOk ? 'That is x > 8.' : 'Not quite. ' + say.join(' ');
+          t.$all('.sh-l button', card.body).forEach(function (x) { x.disabled = true; });
+          t.$('.sh-a', card.body).innerHTML = '<label>' + esc(s.q2) + ' <input class="input" inputmode="numeric" style="width:5em"> ' + esc(s.unit) + '</label>';
+          var inp = t.$('.sh-a input', card.body); inp.addEventListener('input', paint); paint(); inp.focus({ preventScroll: true });
+          return;
+        }
+        var v = Number(t.$('.sh-a input', card.body).value.trim());
+        card.grade(signOk && lineOk && v === s.answer, 'x > 8, so 9 minutes',
+          (v === s.b ? '8 itself does not count: > leaves equal out. ' : '') + s.why);
+      });
+      paint();
+    }
+  },
+  {
+    date: '2026-12-11', id: 'convertunits', name: 'Convert the units',
+    what: 'A real amount to change into other units (miles to feet, ounces to pounds, gallons to cups, weeks to hours, km per hour to meters per minute, dollars per pound to cents per ounce). You tap conversion fractions into a chain and turn each one over until the units you do not want cross out, then work out the number.',
+    graded: 'On the phone: the chain is right when the units left over are the ones asked for. One fraction in the bank is from a different measure. A wrong chain names the unit that did not cancel; a second try is allowed but only a first-try chain counts. Every number is made by the app and comes out whole.',
+    subjects: 'Maths days about converting units, measurement, the metric or customary system, dimensional analysis (grade 6: 6.RP.A.3d; high school: N-Q.A.1). Science uses the same method.',
+    sample: { chip: 'Convert the units', lesson: 'Converting units', diff: 'Medium',
+      stem: 'A train travels 72 kilometers per hour. How many meters per minute is that?',
+      hint: 'Turn each fraction so the unit you want gone is across from itself.',
+      why: 'Each fraction is two equal amounts, so it equals 1. 72 km per h × 1000 m / 1 km × 1 h / 60 min. The units cancel and leave m per min. Then 72 × 1000 ÷ 60 = 1200.',
+      start: [72, 'km', 'h'], target: 'm per min', answer: 1200,
+      bank: [{ id: 'a', top: [1, 'km'], bot: [1000, 'm'] }, { id: 'b', top: [1, 'h'], bot: [60, 'min'] }, { id: 'c', top: [60, 's'], bot: [1, 'min'] }],
+      want: { a: 'flip', b: 'keep' } },
+    draw: function (card, s, t) {
+      var esc = t.esc, slots = [null, null], tries = 0, setOk = false, solving = false;
+      var fr = function (top, bot, gone) {
+        var u = function (n, k) { return n + ' <span style="' + (gone[k] ? 'text-decoration:line-through;text-decoration-color:#3567e0;text-decoration-thickness:2px;opacity:.6' : '') + '">' + esc(k) + '</span>'; };
+        return '<span style="display:inline-grid;justify-items:center;line-height:1.25;vertical-align:middle"><span>' + u(top[0], top[1]) + '</span><span style="width:100%;height:2px;background:currentColor"></span><span>' + u(bot[0], bot[1]) + '</span></span>';
+      };
+      function parts(sl) { var b = s.bank.filter(function (x) { return x.id === sl.id; })[0]; return sl.up ? { top: b.top, bot: b.bot } : { top: b.bot, bot: b.top }; }
+      function net() {
+        var n = {}; var add = function (k, d) { n[k] = (n[k] || 0) + d; if (!n[k]) delete n[k]; };
+        add(s.start[1], 1); add(s.start[2], -1);
+        slots.forEach(function (sl) { if (sl) { var p = parts(sl); add(p.top[1], 1); add(p.bot[1], -1); } });
+        return n;
+      }
+      card.body.innerHTML = '<p class="sub">Each fraction is two equal amounts, so it equals 1. Tap them into the chain; tap one in the chain to turn it over.</p>' +
+        '<div class="cu-c" style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:center;min-height:70px;border:1.5px dashed currentColor;border-radius:14px;padding:8px;margin:6px 0 10px"></div>' +
+        '<div class="cu-b" style="display:flex;flex-wrap:wrap;gap:8px">' + s.bank.map(function (b) { return '<button type="button" class="tile" data-id="' + b.id + '" style="min-height:60px;padding:4px 12px">' + fr(b.top, b.bot, {}) + '</button>'; }).join('') + '</div>' +
+        '<p class="sub cu-n">A unit on top and the same unit underneath cancel.</p><div class="cu-x"></div>';
+      function paint() {
+        var n = net(), gone = {};
+        [s.start[1], s.start[2], 'km', 'm', 'h', 'min', 's'].forEach(function (k) { if (n[k] === undefined) gone[k] = 1; });
+        var html = fr([s.start[0], s.start[1]], [1, s.start[2]], gone);
+        slots.forEach(function (sl, i) {
+          html += ' × ';
+          if (!sl) { html += '<span style="display:inline-block;min-width:64px;min-height:50px;border:1.5px dashed currentColor;border-radius:10px;opacity:.5"></span>'; return; }
+          var p = parts(sl);
+          html += '<button type="button" class="tile cu-s" data-i="' + i + '" style="min-height:56px;padding:4px 10px"' + (solving ? ' disabled' : '') + '>' + fr(p.top, p.bot, gone) + '</button>';
+        });
+        t.$('.cu-c', card.body).innerHTML = html + ' = ? ' + esc(s.target);
+        t.$all('.cu-s', card.body).forEach(function (b) { b.addEventListener('click', function () { var i = +b.getAttribute('data-i'); if (!solving) { slots[i] = { id: slots[i].id, up: !slots[i].up }; paint(); } }); });
+        t.$all('.cu-b [data-id]', card.body).forEach(function (b) { b.disabled = solving || slots.indexOf(null) < 0 || slots.some(function (x) { return x && x.id === b.getAttribute('data-id'); }); });
+        card.ready(solving ? !!(t.$('.cu-x input', card.body) || {}).value : slots.indexOf(null) < 0);
+      }
+      t.$all('.cu-b [data-id]', card.body).forEach(function (b) { b.addEventListener('click', function () { var i = slots.indexOf(null); if (i >= 0 && !solving) { slots[i] = { id: b.getAttribute('data-id'), up: true }; paint(); } }); });
+      function right() { var n = net(); var k = Object.keys(n); return k.length === 2 && n.m === 1 && n.min === -1; }
+      card.needsCheck(function () {
+        if (!solving) {
+          if (right()) setOk = tries === 0;
+          else if (++tries < 2) {
+            var n = net(), left = Object.keys(n).filter(function (k) { return !((k === 'm' && n[k] === 1) || (k === 'min' && n[k] === -1)); }).map(function (k) { return k + (n[k] > 0 ? ' is still on top' : ' is still on the bottom'); });
+            t.$('.cu-n', card.body).textContent = 'Not yet. ' + left.join(', and ') + '. Turn a fraction over, or use another one.';
+            slots = [null, null]; paint(); return;
+          } else slots = [{ id: 'a', up: false }, { id: 'b', up: true }];
+          solving = true; paint();
+          t.$('.cu-n', card.body).textContent = (setOk ? 'The units left are the ones asked for.' : 'Here is a chain that works.') + ' Multiply by the top numbers, divide by the bottom ones.';
+          t.$('.cu-x', card.body).innerHTML = '<label>72 × 1000 ÷ 60 = <input class="input" inputmode="decimal" style="width:6em"> m per min</label>';
+          var inp = t.$('.cu-x input', card.body); inp.addEventListener('input', paint); paint(); inp.focus({ preventScroll: true });
+          return;
+        }
+        var v = Number(t.$('.cu-x input', card.body).value.trim().replace(/,/g, ''));
+        card.grade(setOk && v === s.answer, '1200 m per min', s.why);
+      });
+      paint();
+    }
+  },
+  {
+    date: '2026-12-10', id: 'ratiosetup', name: 'Set up the proportion',
+    what: 'A real story where two amounts grow together (a recipe, a map scale, a price per pound, a steady speed). You put the numbers and x into a frame whose rows are named by unit, so like units sit across, then you solve for x.',
+    graded: 'On the phone: the setup is checked by rows and columns (either side first is fine), two tries, then you solve. Every number is made by the app. If you add instead of multiply (the most common mistake), the card says so.',
+    subjects: 'Maths days about ratios, proportions, unit rates, scale or recipes (grade 7: 7.RP.A.2c, 7.RP.A.3; grade 6: 6.RP.A.3b)',
+    sample: { chip: 'Set up the proportion', lesson: 'Ratios and proportions', diff: 'Medium',
+      stem: 'A recipe uses 6 cups of flour for 4 loaves. How many cups for 10 loaves?',
+      hint: 'Put like units across: cups of flour on top, loaves underneath.',
+      why: 'Like units go across: 6 / 4 = x / 10. Cross-multiply: 4x = 6 × 10, so x = 15.',
+      top: 'cups of flour', bot: 'loaves', chips: ['6', '4', '10', 'x'], key: ['6', '4', 'x', '10'], answer: 15, additive: 12 },
+    draw: function (card, s, t) {
+      var esc = t.esc, slots = [null, null, null, null], tries = 0, setOk = false, solving = false;
+      var box = function (i) { return '<button type="button" class="tile rq-s" data-i="' + i + '" style="height:52px;min-width:60px;font-size:1.2rem;border-style:dashed"></button>'; };
+      card.body.innerHTML = '<p class="sub">Put like units across. Each number goes in the next empty box.</p>' +
+        '<div style="display:grid;grid-template-columns:max-content 60px 24px 60px;grid-template-rows:auto 2px auto;gap:6px 10px;align-items:center;justify-content:center;margin:8px 0 12px">' +
+        '<span class="sub" style="grid-area:1/1;text-align:right;margin:0">' + esc(s.top) + '</span><span style="grid-area:1/2">' + box(0) + '</span>' +
+        '<span style="grid-area:1/3/4/4;text-align:center;font-size:1.3rem">=</span><span style="grid-area:1/4">' + box(2) + '</span>' +
+        '<span style="grid-area:2/2;height:2px;background:currentColor"></span><span style="grid-area:2/4;height:2px;background:currentColor"></span>' +
+        '<span class="sub" style="grid-area:3/1;text-align:right;margin:0">' + esc(s.bot) + '</span><span style="grid-area:3/2">' + box(1) + '</span><span style="grid-area:3/4">' + box(3) + '</span></div>' +
+        '<div class="rq-b" style="display:flex;gap:8px;flex-wrap:wrap">' + s.chips.map(function (c) { return '<button type="button" class="tile" data-c="' + esc(c) + '" style="min-width:52px;min-height:48px;font-size:1.15rem">' + esc(c) + '</button>'; }).join('') + '</div>' +
+        '<p class="sub rq-n">Tap a box to take its number back. Then Check.</p><div class="rq-x"></div>';
+      function paint() {
+        t.$all('.rq-s', card.body).forEach(function (b) { var c = slots[+b.getAttribute('data-i')]; b.textContent = c || ''; b.style.borderStyle = c ? 'solid' : 'dashed'; b.disabled = solving; });
+        t.$all('.rq-b [data-c]', card.body).forEach(function (b) { b.disabled = solving || slots.indexOf(b.getAttribute('data-c')) >= 0; });
+        card.ready(solving ? !!(t.$('.rq-x input', card.body) || {}).value : slots.indexOf(null) < 0);
+      }
+      t.$all('.rq-b [data-c]', card.body).forEach(function (b) { b.addEventListener('click', function () { var i = slots.indexOf(null); if (i >= 0 && !solving) { slots[i] = b.getAttribute('data-c'); paint(); } }); });
+      t.$all('.rq-s', card.body).forEach(function (b) { b.addEventListener('click', function () { if (!solving) { slots[+b.getAttribute('data-i')] = null; paint(); } }); });
+      function right() { var k = s.key, a = slots.join(), r1 = k.join(), r2 = [k[2], k[3], k[0], k[1]].join(); return a === r1 || a === r2; }
+      card.needsCheck(function () {
+        if (!solving) {
+          if (right()) setOk = true;
+          else if (++tries < 2) { t.$('.rq-n', card.body).textContent = 'Not yet. The top row is ' + s.top + ' only, the bottom row ' + s.bot + ' only.'; return; }
+          else slots = s.key.slice();
+          solving = true;
+          t.$('.rq-n', card.body).textContent = setOk ? 'Like units are across. Now solve for x.' : 'Here is one right setup. Now solve for x.';
+          t.$('.rq-x', card.body).innerHTML = '<label>x = <input class="input" inputmode="decimal" style="width:6em"> ' + esc(s.top) + '</label>';
+          var inp = t.$('.rq-x input', card.body);
+          inp.addEventListener('input', paint); paint(); inp.focus({ preventScroll: true });
+          return;
+        }
+        var v = Number(t.$('.rq-x input', card.body).value.trim());
+        card.grade(setOk && v === s.answer, 'x = ' + s.answer + ' ' + s.top,
+          (v === s.additive ? 'That adds the same amount to both numbers. A proportion keeps the ratio, so the numbers multiply. ' : '') + s.why);
+      });
+      paint();
+    }
+  },
+  {
+    date: '2026-12-10', id: 'findrule', name: 'Find the rule',
+    what: 'A table from real life (a phone plan, a taxi fare, savings, a candle burning down) that does not start at 0 and goes up 2 or 3 at a time. You type the change for each 1 and the value at 0 into y = __ × x + __, then use your rule to answer a question past the end of the table.',
+    graded: 'On the phone: two tries at the rule, then the number. If you take the first value in the table as the start, or forget to divide by the step, the card names that slip. Every number is made by the app.',
+    subjects: 'Maths days about linear functions, rate of change, slope or intercepts (grade 8: 8.F.B.4)',
+    sample: { chip: 'Find the rule', lesson: 'Linear functions', diff: 'Medium',
+      stem: 'A phone plan charges a sign-up fee, then the same amount each month.',
+      hint: 'How much does it change for each 1? Then work back to 0.',
+      why: 'Each step of 2 months adds $50, so each 1 adds $25. Work back from 1 to 0: $65 − $25 = $40 at 0. So y = 25x + 40, and at 12: 25 × 12 + 40 = 340.',
+      xName: 'Months', yName: 'Total paid ($)', xs: [1, 3, 5, 7], ys: [65, 115, 165, 215], m: 25, b: 40, dx: 2, dy: 50, xp: 12, answer: 340 },
+    draw: function (card, s, t) {
+      var esc = t.esc, tries = 0, ruleOk = false, using = false;
+      card.body.innerHTML = '<table style="width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums;margin:4px 0 12px">' +
+        '<tr><th class="sub" style="text-align:left;font-weight:500">' + esc(s.xName) + '</th>' + s.xs.map(function (x) { return '<td style="text-align:center;padding:8px">' + x + '</td>'; }).join('') + '</tr>' +
+        '<tr><th class="sub" style="text-align:left;font-weight:500">' + esc(s.yName) + '</th>' + s.ys.map(function (y) { return '<td style="text-align:center;padding:8px">$' + y + '</td>'; }).join('') + '</tr></table>' +
+        '<label style="display:flex;gap:8px;align-items:center;flex-wrap:wrap"><i>y</i> = <input class="input fq-m" style="width:5em;text-align:center"> × <i>x</i> + <input class="input fq-b" inputmode="decimal" style="width:5em;text-align:center"></label>' +
+        '<p class="sub fq-n">The first box is the change for each 1. The second is the value at 0.</p><div class="fq-u"></div>';
+      var mI = t.$('.fq-m', card.body), bI = t.$('.fq-b', card.body);
+      function upd() { card.ready(using ? !!t.$('.fq-u input', card.body).value.trim() : !!(mI.value.trim() && bI.value.trim())); }
+      mI.addEventListener('input', upd); bI.addEventListener('input', upd);
+      card.needsCheck(function () {
+        if (!using) {
+          var m = Number(mI.value.trim()), b = Number(bI.value.trim());
+          if (m === s.m && b === s.b) ruleOk = true;
+          else if (++tries < 2) {
+            var say = [];
+            if (m === s.dy) say.push('That is the change for each ' + s.dx + '. Find the change for each 1.'); else if (m !== s.m) say.push('Check the change for each 1.');
+            if (b === s.ys[0]) say.push('$' + s.ys[0] + ' is y when x is ' + s.xs[0] + ', not at 0. Work back to 0.'); else if (b !== s.b) say.push('Check the value at 0.');
+            t.$('.fq-n', card.body).textContent = 'Not yet. ' + say.join(' '); return;
+          }
+          using = true; mI.disabled = bI.disabled = true;
+          t.$('.fq-n', card.body).textContent = ruleOk ? 'That is the rule. Now use it.' : 'The rule is y = ' + s.m + 'x + ' + s.b + '. Now use it.';
+          t.$('.fq-u', card.body).innerHTML = '<label>After ' + s.xp + ' months, y = $ <input class="input" inputmode="decimal" style="width:6em"></label>';
+          var inp = t.$('.fq-u input', card.body); inp.addEventListener('input', upd); upd(); inp.focus({ preventScroll: true });
+          return;
+        }
+        var v = Number(t.$('.fq-u input', card.body).value.replace(/[$,\s]/g, ''));
+        card.grade(ruleOk && v === s.answer, 'y = ' + s.m + 'x + ' + s.b + ', so $' + s.answer, s.why);
+      });
+      upd();
+    }
+  },
+  {
+    date: '2026-12-09', id: 'pricetag', name: 'Price tag',
+    what: 'A shopping story (a sale, sales tax, a tip or a markup). First you pick the ONE number the price is multiplied by, like × 0.75 for 25% off, then you type the new price.',
+    graded: 'On the phone: every number is worked out by the app, never by the AI. Right only when both the multiplier and the price are right. The wrong choices are the usual mistakes (the percent by itself, the wrong direction, the percent as a whole number).',
+    subjects: 'Maths days about percent, discounts, tax, tips or markups (grade 7: 7.EE.A.2, 7.RP.A.3)',
+    sample: { chip: 'Price tag', lesson: 'Percent increase and decrease', diff: 'Medium',
+      stem: 'A jacket costs $60. This week it is 25% off. What is the sale price?',
+      hint: 'Write the new price as the old price times one number.', why: 'You pay what is left: 100% − 25% = 75%. So 60 × 0.75 = 45.',
+      n: 60, mult: 0.75, opts: [0.25, 1.25, 0.75, 25], answer: 45 },
+    draw: function (card, s, t) {
+      var esc = t.esc, pick = null;
+      card.body.innerHTML = '<p class="sub">The new price is $' + s.n + ' times ONE number. Which number?</p>' +
+        '<div class="pt-o" style="display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:8px 0 12px">' +
+        s.opts.map(function (v) { return '<button type="button" class="tile" data-v="' + v + '" style="min-height:48px;font-variant-numeric:tabular-nums">× ' + esc(String(v)) + '</button>'; }).join('') +
+        '</div><div class="pt-s"></div>';
+      t.$all('.pt-o [data-v]', card.body).forEach(function (b) {
+        b.addEventListener('click', function () {
+          if (pick !== null) return;
+          pick = +b.getAttribute('data-v');
+          t.$all('.pt-o [data-v]', card.body).forEach(function (x) {
+            x.disabled = true;
+            if (+x.getAttribute('data-v') === s.mult) x.style.borderColor = '#10b981';
+            else if (x === b) x.style.borderColor = '#ef4444';
+          });
+          t.$('.pt-s', card.body).innerHTML = '<p class="sub">' + (pick === s.mult ? 'Yes. Now work it out.' : 'Not that one. The one number is × ' + s.mult + '. Now work it out.') + '</p>' +
+            '<label>$' + s.n + ' × ' + s.mult + ' = $ <input class="input" inputmode="decimal" style="width:7em"></label>';
+          var inp = t.$('.pt-s input', card.body);
+          inp.addEventListener('input', function () { card.ready(!!inp.value.trim()); });
+          inp.focus({ preventScroll: true });
+        });
+      });
+      card.needsCheck(function () {
+        var v = Number(t.$('.pt-s input', card.body).value.replace(/[$,\s]/g, ''));
+        card.grade(pick === s.mult && v === s.answer, '× ' + s.mult + ', so $' + s.answer, s.why);
+      });
+    }
+  },
+  {
+    date: '2026-12-09', id: 'getalone', name: 'Get it alone',
+    what: 'A real story and a formula you already know (like P = 2L + 2W). First you build the formula for the letter the story asks about, from tiles, then you use it with the story\'s numbers.',
+    graded: 'On the phone: any correct way of writing it counts (the app tests it with six sets of numbers). Two tries at the formula, then the number. The keys are worked out by the app.',
+    subjects: 'Maths days about formulas, literal equations, area, perimeter, speed or temperature (Algebra 1: HSA.CED.A.4; grade 6: 6.EE.A.2c)',
+    sample: { chip: 'Get it alone', lesson: 'Rearranging formulas', diff: 'Medium',
+      stem: 'A fence around a field is 58 meters long. The field is 19 meters long. How wide is it?',
+      hint: 'Undo what is done to W, the same way on both sides.', why: 'W = (P − 2L) ÷ 2, so W = (58 − 38) ÷ 2 = 10 meters.',
+      formula: 'P = 2L + 2W', target: 'W', tiles: ['P', 'L', '2', '+', '−', '×', '÷', '(', ')'], answer: 10, unit: 'meters' },
+    draw: function (card, s, t) {
+      var esc = t.esc, placed = [], built = false, tries = 0, formOk = false;
+      function val(src, v) { /* numbers, P, L, + - * / and brackets; side by side multiplies */
+        var k = src.match(/\d+|[PL]|[-+*\/()]/g) || [], i = 0, bad = false;
+        function atom() { var x = k[i]; if (x === '(') { i++; var r = ex(); if (k[i] !== ')') bad = true; i++; return r; } if (x === '-') { i++; return -atom(); } if (x && /\d/.test(x)) { i++; return +x; } if (x === 'P' || x === 'L') { i++; return v[x]; } bad = true; return 0; }
+        function term() { var r = atom(); while (!bad) { var x = k[i]; if (x === '*' || x === '/') { i++; var a = atom(); r = x === '*' ? r * a : r / a; } else if (x && /^[\d(PL]/.test(x)) r *= atom(); else break; } return r; }
+        function ex() { var r = term(); while (!bad && (k[i] === '+' || k[i] === '-')) { var o = k[i++], a = term(); r = o === '+' ? r + a : r - a; } return r; }
+        var out = ex(); return bad || i !== k.length ? null : out;
+      }
+      function right(str) {
+        str = str.replace(/−/g, '-').replace(/×/g, '*').replace(/÷/g, '/');
+        for (var n = 0; n < 6; n++) { var v = { P: 40 + n * 7, L: 3 + n * 2 }, g = val(str, v); if (g === null || Math.abs(g - (v.P - 2 * v.L) / 2) > 1e-9) return false; }
+        return true;
+      }
+      card.body.innerHTML = '<p class="sub">Use <b>' + esc(s.formula) + '</b>. First get <i>' + esc(s.target) + '</i> alone.</p>' +
+        '<div class="panel ga-l" style="display:flex;flex-wrap:wrap;align-items:center;gap:4px;min-height:60px"></div>' +
+        '<div class="ga-b" style="display:flex;flex-wrap:wrap;gap:8px;margin:10px 0">' + s.tiles.map(function (v, i) { return '<button type="button" class="tile" data-i="' + i + '">' + esc(v) + '</button>'; }).join('') + '</div><p class="sub ga-n"></p><div class="ga-s"></div>';
+      var line = t.$('.ga-l', card.body);
+      function paint() {
+        line.innerHTML = '<span style="font-weight:500"><i>' + esc(s.target) + '</i> =</span>' + (placed.length ? placed.map(function (i, k) { return '<button type="button" class="tile" data-k="' + k + '"' + (built ? ' disabled' : '') + '>' + esc(s.tiles[i]) + '</button>'; }).join('') : ' <span class="sub">build it here</span>');
+        t.$all('[data-k]', line).forEach(function (b) { b.addEventListener('click', function () { placed.splice(+b.getAttribute('data-k'), 1); paint(); }); });
+        t.$all('.ga-b [data-i]', card.body).forEach(function (b) { b.disabled = built; });
+        if (!built) card.ready(placed.length >= 1);
+      }
+      t.$all('.ga-b [data-i]', card.body).forEach(function (b) { b.addEventListener('click', function () { if (!built && placed.length < 14) { placed.push(+b.getAttribute('data-i')); paint(); } }); });
+      paint();
+      function useIt(note) {
+        built = true; paint(); card.ready(false);
+        t.$('.ga-n', card.body).textContent = '';
+        t.$('.ga-s', card.body).innerHTML = '<p class="sub">' + note + ' Now use it with the numbers in the story.</p><label><i>' + esc(s.target) + '</i> = <input class="input" inputmode="decimal" style="width:6em"> ' + esc(s.unit) + '</label>';
+        var inp = t.$('.ga-s input', card.body);
+        inp.addEventListener('input', function () { card.ready(!!inp.value.trim()); });
+        inp.focus({ preventScroll: true });
+      }
+      card.needsCheck(function () {
+        if (!built) {
+          if (right(placed.map(function (i) { return s.tiles[i]; }).join(' '))) { formOk = true; useIt('That gets ' + esc(s.target) + ' alone.'); return; }
+          if (++tries < 2) { t.$('.ga-n', card.body).textContent = 'Not yet. What is done to W? Undo it, in the reverse order.'; return; }
+          useIt('One right way is <b>W = (P − 2L) ÷ 2</b>.');
+          return;
+        }
+        var v = Number(t.$('.ga-s input', card.body).value.trim());
+        card.grade(formOk && v === s.answer, 'W = (P − 2L) ÷ 2, so W = ' + s.answer + ' ' + s.unit, s.why);
+      });
+    }
+  },
+  {
     date: '2026-12-04', id: 'eqmoves', name: 'Same to both sides',
     what: 'You solve an equation yourself, one move at a time: pick add, take away, times or divide, type the number, and the new line appears.',
     graded: 'On the phone: the app does the arithmetic on both sides. Right when x is by itself within a few moves.',

@@ -608,7 +608,7 @@
   var CSS =
     '.sfd-fig{padding:.7rem .65rem .55rem;color:#1a1d2e;margin:.2rem 0}' +
     '.sfd-top{display:flex;align-items:flex-start;justify-content:space-between;gap:.6rem;margin:0 .2rem .4rem}' +
-    ".sfd-title{font-family:'Instrument Serif',Georgia,serif;font-weight:400;font-size:1.1rem;line-height:1.2;color:#1a1d2e;text-wrap:balance}" +
+    ".sfd-title{font-family:'DM Sans',system-ui,sans-serif;font-weight:650;font-size:1rem;line-height:1.2;color:#1a1d2e;text-wrap:balance}" +
     '.sfd-src{font-size:.76rem;color:#6b7280;margin:.4rem .2rem 0;display:flex;align-items:center;gap:.35rem}' +
     '.sfd-src span{width:6px;height:6px;border-radius:50%;background:#9aabcc;flex:none}' +
     '.sfd-svg{display:block;width:100%;height:auto;overflow:visible}' +
