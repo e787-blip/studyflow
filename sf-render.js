@@ -40,7 +40,7 @@
   'use strict';
 
   var FONT = "'DM Sans', system-ui, -apple-system, sans-serif";
-  var SERIF = "'Instrument Serif', Georgia, 'Times New Roman', serif";
+  var SERIF = "'DM Sans', system-ui, sans-serif";   // the title face (was Instrument Serif)
   var BRAND = '#4a7cf6', FOCAL = '#3563e9', INK = '#1a1d2e', MUTED = '#5b6478';
   var RULE = '#cbd5e1', GRID = '#e6ebf3', LINK = '#9aabcc';
   var TINT = '#e9f0ff', TONE_S = '#9db6f7', TONE_T = '#1d3a8a';
@@ -131,9 +131,9 @@
   function titleBlock(title, w) {
     w = w || W;
     if (!title) return { svg: '', h: 8 };
-    var lines = wrap(title, w - 28, 17 * 0.8, 400, 2), lh = 17 * (lines.length > 1 ? 1.26 : 1.12), out = '', i;
+    var lines = wrap(title, w - 28, 15, 650, 2), lh = 15 * (lines.length > 1 ? 1.26 : 1.12), out = '', i;
     for (i = 0; i < lines.length; i++) {
-      out += T(w / 2, 4 + 17 * 0.82 + i * lh, lines[i], { size: 17, weight: 400, family: SERIF });
+      out += T(w / 2, 4 + 15 * 0.82 + i * lh, lines[i], { size: 15, weight: 650, family: SERIF });
     }
     return { svg: out, h: 12 + lines.length * lh };
   }

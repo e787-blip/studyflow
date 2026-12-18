@@ -35,7 +35,7 @@
     --blue:#4a7cf6; --blue-ink:#2f5fe0; --blue-tint:#eef3ff; --blue-light:#dce8ff;
     --white:#fff; --border:#e3e7f0; --border-2:#d3d9e6;
     --right:#1a9e80; --right-tint:#e7f7f2; --warn:#b45309;
-    --sans:'DM Sans',system-ui,sans-serif; --serif:'Instrument Serif',Georgia,serif;
+    --sans:'DM Sans',system-ui,sans-serif; --serif: 'DM Sans', system-ui, -apple-system, sans-serif; --display-italic: 'Instrument Serif', Georgia, serif; --logo: 'Instrument Serif', Georgia, serif;
     --spring:cubic-bezier(.22,1,.36,1);
     --surface:#fff; --material:rgba(244,246,251,.78);
     color-scheme:light;
@@ -55,9 +55,9 @@
     .stickybar { background:var(--soft); -webkit-backdrop-filter:none; backdrop-filter:none; }
   }
   html, body { background:var(--soft); }
-  body { font-family:var(--sans); color:var(--ink); min-height:100vh; line-height:1.5; }
+  body { font-family:var(--sans); color:var(--ink); min-height:100vh; min-height:100dvh; line-height:1.5; }
   button, input, textarea, select { font:inherit; color:inherit; }
-  h1, h2, h3 { font-family:var(--serif); font-weight:400; font-synthesis-weight:none; letter-spacing:-0.015em; }
+  h1, h2, h3 { font-family:var(--serif); font-weight:650;  letter-spacing:-0.015em; }
 
   /* The top bar is sf-nav.js (app mode), the same bar as every page. */
 
@@ -180,6 +180,21 @@
     .qbody .cols { grid-template-columns:1fr; }
     .foot .btn { flex:1; }
   }
+
+  /* Headings are DM Sans (the owner, Dec 2026). Instrument Serif is kept for the
+     logo word (var(--logo)) and slanted lines such as a pull quote
+     (var(--display-italic)). A slanted word inside a heading is balanced below. */
+
+  /* A heading that mixes the two faces (Dec 2026, the owner: "the balance between
+     them should be equal"). Measured: the same x-height, but Instrument Serif
+     italic is 76% as wide with half the stroke, so beside DM Sans 650 it read as
+     a smaller, fainter word. DM Sans 500 with the italic at 1.14em puts both at
+     the same weight and size. Headings with no slanted words stay 650. */
+  /* #sf-mix matches nothing; it is there so this beats a page's own heading
+     weight (.h2, .cta h2...) without !important. */
+  :is(h1,h2,h3,h4,#sf-mix):has(em) { font-weight: 500; }
+  :is(h1,h2,h3,h4) em { font-family: var(--display-italic); font-style: italic; font-weight: 400;
+    font-size: 1.14em; line-height: .9; letter-spacing: -.005em; font-synthesis: none; }
 </style>
 </head>
 <body>

@@ -2,7 +2,410 @@
 
 Branch `daily-question-types`. Nothing here is live until the owner says merge.
 
-## Waiting to be merged: 8 (`fairtest`, `twocases`, `ripple`, `wordparts`, `grid`, `whystep`, `eqmoves`, `eqwrite`)
+## Waiting to be merged: Price tag and Get it alone (Dec 9), Set up the proportion and Find the rule (Dec 10), Shade the answer and Convert the units (Dec 11), Split the shape and Right triangle (Dec 12), Simple interest and Hit the average (Dec 13), Angle equation and Same cost (Dec 14), Best buy and Fill the box (Dec 15). FOURTEEN types now; the owner should try them before more pile up. The first 8 types are on main as of Dec 8.
+
+## 2026-12-15
+
+**2 new types, both equations people use.** Best buy (6.RP.A.2, 6.RP.A.3b;
+groceries and supplies) and Fill the box (6.G.A.2, 7.G.B.6; soil, water,
+concrete, packing). Neither existed: unit prices only appeared inside Convert
+the units, and volume nowhere.
+
+- `best`, "Best buy": two sizes of the same thing. Pick the working that gives
+  the price for ONE (price ÷ amount; the flipped division, subtracting and
+  multiplying are named), type both prices in cents, tap the better buy, type
+  what it saves on the amount needed. The bigger pack costs more in all and is
+  the better buy about 70% of the time, not always. Whole cents per unit, so
+  every key is exact. Named slips: the whole price, the other pack's price,
+  the saving on one unit only, cents for dollars.
+- `box`, "Fill the box": a drawn box. Type the area of one layer (it turns
+  blue and the layer lines appear), then the volume with a unit chip (length,
+  square, cubic). Half the cards give the volume and ask the height (divide by
+  one layer, unit is a length). Named slips: adding the sides, the distance
+  round the floor, one layer instead of all, square units, cubed height.
+  Rectangular prisms only (cylinders, cones, pyramids, density are routed away).
+
+Days: titles naming unit price, best buy, comparing prices, groceries (best);
+volume, cubic, prisms, capacity (box). Both replace only the app's own
+generated equations (max two a day, 18+ stay), and are off with a teacher's
+method (plan.method).
+
+**Improved first:** nothing opened by hand. Found while building: a story could
+make two named slips equal each other or the answer (unit price equal to the
+amount, saving equal to the per-unit gap); the generators now refuse those
+(the test checks 3000 of each).
+
+**Research:** only the standards named above; no new studies read this run.
+No new evidence is claimed. The research helper was not run.
+
+**Real model: NOT checked.** 0 calls. The cards use no model text or numbers;
+unknown is whether Haiku's day titles say "unit price" or "volume".
+
+**Tests:** `test_eq_best_box.js` (3000 stories and 3000 boxes plugged back in,
+routing, real sessions at 320 light and 1280 dark: right path scores, each
+named slip, wrong pack and wrong unit are misses, no sideways scroll, no page
+errors). It cannot pass on the code before. Full suite NOT run this run (the
+equation test and the artifact draws only). Screenshots looked at.
+
+**Artifact: NOT published.** The new entries are in
+`docs/daily-question-types/scheduled.js` and both cards were answered in
+headless Chrome (375 and 1280, no errors, right answers graded right), but
+`publish_files` was refused twice ("files could not be attached", then a
+transient classifier failure). Live Scheduled section still ends at Dec 14.
+Publish that file (scheduled.js only) next run or by hand.
+
+**Still needs work:** slope from a table or graph (8.EE.B.5), percent change,
+circle area and circumference (7.G.B.4); a "which pack" card with three sizes;
+an area-of-a-layer card for non-rectangular bases; neither card is in the teacher
+builder; not seen on a real phone.
+
+## 2026-12-14
+
+**2 new types, both equations.** Angle equation (7.G.B.5, 8.G.A.5) and Same
+cost (8.EE.C.8, 7.EE.B.4a; gym fees, phone plans, rentals).
+
+**Improved first:** the first real-model title check in six runs. With
+claude-haiku-4-5 and the app's real lesson prompt, the titles for percent,
+interest, Pythagoras, ratios, composite area, angles, comparing plans and unit
+conversion reached their cards. Three did not and are fixed: "Statistics:
+summarizing test scores" (average), "Tables and patterns" (find the rule, now
+routed by the micro-topic) and "Solving and graphing on a number line" (shade
+the answer; "number line" was read as a lines day, which would also have
+filled it with slope equations). A formulas plan was not checked. About 14
+small calls; unit conversion and inequalities timed out once and were redone.
+Also: Split the shape's saved explanation now shows the cut the learner made.
+
+**Research:** one study read (Koedinger & Nathan 2004) and two standards pages;
+`docs/question-design.md` §21. The research helper died when the Mac slept.
+The report-writer step was skipped.
+
+**Tests:** `test_eq_angles_even.js` (3000 figures and 3000 plan stories checked
+by plugging in; routing; real sessions at 320 light and 1280 dark). It fails on
+the code before. Full suite on port 8801 (`SF_PORT`): 7 failures. 3 were
+older checks that expected systems and angle days to get no real-life card;
+updated, and eq_real, eq_ratio_rule and eq_split_pyth then pass. The other 4
+(school_net, language, languages, library) fail the same way on a clean copy
+of origin/main.
+
+**Fixed after review:** the micro-topic fallback would have put "Find the rule"
+on two-step days ("linear equations" matched it), so that word is out of its
+pattern. A plain systems day no longer gets Same cost (it keeps its x-and-y
+cards, the owner's Nov 24 ask); the older checks are back as they were. The
+right-angle label was crossed by a ray and moved. All four figures looked at.
+eq_angles_even (one flaky page load, then passed twice), eq_real,
+eq_ratio_rule, eq_split_pyth, math_day and mix pass. The full suite was not
+rerun after these last fixes.
+
+**Artifact:** Scheduled section updated (version 1797298982-c7cd, scheduled.js
+only), both cards answered in headless Chrome first at 375 light and 1280 dark.
+
+**Still needs work:** angle stories are bare figures, not real places; a
+parallel-lines angle card (8.G.A.5); plans with no break-even; neither card is
+in the teacher builder; not seen on a real phone.
+
+## 2026-12-13
+
+**2 new types, both equations people use.** Merged origin/main first (one
+conflict in `harness.js`, kept both the disk route and main's touch options).
+
+- `interest`, "Simple interest": a savings or loan story. Match the three
+  numbers to P, r and t, pick the working with the percent as a decimal and
+  the time in years, type the interest (or the total for a bond or a card
+  balance). Serves 7.RP.A.3; everyday: savings, loans, credit cards. Whole
+  dollars only, keys computed in `sf-eqreal.js`. Named slips: 5 for 0.05,
+  months for years, leaving out the time, interest only when the total is asked.
+- `avg`, "Hit the average": scores as tiles with a "?" tile. Type the total
+  needed in ALL the scores (goal x how many, the new one counts), then the
+  score needed. Serves 6.SP.A.3, 6.SP.B.5c; everyday: grades, game scores.
+  Named slips: counting only the scores you have, typing the total, typing the goal.
+
+Days: titles naming interest, loans, savings or banking (not compound); mean,
+average or measures of centre (not average speed, moving, weighted). Both
+replace only the app's own generated equations (at most two a day), so a
+maths day keeps its 18+ equations (invariant 1); both are off when the plan
+carries a teacher's method.
+
+**Improved first:** nothing broken found in earlier types this run (not
+re-opened by hand). **Research:** only the standards named above; no new
+studies read this run (the deep-research helper was not run; time went to the
+build). No new evidence is claimed.
+
+**Real model: NOT checked.** Neither card uses model text or numbers (built from
+the seed). 0 calls. Unknown: whether Haiku's day titles say "simple interest" or
+"mean" so the cards appear.
+
+**Tests:** `test_eq_interest_avg.js` (3000 stories each plugged back in; day
+routing; real sessions at 320 light and 1280 dark: answered right, wrong and with
+a slip, no sideways scroll, no page errors). Passes; it cannot pass on the code
+before. Full suite NOT run this run (8765 is the main folder's server; only this
+test and the artifact were run). Screenshots looked at: 320 and 1280 dark.
+**Artifact:** Scheduled section updated (version 1797185093-2891, scheduled.js only),
+both entries answered in headless Chrome first at 375 light and 1280 dark.
+
+**Still needs work:** full suite on the branch; real-model titles; a "find the
+time or the rate" interest kind (I = Prt backwards); an average card that
+"cannot be reached" (needed score over 100); not in the teacher builder; not seen
+on a real phone.
+
+## 2026-12-12
+
+**2 new types, both equations people use.**
+
+**Improved first:** "The metric system" was read as a systems-of-equations
+day (the word "system"), so a units day could get systems filler. Fixed in
+`SFMathGen.topicFor`, lesson.html `generatorsFor` and app.html `sysDay`
+(solar, nervous, number, metric... systems and "systems of measurement" are
+dropped before the test); real systems titles still route (tested). The
+Dec 11 log asked to check **edges** before merging: it passed in this run's
+full suite on the branch.
+
+**Added**
+
+- `split`, "Split the shape": an L-shaped room, yard or patio drawn to
+  scale with four sides marked. Cut down or across (both work), type the one
+  side that is not marked (whole minus part), then each piece's area and the
+  total. Serves 6.G.A.1 and 7.G.B.6; everyday uses: flooring, carpet, new
+  grass, paving. Named slips: a side already marked, adding instead of
+  subtracting, the perimeter, the whole box, the overlap counted twice.
+- `pythag`, "Right triangle": a ladder, a TV diagonal, a path across a
+  field, a ramp, a kite string. Tap the hypotenuse, pick the working from
+  four, type the length. Serves 8.G.B.7. Named slips: no square root, adding
+  the squares for a shorter side, adding the sides. The app's own geometry
+  filler already had plain "Find the hypotenuse" equations; this card is the
+  story, the side to pick and the choice of working, which those do not ask.
+
+Screenshots fixed: a side label cut off at the left edge of the triangle,
+"The one side" / "The along the ground" button names, cut buttons wrapping,
+the unchosen cut line still dashed through a piece, answer boxes the width
+of the card.
+
+**Real model: NOT checked.** The local `claude` login has expired again
+("reached its time limit and cannot be renewed"). 0 calls. These cards use
+no model text or numbers; what is unknown is whether Haiku's day titles say
+"composite figures" or "Pythagorean theorem" so the cards appear.
+
+**Tests:** `test_eq_split_pyth.js` (2000 L-shapes with both cuts, 2000
+triangle stories, day routing, the metric fix; then real sessions at 320
+light and 1280 dark: rendered, no leak of the answer or the unmarked sides,
+right and wrong paths, named slips, tutor, results line, no sideways scroll).
+Passes. It cannot run on the code before (split and pythag did not exist).
+Full suite (served from disk, because 8765 is the main folder's server; under
+caffeinate): 47 passed, 20 failed. 19 of the 20 open pages outside
+`harness.open`, so the disk route never reaches them (`ERR_NAME_NOT_RESOLVED
+sf.disk`, checked in every log): app_predraw, split_day, zoom, translate,
+circles, review_change, versions, teacher_method, teacher_way_page,
+focus_edits, mix, school_net, buttons, language, languages, history,
+newtypes, topics_page, e2e_cards. Not code failures. The 20th, library (the
+lungs file is 83.8 KB gzipped, over 80 KB), is the same on main:
+`illustrations/` and `sf-library.js` are identical to origin/main. All
+equation tests (eq_moves, eq_real, eq_ratio_rule, eq_shade_units,
+eq_split_pyth), edges, draw_on, icons, render and the diagram baseline pass.
+**Then the 19 were rerun against the branch on a local server (port 8801,
+which worked this time):** 16 pass (app_predraw, split_day, zoom, translate,
+circles, review_change, versions, teacher_method, teacher_way_page,
+focus_edits, mix, buttons, history, newtypes, topics_page, e2e_cards). The
+other 3 fail the SAME way on a clean copy of origin/main served on 8802:
+school_net ("the font stylesheet does not block the page"), language ("no
+voice on this device"), languages ("The Dutch East India Company" is general;
+main also fails a Hindi plan). None are caused by this work. The metric fix
+is tested in all three places (topicFor, lesson `generatorsFor`, app.html
+`sysDay`).
+
+**Artifact:** Scheduled section updated (version 1797106401-8f5f,
+`publish_files` patch, scheduled.js only), both cards answered in headless
+Chrome first at 375 light and 1280 dark, no page errors.
+
+**Evidence:** `docs/question-design.md` §20. Standards fetched; one Grade 10
+Pythagoras study read in full (Taamneh et al. 2025); no study read measures
+the specific slips these cards name. The research helper failed to start
+twice (a safety check timed out) and then ran once; the deep-research
+report-writer step was skipped; `research_notes/Composite area and
+Pythagoras/notes.md` is the record.
+
+**Still needs work:** the card's saved explanation (walkthrough, results
+list) always shows the cut-down working, even when the learner cut across
+(still correct maths); real-model titles; a U-shape or a rectangle with a
+hole (subtract, not add); a Right triangle "is it a right angle?" converse
+card (8.G.B.6); neither card is in the teacher builder; not seen on a real
+phone.
+
+
+## 2026-12-11
+
+**2 new types, both equations people use.**
+
+**Improved first:** Price tag now has a backwards kind ("After 20% off, shoes
+cost $48. What was the price before the sale?"): tap × 0.8, then type the old
+price. Adding 20% back onto the sale price (the classic slip) is named. This
+was on the Dec 9 and Dec 10 "still needs work" lists.
+
+**Added**
+
+- `shade`, "Shade the answer": a story (fair rides, savings, a lift's load,
+  a tank draining, a phone battery); pick the sign the words call for, mark
+  the line (tick, open or closed dot, which way), then type the whole-number
+  answer. Serves 7.EE.B.4b and 6.EE.B.8; everyday uses: budgets, saving up,
+  weight limits, things running down. Names the sign flip after dividing by a
+  negative, and the boundary on a strict sign.
+- `units`, "Convert the units": a chain of conversion fractions (each two
+  equal amounts), turned so units cancel, crossed out live; then the number.
+  Nine conversions, two of them rates (km/h to m/min, $/lb to cents/oz).
+  Serves 6.RP.A.3d and N-Q.A.1; everyday uses: recipes, trails, groceries,
+  speed, unit prices.
+
+**Evidence:** `docs/question-design.md` §19. Standards read. Unit-conversion
+note saved (mostly high-school and college chemistry; Page et al. 2018 via a
+summary favours ratio reasoning, so each fraction is shown as two equal
+amounts). **The inequality research helper was cut off twice by the Mac
+sleeping**; only the standards' wording was saved, so no inequality study is
+claimed. The report-writer step was skipped; the notes are the record.
+
+**Real model: NOT checked.** The local `claude` login has expired again
+("reached its time limit and cannot be renewed"). 0 calls. These cards use no
+model text or numbers; what is unknown is whether Haiku's day titles name
+inequalities or unit conversion. The owner can fix the login with
+`claude auth login` (or `claude setup-token` for unattended runs).
+
+**Tests:** `test_eq_shade_units.js` (rules: 2000 stories plugged back in,
+2000 conversions; page: both cards answered right and wrong at 320 and 1280).
+It failed before the lesson wiring (SFEqReal not on the page, then no card).
+Full suite (served from disk, `SF_DISK`, because 8765 is the main folder's
+server; on battery, slow): 41 passed, 26 failed. eq_real failed because the
+new backwards Price tag kind was unknown to it; fixed (`test_eq_real.js` now
+expects 5 kinds) and it passes alone. eq_shade_units, eq_ratio_rule,
+eq_moves and math_day pass. Of the other failures, 13 are tests that open
+pages without `harness.open`, so the disk route never reaches them
+(app_predraw, split_day, zoom, translate, circles, walk_picture,
+review_change, versions, mix, school_net, buttons, languages, e2e_cards):
+not code failures. webart hung and was stopped. The harness-based ones were
+rerun alone on the branch and on a clean copy of origin/main: recall, teacher_method, teacher_way_page,
+focus_edits, history, newtypes, webart and topics pass on both; language
+(1), draw_on (3) and library (2, the lungs file is 80 KB) fail the SAME on
+both. **edges** failed on the branch (2 checks: a sequence miss and its
+drawing chip, timed with a fixed 300 ms wait) and passed on main; this run
+touched no sequence, recordMiss or drawing code, and edges was flaky on Dec 10
+too, but a third run hung (the Mac was on battery) so it is NOT shown to be
+flaky this time. Check it before merging.
+
+**Artifact:** Scheduled section updated (version 1797048862-9f14,
+`publish_files` patch mode, scheduled.js only), both cards answered in
+headless Chrome first at 375 (light) and 1280 (dark), no page errors.
+
+**Still needs work:** real-model titles; "The metric system" reads as a
+`systems` topic in `SFMathGen.topicFor` (may give systems filler on that
+day); a "should the number get bigger or smaller?" check before the unit
+chain; area and volume conversions (ft² to in²); neither card is in the
+teacher builder; not seen on a real phone.
+
+## 2026-12-10 (finished on Dec 11)
+
+The Mac slept several times during this run (both research helpers were cut
+off; one saved its notes). **2 new types, both equations people use.**
+
+**Added**
+
+- `ratiosetup`, "Set up the proportion": tap the story's numbers and x into a
+  frame whose rows are named by unit, then solve. Serves 7.RP.A.2c and
+  6.RP.A.3b; everyday uses: recipes, map scales, price per pound, steady
+  speed. Names the "add the difference" mistake when it is typed.
+- `findrule`, "Find the rule": a table that does not start at 0 and steps by
+  2 or 3; type m and b, then predict past the table. Serves 8.F.B.4; everyday
+  uses: phone plans, taxi fares, savings, a candle or tank going down. Names
+  the two table slips.
+
+**Improved first:** none of the earlier cards were changed this run (time went
+to the two new ones after the sleeps). Fixed on the new cards after
+screenshots: the proportion frame was lopsided; filled boxes were light on
+light in dark mode; the slip note read "That is y at 3", now "$65 is y when x
+is 1"; an "adds" note said "10 is 0.29 times 35", now plain words.
+
+**Evidence:** `docs/question-design.md` §18. Standards read. Rule-from-table
+research note saved; proportion research partly verified by a page fetch
+(Jitendra et al. 2017 sample only, result not read). The report-writer step
+was skipped.
+
+**Real model: NOT checked.** The local `claude` login has expired ("cannot be
+renewed"). 0 calls. These cards use no model text or numbers; what is unknown
+is whether Haiku's day titles name ratios or linear functions.
+
+**Tests:** `test_eq_ratio_rule.js` (52 checks). A local server for the
+worktree was refused by the permission check, so the harness now answers
+pages from disk inside the test (`SF_DISK`). With that: eq_ratio_rule,
+eq_real, eq_moves, math_day pass. Of 38 other harness page tests,
+29 passed. Of the 9 that failed: focus_edits, language (partly), newtypes,
+history and topics open a page outside `harness.open`, so the disk route does
+not reach them (not a code failure); library and drawon fail the same way on
+a clean copy of origin/main; deck and edges failed in the long run and passed
+when rerun alone on the branch (they also pass on main). None found to be
+caused by this work. The morning suite itself (run_all.sh) was not run: it
+needs port 8765, which serves the main folder.
+
+**Artifact:** Scheduled section updated (version 1796993399-f15b), both cards
+answered in headless Chrome first at 375 and 1280, no page errors.
+
+**Still needs work:** real-model titles; "find the original price" (divide by
+the multiplier) as a Price tag kind; percent cards on a ratios day; neither
+new card is in the teacher builder; not seen on a real phone; the proportion
+chips could look more clearly used once placed.
+
+
+## 2026-12-09
+
+The Dec 8 run was cut off (the computer slept) after writing the rules in
+`sf-eqreal.js`; this run finished it. **2 new types, both equations people
+really use** (the owner's Dec 2 ask).
+
+**Added**
+
+- `pricetag`, "Price tag": a shopping story (sale, sales tax, tip, markup);
+  tap the ONE number the price is multiplied by, then type the new price.
+  Serves 7.EE.A.2 ("increase by 5% is the same as multiply by 1.05") and
+  7.RP.A.3 (tax, markups, gratuities, percent increase and decrease).
+- `getalone`, "Get it alone": a story and a formula (d = r × t, A = L × W,
+  P = 2L + 2W, °F to °C); build the formula for the letter asked from tiles,
+  then use it with the story's numbers. Serves HSA.CED.A.4 and 6.EE.A.2c;
+  everyday uses: speed and travel time, rugs and gardens, fences, weather.
+
+Both are made by code from a seed, take the place of the app's OWN made
+equations only on a percent or formulas day, and keep the day at 18
+equations (invariant 1). Neither uses a number the model wrote.
+
+**Improved first:** none of the earlier cards were re-opened this run; the
+time went to finishing the cut-off work. Two fixes on the new cards after
+looking at screenshots: lowercase l looked like I on the tiles (now L and
+W), and a wrong multiplier with a right total now says so.
+
+**Evidence:** `docs/question-design.md` §17. Standards read; percent studies
+read in full (Baratta et al. 2010, Burfitt 2013, Jitendra et al. 2019 via
+WWC); formula evidence thin (Susac et al. 2014). No study compares the
+one-multiplier method with the two-step method, and no trial of a
+formula-rearranging card was found. The deep-research report-writer step was
+skipped; the two notes in `research_notes/Percent multipliers and formulas 2/`
+are the record.
+
+**Real model: NOT checked.** The local `claude` command's login had expired,
+so 0 calls were made. These cards use no model text or numbers, so their
+keys do not depend on it; what is unknown is whether Haiku's day titles on a
+percent or formulas plan name the skill, so that the cards appear at all.
+
+**Artifact:** Scheduled section updated (version 1796847777-44de), both
+cards answered right and wrong in headless Chrome first, no page errors.
+This time the tool took `scheduled.js` alone (`publish_files`, patch mode;
+index.html, app.js and style.css untouched).
+
+**Tests:** `test_eq_real.js` (90 checks; failed before the lesson wiring:
+SFEqReal not on the page). Full suite (ports 8801 and 8802; 8765
+was the main folder's server), on battery with a load near 20, so slow: 9
+failures. Rerun alone on the branch AND a clean copy of origin/main: edges,
+zoom and review_change passed (timeouts); app_predraw, school_net, language,
+languages and library fail the same on main; draw_on failed 3 of 3 on the
+branch and 2 of 3 on main, each time on a different timing check (animations
+still running). None found to be caused by this work.
+
+**Still needs work:** real model titles; simple interest (I = Prt) and
+"find the original price" (divide by the multiplier) cards; percent cards on
+a day titled "Ratios and proportions"; not in the teacher builder; not seen
+on a real phone.
 
 ## 2026-12-03 and 12-04
 

@@ -109,9 +109,9 @@ once `suite.txt` starts with `DONE`.
 says where); `cmp` it with `diagram_baseline.json`. Known differences from
 Playwright: **a hidden pane stops rendering after a while** - animation
 frames, Web Animations and IntersectionObserver freeze, so `draw_on`'s motion
-checks fail until the pane is shown; and this Mac HAS speech voices, so
-`test_language`'s "no voice on this device" check cannot pass here. Neither
-is a bug in the site. For stills, headless Chrome works
+checks fail until the pane is shown. That is not a bug in the site. (This Mac
+HAS speech voices; `test_language` fakes an empty voice list for its "no
+voice on this device" check.) For stills, headless Chrome works
 (`--headless=new --screenshot`), but it does not exit on its own - kill it
 once the file exists - and its virtual clock catches entrance animations
 part-way, so add `*{animation:none!important}` to the page first.

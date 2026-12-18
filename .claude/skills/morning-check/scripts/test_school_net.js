@@ -3,7 +3,8 @@
 //  - every api call aborted (what a filter does): the failure card says the
 //    server can't be reached and names what to try, not "a busy server";
 //  - a server that answers 500 keeps the old "hit a snag" card;
-//  - the Google Fonts stylesheet does not block rendering (media=print swap).
+//  - no page waits on a font host: the fonts are on StudyFlow's own server
+//    (self-hosted since b26d209) and text shows while they load.
 const { chromium } = require('./pw');
 const fx = require('./fixture');
 let fails = 0; const assert = (c, m) => { if (!c) { fails++; process.exitCode = 1; } console.log((c ? 'PASS ' : 'FAIL ') + m); };
@@ -17,8 +18,13 @@ async function run(mode) {
   await page.evaluate((u) => { localStorage.clear(); localStorage.setItem('studyflow_user', JSON.stringify(u)); localStorage.setItem('studyflow_onboarded', '1'); }, fx.user);
   await page.goto((process.env.SF_BASE || 'http://localhost:8765/') + 'app.html?cb=' + Date.now(), { waitUntil: 'load' });
   await page.waitForTimeout(600);
-  // the markup as served (after load the swap has already set media to all)
-  const font = await page.evaluate(() => fetch('app.html').then(r => r.text()).then(t => { const m = /<link href="https:\/\/fonts\.googleapis\.com\/css2[^>]*>/.exec(t); return m ? m[0] : 'none'; }));
+  // the markup and the font stylesheet as served
+  const font = await page.evaluate(() => Promise.all(['app.html', 'fonts/fonts.css'].map(u => fetch(u).then(r => r.ok ? r.text() : ''))).then(([html, css]) => ({
+    local: /<link[^>]*href="\/fonts\/fonts\.css"/.test(html),
+    host: /fonts\.(googleapis|gstatic)\.com/.test(html + css),
+    faces: (css.match(/@font-face/g) || []).length,
+    swaps: (css.match(/font-display:\s*swap/g) || []).length
+  })));
   await page.evaluate((hang) => {
     if (hang) { window.SF_FETCH_MS = 1500; }
     selectedGoal = 'exam'; selectedDifficulty = 'Medium';
@@ -37,7 +43,7 @@ async function run(mode) {
 (async () => {
   const a = await run('block');
   assert(/can.t be\s*reached/i.test(a.text) && /school/i.test(a.text) && /studyflow-ten-vert\.vercel\.app/.test(a.text), 'refused calls: the card says StudyFlow can’t be reached and what to do (' + a.text.slice(0, 60) + ')');
-  assert(/media="print"/.test(a.font) && /this\.media='all'/.test(a.font), 'the font stylesheet does not block the page');
+  assert(a.font.local && !a.font.host && a.font.faces > 0 && a.font.swaps === a.font.faces, 'the page does not wait on a font host: its own fonts.css, every face font-display swap ' + JSON.stringify(a.font));
   assert(a.errors.length === 0, 'no page errors ' + a.errors.join('|'));
   const c = await run('500');
   assert(/hit a snag/i.test(c.text) && !/can.t be\s*reached/i.test(c.text), 'a server that answers 500 keeps the old card');

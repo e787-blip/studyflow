@@ -740,12 +740,15 @@
   function prompt(f) {
     f = f || {};
     var days = Math.max(1, Math.floor(Number(f.days)) || 1);
+    var T = !!f.topicOnly;
     return 'Map the study notes below into the parts a study plan should teach. Return ONLY JSON, no markdown.\n\n' +
       'SUBJECT LINE: ' + (clean(f.subject, 80) || '(nothing typed)') + '\n' +
       'PLAN LENGTH: ' + days + ' day' + (days === 1 ? '' : 's') + '\n' +
-      'NOTES:\n' + String(f.notes || '').slice(0, NOTES_CAP) + '\n\n' +
+      (T ? 'TOPIC (the student typed only this, no notes):\n' : 'NOTES:\n') + String(f.notes || '').slice(0, NOTES_CAP) + '\n\n' +
       'Assume nothing about this subject in advance. It may be one no app has a list for - beekeeping,\n' +
-      'contract law, music theory, a driving test. Read the notes and describe what is ACTUALLY in them.\n\n' +
+      'contract law, music theory, a driving test. ' +
+      (T ? 'There are no notes: describe the parts a good school course on this topic would teach, from your own knowledge.\n\n'
+         : 'Read the notes and describe what is ACTUALLY in them.\n\n') +
       '1. WHAT IS IT?\n' +
       '   "subject": what these notes are about, in their own words, under 50 characters.\n' +
       '   "field": the broader discipline it belongs to, in one or two words (Music, Law, Biology, Nursing).\n' +
@@ -754,8 +757,10 @@
       '2. WHAT ARE ITS PARTS? "subtopics": 1 to 6, in the order they should be taught - a part that\n' +
       '   another part builds on comes first.\n' +
       '   - Each is a genuinely different part of THESE notes, big enough to teach for a day.\n' +
-      '   - Never invent a part the notes do not cover, and never split thin notes to fill the days:\n' +
-      '     notes about one narrow thing are ONE part.\n' +
+      (T ? '   - Only real parts of a school course on this topic, never padding to fill the days:\n' +
+           '     a narrow topic is ONE part.\n'
+         : '   - Never invent a part the notes do not cover, and never split thin notes to fill the days:\n' +
+           '     notes about one narrow thing are ONE part.\n') +
       '   - List every real part even if there are more parts than days. Parts that share a "parent"\n' +
       '     are taught together, as that parent, when the plan is short.\n' +
       '   For each part:\n' +

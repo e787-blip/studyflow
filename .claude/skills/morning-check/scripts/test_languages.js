@@ -117,6 +117,11 @@ function day(l) {
   const CL = [['history', 'The Russian Revolution', 'In 1917 the tsar fell.'], ['history', 'Hawaiian history: the overthrow of the monarchy', 'In 1893 the queen was overthrown.'],
     ['history', 'Causes of the French Revolution', 'The Bastille.'], ['history', 'The Dutch East India Company', 'A trade empire in the 1600s.'],
     ['history', 'The Ottoman Empire and the Turkish republic', 'The republic in 1923.'], ['history', 'Russian history: the tsars', 'Peter the Great ruled the empire.'],
+    ['science', 'Drawing conclusions from lab data', 'The experiment shows the enzyme reaction rate rising.'], ['science', 'Cell division and disease', 'Mitosis copies a cell. Infection by a virus can cause symptoms.'],
+    ['history', 'The Supreme Court and judicial review', 'Marbury v. Madison. The court can strike down a law. Judges serve for life.'], ['history', 'The Renaissance', 'Painting, sculpture and artists in Italy in the 1400s.'],
+    ['english', 'Argument writing', 'Make a claim, give evidence and reasoning. Answer the counterargument.'], ['psychology', 'Anxiety disorders and diagnosis', 'A clinician looks at symptoms. Therapy and behavior.'],
+    ['psychology', 'Research methods: running a pilot study', 'Participants, a control group and cognitive bias.'], ['cs', 'Software licences and open source', 'Code, programming and copyright of software.'],
+    ['math', 'Ratios in recipes', 'Solve proportions. A recipe uses 2 cups for 3 servings.'], ['general', "Ohm's law", 'Voltage equals current times resistance.'], ['general', 'The Civil Rights Movement', 'Segregation laws, court cases and the right to vote.'],
     ['language', 'Mandarin tones', 'Four tones.'], ['language', 'Learning Turkish', 'Merhaba'], ['language', 'Dutch: everyday phrases', 'Goedemorgen'], ['language', 'Hebrew 1', 'shalom']];
   for (const [want, s, n] of CL) { const got = await p.evaluate(([s, n]) => classifySubject(s, n), [s, n]); assert(got === want, '"' + s + '" is ' + want + (got === want ? '' : ' (got ' + got + ')')); }
   const ng = await p.evaluate(() => ['Greek mythology', 'Thai food and culture', 'Native Hawaiian culture and the kingdom'].filter(s => classifySubject(s, s) === 'language'));

@@ -61,6 +61,8 @@ async function typeFill(page, v) { await page.evaluate(v => { const i = document
   assert(st.t === t0 + 1 && /correct-fb/.test(st.fb) && !st.next, 'the right order counts and Next opens');
 
   // 3. Dictation with no voice: says so, still answerable as a reading gap.
+  /* Faked too: a Mac's headless Chromium has real Spanish voices. */
+  await page.evaluate(() => { Object.defineProperty(window, 'speechSynthesis', { configurable: true, value: { getVoices: () => [], cancel() {}, speak() {} } }); });
   assert(await reach(page, 'dictation'), 'reached listen-and-type');
   st = await page.evaluate(() => ({ gap: document.querySelectorAll('.dict-gap').length, text: document.querySelector('.dict-text').innerText, play: !!document.querySelector('.dict-play'), nov: !!document.querySelector('.dict-novoice') }));
   assert(st.gap === 1 && !/vivió/.test(st.text) && /abuelo/.test(st.text), 'the sentence shows with one gap, and not the answer: ' + st.text);

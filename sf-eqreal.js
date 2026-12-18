@@ -1,0 +1,1126 @@
+/* Two equation cards from everyday life (Dec 2026).
+   "Price tag" - percent off, tax, tips and markups as ONE multiplication
+   (CCSS 7.RP.A.3). "Get it alone" - rearrange a formula, then use it
+   (HSA.CED.A.4). Every number and key is computed here; no model call and
+   no model number. A card takes the place of one of the app's OWN generated
+   equation cards (_generated), so the day keeps its count of equations
+   (invariant 1) and the model's questions are never replaced.
+   The question carries only {realKind, realSeed}: the card is rebuilt from
+   the seed every time it is shown, so a retry, a saved review or a reload
+   draws the same problem. No DOM; window.SFEqReal only. */
+(function () {
+  function hash(s) { var h = 0; s = String(s); for (var i = 0; i < s.length; i++) h = (h * 31 + s.charCodeAt(i)) | 0; return Math.abs(h); }
+  function gcd(a, b) { while (b) { var t = a % b; a = b; b = t; } return a; }
+  function money(c) { /* cents -> "12.50" or "12" */
+    var d = Math.floor(c / 100), r = c % 100;
+    return r ? d + '.' + (r < 10 ? '0' : '') + r : String(d);
+  }
+
+  /* ── Price tag ─────────────────────────────────────────────────────── */
+  /* 50% is left out on purpose: "× 0.5" is then both the right multiplier
+     and the "percent alone" mistake, so the card would lose a choice. */
+  var SCEN = [
+    { kind: 'off', pcts: [10, 20, 25, 30, 40], text: function (p, n) { return 'A jacket costs $' + n + '. This week it is ' + p + '% off. What is the sale price?'; } },
+    { kind: 'off', pcts: [15, 20, 25, 40], text: function (p, n) { return 'Headphones cost $' + n + ' and the store takes ' + p + '% off. What do you pay?'; } },
+    { kind: 'tax', pcts: [5, 8, 10], text: function (p, n) { return 'A game costs $' + n + ' before ' + p + '% sales tax. What is the total at the register?'; } },
+    { kind: 'tip', pcts: [15, 18, 20], text: function (p, n) { return 'Dinner costs $' + n + ' and you leave a ' + p + '% tip. What is the bill with the tip?'; } },
+    { kind: 'up', pcts: [10, 20, 25, 40], text: function (p, n) { return 'A shop buys a bike for $' + n + ' and marks the price up ' + p + '%. What is the new price?'; } },
+    /* Dec 11: backwards. The sale price is known, the old one is asked:
+       old × 0.8 = 48, so old = 48 ÷ 0.8. The usual slip is adding the 20%
+       back on (48 × 1.2), which the card names. */
+    { kind: 'was', pcts: [10, 20, 25, 40], text: function (p, n) { return 'After ' + p + '% off, a pair of shoes costs $' + n + '. What was the price before the sale?'; } }
+  ];
+  /* A price whose answer comes out in whole dollars: n × m / 100 whole. */
+  function price(p, kind, h, max) {
+    var m = kind === 'off' ? 100 - p : 100 + p, step = 100 / gcd(100, m), out = [];
+    for (var n = step; n <= (max || 300); n += step) if (n >= 20) out.push(n);
+    return out[h % out.length];
+  }
+  function multText(v) { return String(Math.round(v * 100) / 100); }
+  function priceTag(seed) {
+    var h = hash(seed), s = SCEN[h % SCEN.length], p = s.pcts[(h >> 3) % s.pcts.length];
+    var down = s.kind === 'off' || s.kind === 'was';
+    var n = price(p, down ? 'off' : s.kind, h >> 5, s.kind === 'was' ? 160 : 0), m = down ? 100 - p : 100 + p;
+    var opp = down ? 100 + p : 100 - p;
+    /* The wrong multipliers are the usual mistakes: the percent alone (the
+       change, not the new price), the wrong direction, and the percent as a
+       whole number. */
+    var vals = [m / 100, p / 100, opp / 100, p];
+    var order = vals.map(function (v, i) { return { v: v, k: hash(seed + '#' + i) }; })
+      .sort(function (a, b) { return a.k - b.k; }).map(function (o) { return o.v; });
+    var cents = n * m;
+    if (s.kind === 'was') {
+      /* n is the OLD price here; the story gives the sale price. */
+      var sale = cents / 100;
+      return { kind: 'was', pct: p, n: sale, old: n, text: s.text(p, sale), mult: m / 100, opts: order,
+        cents: n * 100, answer: String(n), keep: m, addBack: money(Math.round(sale * (100 + p))) };
+    }
+    return { kind: s.kind, pct: p, n: n, text: s.text(p, n), mult: m / 100, opts: order,
+      cents: cents, answer: money(cents), keep: m };
+  }
+  function judgeMoney(raw, t) {
+    var s = String(raw).replace(/[$,\s]/g, '');
+    if (!/^\d+(\.\d{1,2})?$/.test(s)) return false;
+    var parts = s.split('.'), c = parseInt(parts[0], 10) * 100 + (parts[1] ? parseInt((parts[1] + '0').slice(0, 2), 10) : 0);
+    return c === t.cents;
+  }
+  function why(t) {
+    var w = { off: 'You pay what is left: 100% − ' + t.pct + '% = ' + t.keep + '%.',
+      tax: 'You pay the price plus the tax: 100% + ' + t.pct + '% = ' + t.keep + '%.',
+      tip: 'You pay the bill plus the tip: 100% + ' + t.pct + '% = ' + t.keep + '%.',
+      up: 'The new price is the old one plus the markup: 100% + ' + t.pct + '% = ' + t.keep + '%.',
+      was: 'The sale price is what is left of the old price: 100% − ' + t.pct + '% = ' + t.keep + '%.' }[t.kind];
+    if (t.kind === 'was') return w + ' So old × ' + multText(t.mult) + ' = ' + t.n + ', and old = ' + t.n + ' ÷ ' + multText(t.mult) + ' = ' + t.answer + '.';
+    return w + ' So ' + t.n + ' × ' + multText(t.mult) + ' = ' + t.answer + '.';
+  }
+
+  /* ── Get it alone ──────────────────────────────────────────────────── */
+  var FORMS = [
+    { key: 'drt', show: 'd = r × t', vars: ['d', 'r', 't'], nums: [],
+      truth: function (target, v) { return target === 'r' ? v.d / v.t : v.d / v.r; },
+      shown: { r: 'r = d ÷ t', t: 't = d ÷ r' } },
+    /* Length and width are capitals: a lowercase l reads as a 1 or an I. */
+    { key: 'alw', show: 'A = L × W', vars: ['A', 'L', 'W'], nums: [],
+      truth: function (target, v) { return target === 'L' ? v.A / v.W : v.A / v.L; },
+      shown: { L: 'L = A ÷ W', W: 'W = A ÷ L' } },
+    { key: 'plw', show: 'P = 2L + 2W', vars: ['P', 'L', 'W'], nums: ['2'],
+      truth: function (target, v) { return target === 'W' ? (v.P - 2 * v.L) / 2 : (v.P - 2 * v.W) / 2; },
+      shown: { W: 'W = (P − 2L) ÷ 2', L: 'L = (P − 2W) ÷ 2' } },
+    { key: 'fc', show: 'F = 9/5 × C + 32', vars: ['F', 'C'], nums: ['5', '9', '32'],
+      truth: function (target, v) { return (v.F - 32) * 5 / 9; },
+      shown: { C: 'C = (F − 32) × 5/9' } }
+  ];
+  var PICK = [[0, 'r'], [0, 't'], [1, 'L'], [1, 'W'], [2, 'W'], [2, 'L'], [3, 'C']];
+
+  /* A small safe reader for a formula: numbers, letters, + − × ÷ and
+     brackets. No eval. Writing two things side by side ("2l", "5/9(F − 32)")
+     multiplies, at the same level as × and ÷, left to right, as a calculator
+     reads it. A letter not in `vars` (case forgiven when it cannot clash)
+     makes the whole thing unreadable (null). */
+  function evalExpr(src, vars) {
+    var s = String(src).replace(/[−–]/g, '-').replace(/[×·]/g, '*').replace(/÷/g, '/');
+    if (!s.trim() || s.length > 60 || !/^[0-9a-zA-Z.+\-*\/()\s]+$/.test(s)) return null;
+    var toks = s.match(/\d+(?:\.\d+)?|\.\d+|[a-zA-Z]|[-+*\/()]/g) || [], i = 0, bad = false;
+    function look(name) {
+      if (Object.prototype.hasOwnProperty.call(vars, name)) return vars[name];
+      var hit = Object.keys(vars).filter(function (k) { return k.toLowerCase() === name.toLowerCase(); });
+      if (hit.length === 1) return vars[hit[0]];
+      bad = true; return 0;
+    }
+    function startsAtom(t) { return t !== undefined && (t === '(' || /^[\d.a-zA-Z]/.test(t)); }
+    function atom() {
+      var t = toks[i];
+      if (t === '(') { i++; var v = expr(); if (toks[i] !== ')') { bad = true; return 0; } i++; return v; }
+      if (t === '-') { i++; return -atom(); }
+      if (t !== undefined && /^[\d.]/.test(t)) { i++; return parseFloat(t); }
+      if (t !== undefined && /^[a-zA-Z]$/.test(t)) { i++; return look(t); }
+      bad = true; return 0;
+    }
+    function term() {
+      var v = atom();
+      while (!bad) {
+        var t = toks[i];
+        if (t === '*' || t === '/') { i++; var r = atom(); v = t === '*' ? v * r : v / r; }
+        else if (startsAtom(t)) v *= atom();
+        else break;
+      }
+      return v;
+    }
+    function expr() {
+      var v = term();
+      while (!bad && (toks[i] === '+' || toks[i] === '-')) { var o = toks[i++], r = term(); v = o === '+' ? v + r : v - r; }
+      return v;
+    }
+    var out = expr();
+    if (bad || i !== toks.length || !isFinite(out)) return null;
+    return out;
+  }
+  /* "t = d ÷ r" or just "d ÷ r". Right when the left side is the letter
+     asked for, the right side does not use it, and the two agree with the
+     true formula at six different sets of numbers - so any correct form is
+     accepted (d/r, d × 1/r...). */
+  function judgeRearr(raw, g) {
+    var s = String(raw).replace(/\s+/g, ''), parts = s.split('=');
+    if (parts.length > 2) return false;
+    var body = parts.length === 2 ? parts[1] : parts[0];
+    if (parts.length === 2 && parts[0].toLowerCase() !== g.target.toLowerCase()) return false;
+    if (!body) return false;
+    var f = FORMS[g.form], names = f.vars.filter(function (k) { return k !== g.target; });
+    for (var t = 0; t < 6; t++) {
+      var v = {};
+      names.forEach(function (k, j) { v[k] = 3 + ((t * 7 + j * 5 + 3) % 11) + (t % 2) * 0.5; });
+      var want = f.truth(g.target, v), got = evalExpr(body, v);
+      if (got === null || Math.abs(got - want) > 1e-6 * Math.max(1, Math.abs(want))) return false;
+    }
+    return true;
+  }
+  /* Whole-number values, so "use it" has a clean answer. */
+  function pickValues(fi, target, h) {
+    var a = h % 7, b = (h >> 3) % 5;
+    switch (FORMS[fi].key) {
+      case 'drt':
+        if (target === 't') { var r = [30, 40, 45, 50, 60, 55, 35][a], t = 2 + b; return { v: { d: r * t, r: r }, ans: t, unit: 'hours',
+          story: 'A train travels ' + r * t + ' miles at ' + r + ' miles per hour. How many hours does the trip take?' }; }
+        var r2 = [12, 15, 20, 24, 30, 40, 45][a], t2 = 2 + b; return { v: { d: r2 * t2, t: t2 }, ans: r2, unit: 'miles per hour',
+          story: 'A cyclist rides ' + r2 * t2 + ' miles in ' + t2 + ' hours. What is the speed in miles per hour?' };
+      case 'alw':
+        var l = 6 + a * 2, w = 3 + b;
+        if (target === 'L') return { v: { A: l * w, W: w }, ans: l, unit: 'feet', story: 'A rug covers ' + l * w + ' square feet and is ' + w + ' feet wide. How long is it?' };
+        return { v: { A: l * w, L: l }, ans: w, unit: 'feet', story: 'A garden bed covers ' + l * w + ' square feet and is ' + l + ' feet long. How wide is it?' };
+      case 'plw':
+        var L = 10 + a * 3, W = 4 + b * 2;
+        if (target === 'W') return { v: { P: 2 * L + 2 * W, L: L }, ans: W, unit: 'meters', story: 'A fence around a field is ' + (2 * L + 2 * W) + ' meters long. The field is ' + L + ' meters long. How wide is it?' };
+        return { v: { P: 2 * L + 2 * W, W: W }, ans: L, unit: 'meters', story: 'A picture frame has a perimeter of ' + (2 * L + 2 * W) + ' cm and is ' + W + ' cm wide. How long is it?' };
+      case 'fc':
+        var C = [-10, 0, 5, 10, 15, 20, 25, 30, 35, 40][(a + b * 3) % 10], F = C * 9 / 5 + 32;
+        return { v: { F: F }, ans: C, unit: '°C', story: 'A weather app says it is ' + F + '°F. What is that in °C?' };
+    }
+    return null;
+  }
+  function getItAlone(seed) {
+    var h = hash(seed), pk = PICK[h % PICK.length], f = FORMS[pk[0]], target = pk[1];
+    var pv = pickValues(pk[0], target, h >> 4);
+    /* Check the key with the formula itself, not by trust. */
+    if (!pv || Math.abs(f.truth(target, pv.v) - pv.ans) > 1e-9) return null;
+    var others = f.vars.filter(function (k) { return k !== target; });
+    /* The tile bank: the letters, the formula's own numbers, the four signs
+       and brackets. The letter asked for and "=" stand on the line already. */
+    var tiles = others.concat(f.nums, ['+', '−', '×', '÷', '(', ')']);
+    return { form: pk[0], target: target, formula: f.show, shown: f.shown[target], tiles: tiles,
+      story: pv.story, given: pv.v, answer: pv.ans, unit: pv.unit };
+  }
+  function judgeNumber(raw, want) {
+    var s = String(raw).replace(/[−–]/g, '-').replace(/[^0-9.\-]/g, '');
+    if (!/^-?\d+(\.\d+)?$/.test(s)) return false;
+    return Math.abs(parseFloat(s) - want) < 1e-9;
+  }
+
+  /* ── Set up the proportion (Dec 10) ─────────────────────────────────── */
+  /* A story with two quantities that grow together. The learner puts the
+     three numbers and x into a frame whose ROWS are named by unit (cups on
+     top, loaves under), so like units sit across: 3/2 = x/8. Then solves.
+     The pair is built as (p·s1, q·s1) and (p·s2, q·s2) with p ≠ q coprime,
+     so the answer is whole and the "add the difference" mistake gives a
+     different number. CCSS 7.RP.A.2c, 7.RP.A.3, 6.RP.A.3b. */
+  var RATIO = [
+    { top: 'cups of flour', bot: 'loaves', ask: 'top',
+      text: function (a, b, c) { return 'A recipe uses ' + a + ' cups of flour for ' + b + ' loaves. How many cups for ' + c + ' loaves?'; } },
+    { top: 'cm on the map', bot: 'km', ask: 'bot',
+      text: function (a, b, c) { return 'On a map, ' + a + ' cm stands for ' + b + ' km. How many km does ' + c + ' cm stand for?'; } },
+    { top: 'dollars', bot: 'pounds', ask: 'top',
+      text: function (a, b, c) { return 'Apples cost $' + a + ' for ' + b + ' pounds. What do ' + c + ' pounds cost?'; } },
+    { top: 'miles', bot: 'hours', ask: 'top',
+      text: function (a, b, c) { return 'A bus goes ' + a + ' miles in ' + b + ' hours at a steady speed. How far does it go in ' + c + ' hours?'; } },
+    { top: 'cans of paint', bot: 'rooms', ask: 'bot',
+      text: function (a, b, c) { return 'Painters use ' + a + ' cans of paint for ' + b + ' rooms. How many rooms can ' + c + ' cans paint?'; } },
+    { top: 'cups of juice', bot: 'cups of water', ask: 'bot',
+      text: function (a, b, c) { return 'A drink mixes ' + a + ' cups of juice with ' + b + ' cups of water. How much water goes with ' + c + ' cups of juice?'; } }
+  ];
+  var PQ = [[1, 2], [2, 1], [1, 3], [3, 1], [2, 3], [3, 2], [3, 4], [4, 3], [2, 5], [5, 2], [3, 5], [5, 4]];
+  function proportion(seed) {
+    for (var k = 0; k < 40; k++) {
+      var h = hash(seed + (k ? '~' + k : '')), sc = RATIO[h % RATIO.length], pq = PQ[(h >> 3) % PQ.length];
+      var s1 = 2 + ((h >> 7) % 4), s2 = s1 + 1 + ((h >> 10) % 5);
+      if ((h >> 13) % 2) { var tmp = s1; s1 = s2; s2 = tmp; }
+      var top1 = pq[0] * s1, bot1 = pq[1] * s1, top2 = pq[0] * s2, bot2 = pq[1] * s2;
+      var known = sc.ask === 'top' ? bot2 : top2, answer = sc.ask === 'top' ? top2 : bot2;
+      /* the "add the same amount" mistake: answer = other + (known − its partner) */
+      var additive = sc.ask === 'top' ? top1 + (bot2 - bot1) : bot1 + (top2 - top1);
+      var nums = [top1, bot1, known];
+      if (nums[0] === nums[1] || nums[0] === nums[2] || nums[1] === nums[2] || additive === answer || answer > 200) continue;
+      return { top: sc.top, bot: sc.bot, ask: sc.ask, text: sc.text(top1, bot1, known),
+        top1: top1, bot1: bot1, top2: sc.ask === 'top' ? null : top2, bot2: sc.ask === 'top' ? bot2 : null,
+        known: known, answer: answer, additive: additive,
+        chips: [String(top1), String(bot1), String(known), 'x'] };
+    }
+    return null;
+  }
+  /* slots: [topL, botL, topR, botR], each a chip string. Right when each
+     column is one of the story's two situations and each row holds its
+     own unit: the given pair in one column, the known number and x in the
+     other, either column first. */
+  function judgeProportion(slots, t) {
+    if (!slots || slots.length !== 4 || slots.some(function (s) { return !s; })) return false;
+    var A = { top: String(t.top1), bot: String(t.bot1) };
+    var B = t.ask === 'top' ? { top: 'x', bot: String(t.known) } : { top: String(t.known), bot: 'x' };
+    function col(i, c) { return slots[i] === c.top && slots[i + 1] === c.bot; }
+    return (col(0, A) && col(2, B)) || (col(0, B) && col(2, A));
+  }
+  function whyProportion(t) {
+    var a = t.ask === 'top';
+    return 'Like units go across: ' + t.top1 + ' ' + t.top + ' / ' + t.bot1 + ' ' + t.bot + ' = ' +
+      (a ? 'x / ' + t.known : t.known + ' / x') + '. Cross-multiply: ' +
+      (a ? t.bot1 + 'x = ' + t.top1 + ' × ' + t.known : t.top1 + 'x = ' + t.bot1 + ' × ' + t.known) +
+      ', so x = ' + t.answer + '.';
+  }
+
+  /* ── Find the rule (Dec 10) ─────────────────────────────────────────── */
+  /* A table from everyday life, y = m·x + b, that does NOT start at x = 0
+     and steps x by 2 or 3: the two errors this card is for are taking the
+     first y as the start, and taking the change in y as the rate without
+     dividing by the change in x. The learner types m and b into
+     "y = __ × x + __", then uses the rule past the table. CCSS 8.F.B.4. */
+  var RULES = [
+    { x: 'Months', y: 'Total paid ($)', money: true, ms: [15, 20, 25, 30, 35], bs: [20, 30, 40, 50, 60],
+      say: 'A phone plan charges a sign-up fee, then the same amount each month.', ask: function (x) { return 'What is the total after ' + x + ' months?'; } },
+    { x: 'Miles', y: 'Fare ($)', money: true, ms: [2, 3, 4], bs: [3, 4, 5, 6],
+      say: 'A taxi charges a fee to start, then the same amount for each mile.', ask: function (x) { return 'What is the fare for ' + x + ' miles?'; } },
+    { x: 'Weeks', y: 'Saved ($)', money: true, ms: [5, 8, 10, 12, 15], bs: [10, 20, 25, 40],
+      say: 'Maya had some money saved, then added the same amount every week.', ask: function (x) { return 'How much will she have after ' + x + ' weeks?'; } },
+    { x: 'Hours', y: 'Height (cm)', money: false, ms: [-2, -3], bs: [40, 45, 50, 60],
+      say: 'A candle burns down the same amount every hour.', ask: function (x) { return 'How tall is it after ' + x + ' hours?'; } },
+    { x: 'Minutes', y: 'Water (liters)', money: false, ms: [-4, -5, -6], bs: [120, 150, 180],
+      say: 'A tank drains the same amount every minute.', ask: function (x) { return 'How much water is left after ' + x + ' minutes?'; } }
+  ];
+  function rule(seed) {
+    for (var k = 0; k < 40; k++) {
+      var h = hash(seed + (k ? '~' + k : '')), sc = RULES[h % RULES.length];
+      var m = sc.ms[(h >> 3) % sc.ms.length], b = sc.bs[(h >> 6) % sc.bs.length];
+      var x0 = 1 + ((h >> 9) % 3), dx = 2 + ((h >> 11) % 2), xs = [0, 1, 2, 3].map(function (i) { return x0 + i * dx; });
+      var xp = xs[3] + dx * (2 + ((h >> 13) % 3));
+      var ys = xs.map(function (x) { return m * x + b; }), yp = m * xp + b;
+      /* a falling quantity must still be there at the question's x */
+      if (yp <= 0 || ys[0] === b) continue;
+      return { xName: sc.x, yName: sc.y, money: sc.money, say: sc.say, ask: sc.ask(xp), xs: xs, ys: ys,
+        m: m, b: b, dx: dx, dy: m * dx, xp: xp, answer: yp };
+    }
+    return null;
+  }
+  /* What a wrong pair says about the slip, so the card can name it. */
+  function ruleSlip(mRaw, bRaw, r) {
+    var n = function (s) { s = String(s).replace(/[−–]/g, '-').replace(/[^0-9.\-]/g, ''); return /^-?\d+(\.\d+)?$/.test(s) ? parseFloat(s) : NaN; };
+    var m = n(mRaw), b = n(bRaw), out = [];
+    if (m === r.dy && r.dx !== 1) out.push('step');
+    if (b === r.ys[0]) out.push('first');
+    if (m === -r.m && m !== r.m) out.push('sign');
+    return { m: m === r.m, b: b === r.b, slips: out };
+  }
+  function whyRule(r) {
+    var unit = r.money ? '$' : '', sign = r.m < 0 ? '−' : '+';
+    return 'Each step of ' + r.dx + ' ' + r.xName.toLowerCase() + ' changes it by ' + sign + unit + Math.abs(r.dy) +
+      ', so each 1 changes it by ' + sign + unit + Math.abs(r.m) + '. Work back from ' + r.xs[0] + ' to 0' +
+      ': ' + unit + r.ys[0] + ' ' + (r.m < 0 ? '+ ' : '− ') + unit + Math.abs(r.m * r.xs[0]) + ' = ' + unit + r.b +
+      ' at 0. So y = ' + ruleText(r) + ', and at ' + r.xp + ': ' + String(r.m).replace('-', '−') + ' × ' + r.xp + ' + ' + r.b + ' = ' + r.answer + '.';
+  }
+  function ruleText(r) { return (r.m < 0 ? '−' : '') + Math.abs(r.m) + 'x + ' + r.b;
+  }
+
+
+  /* ── Shade the answer (Dec 11) ──────────────────────────────────────── */
+  /* A story that needs an inequality, CCSS 7.EE.B.4b ("graph the solution
+     set ... and interpret it in the context of the problem") and 6.EE.B.8.
+     Three steps: pick the sign the story's words call for ("at most" ≤,
+     "less than" <, "at least" ≥, "more than" >); mark x on a number line
+     (where, open or closed, which way); then say the answer in WHOLE
+     things. The form is q + p·x ⋈ r with x a count, so the boundary b is
+     whole and on a tick; p < 0 (a tank draining, a battery running down)
+     flips the sign when you divide, which is the classic slip. A strict
+     sign moves the whole-number answer one off the boundary, the second
+     slip. Every key is computed here. */
+  var SIGNS = ['≤', '≥', '<', '>'];
+  var FLIP = { '≤': '≥', '≥': '≤', '<': '>', '>': '<' };
+  var INEQ = [
+    { unit: 'rides', ask: 'most', qs: [5, 8, 10, 12], ps: [3, 4, 5, 6], bs: [4, 5, 6, 7, 8, 9],
+      words: { '≤': 'at most', '<': 'less than' },
+      text: function (q, p, r, w) { return 'A fair costs $' + q + ' to get in and $' + p + ' for each ride. Kai can spend ' + w + ' $' + r + '.'; },
+      q2: 'What is the most rides Kai can go on?' },
+    { unit: 'weeks', ask: 'fewest', qs: [20, 30, 40, 50], ps: [5, 10, 15], bs: [3, 4, 5, 6, 7, 8, 9],
+      words: { '≥': 'at least', '>': 'more than' },
+      text: function (q, p, r, w) { return 'Lena has $' + q + ' and saves $' + p + ' each week. She wants to have ' + w + ' $' + r + '.'; },
+      q2: 'What is the fewest whole weeks she needs?' },
+    { unit: 'boxes', ask: 'most', qs: [70, 80, 90], ps: [15, 20, 25], bs: [6, 7, 8, 9, 10, 11, 12],
+      words: { '≤': 'at most', '<': 'less than' },
+      text: function (q, p, r, w) { return 'A worker who weighs ' + q + ' kg rides a lift with boxes of ' + p + ' kg each. The lift must carry ' + w + ' ' + r + ' kg.'; },
+      q2: 'What is the most boxes that can go with the worker?' },
+    { unit: 'minutes', ask: 'fewest', qs: [100, 120, 150, 200], ps: [-4, -5, -8, -10], bs: [5, 6, 7, 8, 9, 10, 11, 12],
+      words: { '≤': 'at most', '<': 'less than' },
+      text: function (q, p, r, w) { return 'A tank holds ' + q + ' liters and drains ' + (-p) + ' liters each minute. We wait until it holds ' + w + ' ' + r + ' liters.'; },
+      q2: 'What is the fewest whole minutes to wait?' },
+    { unit: 'hours', ask: 'most', qs: [100], ps: [-5, -8, -10, -12], bs: [3, 4, 5, 6, 7],
+      words: { '≥': 'at least', '>': 'more than' },
+      text: function (q, p, r, w) { return 'A phone starts at ' + q + '% battery and uses ' + (-p) + '% each hour. Ana wants it to keep ' + w + ' ' + r + '%.'; },
+      q2: 'What is the most whole hours she can use it?' }
+  ];
+  function shade(seed) {
+    for (var k = 0; k < 40; k++) {
+      var h = hash(seed + (k ? '~' + k : '')), sc = INEQ[h % INEQ.length];
+      var q = sc.qs[(h >> 3) % sc.qs.length], p = sc.ps[(h >> 5) % sc.ps.length], b = sc.bs[(h >> 7) % sc.bs.length];
+      var r = q + p * b, signs = Object.keys(sc.words), sign = signs[(h >> 10) % signs.length];
+      if (r <= 0) continue;
+      var sol = p < 0 ? FLIP[sign] : sign;                 /* x ⋈ b after dividing by p */
+      var closed = sol === '≤' || sol === '≥', right = sol === '>' || sol === '≥';
+      var answer = right ? (closed ? b : b + 1) : (closed ? b : b - 1);
+      if (answer < 1) continue;
+      var lo = b - 1 - ((h >> 12) % 5);                    /* 7 ticks, b at index 1..5 */
+      return { unit: sc.unit, ask: sc.ask, q: q, p: p, r: r, b: b, sign: sign, sol: sol, closed: closed, right: right,
+        text: sc.text(q, p, r, sc.words[sign]), q2: sc.q2, answer: answer, ticks: [0, 1, 2, 3, 4, 5, 6].map(function (i) { return lo + i; }),
+        lhs: p > 0 ? q + ' + ' + p + 'x' : q + ' − ' + (-p) + 'x' };
+    }
+    return null;
+  }
+  /* Does whole x satisfy the story? (The test plugs the answer back in.) */
+  function shadeHolds(t, x) {
+    var v = t.q + t.p * x;
+    return t.sign === '≤' ? v <= t.r : t.sign === '<' ? v < t.r : t.sign === '≥' ? v >= t.r : v > t.r;
+  }
+  /* A marked line: {at, closed, right}. What is wrong with it, by name. */
+  function shadeSlips(line, t) {
+    var out = [];
+    if (!line || line.at == null) return ['none'];
+    if (line.at !== t.b) out.push('where');
+    if (line.closed !== t.closed) out.push('dot');
+    if (line.right !== t.right) out.push(t.p < 0 ? 'flip' : 'way');
+    return out;
+  }
+  function solText(t) { return 'x ' + t.sol + ' ' + t.b; }
+  function whyShade(t) {
+    var steps = t.lhs + ' ' + t.sign + ' ' + t.r + '. ';
+    steps += t.p > 0
+      ? 'Take away ' + t.q + ': ' + t.p + 'x ' + t.sign + ' ' + (t.r - t.q) + '. Divide by ' + t.p + ': ' + solText(t) + '. '
+      : 'Take away ' + t.q + ': −' + (-t.p) + 'x ' + t.sign + ' ' + (t.r - t.q) + '. Divide by −' + (-t.p) + ', and the sign flips: ' + solText(t) + '. ';
+    steps += (t.closed ? 'The dot is closed: ' + t.b + ' counts. ' : 'The dot is open: ' + t.b + ' itself does not count. ');
+    steps += 'So the ' + t.ask + ' whole ' + t.unit + ' is ' + t.answer + '.';
+    return steps;
+  }
+
+  /* ── Convert the units (Dec 11) ─────────────────────────────────────── */
+  /* CCSS 6.RP.A.3d ("use ratio reasoning to convert measurement units")
+     and N-Q.A.1 ("use units ... to guide the solution"). The learner builds
+     a chain of conversion fractions, each a true pair equal to 1 (5280 ft
+     = 1 mi), turning each so the unit it should cancel sits opposite, then
+     works out the number. One fraction in the bank is from another
+     measure. Every answer is whole, and checked in the test. */
+  var UNITS = { mi: 'mi', ft: 'ft', yd: 'yd', inch: 'in', h: 'h', min: 'min', s: 's', d: 'days', wk: 'weeks',
+    km: 'km', m: 'm', gal: 'gal', qt: 'qt', cup: 'cups', floz: 'fl oz', lb: 'lb', oz: 'oz', kg: 'kg', g: 'g', usd: '$', cent: '¢' };
+  var FACTS = {
+    mift: ['mi', 'ft', 5280], ftin: ['ft', 'inch', 12], ydft: ['yd', 'ft', 3], hmin: ['h', 'min', 60], mins: ['min', 's', 60],
+    dh: ['d', 'h', 24], wkd: ['wk', 'd', 7], kmm: ['km', 'm', 1000], galqt: ['gal', 'qt', 4], qtcup: ['qt', 'cup', 4],
+    cupfloz: ['cup', 'floz', 8], lboz: ['lb', 'oz', 16], kgg: ['kg', 'g', 1000], usdcent: ['usd', 'cent', 100]
+  };
+  var CONV = [
+    { from: ['mi'], to: ['ft'], path: ['mift'], odd: 'ydft', vals: [2, 3],
+      text: function (v) { return 'A hiking trail is ' + v + ' miles long. How many feet is that?'; } },
+    { from: ['inch'], to: ['ft'], path: ['ftin'], odd: 'ydft', vals: [36, 48, 60, 72, 96],
+      text: function (v) { return 'A shelf board is ' + v + ' inches long. How many feet is that?'; } },
+    { from: ['floz'], to: ['cup'], path: ['cupfloz'], odd: 'qtcup', vals: [24, 32, 40, 48, 56],
+      text: function (v) { return 'A pitcher holds ' + v + ' fluid ounces of lemonade. How many cups is that?'; } },
+    { from: ['oz'], to: ['lb'], path: ['lboz'], odd: 'kgg', vals: [32, 48, 64, 80],
+      text: function (v) { return 'A bag of flour weighs ' + v + ' ounces. How many pounds is that?'; } },
+    { from: ['h'], to: ['s'], path: ['hmin', 'mins'], odd: 'dh', vals: [2, 3],
+      text: function (v) { return 'A movie lasts ' + v + ' hours. How many seconds is that?'; } },
+    { from: ['gal'], to: ['cup'], path: ['galqt', 'qtcup'], odd: 'cupfloz', vals: [2, 3, 5],
+      text: function (v) { return 'A jug holds ' + v + ' gallons of milk. How many cups is that?'; } },
+    { from: ['wk'], to: ['h'], path: ['wkd', 'dh'], odd: 'hmin', vals: [2, 3],
+      text: function (v) { return 'Summer camp lasts ' + v + ' weeks. How many hours is that?'; } },
+    { from: ['km', 'h'], to: ['m', 'min'], path: ['kmm', 'hmin'], odd: 'mins', vals: [60, 72, 90, 120],
+      text: function (v) { return 'A train travels ' + v + ' kilometers per hour. How many meters per minute is that?'; } },
+    { from: ['usd', 'lb'], to: ['cent', 'oz'], path: ['usdcent', 'lboz'], odd: 'kgg', vals: [4, 8, 12, 16],
+      text: function (v) { return 'Grapes cost $' + v + ' per pound. How many cents per ounce is that?'; } }
+  ];
+  /* A tile: {f: fact key, up: true when the BIG number's unit is on top}. */
+  function tileParts(t) {
+    var f = FACTS[t.f];
+    return t.up ? { top: [f[2], f[1]], bot: [1, f[0]] } : { top: [1, f[0]], bot: [f[2], f[1]] };
+  }
+  function unitsOf(c, tiles) {
+    var net = {};
+    var add = function (u, d) { net[u] = (net[u] || 0) + d; if (!net[u]) delete net[u]; };
+    add(c.from[0], 1); if (c.from[1]) add(c.from[1], -1);
+    (tiles || []).forEach(function (t) { if (!t) return; var pp = tileParts(t); add(pp.top[1], 1); add(pp.bot[1], -1); });
+    return net;
+  }
+  function chainValue(c, tiles) {
+    var v = c.v;
+    tiles.forEach(function (t) { var pp = tileParts(t); v = v * pp.top[0] / pp.bot[0]; });
+    return v;
+  }
+  function convert(seed) {
+    var h = hash(seed), c = CONV[h % CONV.length], v = c.vals[(h >> 4) % c.vals.length];
+    var t = { from: c.from, to: c.to, v: v, text: c.text(v), path: c.path, odd: c.odd };
+    /* the right chain: each fact turned so the unit before it cancels */
+    var right = [], net = unitsOf(t, []);
+    c.path.forEach(function (k) { var f = FACTS[k], up = !!net[f[0]] && net[f[0]] > 0; var tl = { f: k, up: up }; right.push(tl); net = unitsOf(t, right); });
+    t.right = right; t.answer = chainValue(t, right);
+    /* the bank: every needed fact plus the odd one, each turned by the
+       seed (not always the right way), in a seeded order */
+    t.bank = c.path.concat([c.odd]).map(function (k, i) { return { f: k, up: !!((h >> (8 + i)) & 1), k: hash(seed + '#' + k) }; })
+      .sort(function (a, b) { return a.k - b.k; }).map(function (o) { return { f: o.f, up: o.up }; });
+    t.target = {}; t.target[c.to[0]] = 1; if (c.to[1]) t.target[c.to[1]] = -1;
+    return t;
+  }
+  function sameUnits(a, b) {
+    var ka = Object.keys(a), kb = Object.keys(b);
+    return ka.length === kb.length && ka.every(function (k) { return a[k] === b[k]; });
+  }
+  function judgeChain(tiles, t) {
+    return !!tiles && tiles.length === t.path.length && tiles.every(Boolean) && sameUnits(unitsOf(t, tiles), t.target);
+  }
+  /* Units left over that the answer should not have, in words. */
+  function chainLeft(tiles, t) {
+    var net = unitsOf(t, tiles), out = [];
+    Object.keys(net).forEach(function (u) {
+      if (t.target[u] === net[u]) return;
+      out.push(net[u] > 0 ? UNITS[u] + ' is still on top' : UNITS[u] + ' is still on the bottom');
+    });
+    return out;
+  }
+  var ONE = { d: 'day', wk: 'week', cup: 'cup' };
+  /* "1 day", not "1 days": n is the number in front, when there is one. */
+  function unitName(u, n) { return n === 1 && ONE[u] ? ONE[u] : UNITS[u]; }
+  function convText(t) { return (t.from[0] === 'usd' ? '$' + t.v : t.v + ' ' + UNITS[t.from[0]]) + (t.from[1] ? ' per ' + UNITS[t.from[1]] : ''); }
+  function whyConvert(t) {
+    var parts = t.right.map(function (tl) { var pp = tileParts(tl); return pp.top[0] + ' ' + unitName(pp.top[1], pp.top[0]) + ' / ' + pp.bot[0] + ' ' + unitName(pp.bot[1], pp.bot[0]); });
+    var nums = t.right.map(function (tl) { var pp = tileParts(tl); return pp.top[0] === 1 ? '÷ ' + pp.bot[0] : '× ' + pp.top[0]; });
+    return 'Each fraction is two equal amounts, so it equals 1. Turn each one so the unit you want gone is across from itself: ' +
+      convText(t) + ' × ' + parts.join(' × ') + '. The units cancel and leave ' + UNITS[t.to[0]] + (t.to[1] ? ' per ' + UNITS[t.to[1]] : '') +
+      '. Then ' + t.v + ' ' + nums.join(' ') + ' = ' + t.answer + '.';
+  }
+
+
+  /* ── Simple interest (Dec 13) ──────────────────────────────────────────
+     Savings that earn and loans that cost: I = P × r × t. The learner puts
+     the story's three numbers where they belong (principal, yearly rate,
+     time), picks the working that has the percent as a decimal AND the time
+     in years, then types the interest (or the total). CCSS 7.RP.A.3
+     ("simple interest"); everyday: savings accounts, loans, credit cards.
+     Whole dollars only, so every key is exact. */
+  var INTEREST = [
+    { id: 'save', ask: 'I', text: function (P, r, tt) { return 'You put $' + P + ' in a savings account that pays ' + r + '% simple interest a year. How much interest do you earn in ' + tt + '?'; } },
+    { id: 'loan', ask: 'I', text: function (P, r, tt) { return 'A family borrows $' + P + ' at ' + r + '% simple interest a year. How much interest do they pay over ' + tt + '?'; } },
+    { id: 'bond', ask: 'T', text: function (P, r, tt) { return 'A $' + P + ' savings bond earns ' + r + '% simple interest a year. How much is it worth after ' + tt + '?'; } },
+    { id: 'card', ask: 'T', text: function (P, r, tt) { return 'You owe $' + P + ' and are charged ' + r + '% simple interest a year. If you pay nothing for ' + tt + ', how much do you owe?'; } }
+  ];
+  function interest(seed) {
+    var h = hash('int|' + seed), s = INTEREST[h % INTEREST.length];
+    for (var k = 0; k < 80; k++) {
+      var g = hash(seed + '|i' + k);
+      var P = 100 * (2 + g % 19), r = [2, 3, 4, 5, 6, 8][(g >> 5) % 6];
+      var months = (g >> 9) % 3 === 0 ? [6, 9, 18, 24, 30, 36][(g >> 11) % 6] : 12 * (2 + (g >> 11) % 4);
+      var I = P * r * months / 1200;
+      if (I !== Math.round(I) || I < 10) continue;
+      var yrs = months / 12, tt = months % 12 === 0 ? yrs + ' years' : months + ' months';
+      var dec = r / 100, mon = months % 12 !== 0;
+      var ans = s.ask === 'I' ? I : P + I;
+      var fmt = function (v) { return String(Math.round(v * 1000) / 1000); };
+      /* the four workings; the right one first (shuffled on the card) */
+      var opts = [
+        { id: 'ok', txt: P + ' × ' + fmt(dec) + ' × ' + fmt(yrs) },
+        { id: 'pct', txt: P + ' × ' + r + ' × ' + fmt(yrs) },
+        mon ? { id: 'mon', txt: P + ' × ' + fmt(dec) + ' × ' + months } : { id: 'not', txt: P + ' × ' + fmt(dec) },
+        { id: 'add', txt: P + ' + ' + fmt(dec) + ' + ' + fmt(yrs) }
+      ];
+      return { kind: 'interest', id: s.id, ask: s.ask, text: s.text(P, r, tt), P: P, r: r, months: months, yrs: yrs, tt: tt, mon: mon,
+        I: I, answer: ans, opts: opts,
+        slips: { pct: P * r * yrs, mon: P * dec * months, not: P * dec, I: I } };
+    }
+    return null;
+  }
+  function interestSlip(n, t) {
+    n = Number(n);
+    if (t.ask === 'T' && n === t.I) return 'forgotP';
+    if (n === t.slips.pct && n !== t.answer) return 'pct';
+    if (t.mon && n === t.slips.mon && n !== t.answer) return 'mon';
+    if (t.ask === 'T' && n === t.P - t.I) return 'minus';
+    return '';
+  }
+  function whyInterest(t) {
+    var base = 'Interest = P × r × t = ' + t.P + ' × ' + (t.r / 100) + ' × ' + (Math.round(t.yrs * 1000) / 1000) + ' = ' + t.I + ' dollars.';
+    return t.ask === 'I' ? base : base + ' You still owe or hold the starting $' + t.P + ' too: ' + t.P + ' + ' + t.I + ' = $' + t.answer + '.';
+  }
+
+  /* ── Hit the average (Dec 13) ──────────────────────────────────────────
+     "Your scores are 82, 90 and 76. What do you need on the next test to
+     average 85?" An average is the total divided by how many, so the total
+     you need is the goal times ALL the scores (the new one too), and the
+     missing score is what is left after the ones you have. CCSS 6.SP.A.3,
+     6.SP.B.5c, 7.EE.B.4a; everyday: grades, game scores, race times. */
+  var AVG = [
+    { id: 'test', what: 'test', unit: 'points', text: function (list, g, c) { return 'Your scores on your first ' + ['','','','three','four'][arguments[2]] + ' tests are ' + list + '. What score do you need on the next test to bring your average to ' + g + '?'; } },
+    { id: 'game', what: 'game', unit: 'points', text: function (list, g) { return 'You scored ' + list + ' points in your first games. How many points do you need in the next game to average ' + g + ' a game?'; } },
+    { id: 'quiz', what: 'quiz', unit: 'points', text: function (list, g) { return 'Your quiz scores so far are ' + list + '. What do you need on the last quiz to finish with an average of ' + g + '?'; } }
+  ];
+  function listText(a) { return a.length < 2 ? String(a[0]) : a.slice(0, -1).join(', ') + ' and ' + a[a.length - 1]; }
+  function average(seed) {
+    var h = hash('avg|' + seed), s = AVG[h % AVG.length];
+    for (var k = 0; k < 80; k++) {
+      var g = hash(seed + '|a' + k), cnt = 3 + g % 2, goal = 70 + 5 * ((g >> 3) % 6), arr = [], sum = 0;
+      for (var i = 0; i < cnt; i++) { var v = goal - 14 + ((g >> (6 + 3 * i)) % 24); arr.push(v); sum += v; }
+      var n = cnt + 1, total = goal * n, need = total - sum;
+      /* a real, reachable, different-from-everything score */
+      if (need < 60 || need > 100 || arr.some(function (v, i) { return arr.indexOf(v) !== i || v > 100 || v < 40; }) || need === goal || arr.indexOf(need) >= 0) continue;
+      return { kind: 'avg', id: s.id, what: s.what, unit: s.unit, text: s.text(listText(arr), goal, cnt), scores: arr, goal: goal, count: cnt, n: n,
+        sum: sum, total: total, answer: need, wrongTotal: goal * cnt };
+    }
+    return null;
+  }
+  function avgTotalSlip(n, t) { n = Number(n); return n === t.wrongTotal ? 'count' : n === t.sum ? 'sum' : ''; }
+  function avgSlip(n, t) {
+    n = Number(n);
+    if (n === t.total) return 'total';
+    if (n === t.goal) return 'goal';
+    if (n === t.wrongTotal - t.sum) return 'count';
+    return '';
+  }
+  function whyAvg(t) {
+    return 'An average is the total divided by how many. With the next ' + t.what + ' there are ' + t.n + ', so you need ' + t.goal + ' × ' + t.n + ' = ' + t.total +
+      ' in all. You have ' + t.scores.join(' + ') + ' = ' + t.sum + ', so you need ' + t.total + ' − ' + t.sum + ' = ' + t.answer + '.';
+  }
+
+  /* The model for a question that carries {realKind, realSeed}. */
+
+  /* ── Split the shape (Dec 12) ──────────────────────────────────────────
+     An L-shaped floor, yard or patio. Four sides are marked: the whole
+     bottom (W), the whole left (H), the top of the tall part (W - cw) and
+     the right of the low part (H - ch). The two sides of the notch are NOT
+     marked, so whichever cut the learner makes, one piece has a side found
+     by subtraction. CCSS 6.G.A.1 ("composing into rectangles or decomposing
+     into triangles and other shapes"), 7.G.B.6 (area of two-dimensional
+     objects composed of quadrilaterals); everyday: flooring, sod, paving. */
+  var SPLIT = [
+    { unit: 'ft', what: 'flooring', text: function () { return 'An L-shaped bedroom needs new flooring. How many square feet of flooring cover the whole floor?'; } },
+    { unit: 'm', what: 'grass', text: function () { return 'An L-shaped yard is being covered with new grass. How many square metres of grass are needed?'; } },
+    { unit: 'ft', what: 'paving', text: function () { return 'An L-shaped patio is being paved. How many square feet of paving stones cover it?'; } },
+    { unit: 'm', what: 'carpet', text: function () { return 'An L-shaped classroom gets new carpet. How many square metres of carpet are needed?'; } }
+  ];
+  function split(seed) {
+    var h = hash('split|' + seed), s = SPLIT[h % SPLIT.length];
+    for (var k = 0; k < 60; k++) {
+      var g = hash(seed + '|' + k);
+      var W = 9 + g % 10, H = 7 + (g >> 4) % 8, cw = 3 + (g >> 8) % (W - 5), ch = 2 + (g >> 12) % (H - 4);
+      var tw = W - cw, rh = H - ch;
+      /* Every marked or missing length different, so a typed number says
+         which side it came from; pieces not slivers; area under 250. */
+      var L = [W, H, tw, rh, cw, ch];
+      var dup = L.some(function (v, i) { return L.indexOf(v) !== i; });
+      if (dup || tw < 3 || rh < 2 || W * H - cw * ch > 250) continue;
+      var area = W * H - cw * ch;
+      return { kind: 'split', unit: s.unit, what: s.what, text: s.text(), W: W, H: H, cw: cw, ch: ch, tw: tw, rh: rh, answer: area,
+        cuts: {
+          /* down from the inner corner: tall left piece tw x H, short right piece cw x rh */
+          v: { pieces: [{ w: tw, h: H, find: null }, { w: cw, h: rh, find: 'w' }], missing: cw, from: [W, tw] },
+          /* across from the inner corner: top piece tw x ch, wide bottom piece W x rh */
+          h: { pieces: [{ w: tw, h: ch, find: 'h' }, { w: W, h: rh, find: null }], missing: ch, from: [H, rh] }
+        },
+        perimeter: 2 * (W + H), whole: W * H };
+    }
+    return null;
+  }
+  /* What a typed area most likely came from, beyond "wrong". */
+  function splitSlip(n, t) {
+    n = Number(n);
+    if (n === t.perimeter) return 'perimeter';
+    if (n === t.whole) return 'whole';
+    if (n === t.tw * t.H + t.W * t.rh) return 'overlap';
+    return '';
+  }
+  function whySplit(t, cut) {
+    var c = t.cuts[cut || 'v'], p = c.pieces, u = t.unit;
+    var miss = (cut || 'v') === 'v' ? 'The short piece is ' + t.W + ' − ' + t.tw + ' = ' + t.cw + ' ' + u + ' wide.' : 'The top piece is ' + t.H + ' − ' + t.rh + ' = ' + t.ch + ' ' + u + ' tall.';
+    return miss + ' Pieces: ' + p[0].w + ' × ' + p[0].h + ' = ' + p[0].w * p[0].h + ' and ' + p[1].w + ' × ' + p[1].h + ' = ' + p[1].w * p[1].h +
+      '. Total: ' + (p[0].w * p[0].h) + ' + ' + (p[1].w * p[1].h) + ' = ' + t.answer + ' square ' + (u === 'ft' ? 'feet' : 'metres') + '.';
+  }
+
+  /* ── Right triangle (Dec 12) ───────────────────────────────────────────
+     A story with a right angle in it: a ladder, a TV screen, a path across
+     a field, a ramp, a kite string. Whole-number triples, so the key is
+     exact. The learner taps the hypotenuse on the drawing, picks the
+     equation (add the squares for the long side, subtract for a short one,
+     both under a root), then types the length. CCSS 8.G.B.7 ("Apply the
+     Pythagorean Theorem to determine unknown side lengths in right
+     triangles in real-world and mathematical problems"). */
+  var TRIP = { a: [3, 4, 5], b: [5, 12, 13], c: [8, 15, 17], d: [7, 24, 25], e: [20, 21, 29] };
+  var PYTH = [
+    { id: 'ladder', unit: 'ft', ask: 'v', names: { h: 'ground', v: 'wall', c: 'ladder' }, smallH: true,
+      sets: [['a', 2, 5], ['b', 1, 2], ['c', 1, 1], ['d', 1, 1]],
+      text: function (H, V, C) { return 'A ' + C + '-foot ladder leans against a wall. Its foot is ' + H + ' feet from the wall. How high up the wall does it reach?'; } },
+    { id: 'tv', unit: 'in', ask: 'c', names: { h: 'width', v: 'height', c: 'diagonal' }, smallH: false,
+      sets: [['a', 6, 14], ['c', 2, 3], ['b', 3, 4]],
+      text: function (H, V) { return 'A TV screen is ' + H + ' inches wide and ' + V + ' inches tall. TVs are sold by the diagonal. How long is it?'; } },
+    { id: 'park', unit: 'm', ask: 'c', names: { h: 'length', v: 'width', c: 'path across' }, smallH: false,
+      sets: [['a', 20, 40], ['b', 5, 9], ['c', 4, 7], ['e', 2, 4]],
+      text: function (H, V) { return 'A field is ' + H + ' m by ' + V + ' m. You cut straight across, corner to corner. How long is that path?'; } },
+    { id: 'ramp', unit: 'ft', ask: 'h', names: { h: 'ground', v: 'rise', c: 'ramp' }, smallH: false,
+      sets: [['d', 1, 1], ['b', 1, 2], ['c', 1, 1]],
+      text: function (H, V, C) { return 'A ' + C + '-foot ramp rises ' + V + ' feet to a doorway. How far along the ground does it reach?'; } },
+    { id: 'kite', unit: 'm', ask: 'v', names: { h: 'ground', v: 'height', c: 'string' }, smallH: true,
+      sets: [['a', 10, 20], ['b', 4, 7], ['c', 3, 5], ['e', 2, 3]],
+      text: function (H, V, C) { return 'A kite string is ' + C + ' m long and pulled straight. The kite is right above a spot ' + H + ' m away. How high is the kite?'; } }
+  ];
+  function pythag(seed) {
+    var h = hash('pyth|' + seed), s = PYTH[h % PYTH.length], set = s.sets[(h >> 5) % s.sets.length];
+    var tr = TRIP[set[0]], k = set[1] + (h >> 9) % (set[2] - set[1] + 1);
+    var a = tr[0] * k, b = tr[1] * k, c = tr[2] * k;
+    var H = s.smallH ? a : b, V = s.smallH ? b : a;
+    var side = { h: H, v: V, c: c }, ask = s.ask, ans = side[ask];
+    var known = ['h', 'v', 'c'].filter(function (x) { return x !== ask; });
+    var p = side[known[0]], q = side[known[1]];
+    /* The four equations offered, the right one first here (shuffled on the
+       card): add the squares when the long side is asked, subtract when a
+       short one is. */
+    var big = Math.max(p, q), small = Math.min(p, q);
+    var right = ask === 'c' ? { op: '+', x: p, y: q } : { op: '−', x: c, y: ask === 'h' ? V : H };
+    var opts = [right,
+      ask === 'c' ? { op: '−', x: big, y: small } : { op: '+', x: right.x, y: right.y },
+      { op: 'sum', x: right.x, y: right.y },
+      { op: 'noroot', x: right.x, y: right.y, sub: right.op === '−' }];
+    return { kind: 'pythag', id: s.id, unit: s.unit, names: s.names, text: s.text(H, V, c), H: H, V: V, C: c, ask: ask, answer: ans,
+      opts: opts, plus: Math.sqrt(right.x * right.x + right.y * right.y), legSum: right.x + right.y, squared: ans * ans };
+  }
+  function pythOptText(o) {
+    if (o.op === 'sum') return o.x + ' + ' + o.y;
+    if (o.op === 'noroot') return o.x + '² ' + (o.sub ? '−' : '+') + ' ' + o.y + '²';
+    return '√(' + o.x + '² ' + o.op + ' ' + o.y + '²)';
+  }
+  function pythSlip(n, t) {
+    n = Number(n);
+    if (n === t.squared) return 'root';
+    if (t.ask !== 'c' && Math.abs(n - t.plus) < 0.06) return 'added';
+    if (t.ask !== 'c' && Math.abs(n - Math.round(t.plus * 10) / 10) < 1e-9) return 'added';
+    if (n === t.legSum) return 'sum';
+    return '';
+  }
+  function whyPyth(t) {
+    var u = t.unit;
+    if (t.ask === 'c') return 'The ' + t.names.c + ' is the hypotenuse, across from the square corner. ' + t.H + '² + ' + t.V + '² = ' + (t.H * t.H) + ' + ' + (t.V * t.V) + ' = ' + t.squared + ', and √' + t.squared + ' = ' + t.answer + ' ' + u + '.';
+    var leg = t.ask === 'h' ? t.V : t.H;
+    return 'The ' + t.names.c + ' (' + t.C + ' ' + u + ') is the hypotenuse, so it is the one you subtract from: ' + t.C + '² − ' + leg + '² = ' + (t.C * t.C) + ' − ' + (leg * leg) + ' = ' + t.squared + ', and √' + t.squared + ' = ' + t.answer + ' ' + u + '.';
+  }
+
+  /* ── Angle equation (Dec 14) ───────────────────────────────────────────
+     A figure with one angle written as (ax + b)°. Say how the angles fit
+     together, build the equation from tiles, then give x AND the angle.
+     CCSS 7.G.B.5 ("Use facts about supplementary, complementary, vertical,
+     and adjacent angles in a multi-step problem to write and solve simple
+     equations for an unknown angle in a figure"); triangle sum 8.G.A.5. */
+  function angles(seed) {
+    var h = hash('ang|' + seed), shape = ['line', 'right', 'vert', 'tri'][h % 4];
+    for (var k = 0; k < 120; k++) {
+      var g = hash(seed + '|g' + k);
+      var a = 2 + g % 4, x = 6 + (g >> 3) % 30, b = 5 + 5 * ((g >> 9) % 5), ang = a * x + b, known, total;
+      if (shape === 'line') { total = 180; known = [180 - ang]; if (ang < 35 || ang > 145) continue; }
+      else if (shape === 'right') { total = 90; known = [90 - ang]; if (ang < 25 || ang > 65) continue; }
+      else if (shape === 'vert') { total = null; known = [ang]; if (ang < 35 || ang > 145) continue; }
+      else {
+        total = 180;
+        var c = 30 + 5 * ((g >> 13) % 11);
+        known = [c, 180 - ang - c];
+        if (ang < 30 || ang > 100 || known[1] < 30 || known[1] === c) continue;
+      }
+      /* x must not already be printed on the figure */
+      if (known.indexOf(x) >= 0 || x === b || x === a || x === total) continue;
+      var rel = shape === 'vert' ? 'eq' : String(total);
+      var tiles = [a + 'x', '+', String(b)].concat(known.map(String)).concat(['+', '−', '=']);
+      [90, 180].forEach(function (v) { if (tiles.indexOf(String(v)) < 0) tiles.push(String(v)); });
+      var text = shape === 'line' ? 'These two angles sit on a straight line.'
+        : shape === 'right' ? 'These two angles fill a square corner.'
+        : shape === 'vert' ? 'Two straight lines cross. These angles are opposite each other.'
+        : 'These are the three angles of one triangle.';
+      return { kind: 'angles', shape: shape, a: a, b: b, x: x, angle: ang, known: known, total: total, rel: rel, tiles: tiles,
+        expr: '(' + a + 'x + ' + b + ')°', text: text + ' Find x, then the size of the angle marked (' + a + 'x + ' + b + ')°.' };
+    }
+    return null;
+  }
+  /* Both sides of the built equation, at a given x. */
+  function sidesAt(said, x) {
+    var parts = said.join(' ').split('=');
+    if (parts.length !== 2) return null;
+    var l = evalExpr(parts[0], { x: x }), r = evalExpr(parts[1], { x: x });
+    return l === null || r === null ? null : [l, r];
+  }
+  /* True at the answer and not for every x, and built from the figure's own
+     parts - so "3x = 60" worked out in the head is not the equation asked. */
+  function judgeAngleEq(said, t) {
+    var has = function (v) { return said.indexOf(String(v)) >= 0; };
+    if (!has(t.a + 'x') || !has(t.b) || !t.known.every(has)) return false;
+    var at = sidesAt(said, t.x), off = sidesAt(said, t.x + 1);
+    return !!(at && off && Math.abs(at[0] - at[1]) < 1e-9 && Math.abs(off[0] - off[1]) > 1e-9);
+  }
+  function angleKey(t) {
+    return t.rel === 'eq' ? t.a + 'x + ' + t.b + ' = ' + t.known[0]
+      : t.a + 'x + ' + t.b + ' + ' + t.known.join(' + ') + ' = ' + t.total;
+  }
+  function whyAngles(t) {
+    var fact = t.shape === 'line' ? 'Angles on a straight line add to 180°.' : t.shape === 'right' ? 'Angles in a square corner add to 90°.'
+      : t.shape === 'vert' ? 'Opposite angles where two lines cross are equal.' : 'The angles of a triangle add to 180°.';
+    return fact + ' So ' + angleKey(t) + ', x = ' + t.x + ', and the angle is ' + t.a + ' × ' + t.x + ' + ' + t.b + ' = ' + t.angle + '°.';
+  }
+
+  /* ── Same cost (Dec 14) ────────────────────────────────────────────────
+     Two plans with a start fee and a rate. Try numbers until they cost the
+     same, write the equation that says so, then decide which plan to take
+     for longer. Trying numbers first is the informal strategy students
+     succeed with (Koedinger & Nathan 2004). CCSS 8.EE.C.8a and c, 7.EE.B.4a;
+     everyday: gym fees, phone plans, rentals. */
+  var PLANS = [
+    { id: 'gym', unit: 'month', units: 'months', names: ['Gym A', 'Gym B'], start: 'to join', rate: 'a month' },
+    { id: 'phone', unit: 'month', units: 'months', names: ['Plan A', 'Plan B'], start: 'for the phone', rate: 'a month' },
+    { id: 'bike', unit: 'hour', units: 'hours', names: ['Shop A', 'Shop B'], start: 'to rent a bike', rate: 'an hour' },
+    { id: 'music', unit: 'lesson', units: 'lessons', names: ['Teacher A', 'Teacher B'], start: 'to sign up', rate: 'a lesson' }
+  ];
+  function sameCost(seed) {
+    var h = hash('same|' + seed), s = PLANS[h % PLANS.length];
+    for (var k = 0; k < 80; k++) {
+      var g = hash(seed + '|p' + k);
+      var x = 3 + g % 8, r2 = 4 + (g >> 3) % 9, step = 2 + (g >> 7) % 7, r1 = r2 + step;
+      var s1 = 5 * (1 + (g >> 11) % 6), s2 = s1 + step * x;
+      if (s2 > 90) continue;
+      var n = x + 2 + (g >> 15) % 5, p = [{ name: s.names[0], start: s1, rate: r1 }, { name: s.names[1], start: s2, rate: r2 }];
+      if ((g >> 19) % 2) p = [{ name: s.names[0], start: s2, rate: r2 }, { name: s.names[1], start: s1, rate: r1 }];
+      var c0 = p[0].start + p[0].rate * n, c1 = p[1].start + p[1].rate * n;
+      var line = function (q) { return q.name + ': $' + q.start + ' ' + s.start + ', then $' + q.rate + ' ' + s.rate + '.'; };
+      return { kind: 'even', id: s.id, unit: s.unit, units: s.units, p: p, x: x, n: n, at: p[0].start + p[0].rate * x,
+        cheaper: c0 < c1 ? 0 : 1, save: Math.abs(c0 - c1), costs: [c0, c1], text: line(p[0]) + ' ' + line(p[1]) };
+    }
+    return null;
+  }
+  function judgePlanEq(said, t) {
+    var has = function (v) { return said.indexOf(String(v)) >= 0; };
+    if (!has(t.p[0].rate + 'x') || !has(t.p[1].rate + 'x') || !has(t.p[0].start) || !has(t.p[1].start)) return false;
+    /* each side is one plan: its start fee with its own rate */
+    var parts = said.join(' ').split('=');
+    if (parts.length !== 2) return false;
+    var fits = function (src, q) {
+      var a = evalExpr(src, { x: 0 }), b = evalExpr(src, { x: 1 });
+      return a !== null && b !== null && a === q.start && b - a === q.rate;
+    };
+    return (fits(parts[0], t.p[0]) && fits(parts[1], t.p[1])) || (fits(parts[0], t.p[1]) && fits(parts[1], t.p[0]));
+  }
+  function planKey(t) { return t.p[0].start + ' + ' + t.p[0].rate + 'x = ' + t.p[1].start + ' + ' + t.p[1].rate + 'x'; }
+  function whySame(t) {
+    var w = t.cheaper;
+    return planKey(t) + ' gives x = ' + t.x + ': after ' + t.x + ' ' + t.units + ' both cost $' + t.at + '. For ' + t.n + ' ' + t.units + ', ' +
+      t.p[w].name + ' is $' + t.costs[w] + ' and ' + t.p[1 - w].name + ' is $' + t.costs[1 - w] + ', so ' + t.p[w].name + ' saves $' + t.save + '.';
+  }
+
+  /* ── Best buy (Dec 15) ─────────────────────────────────────────────────
+     Two sizes of the same thing. Price for ONE unit = price ÷ amount; the
+     smaller price per unit is the better buy, whatever the totals say. Then
+     what the better buy saves on the amount you need. CCSS 6.RP.A.2 and
+     6.RP.A.3b (unit rates); everyday: groceries, supplies. All prices are in
+     whole cents per unit so every key is exact. */
+  var BUYS = [
+    { id: 'juice', thing: 'juice', unit: 'oz', pack: 'bottle', lo: 9, hi: 30, small: [8, 10, 12, 16], more: [6, 8, 12], diffs: [2, 4, 5] },
+    { id: 'rice', thing: 'rice', unit: 'lb', pack: 'bag', lo: 40, hi: 120, small: [2, 3, 4, 5], more: [3, 5, 6], diffs: [5, 10] },
+    { id: 'cereal', thing: 'cereal', unit: 'oz', pack: 'box', lo: 20, hi: 45, small: [10, 12, 14, 18], more: [6, 10, 12], diffs: [2, 4, 5] },
+    { id: 'pencils', thing: 'pencils', unit: 'pencil', pack: 'pack', lo: 5, hi: 25, small: [6, 8, 10, 12], more: [6, 10, 12, 24], diffs: [2, 4, 5], each: true },
+    { id: 'water', thing: 'water', unit: 'bottle', pack: 'case', lo: 15, hi: 60, small: [6, 8, 12], more: [6, 12, 18], diffs: [4, 5, 10], each: true },
+    { id: 'mix', thing: 'trail mix', unit: 'oz', pack: 'bag', lo: 25, hi: 60, small: [8, 10, 12, 16], more: [8, 12, 16], diffs: [4, 5, 10] }
+  ];
+  var BUY_N = [10, 12, 15, 20, 24, 30, 36, 40, 48, 50, 60, 72, 100];
+  function usd(c) { return '$' + (Math.floor(c / 100)) + '.' + (c % 100 < 10 ? '0' : '') + (c % 100); }
+  function best(seed) {
+    var h = hash('best|' + seed), s = BUYS[h % BUYS.length];
+    for (var k = 0; k < 120; k++) {
+      var g = hash(seed + '|b' + k);
+      var u0 = s.lo + g % (s.hi - s.lo), diff = s.diffs[(g >> 7) % s.diffs.length], bigBetter = (g >> 10) % 10 < 7;
+      var a0 = s.small[(g >> 12) % s.small.length], a1 = a0 + s.more[(g >> 16) % s.more.length];
+      var u1 = bigBetter ? u0 - diff : u0 + diff;
+      if (u1 < 4 || u0 < 4 || u0 === a0 || u1 === a1) continue;   /* a price for one is never mistaken for an amount */
+      var p0 = u0 * a0, p1 = u1 * a1;
+      if (p1 <= p0) continue;                       /* the big one costs more in all */
+      var N = BUY_N[(g >> 20) % BUY_N.length], saveC = diff * N;
+      if (saveC < 100 || saveC / 100 === diff) continue;   /* the one-unit slip must differ from the key */
+      var u = [u0, u1], a = [a0, a1], p = [p0, p1], bi = u0 < u1 ? 0 : 1;
+      var lab = function (i) { return s.each ? a[i] + '-' + s.unit + ' ' + s.pack : a[i] + ' ' + s.unit + ' ' + s.pack; };
+      var pk = function (i) { return 'the ' + lab(i) + ' for ' + usd(p[i]); };
+      var amtWord = s.each ? '' : ' ' + s.unit;
+      return { kind: 'best', id: s.id, thing: s.thing, unit: s.unit, pack: s.pack, each: !!s.each, a: a, p: p, u: u, better: bi, diff: diff, N: N,
+        lab: [lab(0), lab(1)], saveC: saveC, save: saveC % 100 ? usd(saveC).slice(1) : String(saveC / 100), saveD: saveC / 100,
+        text: 'A shop sells ' + s.thing + ' two ways: ' + pk(0) + ', or ' + pk(1) + '. Which is the better buy? You will need ' + N + (s.each ? ' ' + s.unit + 's' : ' ' + s.unit + ' of ' + s.thing) + ' in all.',
+        opts: [{ id: 'ok', txt: usd(p[0]) + ' ÷ ' + a[0] }, { id: 'flip', txt: a[0] + ' ÷ ' + usd(p[0]) }, { id: 'sub', txt: usd(p[0]) + ' − ' + a[0] }, { id: 'mul', txt: usd(p[0]) + ' × ' + a[0] }] };
+    }
+    return null;
+  }
+  function bestSlip(n, t, which) {  /* n typed as a plain number; which = 0 or 1 */
+    n = Number(n);
+    if (n === t.p[which] || n === t.p[which] / 100) return 'total';
+    if (n === t.u[1 - which] && t.u[0] !== t.u[1]) return 'other';
+    if (n === t.a[which]) return 'amount';
+    return '';
+  }
+  function bestSaveSlip(n, t) {
+    n = Number(n);
+    if (n === t.diff) return 'perunit';
+    if (n === t.saveC && t.saveC !== t.saveD) return 'cents';
+    if (n === t.N * t.u[1 - t.better] / 100 || n === t.N * t.u[t.better] / 100) return 'total';
+    return '';
+  }
+  function whyBest(t) {
+    var w = t.better, l = 1 - w, pu = function (i) { return usd(t.p[i]) + ' ÷ ' + t.a[i] + ' = ' + t.u[i] + '¢'; };
+    var per = t.each ? 'each' : 'per ' + t.unit;
+    return 'Price ÷ amount gives the price for one: ' + pu(0) + ' ' + per + ' and ' + pu(1) + ' ' + per + '. The ' + t.lab[w] + ' is the better buy, ' + t.diff + '¢ less ' + per + '. For ' + t.N + ': ' + t.diff + ' × ' + t.N + ' = ' + t.saveC + '¢ = $' + t.save + ' saved.';
+  }
+
+  /* ── Fill the box (Dec 15) ─────────────────────────────────────────────
+     A box (planter, tank, pool). One layer on the floor covers length ×
+     width; stack as many layers as the height; volume counts cubes, so the
+     unit is cubic. "fill": find the volume. "find": the volume is known,
+     find the height (divide by the one layer). CCSS 6.G.A.2, 7.G.B.6;
+     everyday: soil, water, concrete, packing. Dimensions are all different
+     so no slip can look like the answer by accident. */
+  var BOXES = [
+    { id: 'planter', unit: 'ft', cu: 'cubic feet', what: 'a planter box', fill: 'soil', ht: 'deep' },
+    { id: 'tank', unit: 'in', cu: 'cubic inches', what: 'a fish tank', fill: 'water', ht: 'tall' },
+    { id: 'pool', unit: 'm', cu: 'cubic metres', what: 'a swimming pool', fill: 'water', ht: 'deep' },
+    { id: 'crate', unit: 'cm', cu: 'cubic centimetres', what: 'a shipping box', fill: 'packing foam', ht: 'tall' },
+    { id: 'sand', unit: 'ft', cu: 'cubic feet', what: 'a sandbox', fill: 'sand', ht: 'deep' }
+  ];
+  function box(seed) {
+    var h = hash('vol|' + seed), s = BOXES[h % BOXES.length], find = (h >> 4) % 2 === 1;
+    for (var k = 0; k < 120; k++) {
+      var g = hash(seed + '|v' + k);
+      var l = 4 + g % 9, w = 2 + (g >> 4) % 8, ht = 2 + (g >> 8) % 8;
+      if (l === w || w === ht || l === ht || l < w) continue;
+      var base = l * w, V = base * ht;
+      if (V > 9000 || base === V) continue;
+      /* every named slip must be a different number from the answer and from
+         each other, or the card could name the wrong one */
+      var vals = find ? [ht, V, base, V / l, V / w, l + w] : [V, base, l + w + ht, 2 * (l + w), l + w];
+      if (new Set(vals).size !== vals.length) continue;
+      var d = l + ' ' + s.unit + ' long, ' + w + ' ' + s.unit + ' wide';
+      var text = find
+        ? 'A ' + s.what.replace(/^an? /, '') + ' is ' + d + '. It holds ' + V + ' ' + s.cu + ' of ' + s.fill + ' when full. How ' + s.ht + ' is it?'
+        : 'A ' + s.what.replace(/^an? /, '') + ' is ' + d + ' and ' + ht + ' ' + s.unit + ' ' + s.ht + '. How many ' + s.cu + ' of ' + s.fill + ' fill it to the top?';
+      return { kind: find ? 'find' : 'fill', id: s.id, unit: s.unit, cu: s.cu, fillWith: s.fill, ht: s.ht, l: l, w: w, h: ht, base: base, V: V,
+        answer: find ? ht : V, text: text };
+    }
+    return null;
+  }
+  function boxSlip(n, t) {
+    n = Number(n);
+    if (t.kind === 'fill') {
+      if (n === t.base) return 'base';
+      if (n === t.l + t.w + t.h) return 'sum';
+      if (n === 2 * (t.l + t.w)) return 'perim';
+      return '';
+    }
+    if (n === t.V) return 'same';
+    if (n === t.base) return 'base';
+    if (n === t.V / t.l || n === t.V / t.w) return 'one';
+    return '';
+  }
+  function whyBox(t) {
+    var sq = t.unit + '²';
+    return t.kind === 'fill'
+      ? 'One layer on the floor is ' + t.l + ' × ' + t.w + ' = ' + t.base + ' ' + sq + '. The box is ' + t.h + ' layers high, so ' + t.base + ' × ' + t.h + ' = ' + t.V + ' ' + t.unit + '³ (' + t.cu + '). Volume counts cubes, so the unit is cubed.'
+      : 'One layer on the floor is ' + t.l + ' × ' + t.w + ' = ' + t.base + ' ' + sq + '. ' + t.V + ' ÷ ' + t.base + ' = ' + t.h + ' layers, so it is ' + t.h + ' ' + t.unit + ' ' + t.ht + '. A height is a length, so the unit is ' + t.unit + ', not cubed.';
+  }
+
+  function model(q) {
+    if (!q || !q.realSeed) return null;
+    if (q.realKind === 'price') return priceTag(q.realSeed);
+    if (q.realKind === 'alone') return getItAlone(q.realSeed);
+    if (q.realKind === 'ratio') return proportion(q.realSeed);
+    if (q.realKind === 'rule') return rule(q.realSeed);
+    if (q.realKind === 'shade') return shade(q.realSeed);
+    if (q.realKind === 'units') return convert(q.realSeed);
+    if (q.realKind === 'split') return split(q.realSeed);
+    if (q.realKind === 'pythag') return pythag(q.realSeed);
+    if (q.realKind === 'interest') return interest(q.realSeed);
+    if (q.realKind === 'avg') return average(q.realSeed);
+    if (q.realKind === 'angles') return angles(q.realSeed);
+    if (q.realKind === 'even') return sameCost(q.realSeed);
+    if (q.realKind === 'best') return best(q.realSeed);
+    if (q.realKind === 'box') return box(q.realSeed);
+    return null;
+  }
+
+  /* Which days get them: the lesson's TITLE must name the skill. A percent
+     day gets price tags; a formulas, area, perimeter, speed or temperature
+     day gets rearranging. Any other maths day (systems, quadratics,
+     fractions...) gets neither, so it never loses an equation of its own
+     kind to an off-topic one. */
+  function kindsFor(title) {
+    title = String(title || '').toLowerCase();
+    var topic = (typeof window !== 'undefined' && window.SFMathGen && window.SFMathGen.topicFor) ? window.SFMathGen.topicFor(title) : '';
+    var out = [];
+    if (topic === 'percent' || /percent|discount|sales? tax|\btax\b|\btips?\b|gratuit|mark-?ups?|mark-?downs?|commission/.test(title)) out.push('price');
+    if (/formula|literal|rearrang|isolat|subject of|perimeter|\barea\b|speed|distance|temperature|celsius|fahrenheit/.test(title)) out.push('alone');
+    /* A ratios day (or one that names proportions, unit rates, scale or
+       recipes) sets up proportions; a linear-functions day finds the rule. */
+    if ((topic === 'ratios' && !/rate of change/.test(title)) || /proportion|\bratios?\b|unit rates?|scale (?:drawing|factor)|\bmap scale|recipe/.test(title)) out.push('ratio');
+    if (topic !== 'quadratics' && topic !== 'systems' && topic !== 'exponents' &&
+        (topic === 'lines' || /rate of change|linear (?:function|relationship|model)|\bslope|intercept|y\s*=\s*mx|function table|input.output|initial value/.test(title))) out.push('rule');
+    /* Dec 11. An inequalities day shades the answer, but not a systems,
+       quadratic, compound or absolute-value day (one simple inequality would
+       stand in for a harder kind). A day about converting units or
+       measurement converts units; "unit rates" stays with the proportion. */
+    if (topic !== 'systems' && topic !== 'quadratics' && /inequalit/.test(title) &&
+        !/compound|absolute|system|quadratic|graphing linear inequalities in two|two variables/.test(title)) out.push('shade');
+    if (/convert|conversion|dimensional analysis|units? of measure|measurement units|metric|customary|\bunits\b(?! rates?)/.test(title) &&
+        !/unit rates?/.test(title)) out.push('units');
+    /* Dec 12. A day about composite figures (an L-shaped room) splits the
+       shape; plain "area" stays with Get it alone. A Pythagoras or right-
+       triangle day gets the triangle stories, but not a day on the
+       distance formula or trigonometry (a different method). */
+    if (/composite|compound (?:shape|figure)|irregular (?:shape|figure|polygon)|decompos|l-shaped|floor plan|area of (?:rooms|shapes|figures|polygons)/.test(title)) {
+      out = out.filter(function (k) { return k !== 'alone'; });
+      out.push('split');
+    }
+    if (/pythagor|hypotenuse|right triangles?|right-angled triangles?/.test(title) && !/trigonometr|\bsine\b|cosine|tangent|sohcahtoa|distance formula/.test(title)) out.push('pythag');
+    /* Dec 13. A simple-interest, loans or savings day; an average or mean
+       day. Compound interest is a different formula, so not here. */
+    if (/\binterest\b|\bloans?\b|\bsavings\b|\binvest|banking|financial literacy/.test(title) && !/compound|exponential|growth|decay/.test(title)) out.push('interest');
+    if (/\b(?:mean|average|averages|measures? of (?:center|centre)|central tendency|test scores)\b/.test(title) && !/moving average|rate of change|average speed|weighted|standard deviation|variability/.test(title)) out.push('avg');
+    /* Dec 14. A plain systems day keeps its two-unknown cards (the owner asked
+       for x AND y there, Nov 24), so Same cost needs a title that compares.
+       An angle-relationships day writes equations from a figure (not
+       trigonometry, a different method). A both-sides or break-even
+       day compares two plans (not inequalities or a quadratic system). */
+    if (/\bangles?\b|supplementary|complementary|vertical angles/.test(title) && !/trigonometr|\bsine\b|cosine|tangent|elevation|depression|radian|circle|parallel|transversal|exterior|polygon/.test(title)) out.push('angles');
+    if ((/break.?even|both sides|simultaneous equations|compar\w* (?:two )?(?:plans|costs)|\btwo plans\b/.test(title)) &&
+        !/inequalit|quadratic|three variables/.test(title)) out.push('even');
+    /* Dec 15. A unit-price or best-buy day compares prices per one. A volume
+       day fills a box (not cylinders, cones, spheres or pyramids, which need
+       other formulas; not displacement or density). */
+    if (/unit (?:price|cost)s?|best buy|better (?:buy|deal)|compar\w* (?:prices|deals|unit)|price per|grocery|shopping/.test(title)) out.push('best');
+    if (/\bvolumes?\b|\bcubic\b|rectangular prisms?|\bprisms?\b|\bcapacity\b/.test(title) && !/cylinder|\bcones?\b|sphere|pyramid|displace|density|surface area only/.test(title)) out.push('box');
+    return out;
+  }
+  /* At most two cards a day, only in place of the app's own generated
+     equations, never among the first three equations, never next to another
+     special equation card (Same to both sides, Write the equation, or each
+     other). Run AFTER SFEqMoves.assign. opts.method: the plan carries the
+     teacher's way, so no price tag (it teaches the multiplier method). */
+  function assign(cards, opts) {
+    opts = opts || {};
+    /* The teacher's own method: no price tag (it teaches the multiplier) and
+       no proportion frame (it teaches one setup); a teacher may use unit
+       rates or a ratio table. Find the rule asks only for numbers. */
+    /* Dec 11: the number line (open and closed dots) and the factor-label
+       chain are one way each to show the work; a teacher's own method wins. */
+    /* Real titles can be vague ("Tables and patterns"); the lesson's
+       micro-topic breadcrumb names the skill. Only its last two steps, and
+       only when the title names none. */
+    var found = kindsFor(opts.title);
+    if (!found.length && opts.microTopic) found = kindsFor(String(opts.microTopic).split(/\s*[>›]\s*/).slice(-2).join(' '));
+    var kinds = found.filter(function (k) { return !((k === 'price' || k === 'ratio' || k === 'shade' || k === 'units' || k === 'split' || k === 'pythag' || k === 'interest' || k === 'avg' || k === 'angles' || k === 'even' || k === 'best' || k === 'box') && opts.method); });
+    if (!kinds.length) return 0;
+    var n = 0, idx = [], done = 0;
+    var special = function (c) { return !!(c && (c.mode || (c.q && c.q.realKind))); };
+    cards.forEach(function (c, i) {
+      if (!c || c.type !== 'bigequation' || !c.q) return;
+      if (c.isPretest || c.isReview || c.isSpacedRepeat) return;
+      if (++n <= 3) return;
+      if (c.q._generated && !special(c)) idx.push(i);
+    });
+    var limit = 2;
+    idx.forEach(function (i) {
+      if (done >= limit || special(cards[i - 1]) || special(cards[i + 1]) || special(cards[i])) return;
+      var kind = kinds[done % kinds.length], seed = String(opts.title || '') + '|' + (opts.dayIndex || 0) + '|' + i, q;
+      if (kind === 'price') {
+        var t = priceTag(seed);
+        q = { type: 'bigequation', question: 'Price tag', equation: t.text, answer: t.answer, difficulty: 'Medium',
+          realKind: 'price', realSeed: seed, _generated: true,
+          hint: 'Write the new price as the old price times one number.',
+          explanation: why(t) };
+      } else if (kind === 'ratio') {
+        var pr = proportion(seed);
+        if (!pr) return;
+        q = { type: 'bigequation', question: 'Set up the proportion', equation: pr.text, answer: String(pr.answer), difficulty: 'Medium',
+          realKind: 'ratio', realSeed: seed, _generated: true,
+          hint: 'Put like units across: ' + pr.top + ' on top, ' + pr.bot + ' underneath.',
+          explanation: whyProportion(pr) };
+      } else if (kind === 'shade') {
+        var sh = shade(seed);
+        if (!sh) return;
+        q = { type: 'bigequation', question: 'Shade the answer', equation: sh.text + ' ' + sh.q2, answer: String(sh.answer), difficulty: 'Medium',
+          realKind: 'shade', realSeed: seed, _generated: true,
+          hint: 'Solve it like an equation. If you divide by a negative, flip the sign.',
+          explanation: whyShade(sh) };
+      } else if (kind === 'units') {
+        var cv = convert(seed);
+        q = { type: 'bigequation', question: 'Convert the units', equation: cv.text, answer: String(cv.answer), difficulty: 'Medium',
+          realKind: 'units', realSeed: seed, _generated: true,
+          hint: 'Turn each fraction so the unit you want gone is across from itself.',
+          explanation: whyConvert(cv) };
+      } else if (kind === 'split') {
+        var sp = split(seed);
+        if (!sp) return;
+        q = { type: 'bigequation', question: 'Split the shape', equation: sp.text, answer: String(sp.answer), difficulty: 'Medium',
+          realKind: 'split', realSeed: seed, _generated: true,
+          hint: 'Cut it into two rectangles. One side of one piece is not marked: take it from the whole side.',
+          explanation: whySplit(sp, 'v') };
+      } else if (kind === 'pythag') {
+        var py = pythag(seed);
+        q = { type: 'bigequation', question: 'Right triangle', equation: py.text, answer: String(py.answer), difficulty: 'Medium',
+          realKind: 'pythag', realSeed: seed, _generated: true,
+          hint: 'The hypotenuse is the side across from the square corner. Add the squares to find it; subtract to find a shorter side.',
+          explanation: whyPyth(py) };
+      } else if (kind === 'interest') {
+        var it = interest(seed);
+        if (!it) return;
+        q = { type: 'bigequation', question: 'Simple interest', equation: it.text, answer: String(it.answer), difficulty: 'Medium',
+          realKind: 'interest', realSeed: seed, _generated: true,
+          hint: 'Interest = principal × rate × time. Write the rate as a decimal and the time in years.',
+          explanation: whyInterest(it) };
+      } else if (kind === 'avg') {
+        var av = average(seed);
+        if (!av) return;
+        q = { type: 'bigequation', question: 'Hit the average', equation: av.text, answer: String(av.answer), difficulty: 'Medium',
+          realKind: 'avg', realSeed: seed, _generated: true,
+          hint: 'First find the total points you need for ALL the ' + av.what + 's, then take away what you already have.',
+          explanation: whyAvg(av) };
+      } else if (kind === 'angles') {
+        var an = angles(seed);
+        if (!an) return;
+        q = { type: 'bigequation', question: 'Angle equation', equation: an.text, answer: String(an.angle), difficulty: 'Medium',
+          realKind: 'angles', realSeed: seed, _generated: true,
+          hint: 'First ask what the angles make together: a straight line, a square corner, a triangle, or opposite angles.',
+          explanation: whyAngles(an) };
+      } else if (kind === 'even') {
+        var sc = sameCost(seed);
+        if (!sc) return;
+        q = { type: 'bigequation', question: 'Same cost', equation: sc.text, answer: String(sc.save), difficulty: 'Medium',
+          realKind: 'even', realSeed: seed, _generated: true,
+          hint: 'Each plan costs its start fee plus its rate times x. They cost the same when those two are equal.',
+          explanation: whySame(sc) };
+      } else if (kind === 'best') {
+        var bu = best(seed);
+        if (!bu) return;
+        q = { type: 'bigequation', question: 'Best buy', equation: bu.text, answer: bu.save, difficulty: 'Medium',
+          realKind: 'best', realSeed: seed, _generated: true,
+          hint: 'Find the price for ONE of each (price ÷ amount). The smaller price for one is the better buy.',
+          explanation: whyBest(bu) };
+      } else if (kind === 'box') {
+        var bx = box(seed);
+        if (!bx) return;
+        q = { type: 'bigequation', question: 'Fill the box', equation: bx.text, answer: String(bx.answer), difficulty: 'Medium',
+          realKind: 'box', realSeed: seed, _generated: true,
+          hint: 'One layer on the floor is length × width. Then count how many layers, and remember volume is in cubic units.',
+          explanation: whyBox(bx) };
+      } else if (kind === 'rule') {
+        var ru = rule(seed);
+        if (!ru) return;
+        q = { type: 'bigequation', question: 'Find the rule', equation: ru.say + ' ' + ru.ask, answer: String(ru.answer), difficulty: 'Medium',
+          realKind: 'rule', realSeed: seed, _generated: true,
+          hint: 'How much does it change for each 1? Then work back to 0.',
+          explanation: whyRule(ru) };
+      } else {
+        var g = getItAlone(seed);
+        if (!g) return;
+        q = { type: 'bigequation', question: 'Get it alone', equation: g.story, answer: String(g.answer), difficulty: 'Medium',
+          realKind: 'alone', realSeed: seed, _generated: true,
+          hint: 'Undo what is done to ' + g.target + ', the same way on both sides, until ' + g.target + ' stands alone.',
+          explanation: g.formula + ' becomes ' + g.shown + '. Then ' + g.target + ' = ' + g.answer + ' ' + g.unit + '.' };
+      }
+      cards[i].q = q; done++;
+    });
+    return done;
+  }
+
+  var api = { priceTag: priceTag, judgeMoney: judgeMoney, multText: multText, why: why, getItAlone: getItAlone,
+    judgeRearr: judgeRearr, judgeNumber: judgeNumber, evalExpr: evalExpr, model: model, kindsFor: kindsFor,
+    assign: assign, money: money, FORMS: FORMS,
+    proportion: proportion, judgeProportion: judgeProportion, whyProportion: whyProportion,
+    rule: rule, ruleSlip: ruleSlip, whyRule: whyRule, ruleText: ruleText,
+    shade: shade, shadeHolds: shadeHolds, shadeSlips: shadeSlips, whyShade: whyShade, solText: solText, SIGNS: SIGNS,
+    convert: convert, tileParts: tileParts, unitsOf: unitsOf, chainValue: chainValue, judgeChain: judgeChain, chainLeft: chainLeft,
+    split: split, splitSlip: splitSlip, whySplit: whySplit, pythag: pythag, pythOptText: pythOptText, pythSlip: pythSlip, whyPyth: whyPyth, PYTH: PYTH,
+    interest: interest, interestSlip: interestSlip, whyInterest: whyInterest, average: average, avgSlip: avgSlip, avgTotalSlip: avgTotalSlip, whyAvg: whyAvg,
+    angles: angles, judgeAngleEq: judgeAngleEq, angleKey: angleKey, whyAngles: whyAngles,
+    best: best, bestSlip: bestSlip, bestSaveSlip: bestSaveSlip, whyBest: whyBest, usd: usd, box: box, boxSlip: boxSlip, whyBox: whyBox,
+    sameCost: sameCost, judgePlanEq: judgePlanEq, planKey: planKey, whySame: whySame,
+    whyConvert: whyConvert, unitName: unitName, convText: convText, CONV: CONV, INEQ: INEQ };
+  if (typeof window !== 'undefined') window.SFEqReal = api;
+})();

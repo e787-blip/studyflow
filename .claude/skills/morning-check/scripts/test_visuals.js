@@ -34,7 +34,7 @@ const wrong = page => page.evaluate(() => {
     if (c.t === 'pretest-done') bannerAfterPretest = st.banner;
     await page.evaluate(() => showNextCard()); await page.waitForTimeout(120);
   }
-  assert(Object.keys(seen.headW).every(w => w === '400'), 'card headings use the serif\'s real weight (' + Object.keys(seen.headW).join(',') + ')');
+  assert(Object.keys(seen.headW).length && Object.keys(seen.headW).every(w => w === '650'), 'card headings are DM Sans 650, not a faked or default weight (' + Object.keys(seen.headW).join(',') + ')');
   assert(pretestMisses >= 2 && bannerAfterPretest === false, 'missing the pre-test raises no "slow down" banner (' + pretestMisses + ' pre-test misses)');
   assert(!seen.bannerOnTeach, 'the banner never sits over the welcome, lesson or flashcards');
   assert(Object.keys(seen.chipBg).length === 1, 'every type chip is one colour: ' + Object.keys(seen.chipBg).join(' / '));
