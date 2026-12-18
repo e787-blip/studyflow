@@ -2713,8 +2713,13 @@
   #session-card .hint-row { margin-top:var(--sp-2); }
   #session-card .hint-row:has(> .hint-btn:first-child) { margin-left:-14px; }
   #session-card .hint-box { margin-top:var(--sp-2); line-height:1.5; }
+  /* A Check button belongs to the answer above it: 16. (The sequence card puts
+     it after the hint row; it is still 16 from what is above it.) */
   #session-card #classify-check-btn, #session-card .card-body > .fill-submit { margin-top:var(--sp-4); }
-  #session-card .seq-wrap + .hint-row, #session-card .ld-rows + .fill-submit { margin-top:var(--sp-4); }
+  #session-card .card-body > .est-row { margin-bottom:0; }
+  #session-card .write-row { margin-top:var(--sp-4); }
+  #session-card .write-area { display:block; }  /* inline-block left a 5px line gap under it */
+  #session-card .write-row .write-submit { margin-top:0; }
   #session-card .ld-fig { margin-bottom:var(--sp-4); }
 
   /* The verdict sits close to the answer it is about */
@@ -2733,6 +2738,12 @@
   #session-card .content-text p { margin:0 0 var(--sp-3); }
   #session-card .content-text p:last-child { margin-bottom:0; }
   #session-card p.content-text + p.content-text { margin-top:var(--sp-3); }
+  /* The end of a review reads like every other card: from the left edge, under
+     its left-aligned heading (it was centred under a left heading). */
+  #session-card .rv-done { text-align:left; }
+  #session-card .rv-tick { margin:0 0 var(--sp-4); }
+  #session-card .rv-done .content-text, #session-card .rv-next { margin-left:0; margin-right:0; }
+  #session-card .rv-next { margin-top:var(--sp-5); }
 
   /* The lesson card: part label, rail, then the part */
   #session-card .lp-head { margin-bottom:var(--sp-2); }
@@ -11218,7 +11229,7 @@ window.SF_TRANSLATE_AHEAD = (function () {
       '<div class="hint-row"><button class="btn btn-text btn-sm hint-btn" onclick="toggleHint()">Show hint</button>' +
       '<div class="hint-box" id="hint-box">' + (q.hint || 'Think about what logically happens first.') + '</div></div>' +
       '<div class="feedback-box" id="feedback-box"></div>' +
-      '<button class="btn btn-primary fill-submit" id="seq-check-btn" onclick="checkSequence()" style="margin-top:.8rem;">Check order →</button>';
+      '<button class="btn btn-primary fill-submit" id="seq-check-btn" onclick="checkSequence()">Check order →</button>';
 
     setTimeout(initSeqDrag, 50);
 
@@ -11801,7 +11812,7 @@ window.SF_TRANSLATE_AHEAD = (function () {
       '<div class="q-instr">' + getFeynmanTip(plan.subjectType) + '</div>' +
       '<textarea class="write-area" id="write-input" oninput="autoGrowWrite(this)" ' +
       'placeholder="Write your explanation here. The more specific the better — include examples, causes, effects, dates, names..."></textarea>' +
-      '<div style="display:flex;align-items:center;gap:.75rem;margin-top:.65rem;">' +
+      '<div class="write-row" style="display:flex;align-items:center;gap:12px;">' +
       '<button class="btn btn-primary write-submit" onclick="submitWrite(\'' + esc(q.modelAnswer || q.explanation || '') + '\',\'' + esc(q.question) + '\')">Get AI feedback →</button>' +
       '<div class="write-analyzing" id="write-analyzing"><div class="mini-spinner"></div><span>Claude is analyzing your explanation...</span></div>' +
       '</div>' +
@@ -12250,10 +12261,10 @@ window.SF_TRANSLATE_AHEAD = (function () {
 
     var body = '<div class="q-meta"><span class="q-type-label">Label the diagram</span>' +
       '<span class="q-difficulty ' + (q.difficulty || 'medium').toLowerCase() + '">' + (q.difficulty || 'Medium') + '</span></div>' +
-      '<div class="q-text" style="margin-bottom:.7rem;">' + esc(q.question || 'Label each numbered part.') + '</div>' +
+      '<div class="q-text">' + esc(q.question || 'Label each numbered part.') + '</div>' +
       '<div class="ld-fig">' + labelPinsSvg(svg, pins) + '</div>' +
       '<div class="ld-rows">' + rows + '</div>' +
-      '<button class="btn btn-primary fill-submit" id="ld-check-btn" onclick="checkLabelDiagram()" style="margin-top:.7rem;">Check answers</button>' +
+      '<button class="btn btn-primary fill-submit" id="ld-check-btn" onclick="checkLabelDiagram()">Check answers</button>' +
       '<div class="hint-row"><button class="btn btn-text btn-sm hint-btn" onclick="toggleHint()">Show hint</button>' +
       '<div class="hint-box" id="hint-box">' + esc(q.hint || 'Work from the part you are surest of.') + '</div></div>' +
       '<div class="feedback-box" id="feedback-box"></div>';
@@ -12569,10 +12580,10 @@ window.SF_TRANSLATE_AHEAD = (function () {
 
     var body = '<div class="q-meta"><span class="q-type-label">Estimate</span>' +
       '<span class="q-difficulty ' + (q.difficulty || 'medium').toLowerCase() + '">' + (q.difficulty || 'Medium') + '</span></div>' +
-      '<div class="q-text" style="margin-bottom:.8rem;">' + esc(q.question) + '</div>' +
+      '<div class="q-text">' + esc(q.question) + '</div>' +
       /* Wraps, and the field flexes: a fixed 150px box with the unit beside it
          pushed a long answer ("3155760000 seconds") past the card edge. */
-      '<div style="display:flex;align-items:center;flex-wrap:wrap;gap:.35rem;margin-bottom:.6rem;">' +
+      '<div class="est-row" style="display:flex;align-items:center;flex-wrap:wrap;gap:8px 12px;">' +
       '<input id="est-in" inputmode="decimal" placeholder="your estimate" ' +
       'style="flex:1 1 130px;min-width:110px;max-width:220px;padding:.55rem .7rem;border:1.5px solid #cbd5e1;' +
       'border-radius:10px;font-family:inherit;font-size:.95rem;font-variant-numeric:tabular-nums;' +
