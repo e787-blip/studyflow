@@ -36,7 +36,7 @@
   var MADE = 'Example made by StudyFlow';
   /* The owner, Dec 4: their teacher does not shorten Mg2O2 to MgO. Textbooks
      do, so a class whose notes show shortening is never given this rule. */
-  var NOSHORT = 'Do not shorten the formula: write Mg\u2082O\u2082, not MgO.';
+  var NOSHORT = 'Do not shorten the formula: write Mg\u2082O\u2082, not MgO. A charge of 1 gives no subscript (Na\u207a and Cl\u207b make NaCl). Only write formulas that follow from swapping the charge numbers; never invent one.';
 
   var OPLINE = /^\s*(?:[-+−*\/×÷]\s*\d+(?:\.\d+)?\s*){1,3}$/;
   var NUMBERS = /^\s*\d+(?:\.\d+)?(?:\s+\d+(?:\.\d+)?){0,5}\s*$/;
@@ -255,6 +255,12 @@
     if (r === 'name') return EL[x][0] + ' ' + EL[y][0];
     return (a + b) + ' atoms';
   }
+  /* A page that lists Si4P3 beside Si3P4 (the first try, then the swap) gets
+     read as two right answers; this says which one is. */
+  function swapRule(x, y) {
+    var right = expected('formula', x, y), wrong = x + down(size(x)) + y + down(size(y));
+    return right === wrong ? null : 'The charge numbers swap places: write ' + right + ', not ' + wrong + '. Never show the other as a right answer.';
+  }
   function role(line) {
     var s = String(line).trim();
     if (/^[A-Z][a-z]?\s*[.\u2022\u00b7]{2,}\s*[A-Z][a-z]?$/.test(s)) return 'pair';
@@ -400,6 +406,7 @@
     var rules = [];
     if (/\bbox(?:ed|ing)?\b/i.test(n)) rules.push('Box the formula' + (roles.indexOf('count') !== -1 ? ', name and atom count.' : ' and name.'));
     if (/(cannot|can't|can not)\s+bond/i.test(n)) rules.push(CANNOT);
+    if (swapRule(best.x, best.y)) rules.push(swapRule(best.x, best.y));
     if (!shortens) rules.push(NOSHORT);
     return { topic: 'Ionic bonding', kind: 'showing_work', steps: roles.map(function (r) { return STEPS[r]; }), rules: rules, layout: '',
       example: roles.map(function (r) { return expected(r, best.x, best.y); }), quote: '', skip: seen };
@@ -428,6 +435,7 @@
     var rules = [];
     if (/\bbox/.test(s)) rules.push('Box the formula' + (roles.indexOf('count') !== -1 ? ', name and atom count.' : '.'));
     if (/(cannot|can'?t|can not)\s+bond/.test(s)) rules.push(CANNOT);
+    rules.push(swapRule('Mg', 'N'));
     if (keeps) rules.push(NOSHORT);
     return { topic: 'Ionic bonding', kind: 'showing_work', rules: rules, layout: MADE, quote: '', skip: [],
       steps: roles.map(function (r) { return r === 'pair' ? 'Start with the two elements.' : STEPS[r]; }),

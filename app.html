@@ -801,7 +801,11 @@
            replace whatever a loose reading of handwriting made of them */
         var ions = window.SFWay && SFWay.compound(notes, intake.focus);
         if (!ions) return m;
-        return { methods: [ions].concat(((m && m.methods) || []).filter(function (x) { return x.kind === 'writing' || x.kind === 'presenting'; })) };
+        /* the reader sometimes files the same chemistry as "writing": ours replaces it */
+        var same = /ionic|formula|charge|criss|subscript|compound|\bbond|valence|electron|cation|anion/i;
+        return { methods: [ions].concat(((m && m.methods) || []).filter(function (x) {
+          return (x.kind === 'writing' || x.kind === 'presenting') && !same.test(x.topic + ' ' + (x.steps || []).join(' '));
+        })) };
       });
     }
     return methodCache[text];

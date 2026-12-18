@@ -5100,6 +5100,19 @@ the teacher's way. Two sources of problems:
   request reader's method words and its review line; and a made-up example's
   card says "Fill in the blanks" and "The steps", never "your teacher's".
   Longest day prompt measured with a 1,000-character box: 39,245.
+- **Checked on the real model (Dec 12), 12 typed messages + a whole ionic
+  lesson.** Fixed from it: "dont shorten it" was read as "use full names
+  instead of formulas" (the request reader's `method` label now includes rules
+  about how the answer looks); `>` was stripped from the request words; the
+  method reader filed the ionic method as "writing" beside ours (ours replaces
+  it) and found a "way" in plain facts when anything was typed (a quote must
+  sit wholly in the notes or wholly in the box, and a way found only in the
+  box must be backed by the typed words); a biology lesson was promised "more
+  word problems" (now "can't be changed"); and the lesson writer treated
+  Si4P3, Al3Te2 and Na2Cl2 as formulas (the method now carries "write Si3P4,
+  not Si4P3" and "a charge of 1 gives no subscript"). A real ionic lesson
+  after the fixes had no shortened formula and no wrong one. Still the
+  model's own: some generic cards (a chart, a word-parts card) are weak.
 - Tests: `test_teacher_way.js` (the rules, Node) and
   `test_teacher_way_page.js`.
 - **Not seen from the real model (Dec 4):** the lesson and questions written
