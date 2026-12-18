@@ -1273,6 +1273,17 @@
     border-radius:999px; padding:.05rem .45rem; margin-left:.25rem; white-space:nowrap; }
   body.dark { --ring-track:#222a44; }
   body.dark .r-note { background:rgba(74,124,246,.1); border-color:rgba(74,124,246,.28); }
+  .r-rate { text-align:center; margin:0 0 1.2rem; }
+  .r-rate-q { font-size:.9rem; font-weight:600; color:var(--muted); margin-bottom:.3rem; }
+  .r-stars { display:inline-flex; gap:2px; }
+  .r-star { width:44px; height:44px; border:0; background:none; padding:0; cursor:pointer; color:#c3cde6; display:grid; place-items:center; -webkit-tap-highlight-color:transparent; transition:color .15s ease, scale .15s ease-out; }
+  .r-star svg { width:28px; height:28px; fill:currentColor; }
+  .r-star.on { color:#3567e0; }
+  .r-star:active { scale:.9; }
+  .r-star:focus-visible { outline:2px solid #3567e0; outline-offset:2px; border-radius:10px; }
+  .r-rate-thanks { font-size:.85rem; color:var(--muted); min-height:1.3em; margin-top:.1rem; }
+  body.dark .r-star { color:#46506e; }
+  body.dark .r-star.on { color:#7fa2fa; }
   /* An assignment's hand-in line, and the teacher's "no hints" setting. */
   .asg-handin[data-ok="0"] { background:var(--soft, #f4f6fb); border-color:var(--border, #e3e7f0); }
   .asg-retry { margin-left:.4rem; font:inherit; font-weight:600; color:#2f5fe0; background:none; border:none; padding:0; cursor:pointer; text-decoration:underline; }
@@ -2234,6 +2245,11 @@
   @media (hover:hover) and (pointer:fine) { .fx-menu-item:hover { background:var(--fx-panel); } }
   .fx-menu-score { display:flex; align-items:center; justify-content:space-between; gap:10px; padding:9px 12px 11px; margin-bottom:4px;
     border-bottom:2px solid var(--fx-line); font-size:14px; font-weight:600; color:var(--muted); }
+  .fx-switch { margin-left:auto; flex:none; width:40px; height:24px; border-radius:12px; background:var(--rule,#d9dfee); position:relative; transition:background .2s ease; }
+  .fx-switch::after { content:""; position:absolute; top:2px; left:2px; width:20px; height:20px; border-radius:50%; background:#fff; box-shadow:0 1px 2px rgba(20,30,60,.3); transition:translate .25s var(--spring-soft,cubic-bezier(.34,1.3,.64,1)); }
+  .fx-menu-item[aria-checked="true"] .fx-switch { background:#3567e0; }
+  .fx-menu-item[aria-checked="true"] .fx-switch::after { translate:16px 0; }
+  @media (prefers-reduced-motion:reduce) { .fx-switch, .fx-switch::after { transition:none; } }
   .fx-when-dark { display:none; }
   body.dark .fx-when-dark { display:inline; }
   body.dark .fx-when-light { display:none; }
@@ -2678,14 +2694,14 @@
       </button>
       <div class="fx-menu-pop" id="fx-menu-pop" role="menu" aria-label="Session menu">
         <div class="fx-menu-score"><span>Right so far</span><span class="stat-pill total" id="score-pill" title="Correct so far">0/0</span></div>
-        <button type="button" role="menuitem" class="fx-menu-item" onclick="toggleDark()" id="dark-toggle" aria-label="Switch to dark mode">
+        <button type="button" role="menuitemcheckbox" aria-checked="false" class="fx-menu-item" onclick="toggleDark()" id="dark-toggle" aria-label="Dark mode">
           <svg id="dark-icon" class="theme-ico" viewBox="0 0 24 24" aria-hidden="true">
             <defs><mask id="sf-moon-mask"><rect x="-4" y="-4" width="32" height="32" fill="#fff"/><circle class="cut" cx="24" cy="4" r="7" fill="#000"/></mask></defs>
             <circle class="core" cx="12" cy="12" r="5" fill="currentColor" mask="url(#sf-moon-mask)"/>
             <g class="rays" stroke="currentColor" stroke-width="2" stroke-linecap="round">
               <path d="M12 1.5v2.2M12 20.3v2.2M1.5 12h2.2M20.3 12h2.2M4.6 4.6l1.5 1.5M17.9 17.9l1.5 1.5M4.6 19.4l1.5-1.5M17.9 6.1l1.5-1.5"/>
             </g>
-          </svg><span class="fx-when-light">Dark mode</span><span class="fx-when-dark">Light mode</span>
+          </svg><span>Dark mode</span><span class="fx-switch" aria-hidden="true"></span>
         </button>
         <button type="button" role="menuitem" class="fx-menu-item" id="translate-btn" onclick="event.stopPropagation();sfFxMenu(false);if(window.SFTranslate)SFTranslate.open(document.getElementById('fx-menu-btn'))">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 8 6 6M4 14l6-6 2-3M2 5h12M7 2h1M22 22l-5-10-5 10M14 18h6"/></svg>Translate
@@ -17665,6 +17681,28 @@ window.SF_TRANSLATE_AHEAD = (function () {
   })();
 
   /* ── END SESSION ── */
+  /* How was today? Five stars on the results screen, kept on the day
+     (plan.days[i].rating) so the dashboard can use it later. */
+  function sfRateHtml() {
+    var cur = (plan && plan.days[dayIndex] && plan.days[dayIndex].rating) || 0, h = '';
+    for (var i = 1; i <= 5; i++) {
+      h += '<button type="button" class="r-star' + (i <= cur ? ' on' : '') + '" role="radio" aria-checked="' + (i === cur) +
+        '" aria-label="' + i + ' of 5 stars" onclick="sfRate(' + i + ')"><svg viewBox="0 0 24 24" aria-hidden="true">' +
+        '<path d="M12 2.5l2.9 6.1 6.6.8-4.9 4.6 1.3 6.6L12 17.3 6.1 20.6l1.3-6.6L2.5 9.4l6.6-.8z"/></svg></button>';
+    }
+    return '<div class="r-rate"><div class="r-rate-q" id="r-rate-q">How was today\'s session?</div>' +
+      '<div class="r-stars" role="radiogroup" aria-labelledby="r-rate-q">' + h + '</div>' +
+      '<div class="r-rate-thanks" id="r-rate-thanks" aria-live="polite">' + (cur ? 'Thanks, saved.' : '') + '</div></div>';
+  }
+  function sfRate(n) {
+    try { plan.days[dayIndex].rating = n; SFStore.setItem('studyflow_plan', JSON.stringify(plan)); } catch (e) {}
+    var bs = document.querySelectorAll('.r-star');
+    for (var i = 0; i < bs.length; i++) {
+      bs[i].classList.toggle('on', i < n);
+      bs[i].setAttribute('aria-checked', String(i === n - 1));
+    }
+    var t = document.getElementById('r-rate-thanks'); if (t) t.textContent = 'Thanks, saved.';
+  }
   function endSession() {
     sfLogFlush();
     if (assignMode) asgSend(true);
@@ -17800,7 +17838,7 @@ window.SF_TRANSLATE_AHEAD = (function () {
         '<div class="r-stat"><div class="r-stat-val">' + timeStudied + 'm</div><div class="r-stat-label">Studied</div></div>' +
         '<div class="r-stat"><div class="r-stat-val">' + streak + (streak >= 3 ? ' ' : '') + '</div><div class="r-stat-label">Day streak</div></div>' +
       '</div>' +
-      sleepTip + adviceHtml + wrongHtml + shareHtml +
+      sleepTip + adviceHtml + wrongHtml + sfRateHtml() + shareHtml +
       '<button class="btn btn-primary btn-block btn-dashboard" onclick="goToDashboard()">' +
       (day.isFinal || dayIndex >= plan.days.length - 1 ? 'Back to dashboard →' : 'Next session: Day ' + (dayIndex + 2) + ' →') +
       '</button>';
@@ -24034,7 +24072,7 @@ window.SF_TRANSLATE_AHEAD = (function () {
      true. It used to rewrite the icon's markup. */
   function sfThemeLabel() {
     var b = document.getElementById('dark-toggle');
-    if (b) b.setAttribute('aria-label', document.body.classList.contains('dark') ? 'Switch to light mode' : 'Switch to dark mode');
+    if (b) b.setAttribute('aria-checked', document.body.classList.contains('dark') ? 'true' : 'false');
   }
   function toggleDark() {
     var root = document.documentElement;
