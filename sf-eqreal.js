@@ -1141,8 +1141,214 @@
       '. Slope = rise ÷ run = ' + sg(t.rise) + ' ÷ ' + t.run + ' = ' + sg(t.m) + '. ' + t.opts[0].txt + '.';
   }
 
+  /* ── Grow or shrink (Dec 18) ───────────────────────────────────────────
+     The same percent change, again and again: savings with interest, a
+     town, followers, a car losing value, medicine leaving the body.
+     CCSS HSF.LE.A.1 and A.1.c (exponential: equal factors over equal
+     intervals), 7.RP.A.3. Pick the multiplier (the "add the same amount
+     each time" slip is named), type the value after n steps, then type how
+     much it changed in the LAST step, which is not the first step's change.
+     Start amounts are chosen so every value is a whole number. */
+  var GROW = [
+    { id: 'save', dir: 1, pre: '$', suf: '', per: 'year', pers: 'years', ps: [10, 20, 50], noun: 'savings', lab: 'Year',
+      text: function (a, p, n) { return 'Mia puts $' + a + ' in an account that grows ' + p + '% every year. She never adds or takes out money. What is in it after ' + n + ' years?'; } },
+    { id: 'town', dir: 1, pre: '', suf: ' people', per: 'year', pers: 'years', ps: [10, 20, 50], noun: 'population', lab: 'Year',
+      text: function (a, p, n) { return 'A town has ' + a + ' people and grows ' + p + '% every year. How many people live there after ' + n + ' years?'; } },
+    { id: 'fans', dir: 1, pre: '', suf: ' followers', per: 'week', pers: 'weeks', ps: [20, 50], noun: 'followers', lab: 'Week',
+      text: function (a, p, n) { return 'A channel has ' + a + ' followers and gains ' + p + '% more every week. How many followers after ' + n + ' weeks?'; } },
+    { id: 'car', dir: -1, pre: '$', suf: '', per: 'year', pers: 'years', ps: [10, 20, 25], noun: 'value', lab: 'Year',
+      text: function (a, p, n) { return 'A new car is worth $' + a + ' and loses ' + p + '% of its value every year. What is it worth after ' + n + ' years?'; } },
+    { id: 'drug', dir: -1, pre: '', suf: ' mg', per: 'hour', pers: 'hours', ps: [20, 25, 50], noun: 'medicine in the blood', lab: 'Hour',
+      text: function (a, p, n) { return 'A dose leaves ' + a + ' mg of medicine in the blood. Every hour the body clears ' + p + '% of what is left. How much is left after ' + n + ' hours?'; } },
+    { id: 'phone', dir: -1, pre: '$', suf: '', per: 'year', pers: 'years', ps: [20, 25, 50], noun: 'resale price', lab: 'Year',
+      text: function (a, p, n) { return 'A phone sells for $' + a + ' new. Its resale price drops ' + p + '% each year. What is the resale price after ' + n + ' years?'; } }
+  ];
+  function growVals(a, p, dir, n) {
+    var u = 100 + dir * p, v = [a];
+    for (var i = 1; i <= n; i++) { var x = v[i - 1] * u; if (x % 100) return null; v.push(x / 100); }
+    return v;
+  }
+  function grow(seed) {
+    var h = hash('grow|' + seed), s = GROW[h % GROW.length];
+    for (var k = 0; k < 200; k++) {
+      var g = hash(seed + '|g' + k), p = s.ps[g % s.ps.length], n = 3 + ((g >> 4) % 2), a = (1 + ((g >> 6) % 20)) * 80;
+      var v = growVals(a, p, s.dir, n);
+      if (!v || v[n] === v[n - 1]) continue;
+      var d1 = Math.abs(v[1] - v[0]), dn = Math.abs(v[n] - v[n - 1]);
+      var lin = a + s.dir * n * (a * p / 100);          /* the "same amount each time" slip */
+      if (d1 === dn || lin === v[n] || lin === v[n - 1] || lin <= 0 || v[n] <= 0) continue;
+      var m = multText((100 + s.dir * p) / 100);
+      var opp = multText((100 - s.dir * p) / 100), pc = multText(p / 100);
+      var fourth = pc !== m ? { id: 'pct', txt: 'Multiply by ' + pc + ' each ' + s.per } : { id: 'opp', txt: 'Multiply by ' + opp + ' each ' + s.per };
+      var opts = [
+        { id: 'mult', txt: 'Multiply by ' + m + ' each ' + s.per },
+        { id: 'add', txt: (s.dir > 0 ? 'Add ' : 'Subtract ') + p + '% of the start each ' + s.per },
+        { id: 'addn', txt: (s.dir > 0 ? 'Add ' : 'Subtract ') + p + ' each ' + s.per },
+        fourth
+      ];
+      var order = [0, 1, 2, 3].sort(function (x, y) { return hash(seed + 'o' + x) - hash(seed + 'o' + y); });
+      var os = order.map(function (i) { return opts[i]; });
+      return { id: s.id, dir: s.dir, pre: s.pre, suf: s.suf, per: s.per, pers: s.pers, noun: s.noun, lab: s.lab, a: a, p: p, n: n, vals: v,
+        m: m, d1: d1, dn: dn, lin: lin, opts: os, text: s.text(a, p, n), answer: v[n], step: (a * p / 100) };
+    }
+    return null;
+  }
+  /* What a wrong number says. stage: 'end' (the value after n) or 'last' (the last change). */
+  function growSlip(stage, raw, t) {
+    var n = typedNumber(raw);
+    if (isNaN(n)) return '';
+    if (stage === 'end') {
+      if (n === t.lin) return 'add';
+      if (n === t.vals[t.n - 1]) return 'early';
+      if (n === t.vals[1]) return 'once';
+      return '';
+    }
+    if (n === t.d1) return 'same';
+    if (n === t.vals[t.n]) return 'total';
+    return '';
+  }
+  function whyGrow(t) {
+    var f = function (x) { return t.pre + x + t.suf; }, parts = [];
+    for (var i = 1; i <= t.n; i++) parts.push(f(t.vals[i - 1]) + ' × ' + t.m + ' = ' + f(t.vals[i]));
+    return 'Each ' + t.per + ' multiplies by ' + t.m + ' (it ' + (t.dir > 0 ? 'gains ' : 'loses ') + t.p + '% of what is there NOW, not of the start). ' + parts.join('; ') + '. ' +
+      'The first ' + t.per + ' changed by ' + f(t.d1) + ', but the last changed by ' + f(t.dn) + ', because ' + (t.dir > 0 ? 'there was more to grow from' : 'there was less left to lose') + '. ' + (t.dir > 0 ? 'Adding ' : 'Taking off ') + f(t.step) + ' every ' + t.per + ' would give ' + f(t.lin) + ', which is wrong.';
+  }
+
+  /* ── Cover it (Dec 18) ─────────────────────────────────────────────────
+     Paint, tiles, sod, wrapping paper: find the area, divide by what one
+     can or roll covers, then decide what the whole number must be. Buying
+     enough means round UP (4.4 cans is 5 cans); "how many whole gifts can
+     you wrap" means round DOWN. CCSS 7.G.B.6 (area of real-world figures),
+     7.EE.B.3 and MP.4 (an answer that makes sense). Whole numbers; the
+     division comes out with at most 2 decimals. */
+  var COVER = [
+    { id: 'paint', dir: 'up', one: 'can', many: 'cans', unit: 'sq ft', hole: true, coats: 2,
+      text: function (a) { return 'A wall is ' + a.W + ' ft wide and ' + a.H + ' ft tall. It has a window ' + a.w + ' ft by ' + a.h + ' ft that will not be painted. You will paint 2 coats. One can covers ' + a.C + ' square feet. How many cans do you buy?'; },
+      area: 'Paint area of the wall (one coat), minus the window' },
+    { id: 'tile', dir: 'up', one: 'box', many: 'boxes', unit: 'sq ft', hole: false, coats: 1,
+      text: function (a) { return 'A kitchen floor is ' + a.W + ' ft by ' + a.H + ' ft. One box of tiles covers ' + a.C + ' square feet. How many boxes do you buy to cover the whole floor?'; },
+      area: 'Area of the floor' },
+    { id: 'sod', dir: 'up', one: 'roll', many: 'rolls', unit: 'sq ft', hole: true, coats: 1,
+      text: function (a) { return 'A lawn is ' + a.W + ' ft by ' + a.H + ' ft. A ' + a.w + ' ft by ' + a.h + ' ft patio is already in one corner, so no grass goes there. One roll of sod covers ' + a.C + ' square feet. How many rolls do you buy?'; },
+      area: 'Area of the lawn, minus the patio' },
+    { id: 'gift', dir: 'down', one: 'gift', many: 'gifts', unit: 'sq ft', hole: false, coats: 1, per: true,
+      text: function (a) { return 'A roll of wrapping paper is ' + a.W + ' ft by ' + a.H + ' ft. Each gift needs ' + a.C + ' square feet of paper. How many WHOLE gifts can you wrap?'; },
+      area: 'Area of the roll' },
+    { id: 'bed', dir: 'down', one: 'plant', many: 'plants', unit: 'sq ft', hole: false, coats: 1, per: true,
+      text: function (a) { return 'A garden bed is ' + a.W + ' ft by ' + a.H + ' ft. Each tomato plant needs ' + a.C + ' square feet of room. How many WHOLE plants fit?'; },
+      area: 'Area of the garden bed' }
+  ];
+  function cover(seed) {
+    var h = hash('cover|' + seed), s = COVER[h % COVER.length];
+    for (var k = 0; k < 300; k++) {
+      var g = hash(seed + '|c' + k), W = 8 + (g % 13), H = 6 + ((g >> 4) % 9), w = 2 + ((g >> 8) % 3), hh = 2 + ((g >> 10) % 3);
+      var C = s.dir === 'up' ? [20, 25, 40, 50, 60][(g >> 12) % 5] : [4, 5, 6, 8][(g >> 12) % 4];
+      var area = W * H - (s.hole ? w * hh : 0);
+      if (s.hole && (w >= W || hh >= H)) continue;
+      var need = area * s.coats, q = need / C;
+      if (Math.abs(q * 100 - Math.round(q * 100)) > 1e-9 || q === Math.round(q)) continue;
+      var fr = q - Math.floor(q);
+      /* the nearest whole number must NOT be the right one */
+      if (s.dir === 'up' ? fr >= 0.5 : fr < 0.5) continue;
+      if (fr === 0.5) continue;
+      if (q < 1.5) continue;
+      var ans = s.dir === 'up' ? Math.ceil(q) : Math.floor(q);
+      var a = { W: W, H: H, w: w, h: hh, C: C };
+      return { id: s.id, dir: s.dir, one: s.one, many: s.many, unit: s.unit, coats: s.coats, hole: s.hole, per: !!s.per,
+        W: W, H: H, w: w, h: hh, C: C, area: area, need: need, q: q, ans: ans, nearest: Math.round(q), answer: ans,
+        text: s.text(a), areaName: s.area, qName: s.dir === 'up' ? s.many + ' of paint, tile or turf the job needs' : s.many + ' it makes' };
+    }
+    return null;
+  }
+  function coverSlip(stage, raw, t) {
+    var n = typedNumber(raw);
+    if (isNaN(n)) return '';
+    if (stage === 'area') {
+      if (t.hole && n === t.W * t.H) return 'hole';
+      if (t.hole && n === t.W * t.H + t.w * t.h) return 'hole';
+      return '';
+    }
+    if (stage === 'div') return t.coats > 1 && n === t.area / t.C ? 'coats' : '';
+    if (n === t.nearest) return 'nearest';
+    if (t.dir === 'up' && n === Math.floor(t.q)) return 'down';
+    if (t.dir === 'down' && n === Math.ceil(t.q)) return 'up';
+    return '';
+  }
+  function whyCover(t) {
+    var big = t.hole ? t.W + ' × ' + t.H + ' = ' + (t.W * t.H) + ', minus ' + t.w + ' × ' + t.h + ' = ' + (t.w * t.h) + ', leaves ' + t.area : t.W + ' × ' + t.H + ' = ' + t.area;
+    return big + ' square feet. ' + (t.coats > 1 ? 'Two coats need ' + t.area + ' × 2 = ' + t.need + '. ' : '') + t.need + ' ÷ ' + t.C + ' = ' + t.q + '. ' +
+      (t.dir === 'up' ? 'You cannot buy part of a ' + t.one + ', and the part left over still has to be covered: round UP to ' + t.ans + ' ' + (t.ans === 1 ? t.one : t.many) + '. Rounding to the nearest (' + t.nearest + ') would leave you short.'
+        : 'A part-' + t.one + ' does not count, so round DOWN to ' + t.ans + ' ' + t.many + '. Rounding to the nearest (' + t.nearest + ') would promise more than you have room for.');
+  }
+
+  /* ── What are the chances (Dec 18) ─────────────────────────────────────
+     A bag of marbles or beads drawn as dots. Tap every one that counts as a
+     win (for "NOT blue" that is everything but blue), type the chance as a
+     fraction (part of the WHOLE bag, not part to part), then predict how
+     many wins in a number of tries with the item put back. CCSS 7.SP.C.5,
+     7.SP.C.6 (long-run frequency near the probability), 7.SP.C.7. */
+  var CH_COLORS = ['blue', 'gray', 'white', 'black'];
+  function chance(seed) {
+    var h = hash('chance|' + seed), things = [['marble', 'marbles', 'A bag holds'], ['bead', 'beads', 'A jar holds']], th = things[h % 2];
+    for (var k = 0; k < 300; k++) {
+      var g = hash(seed + '|h' + k), n = [8, 10, 12, 16, 20][g % 5];
+      var cols = CH_COLORS.slice().sort(function (x, y) { return hash(seed + k + x) - hash(seed + k + y); }).slice(0, 3);
+      var c0 = 1 + ((g >> 4) % (n - 4)), c1 = 1 + ((g >> 8) % (n - c0 - 1)), c2 = n - c0 - c1;
+      if (c2 < 1) continue;
+      var counts = [c0, c1, c2], tgt = (g >> 12) % 3, not = ((g >> 14) % 3) === 0;
+      var fav = not ? n - counts[tgt] : counts[tgt];
+      if (fav * 2 === n || fav === n - 1 || fav < 2 || n - fav < 2) continue;
+      var d = gcd(fav, n), N = 0, Ns = [20, 40, 50, 60, 100, 120, 200];
+      for (var i = 0; i < Ns.length; i++) if ((Ns[i] * fav) % n === 0) { N = Ns[i]; break; }
+      if (!N) continue;
+      var exp = N * fav / n, part = fav / (n - fav);
+      if (exp === N * fav / (n - fav) || fav === n - fav || exp === fav || exp === N) continue;
+      var c;
+      /* rebuild deterministically with the exact counts */
+      var row = [], pool = [];
+      for (c = 0; c < 3; c++) for (var jj = 0; jj < counts[c]; jj++) pool.push(cols[c]);
+      var r = hash(seed + 'row' + k);
+      while (pool.length) { r = (r * 1103515245 + 12345) & 0x7fffffff; row.push(pool.splice(r % pool.length, 1)[0]); }
+      var win = function (col) { return not ? col !== cols[tgt] : col === cols[tgt]; };
+      var wins = row.map(function (col, ix) { return win(col) ? ix : -1; }).filter(function (ix) { return ix >= 0; });
+      if (wins.length !== fav) continue;
+      var goal = not ? 'is NOT ' + cols[tgt] : 'is ' + cols[tgt];
+      return { thing: th[0], things: th[1], n: n, cols: cols, counts: counts, tgt: cols[tgt], not: not, fav: fav, wins: wins, row: row, N: N, exp: exp,
+        d: d, lo: fav / d, ln: n / d, partTop: fav, partBot: n - fav,
+        text: th[2] + ' ' + n + ' ' + th[1] + ': ' + cols.map(function (cn, i) { return counts[i] + ' ' + cn; }).join(', ') + '. You pick one without looking, then put it back. You win if it ' + goal + '.',
+        q2: 'You pick ' + N + ' times, putting it back each time. About how many wins should you expect?', answer: exp };
+    }
+    return null;
+  }
+  /* A fraction typed as two numbers: right if it has the same value. */
+  function judgeChance(top, bot, t) {
+    var a = typedNumber(top), b = typedNumber(bot);
+    if (isNaN(a) || isNaN(b) || b === 0) return { ok: false, slip: '' };
+    if (a * t.n === b * t.fav) return { ok: true, slip: '' };
+    if (a === t.partTop && b === t.partBot) return { ok: false, slip: 'part' };
+    if (a === t.n && b === t.fav) return { ok: false, slip: 'flip' };
+    if (a === t.fav && b === t.fav) return { ok: false, slip: '' };
+    return { ok: false, slip: '' };
+  }
+  function chanceSlip(raw, t) {
+    var n = typedNumber(raw);
+    if (isNaN(n)) return '';
+    if (n === t.N * t.fav / (t.n - t.fav)) return 'part';
+    if (n === t.N) return 'all';
+    if (n === t.fav) return 'count';
+    return '';
+  }
+  function whyChance(t) {
+    return (t.not ? 'Every ' + t.thing + ' that is not ' + t.tgt + ' wins: ' + t.n + ' − ' + (t.n - t.fav) + ' = ' + t.fav + ' of the ' + t.n + '. ' : t.fav + ' of the ' + t.n + ' ' + t.things + ' win. ') +
+      'The chance is ' + t.fav + '/' + t.n + (t.d > 1 ? ' = ' + t.lo + '/' + t.ln : '') + ': wins over ALL the ' + t.things + ', not over the losers (that would be ' + t.partTop + '/' + t.partBot + '). ' +
+      'In ' + t.N + ' tries, expect about ' + t.N + ' × ' + t.fav + '/' + t.n + ' = ' + t.exp + ' wins. It is "about": real tries wobble around that number, and the more tries, the closer the share gets to ' + t.fav + '/' + t.n + '.';
+  }
+
   function model(q) {
     if (!q || !q.realSeed) return null;
+    if (q.realKind === 'grow') return grow(q.realSeed);
+    if (q.realKind === 'cover') return cover(q.realSeed);
+    if (q.realKind === 'chance') return chance(q.realSeed);
     if (q.realKind === 'circle') return circle(q.realSeed);
     if (q.realKind === 'change') return change(q.realSeed);
     if (q.realKind === 'twice') return twice(q.realSeed);
@@ -1227,6 +1433,16 @@
     if (topic === 'percent' || /percent|discount|mark-?ups?|mark-?downs?|\bsales?\b|successive/.test(title)) out.push('twice');
     if (/\bslope|steepness|rate of change|\bpitch\b|\bramps?\b|unit rate.*graph|graph.*(?:proportional|rate)/.test(title) && !/quadratic|exponential|system|inequalit/.test(title)) out.unshift('slope');
     if (/percent(?:age)? (?:of )?(?:change|increase|decrease)/.test(title) && !/compound|exponential|growth|decay/.test(title)) out.unshift('change');
+    /* Dec 18. An exponential, compound, growth or decay day repeats a percent
+       change; a paint, tiles, lawn or round-up day covers an area and rounds
+       to whole things; a probability day finds a chance (simple events only). */
+    if (/exponential|compound (?:interest|growth)|\bgrowth\b|\bdecay\b|doubling|half-?life|depreciat/.test(title) && !/quadratic|linear|logarithm|population density|mindset|inequalit|system/.test(title)) {
+      /* a compound-interest day is not a one-off percent day */
+      out = out.filter(function (k) { return k !== 'price' && k !== 'twice' && k !== 'change'; });
+      out.unshift('grow');
+    }
+    if (/\bpaint|wallpaper|carpet|flooring|\btiling\b|\btiles?\b|coverage|\bsod\b|\blawns?\b|wrapping paper|rounding in context|round(?:ing)? (?:up|down)|interpret\w* remainders?|real-?world measurement/.test(title)) { out = out.filter(function (k) { return k !== 'alone'; }); out.push('cover'); }
+    if (/probabilit|\bchances?\b|likelihood|\blikely\b|\brandom\b|expected (?:value|outcome|number)|spinners?|sample space|simple events?|theoretical|experimental/.test(title) && !/conditional|permutation|combinat|binomial|bayes|distribution|compound events?|independent|dependent|standard deviation|regression/.test(title)) out.push('chance');
     return out;
   }
   /* At most two cards a day, only in place of the app's own generated
@@ -1246,7 +1462,7 @@
        only when the title names none. */
     var found = kindsFor(opts.title);
     if (!found.length && opts.microTopic) found = kindsFor(String(opts.microTopic).split(/\s*[>›]\s*/).slice(-2).join(' '));
-    var kinds = found.filter(function (k) { return !((k === 'price' || k === 'ratio' || k === 'shade' || k === 'units' || k === 'split' || k === 'pythag' || k === 'interest' || k === 'avg' || k === 'angles' || k === 'even' || k === 'best' || k === 'box' || k === 'circle' || k === 'change' || k === 'twice' || k === 'slope') && opts.method); });
+    var kinds = found.filter(function (k) { return !((k === 'price' || k === 'ratio' || k === 'shade' || k === 'units' || k === 'split' || k === 'pythag' || k === 'interest' || k === 'avg' || k === 'angles' || k === 'even' || k === 'best' || k === 'box' || k === 'circle' || k === 'change' || k === 'twice' || k === 'slope' || k === 'grow' || k === 'cover' || k === 'chance') && opts.method); });
     if (!kinds.length) return 0;
     var n = 0, idx = [], done = 0;
     var special = function (c) { return !!(c && (c.mode || (c.q && c.q.realKind))); };
@@ -1359,6 +1575,27 @@
           realKind: 'twice', realSeed: seed, _generated: true,
           hint: 'Work out the first change. The second change is a percent of the NEW amount, not of the start.',
           explanation: whyTwice(tw) };
+      } else if (kind === 'grow') {
+        var gr = grow(seed);
+        if (!gr) return;
+        q = { type: 'bigequation', question: 'Grow or shrink', equation: gr.text, answer: String(gr.answer), difficulty: 'Medium',
+          realKind: 'grow', realSeed: seed, _generated: true,
+          hint: 'Each ' + gr.per + ' multiplies by the same number. Find that number, then multiply again for every ' + gr.per + '.',
+          explanation: whyGrow(gr) };
+      } else if (kind === 'cover') {
+        var cv2 = cover(seed);
+        if (!cv2) return;
+        q = { type: 'bigequation', question: 'Cover it', equation: cv2.text, answer: String(cv2.answer), difficulty: 'Medium',
+          realKind: 'cover', realSeed: seed, _generated: true,
+          hint: 'Find the area, divide by what one covers, then ask: can you buy or make part of one?',
+          explanation: whyCover(cv2) };
+      } else if (kind === 'chance') {
+        var ch2 = chance(seed);
+        if (!ch2) return;
+        q = { type: 'bigequation', question: 'What are the chances?', equation: ch2.text + ' ' + ch2.q2, answer: String(ch2.answer), difficulty: 'Medium',
+          realKind: 'chance', realSeed: seed, _generated: true,
+          hint: 'The chance is the winners out of ALL of them. Then multiply by the number of tries.',
+          explanation: whyChance(ch2) };
       } else if (kind === 'slope') {
         var sl = slope(seed);
         if (!sl) return;
@@ -1393,7 +1630,7 @@
     return done;
   }
 
-  var api = { twice: twice, twiceSlip: twiceSlip, twiceNet: twiceNet, whyTwice: whyTwice, slope: slope, sg: sg, judgeSlope: judgeSlope, slopeSlip: slopeSlip, slopeNum: slopeNum, whySlope: whySlope, circle: circle, judgeCircle: judgeCircle, circleSlip: circleSlip, circleOptWhy: circleOptWhy, whyCircle: whyCircle,
+  var api = { grow: grow, growSlip: growSlip, whyGrow: whyGrow, cover: cover, coverSlip: coverSlip, whyCover: whyCover, chance: chance, judgeChance: judgeChance, chanceSlip: chanceSlip, whyChance: whyChance, twice: twice, twiceSlip: twiceSlip, twiceNet: twiceNet, whyTwice: whyTwice, slope: slope, sg: sg, judgeSlope: judgeSlope, slopeSlip: slopeSlip, slopeNum: slopeNum, whySlope: whySlope, circle: circle, judgeCircle: judgeCircle, circleSlip: circleSlip, circleOptWhy: circleOptWhy, whyCircle: whyCircle,
     change: change, changeSlip: changeSlip, whyChange: whyChange, typedNumber: typedNumber, priceTag: priceTag, judgeMoney: judgeMoney, multText: multText, why: why, getItAlone: getItAlone,
     judgeRearr: judgeRearr, judgeNumber: judgeNumber, evalExpr: evalExpr, model: model, kindsFor: kindsFor,
     assign: assign, money: money, FORMS: FORMS,

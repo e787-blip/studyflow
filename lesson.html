@@ -1946,6 +1946,27 @@
   body.dark .pc-fill { background:#3a4d80; }
   .pc-seg { position:absolute; top:0; bottom:0; border-radius:4px; background:repeating-linear-gradient(-45deg, #3567e0 0 5px, #6f97f2 5px 10px); transform:scaleX(0); transform-origin:left center; opacity:0; transition:transform .3s cubic-bezier(.23,1,.32,1), opacity .15s ease; }
   .pc-on .pc-seg { transform:scaleX(1); opacity:1; }
+  /* Grow or shrink, Cover it, What are the chances (Dec 18) */
+  .gr-opts { grid-template-columns:1fr; }
+  .gr-opts .em-op { text-align:left; padding:.55rem .8rem; font-size:.98rem; }
+  .gr-bars { gap:.35rem; }
+  .gr-bars .tw-row { padding:.4rem .7rem .45rem; }
+  .cv-svg { display:block; width:100%; height:auto; max-width:340px; margin:0 auto; }
+  .cv-rect { fill:#e3ecff; stroke:#3567e0; stroke-width:2; transition:fill .35s ease; }
+  .cv-rect.cv-lit { fill:#b9ccf7; }
+  .cv-hole { fill:#fff; stroke:#1a1d2e; stroke-width:1.5; stroke-dasharray:5 4; }
+  body.dark .cv-hole { fill:#fff; }
+  .ch-bag { display:flex; flex-wrap:wrap; gap:.5rem; justify-content:center; padding:.8rem .6rem; margin:.2rem 0 .7rem; border-radius:14px; }
+  .ch-dot { width:40px; height:40px; border-radius:50%; border:2px solid #8d97b3; padding:0; cursor:pointer; touch-action:manipulation; transition:outline-color .15s ease, box-shadow .15s ease; }
+  .ch-blue { background:#3567e0; } .ch-gray { background:#9aa3b8; } .ch-white { background:#fff; } .ch-black { background:#1a1d2e; }
+  .ch-dot.ch-on { outline:3px solid #3567e0; outline-offset:2px; }
+  .ch-dot.ch-win { outline:3px solid #10b981; outline-offset:2px; }
+  .ch-dot.ch-lose { outline:3px solid #dc2626; outline-offset:2px; }
+  .ch-dot:disabled { cursor:default; }
+  .ch-fracrow { display:flex; align-items:center; gap:1rem; }
+  .ch-frac { display:flex; flex-direction:column; align-items:center; gap:.25rem; }
+  .ch-frac .em-amt { flex:none; width:84px; text-align:center; }
+  .ch-bar { display:block; width:84px; height:2px; background:var(--ink); }
   /* Up, then down and Steepness (Dec 17) */
   .tw-bars { display:flex; flex-direction:column; gap:.45rem; margin:.2rem 0 .7rem; }
   .tw-row { padding:.5rem .7rem .5rem; border:1.5px solid var(--border); border-radius:12px; }
@@ -8675,7 +8696,8 @@ window.SF_TRANSLATE_AHEAD = (function () {
           : card.q.realKind === 'angles' ? renderAngles(card.q, card) : card.q.realKind === 'even' ? renderSameCost(card.q, card)
           : card.q.realKind === 'best' ? renderBestBuy(card.q, card) : card.q.realKind === 'box' ? renderBox(card.q, card)
           : card.q.realKind === 'circle' ? renderCircle(card.q, card) : card.q.realKind === 'change' ? renderChange(card.q, card)
-          : card.q.realKind === 'twice' ? renderTwice(card.q, card) : card.q.realKind === 'slope' ? renderSlope(card.q, card) : renderGetAlone(card.q, card))
+          : card.q.realKind === 'twice' ? renderTwice(card.q, card) : card.q.realKind === 'slope' ? renderSlope(card.q, card)
+          : card.q.realKind === 'grow' ? renderGrow(card.q, card) : card.q.realKind === 'cover' ? renderCover(card.q, card) : card.q.realKind === 'chance' ? renderChances(card.q, card) : renderGetAlone(card.q, card))
         : (card.mode && window.SFEqMoves)
         ? (card.mode === 'moves' ? renderEqMoves(card.q, card) : renderEqWrite(card.q, card))
         : renderBigEquation(card.q);
@@ -15686,6 +15708,241 @@ window.SF_TRANSLATE_AHEAD = (function () {
     dtFinish(st.whatOk && st.workOk && ok, lead + SFEqReal.whyCircle(t), box.value.trim() + ' ' + t.unit + (t.kind === 'inside' ? '²' : ''));
   }
 
+  /* ── GROW OR SHRINK, COVER IT, WHAT ARE THE CHANCES (Dec 18) ────────────
+     Three cards that grade from sf-eqreal.js keys (grow, cover, chance).
+     Grow: pick the multiplier, type the value after n steps, type the LAST
+     step's change (not the first's). Cover: area, exact division, then a
+     whole number (round up to buy, down to fit). Chances: tap the winning
+     items, type the chance, predict wins in many tries. One retry with a
+     named hint each; the second miss shows the answer. */
+  function grBox(id, label, pre, suf, go, btn, aria) {
+    return '<div class="em-row"><label class="ew-x" for="' + id + '">' + label + '</label>' + (pre ? '<span class="ga-unit">' + escHtml(pre) + '</span>' : '') +
+      '<input class="em-amt" id="' + id + '" type="text" inputmode="decimal" maxlength="8" autocomplete="off" data-sf-enter="self" aria-label="' + escHtml(aria || label) + '" onkeydown="if(event.key===\'Enter\'){event.preventDefault();' + go + '();}">' +
+      (suf ? '<span class="ga-unit">' + escHtml(suf) + '</span>' : '') + '<button type="button" class="btn btn-primary" id="' + btn + '" onclick="' + go + '()">Check</button></div>';
+  }
+  function renderGrow(q, card) {
+    var t = SFEqReal.model(q);
+    if (!t) return renderBigEquation(q);
+    window._grState = { q: q, t: t, step: 0, tries: 0, allOk: true, done: false, optOk: null };
+    var f = function (x) { return t.pre + x + t.suf; }, max = Math.max.apply(null, t.vals);
+    var rows = t.vals.map(function (v, i) {
+      return '<div class="tw-row" data-i="' + i + '"><span class="tw-head"><span class="tw-lab">' + escHtml(t.lab + ' ' + i) + '</span><span class="tw-val" data-v="' + i + '">' + (i === 0 ? escHtml(f(v)) : '?') + '</span></span>' +
+        '<span class="tw-track"><span class="tw-fill" data-fill="' + i + '" style="width:' + (i === 0 ? (v / max * 100).toFixed(2) : 0) + '%"></span></span></div>';
+    }).join('');
+    var body = nfMeta('Grow or shrink', q) +
+      '<div class="sp-card">' +
+      '<div class="q-text">' + escHtml(t.text) + '</div>' +
+      '<div class="tw-bars gr-bars" id="gr-bars" role="group" aria-label="The amount at each step">' + rows + '</div>' +
+      '<p class="ew-let" id="gr-let" role="status">It changes by the same PERCENT every ' + escHtml(t.per) + '. Which rule does that?</p>' +
+      '<div class="em-ops gr-opts" id="gr-in" role="group" aria-label="Pick the rule">' + t.opts.map(function (o, i) {
+        return '<button type="button" class="em-op pt-eqo" data-i="' + i + '" onclick="grPick(' + i + ')">' + escHtml(o.txt) + '</button>'; }).join('') + '</div>' +
+      '<p class="em-note" id="gr-note" role="status"></p>' +
+      '</div>' +
+      '<div class="feedback-box" id="feedback-box"></div>';
+    return nfShell('Equation', body, card);
+  }
+  function grPick(i) {
+    var st = window._grState;
+    if (!st || st.optOk !== null || st.done || currentAnswered) return;
+    var t = st.t, ok = t.opts[i].id === 'mult';
+    st.optOk = ok; if (!ok) st.allOk = false;
+    Array.prototype.forEach.call(document.querySelectorAll('#gr-in .em-op'), function (b) {
+      b.disabled = true; var j = +b.getAttribute('data-i');
+      if (t.opts[j].id === 'mult') b.classList.add('sel-right'); else if (j === i) b.classList.add('sel-wrong');
+    });
+    var oid = t.opts[i].id;
+    var why = ok ? 'Yes. ' : oid === 'add' ? 'That adds the same amount every ' + t.per + ' (a straight line). A percent is of what is there now, so the amount changes by more or less each time. ' :
+      oid === 'addn' ? 'That adds the plain number ' + t.p + ' each time, but the percent is a share of the amount. ' : oid === 'pct' ? 'That would leave only ' + t.p + '% of it. ' : 'That goes the wrong way. ';
+    document.getElementById('gr-let').textContent = why + 'Multiply by ' + t.m + ' each ' + t.per + '. What is the ' + t.noun + ' after ' + t.n + ' ' + t.pers + '?';
+    document.getElementById('gr-in').className = ''; document.getElementById('gr-in').removeAttribute('role');
+    document.getElementById('gr-in').innerHTML = grBox('gr-box', 'After ' + t.n, t.pre, t.suf.trim(), 'grGo', 'gr-go', 'Value after ' + t.n + ' ' + t.pers);
+    var b = document.getElementById('gr-box'); if (b) b.focus({ preventScroll: true });
+    dtReveal('gr-go');
+    st.step = 1; st.tries = 0;
+  }
+  function grGo() {
+    var st = window._grState, box = document.getElementById('gr-box');
+    if (!st || st.done || currentAnswered || st.step < 1 || !box || !box.value.trim() || box.disabled) return;
+    var t = st.t, last = st.step === 2, want = last ? t.dn : t.answer, stage = last ? 'last' : 'end';
+    var ok = SFEqReal.judgeNumber(String(SFEqReal.typedNumber(box.value)), want), sl = ok ? '' : SFEqReal.growSlip(stage, box.value, t);
+    var note = document.getElementById('gr-note'), f = function (x) { return t.pre + x + t.suf; };
+    if (!ok && st.tries < 1) {
+      st.tries++;
+      note.textContent = stage === 'end'
+        ? (sl === 'add' ? 'That adds the same amount every ' + t.per + '. Multiply instead: each ' + t.per + ' starts from the new amount.' : sl === 'early' ? 'That is one ' + t.per + ' too early. Multiply once more.' : sl === 'once' ? 'That is after just one ' + t.per + '. Keep multiplying by ' + t.m + ' for every ' + t.per + '.' : 'Not yet. Start at ' + f(t.a) + ' and multiply by ' + t.m + ', ' + t.n + ' times.')
+        : (sl === 'same' ? 'That is how much it changed in the FIRST ' + t.per + '. Compare the last two amounts instead.' : sl === 'total' ? 'That is the whole amount. How far apart are the last two bars?' : 'Not yet. Take the second-last amount from the last one.');
+      box.select(); return;
+    }
+    if (!ok) st.allOk = false;
+    box.disabled = true; box.classList.add(ok ? 'sel-right' : 'sel-wrong');
+    document.getElementById('gr-go').hidden = true;
+    if (!last) {
+      var max = Math.max.apply(null, t.vals);
+      t.vals.forEach(function (v, i) {
+        if (!i) return;
+        setTimeout(function () {
+          var tv = document.querySelector('.tw-val[data-v="' + i + '"]'), fl = document.querySelector('.tw-fill[data-fill="' + i + '"]');
+          if (tv) tv.textContent = f(v); if (fl) fl.style.width = (v / max * 100).toFixed(2) + '%';
+        }, window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : i * 110);
+      });
+      note.textContent = ok ? '' : 'It is ' + f(t.answer) + '.';
+      st.step = 2; st.tries = 0;
+      document.getElementById('gr-let').textContent = 'In the first ' + t.per + ' it changed by ' + f(t.d1) + '. How much did it change in the LAST ' + t.per + ' (from ' + f(t.vals[t.n - 1]) + ' to ' + f(t.answer) + ')?';
+      var wrap = document.createElement('div'); wrap.id = 'gr-in2'; wrap.innerHTML = grBox('gr-box', 'Change', t.pre, t.suf.trim(), 'grGo', 'gr-go', 'Change in the last ' + t.per);
+      var old = document.getElementById('gr-box').closest('.em-row'); old.parentNode.replaceChild(wrap, old);
+      var nb = document.getElementById('gr-box'); if (nb) nb.focus({ preventScroll: true });
+      dtReveal('gr-go'); return;
+    }
+    st.done = true;
+    var lead = sl === 'same' ? 'It is not the same as the first ' + t.per + '. ' : '';
+    dtFinish(st.allOk && ok, lead + SFEqReal.whyGrow(t), box.value.trim());
+  }
+
+  function cvSvg(t) {
+    var W = 320, H = 170, pad = 28, sc = Math.min((W - 2 * pad) / t.W, (H - 2 * pad) / t.H), rw = t.W * sc, rh = t.H * sc, x0 = (W - rw) / 2, y0 = 22;
+    var hole = t.hole ? '<rect class="cv-hole" x="' + (x0 + rw - t.w * sc - 6).toFixed(1) + '" y="' + (y0 + 6).toFixed(1) + '" width="' + (t.w * sc).toFixed(1) + '" height="' + (t.h * sc).toFixed(1) + '" rx="3"/>' +
+      '<text class="sp-lab" x="' + (x0 + rw - t.w * sc / 2 - 6).toFixed(1) + '" y="' + (y0 + 6 + t.h * sc / 2 + 4).toFixed(1) + '" text-anchor="middle">' + t.w + '×' + t.h + '</text>' : '';
+    return '<svg class="sp-svg cv-svg" viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="' + escHtml('A ' + t.W + ' by ' + t.H + ' foot rectangle' + (t.hole ? ' with a ' + t.w + ' by ' + t.h + ' foot piece cut out' : '')) + '">' +
+      '<rect class="cv-rect" id="cv-rect" x="' + x0.toFixed(1) + '" y="' + y0 + '" width="' + rw.toFixed(1) + '" height="' + rh.toFixed(1) + '" rx="4"/>' + hole +
+      '<text class="sp-lab" x="' + (W / 2) + '" y="' + (y0 - 7) + '" text-anchor="middle">' + t.W + ' ft</text>' +
+      '<text class="sp-lab" x="' + (x0 - 8).toFixed(1) + '" y="' + (y0 + rh / 2 + 4).toFixed(1) + '" text-anchor="end">' + t.H + ' ft</text></svg>';
+  }
+  function renderCover(q, card) {
+    var t = SFEqReal.model(q);
+    if (!t) return renderBigEquation(q);
+    window._cvState = { q: q, t: t, step: 0, tries: 0, allOk: true, done: false };
+    var body = nfMeta('Cover it', q) +
+      '<div class="sp-card">' +
+      '<div class="q-text">' + escHtml(t.text) + '</div>' +
+      '<div class="art-paper sp-fig cv-fig">' + cvSvg(t) + '</div>' +
+      '<p class="ew-let" id="cv-let" role="status">First the area. ' + escHtml(t.areaName) + '. How many square feet?</p>' +
+      '<div id="cv-in">' + grBox('cv-box', 'Area', '', 'sq ft', 'cvGo', 'cv-go', 'Area in square feet') + '</div>' +
+      '<p class="em-note" id="cv-note" role="status"></p>' +
+      '</div>' +
+      '<div class="feedback-box" id="feedback-box"></div>';
+    setTimeout(function () { var b = document.getElementById('cv-box'); if (b) b.focus({ preventScroll: true }); }, 60);
+    return nfShell('Equation', body, card);
+  }
+  function cvGo() {
+    var st = window._cvState, box = document.getElementById('cv-box');
+    if (!st || st.done || currentAnswered || !box || !box.value.trim() || box.disabled) return;
+    var t = st.t, stage = ['area', 'div', 'whole'][st.step], want = [t.area, t.q, t.ans][st.step];
+    var ok = SFEqReal.judgeNumber(String(SFEqReal.typedNumber(box.value)), want), sl = ok ? '' : SFEqReal.coverSlip(stage, box.value, t);
+    var note = document.getElementById('cv-note');
+    if (!ok && st.tries < 1) {
+      st.tries++;
+      note.textContent = stage === 'area' ? (sl === 'hole' ? 'The ' + (t.id === 'sod' ? 'patio' : 'window') + ' does not get covered. Take its area away from the whole rectangle.' : 'Not yet. Length times width' + (t.hole ? ', then take away the piece that is left out.' : '.'))
+        : stage === 'div' ? (sl === 'coats' ? 'That is for ONE coat. Two coats need twice the area before you divide.' : 'Not yet. ' + (t.coats > 1 ? 'Double the area for two coats, then ' : '') + 'divide by ' + t.C + '. Write the exact decimal.')
+        : (sl === 'nearest' ? 'That rounds to the nearest. Think about what happens to the part left over.' : sl === 'down' ? 'With ' + t.q + ' ' + t.many + ' of work, ' + Math.floor(t.q) + ' leaves part of the job undone.' : sl === 'up' ? 'A part of a ' + t.one + ' does not count here: you cannot ' + (t.id === 'gift' ? 'wrap a gift' : 'plant') + ' with less than a whole one.' : 'Not yet. Start from ' + t.q + ' and decide which whole number fits the story.');
+      box.select(); return;
+    }
+    if (!ok) st.allOk = false;
+    box.disabled = true; box.classList.add(ok ? 'sel-right' : 'sel-wrong');
+    document.getElementById('cv-go').hidden = true;
+    if (stage !== 'whole') {
+      note.textContent = ok ? '' : 'It is ' + want + '.';
+      st.step++; st.tries = 0;
+      var rect = document.getElementById('cv-rect'); if (rect) rect.classList.add('cv-lit');
+      var nxt = st.step === 1
+        ? [(t.coats > 1 ? 'Two coats cover the area twice (' + t.area + ' × 2 = ' + t.need + '). ' : '') + 'Divide ' + t.need + ' by ' + t.C + ' (what one ' + t.one + ' ' + (t.per ? 'needs' : 'covers') + '). Write it exactly, as a decimal.', grBox('cv-box', '= ', '', t.many, 'cvGo', 'cv-go', 'Exact division')]
+        : [t.q + ' ' + t.many + '. ' + (t.dir === 'up' ? 'You cannot buy part of a ' + t.one + '. How many ' + t.many + ' do you buy?' : 'Only WHOLE ' + t.many + ' count. How many ' + t.many + ' can you ' + (t.id === 'gift' ? 'wrap' : 'fit') + '?'), grBox('cv-box', 'Whole', '', t.many, 'cvGo', 'cv-go', 'Whole number')];
+      document.getElementById('cv-let').textContent = nxt[0];
+      document.getElementById('cv-in').innerHTML = nxt[1];
+      var nb = document.getElementById('cv-box'); if (nb) nb.focus({ preventScroll: true });
+      dtReveal('cv-go'); return;
+    }
+    st.done = true;
+    var lead = sl === 'nearest' ? 'Rounding to the nearest is a trap here. ' : '';
+    dtFinish(st.allOk && ok, lead + SFEqReal.whyCover(t), box.value.trim() + ' ' + t.many);
+  }
+
+  function renderChances(q, card) {
+    var t = SFEqReal.model(q);
+    if (!t) return renderBigEquation(q);
+    window._chnState = { q: q, t: t, step: 0, tries: 0, allOk: true, done: false, pick: {} };
+    var dots = t.row.map(function (c, i) {
+      return '<button type="button" class="ch-dot ch-' + c + '" data-i="' + i + '" aria-pressed="false" aria-label="' + escHtml(c + ' ' + t.thing + ' ' + (i + 1)) + '" onclick="chnTap(' + i + ')"></button>';
+    }).join('');
+    var body = nfMeta('What are the chances?', q) +
+      '<div class="sp-card">' +
+      '<div class="q-text">' + escHtml(t.text) + '</div>' +
+      '<div class="art-paper ch-bag" id="ch-bag" role="group" aria-label="The ' + escHtml(t.things) + ' in the bag">' + dots + '</div>' +
+      '<p class="ew-let" id="ch-let" role="status">Tap every ' + escHtml(t.thing) + ' that wins.</p>' +
+      '<div id="ch-in"><button type="button" class="btn btn-primary" id="ch-go" onclick="chnGo()">Check</button></div>' +
+      '<p class="em-note" id="ch-note" role="status"></p>' +
+      '</div>' +
+      '<div class="feedback-box" id="feedback-box"></div>';
+    return nfShell('Equation', body, card);
+  }
+  function chnTap(i) {
+    var st = window._chnState;
+    if (!st || st.step !== 0 || st.done || currentAnswered) return;
+    var b = document.querySelector('#ch-bag .ch-dot[data-i="' + i + '"]'); if (!b || b.disabled) return;
+    st.pick[i] = !st.pick[i]; b.setAttribute('aria-pressed', st.pick[i] ? 'true' : 'false'); b.classList.toggle('ch-on', !!st.pick[i]);
+  }
+  function chnFrac() {
+    return '<div class="ch-fracrow"><div class="ch-frac"><input class="em-amt" id="ch-top" type="text" inputmode="numeric" maxlength="3" autocomplete="off" data-sf-enter="self" aria-label="Winning ones (top)" onkeydown="if(event.key===\'Enter\'){event.preventDefault();document.getElementById(\'ch-bot\').focus();}"><span class="ch-bar" aria-hidden="true"></span>' +
+      '<input class="em-amt" id="ch-bot" type="text" inputmode="numeric" maxlength="3" autocomplete="off" data-sf-enter="self" aria-label="All of them (bottom)" onkeydown="if(event.key===\'Enter\'){event.preventDefault();chnGo();}"></div>' +
+      '<button type="button" class="btn btn-primary" id="ch-go" onclick="chnGo()">Check</button></div>';
+  }
+  function chnGo() {
+    var st = window._chnState;
+    if (!st || st.done || currentAnswered) return;
+    var t = st.t, note = document.getElementById('ch-note'), say = '';
+    if (st.step === 0) {
+      var picked = Object.keys(st.pick).filter(function (k) { return st.pick[k]; }).map(Number), win = {}; t.wins.forEach(function (w) { win[w] = 1; });
+      var wrongIn = picked.filter(function (k) { return !win[k]; }), missed = t.wins.filter(function (w) { return !st.pick[w]; });
+      var ok = !wrongIn.length && !missed.length;
+      if (!ok && st.tries < 1) {
+        st.tries++;
+        note.textContent = (wrongIn.length ? wrongIn.length + ' of your picks ' + (wrongIn.length === 1 ? 'does' : 'do') + ' not win. ' : '') + (missed.length ? 'You missed ' + missed.length + '. ' : '') + 'Read the last sentence again: you win if it ' + (t.not ? 'is NOT ' : 'is ') + t.tgt + '.';
+        return;
+      }
+      if (!ok) st.allOk = false;
+      Array.prototype.forEach.call(document.querySelectorAll('#ch-bag .ch-dot'), function (b) {
+        var i = +b.getAttribute('data-i'); b.disabled = true;
+        if (win[i]) b.classList.add('ch-win'); else if (st.pick[i]) b.classList.add('ch-lose');
+      });
+      note.textContent = ok ? '' : 'The ones with a ring win: ' + t.fav + ' of ' + t.n + '.';
+      st.step = 1; st.tries = 0;
+      document.getElementById('ch-let').textContent = (ok ? 'Yes, ' : '') + t.fav + ' of the ' + t.n + ' win. Write the chance of winning as a fraction: winners on top, ALL of them underneath.';
+      document.getElementById('ch-in').innerHTML = chnFrac();
+      var tp = document.getElementById('ch-top'); if (tp) tp.focus({ preventScroll: true });
+      dtReveal('ch-go'); return;
+    }
+    if (st.step === 1) {
+      var a = document.getElementById('ch-top'), b2 = document.getElementById('ch-bot');
+      if (!a.value.trim() || !b2.value.trim()) return;
+      var r = SFEqReal.judgeChance(a.value, b2.value, t);
+      if (!r.ok && st.tries < 1) {
+        st.tries++;
+        note.textContent = r.slip === 'part' ? 'That compares winners with losers. The chance compares winners with ALL of them, so the bottom is ' + t.n + '.' : r.slip === 'flip' ? 'The winners go on top. The chance is never more than 1.' : 'Not yet. Winners on top, all ' + t.n + ' underneath. It may be written in lowest terms.';
+        return;
+      }
+      if (!r.ok) st.allOk = false;
+      a.disabled = b2.disabled = true; a.classList.add(r.ok ? 'sel-right' : 'sel-wrong'); b2.classList.add(r.ok ? 'sel-right' : 'sel-wrong');
+      st.fracSlip = r.slip; st.said = a.value.trim() + '/' + b2.value.trim();
+      note.textContent = r.ok ? '' : 'It is ' + t.fav + '/' + t.n + '.';
+      st.step = 2; st.tries = 0;
+      document.getElementById('ch-let').textContent = t.q2 + ' Type a number.';
+      document.getElementById('ch-in').innerHTML = grBox('ch-box', 'About', '', 'wins', 'chnGo', 'ch-go', 'Expected wins');
+      var nb = document.getElementById('ch-box'); if (nb) nb.focus({ preventScroll: true });
+      dtReveal('ch-go'); return;
+    }
+    var box = document.getElementById('ch-box');
+    if (!box || !box.value.trim() || box.disabled) return;
+    var ok2 = SFEqReal.judgeNumber(String(SFEqReal.typedNumber(box.value)), t.exp), sl = ok2 ? '' : SFEqReal.chanceSlip(box.value, t);
+    if (!ok2 && st.tries < 1) {
+      st.tries++;
+      note.textContent = sl === 'part' ? 'That uses winners against losers again. Use the chance ' + t.fav + '/' + t.n + ' of all ' + t.N + ' tries.' : sl === 'all' ? 'That would be winning every time. Take ' + t.fav + '/' + t.n + ' of ' + t.N + '.' : sl === 'count' ? 'That is the number of winners in the bag, not in ' + t.N + ' tries.' : 'Not yet. Multiply ' + t.N + ' by the chance, ' + t.fav + '/' + t.n + '.';
+      box.select(); return;
+    }
+    if (!ok2) st.allOk = false;
+    st.done = true; box.disabled = true; box.classList.add(ok2 ? 'sel-right' : 'sel-wrong');
+    document.getElementById('ch-go').hidden = true;
+    dtFinish(st.allOk && ok2, (st.fracSlip === 'part' ? 'You compared winners with losers. ' : '') + SFEqReal.whyChance(t), st.said + ', about ' + box.value.trim());
+  }
+
   function renderChange(q, card) {
     var t = SFEqReal.model(q);
     if (!t) return renderBigEquation(q);
@@ -15780,7 +16037,7 @@ window.SF_TRANSLATE_AHEAD = (function () {
   function renderTwice(q, card) {
     var t = SFEqReal.model(q);
     if (!t) return renderBigEquation(q);
-    window._twState = { q: q, t: t, step: 0, tries: 0, allOk: true, done: false };
+    window._upState = { q: q, t: t, step: 0, tries: 0, allOk: true, done: false };
     var max = Math.max(t.a, t.b, t.c), f = function (n) { return t.pre + n + t.suf; };
     var row = function (i, v) {
       return '<div class="tw-row" data-i="' + i + '"><span class="tw-head"><span class="tw-lab">' + escHtml(t.lab[i]) + '</span><span class="tw-val" data-v="' + i + '">' + (i === 0 ? escHtml(f(v)) : '?') + '</span></span>' +
@@ -15799,7 +16056,7 @@ window.SF_TRANSLATE_AHEAD = (function () {
     return nfShell('Equation', body, card);
   }
   function twGo() {
-    var st = window._twState, box = document.getElementById('tw-box');
+    var st = window._upState, box = document.getElementById('tw-box');
     if (!st || st.done || currentAnswered || !box || !box.value.trim() || box.disabled) return;
     var t = st.t, stage = ['mid', 'end', 'net'][st.step], want = [t.b, t.c, t.net][st.step];
     var ok = SFEqReal.judgeNumber(stage === 'net' ? box.value : String(SFEqReal.typedNumber(box.value)), want);
@@ -17659,7 +17916,10 @@ window.SF_TRANSLATE_AHEAD = (function () {
       else if (q.realKind === 'best' && window._bbState && window._bbState.q === q) sc.question = 'Best buy: ' + window._bbState.t.text + ' First the price for ONE of each pack (price divided by amount, in cents), then the better buy, then what it saves on the amount needed.';
       else if (q.realKind === 'circle' && window._ciState && window._ciState.q === q) sc.question = 'Around or inside: ' + window._ciState.t.text + ' ' + window._ciState.t.note + ' First decide whether the story wants the distance around the edge or the space inside, then pick the working, then work it out. One length is marked: check whether it is the radius or the diameter.';
       else if (q.realKind === 'change' && window._pcState && window._pcState.q === q) sc.question = 'How big a change: ' + window._pcState.t.text + ' First tap the amount that counts as 100%, then work out how much it changed, then the percent.';
-      else if (q.realKind === 'twice' && window._twState && window._twState.q === q) sc.question = 'Up, then down: ' + window._twState.t.text + ' First the amount after the first change, then the final amount (the second change comes off the NEW amount), then the overall percent change from the start.';
+      else if (q.realKind === 'twice' && window._upState && window._upState.q === q) sc.question = 'Up, then down: ' + window._upState.t.text + ' First the amount after the first change, then the final amount (the second change comes off the NEW amount), then the overall percent change from the start.';
+      else if (q.realKind === 'grow' && window._grState && window._grState.q === q) sc.question = 'Grow or shrink: ' + window._grState.t.text + ' First pick the rule that multiplies by the same number each ' + window._grState.t.per + ', then the amount after ' + window._grState.t.n + ' ' + window._grState.t.pers + ', then how much it changed in the last one.';
+      else if (q.realKind === 'cover' && window._cvState && window._cvState.q === q) sc.question = 'Cover it: ' + window._cvState.t.text + ' First the area, then divide by what one covers, then decide which whole number fits the story.';
+      else if (q.realKind === 'chance' && window._chnState && window._chnState.q === q) sc.question = 'What are the chances? ' + window._chnState.t.text + ' Tap the winners, write the chance as winners over all of them, then multiply by the number of tries.';
       else if (q.realKind === 'slope' && window._slState && window._slState.q === q) sc.question = 'Steepness: ' + window._slState.t.text + ' Point A is at (' + window._slState.t.x1 + ', ' + window._slState.t.y1 + ') and B at (' + window._slState.t.x2 + ', ' + window._slState.t.y2 + '). Find the rise, the run, then rise divided by run, then what it means.';
       else if (q.realKind === 'box' && window._bxState && window._bxState.q === q) sc.question = 'Fill the box: ' + window._bxState.t.text + ' First one layer on the floor (length times width), then the layers, then the unit: volume is in cubic units.';
       else if (q.realKind === 'pythag' && window._ptrState && window._ptrState.q === q) sc.question = 'Right triangle: ' + window._ptrState.t.text + ' Pick the hypotenuse, pick the working (add the squares for the hypotenuse, subtract for a shorter side), then work out the length.';
@@ -18265,6 +18525,9 @@ window.SF_TRANSLATE_AHEAD = (function () {
       if (rm && q.realKind === 'even') return SFEqReal.planKey(rm) + ', x = ' + rm.x + '; ' + rm.p[rm.cheaper].name + ' saves $' + rm.save;
       if (rm && q.realKind === 'best') return rm.lab[0] + ' ' + rm.u[0] + '¢, ' + rm.lab[1] + ' ' + rm.u[1] + '¢; ' + rm.lab[rm.better] + ' saves $' + rm.save;
       if (rm && q.realKind === 'box') return rm.l + ' × ' + rm.w + ' = ' + rm.base + (rm.kind === 'fill' ? ', × ' + rm.h + ' = ' + rm.V + ' ' + rm.unit + '³' : ', ' + rm.V + ' ÷ ' + rm.base + ' = ' + rm.h + ' ' + rm.unit);
+      if (rm && q.realKind === 'grow') return rm.pre + rm.a + rm.suf + ' × ' + rm.m + ' ' + rm.n + ' times = ' + rm.pre + rm.answer + rm.suf;
+      if (rm && q.realKind === 'cover') return rm.area + ' sq ft' + (rm.coats > 1 ? ' × 2' : '') + ' ÷ ' + rm.C + ' = ' + rm.q + ', so ' + rm.ans + ' ' + rm.many;
+      if (rm && q.realKind === 'chance') return rm.fav + '/' + rm.n + ', about ' + rm.exp + ' wins in ' + rm.N + ' tries';
       if (rm && q.realKind === 'circle') return rm.opts[0].txt + ' = ' + rm.answer + ' ' + rm.unit + (rm.kind === 'inside' ? '²' : '');
       if (rm && q.realKind === 'twice') return rm.pre + rm.a + rm.suf + ' × ' + rm.m1 + ' × ' + rm.m2 + ' = ' + rm.pre + rm.c + rm.suf + ', ' + SFEqReal.twiceNet(rm);
       if (rm && q.realKind === 'slope') return SFEqReal.sg(rm.rise) + ' ÷ ' + rm.run + ' = ' + SFEqReal.sg(rm.m);
