@@ -3365,6 +3365,29 @@ source, and it is the **only** reader. What it replaced were bugs, not style:
 - `.sources` needs `grid-template-columns: minmax(0, 1fr)`: the implicit auto
   track grew to the longest file name and pushed the page 77px sideways at 320.
 
+### The redesign of Dec 2026 (the one box, no card, the bouncing ball)
+
+Built from real examples (ChatGPT and Perplexity's single box, GOV.UK's
+question and check-answers pages, Apple and NN/g on long waits).
+`test_buildscreen.js`; plan in `tasks/app-redesign-plan.md`.
+
+- **Screen 1 is one box** (`.composer`): typing, pasting, dropping, photo,
+  recording, the file rows and Continue are all inside it.
+- **No card around the questions**; headings are DM Sans (the owner banned
+  Instrument Serif in new work). The logo keeps its wordmark.
+- **The build screen is a big shaded ball bouncing on a shadow**, with a bar of
+  days really finished, the step in words ("Writing the questions for day 3
+  of 7"), "About N minutes left" (from the finished days' real times) and a row
+  per day. A day's real title appears when its lesson lands. Rows change only on
+  real events (`markBuildDay`, `buildDayPart`, `buildDayTitle`); a day with its
+  lesson written counts half on the bar. No timer fakes progress. The ball is
+  CSS (`.bb`, solid layers, no gradient); one taller bounce when a day lands
+  (`cheerBall`); still under reduce motion.
+- **THE BALL IS THE BRAND BLUE (owner's pick, Dec 2026)**: `--ball: #4a7cf6`,
+  `--ball-dk: #2851c8`. The owner first asked for orange, then chose style 1
+  (big bouncer, shaded) and said it should match the site's palette. To try
+  orange again, change those two variables.
+
 ## Sign in (`login.html`)
 
 Same visual language as the landing page: a night panel with the notebook

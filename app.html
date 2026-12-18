@@ -6,6 +6,7 @@
 <link rel="icon" href="favicon.ico" sizes="32x32">
 <link rel="icon" type="image/svg+xml" href="favicon.svg">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="theme-color" content="#fdfdff" id="theme-color">
 <title>Build your study plan · StudyFlow</title>
 <link rel="stylesheet" href="/fonts/fonts.css">
 <link rel="stylesheet" href="/sf-buttons.css">
@@ -28,7 +29,8 @@
     --paper: #f5f7fc; --line-strong: #c9d4ea; --blue-btn: #3567e0; --blue-deep: #2851c8; --blue-mist: #eef3ff;
     --ok: #117a5a; --ok-soft: #e0f4ec; --bad: #c4312f; --bad-soft: #fdeeee;
     --rule: rgba(74, 124, 246, .055);
-    --serif: 'Instrument Serif', Georgia, serif; --sans: 'DM Sans', system-ui, -apple-system, sans-serif;
+    --ball: #4a7cf6; --ball-dk: #2851c8;   /* the loading ball: the brand blue, lit from the top left */
+    --sans: 'DM Sans', system-ui, -apple-system, sans-serif;
     --mono: 'DM Mono', ui-monospace, Menlo, Consolas, monospace;
     --ease-out: cubic-bezier(.16, 1, .3, 1);
     --shadow-card: 0 1px 2px rgba(26, 40, 90, .05), 0 18px 40px -18px rgba(26, 40, 90, .22);
@@ -52,40 +54,41 @@
   body.dark { --ink:#f1f5f9; --muted:#9aa6bd; --soft:#0f1220; --white:#161b28; --border:#2a2d3a; --paper:#0f1220;
     --line-strong:#39405a; --blue-light:#1b2646; --blue-mist:#172038; --blue-deep:#a9c2ff; --ok:#5fd0a8; --ok-soft:#10302a; --bad:#ff8f8c; --bad-soft:#3a1717;
     --rule: rgba(147, 180, 255, .035); background:#0f1220; color:#f1f5f9; }
+  body.dark { color-scheme: dark; }
+  body.dark .date-summary, body.dark .note-box { border-color: var(--border); }
+  body.dark .date-summary.warn { background: var(--bad-soft); color: var(--bad); }
   body.dark input, body.dark textarea, body.dark select { background:#1e2029; border-color:#2a2d3a; color:#f1f5f9; }
 
   @keyframes fadeUp { from { opacity: 0; transform: translateY(16px); } to { opacity: 1; transform: translateY(0); } }
   @keyframes spin { to { transform: rotate(360deg); } }
   @keyframes slideIn { from{opacity:0;transform:translateX(-10px)} to{opacity:1;transform:none} }
-  @keyframes stepIn { from { opacity: 0; transform: translateX(22px); } to { opacity: 1; transform: none; } }
-  @keyframes stepBack { from { opacity: 0; transform: translateX(-22px); } to { opacity: 1; transform: none; } }
+  @keyframes stepIn { from { opacity: 0; transform: translateX(14px); } to { opacity: 1; transform: none; } }
+  @keyframes stepBack { from { opacity: 0; transform: translateX(-14px); } to { opacity: 1; transform: none; } }
   @keyframes indet { 0% { transform: translateX(-100%); } 100% { transform: translateX(250%); } }
-  @keyframes pulseDot { 0%, 100% { opacity: .45; } 50% { opacity: 1; } }
 
   /* The top bar is sf-nav.js (app mode), the same bar as every page. */
 
   .app-container { max-width: 660px; margin: 0 auto; padding: 1.4rem max(16px, 1.5rem) 7rem; }
-  h1, h2, h3 { font-family: var(--serif); font-weight: 400; letter-spacing: -.02em; }
+  h1, h2, h3 { font-family: var(--sans); font-weight: 700; letter-spacing: -.025em; }
 
   /* ── Progress: back, a determinate bar, "2 of 7" ── */
   .flow-top { display: flex; align-items: center; gap: .8rem; margin: .4rem 0 1.2rem; min-height: 40px; }
   .flow-back { width: 40px; height: 40px; flex: none; border-radius: 999px; border: 1.5px solid var(--border); background: var(--white); color: var(--ink); cursor: pointer; display: grid; place-items: center; transition: border-color .2s; }
-  .flow-back:hover { border-color: var(--blue); }
+  @media (hover: hover) and (pointer: fine) { .flow-back:hover { border-color: var(--blue); } }
+  .flow-back:active { scale: .97; }
   .flow-back svg { width: 18px; height: 18px; }
   .flow-back[aria-hidden="true"] { visibility: hidden; }
   .flow-bar { flex: 1; height: 8px; border-radius: 99px; background: var(--blue-light); overflow: hidden; }
   .flow-bar i { display: block; height: 100%; width: 100%; border-radius: inherit; background: var(--blue-btn); transform-origin: 0 50%; transform: scaleX(0); transition: transform .6s var(--ease-out); }
-  .flow-count { font-family: var(--mono); font-size: .76rem; color: var(--muted); min-width: 3.4rem; text-align: right; font-variant-numeric: tabular-nums; }
+  .flow-count { font-size: .8rem; color: var(--muted); min-width: 3.4rem; text-align: right; font-variant-numeric: tabular-nums; }
 
   /* ── A step ── */
-  .card {
-    background: var(--white); border: 1.5px solid var(--border); border-radius: 24px;
-    padding: clamp(1.4rem, 4vw, 2.3rem); box-shadow: var(--shadow-card); display: none;
-  }
-  .card.active { display: block; animation: stepIn .45s var(--ease-out) both; }
+  /* No box (Dec 2026): the question is the page, as in the lesson. */
+  .card { display: none; }
+  .card.active { display: block; animation: stepIn .28s cubic-bezier(.23, 1, .32, 1) both; }
   .card.active.from-back { animation-name: stepBack; }
   .kicker { font-size: .9rem; font-weight: 600; color: var(--blue-deep); margin-bottom: .7rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-  .card h1, .card h2 { font-size: clamp(1.9rem, 5.2vw, 2.45rem); line-height: 1.06; color: var(--ink); margin-bottom: .45rem; outline: none; text-wrap: balance; }
+  .card h1, .card h2 { font-size: clamp(1.7rem, 4.6vw, 2.15rem); line-height: 1.14; color: var(--ink); margin-bottom: .45rem; outline: none; text-wrap: balance; }
   .card h1 em, .card h2 em { font-style: normal; color: inherit; }
   .card-sub { color: var(--muted); font-size: .96rem; line-height: 1.6; margin-bottom: 1.6rem; max-width: 52ch; }
 
@@ -104,29 +107,37 @@
   textarea { padding: 1rem 1.1rem; resize: vertical; min-height: 130px; line-height: 1.65; }
   .text-input { padding: .85rem 1.05rem; min-height: 50px; -webkit-appearance: none; appearance: none; }
   textarea:focus, .text-input:focus { border-color: var(--blue); box-shadow: 0 0 0 4px rgba(74,124,246,.14); }
-  textarea::placeholder, .text-input::placeholder { color: #98a2b8; }
+  textarea::placeholder, .text-input::placeholder { color: #667089; }
+  body.dark textarea::placeholder, body.dark .text-input::placeholder { color: #8c97b0; }
 
-  /* ── Adding the lesson ── */
-  .drop {
-    position: relative; border: 2px dashed #b9c9ef; border-radius: 18px; background: var(--blue-mist);
-    padding: 1.6rem 1.2rem; text-align: center; cursor: pointer; transition: border-color .2s, background-color .2s;
-  }
-  .drop:hover, .drop.is-over { border-color: var(--blue); background: var(--blue-light); }
-  .drop svg { width: 30px; height: 30px; color: var(--blue); margin: 0 auto .6rem; display: block; }
-  .drop strong { display: block; font-size: 1rem; color: var(--ink); margin-bottom: .25rem; }
-  .drop strong u { color: var(--blue-deep); text-underline-offset: 3px; }
-  .drop span { font-size: .8rem; color: var(--muted); }
-  .src-actions { display: flex; flex-wrap: wrap; gap: .5rem; margin: .8rem 0 1rem; }
-  /* Buttons (secondary, small): sf-buttons.css */
-  .paste-hint { font-size: .78rem; color: var(--muted); align-self: center; margin-left: auto; }
+  /* ── Adding the lesson: one box for typing, pasting, dropping, a photo
+     or a recording (the shape ChatGPT and Perplexity use). ── */
+  .composer { border: 1.5px solid var(--line-strong); border-radius: 18px; background: var(--white); transition: border-color .2s, box-shadow .2s, background-color .2s; }
+  .composer:focus-within { border-color: var(--blue); box-shadow: 0 0 0 4px rgba(74,124,246,.14); }
+  .composer.is-over { border-color: var(--blue); background: var(--blue-light); }
+  .composer textarea, body.dark .composer textarea { display: block; border: 0; background: transparent; box-shadow: none; resize: none; min-height: 148px; max-height: 340px; border-radius: 18px 18px 0 0; padding: 1.05rem 1.15rem .6rem; }
+  /* The box wears the focus ring, not the field inside it. */
+  .composer textarea:focus, .composer textarea:focus-visible { outline: none; box-shadow: none; }
+  .composer-bar { display: flex; align-items: center; gap: .15rem; padding: .5rem; }
+  .composer-bar .composer-go { margin-left: auto; }
+  #notes-next { margin-left: .5rem; }
+  /* At 320 "Saved" and Continue did not both fit, and Continue stuck out. */
+  @media (max-width: 400px) { .composer-bar .composer-go { display: none; } #notes-next { margin-left: auto; } }
+  #drop-types { margin-top: .5rem; }
+  .title-line { display: flex; align-items: center; gap: .75rem; margin-top: 1.3rem; }
+  .title-line label { flex: none; font-size: .88rem; font-weight: 600; }
+  .title-line .text-input { flex: 1; min-width: 0; min-height: 44px; padding: .5rem .8rem; border-color: var(--border); }
+  @media (max-width: 560px) { .composer-bar .lbl { display: none; } }
 
+  /* Twelve files must not push Continue off the screen. */
+  .composer .sources { max-height: 330px; overflow-y: auto; overscroll-behavior: contain; }
   /* minmax(0, 1fr), not the implicit auto track: an auto track grows to the
      longest unbroken file name and pushed the page 77px sideways at 320. */
-  .sources { list-style: none; display: grid; grid-template-columns: minmax(0, 1fr); gap: .55rem; margin-bottom: 1.1rem; }
+  .sources { list-style: none; display: grid; grid-template-columns: minmax(0, 1fr); gap: .5rem; margin: 0 .6rem .4rem; }
   .sources:empty { display: none; }
   .src { min-width: 0; border: 1.5px solid var(--border); border-radius: 14px; background: var(--white); padding: .75rem .8rem .75rem .75rem; animation: fadeUp .35s var(--ease-out) both; }
   .src-row { display: flex; align-items: center; gap: .75rem; }
-  .src-icon { width: 38px; height: 38px; flex: none; border-radius: 10px; background: var(--blue-light); color: var(--blue-deep); display: grid; place-items: center; font-family: var(--mono); font-size: .62rem; font-weight: 500; letter-spacing: .04em; text-transform: uppercase; }
+  .src-icon { width: 38px; height: 38px; flex: none; border-radius: 10px; background: var(--blue-light); color: var(--blue-deep); display: grid; place-items: center; font-size: .68rem; font-weight: 700; }
   .src[data-status="error"] .src-icon { background: var(--bad-soft); color: var(--bad); }
   .src[data-status="ready"] .src-icon { background: var(--ok-soft); color: var(--ok); }
   .src-main { flex: 1; min-width: 0; }
@@ -140,33 +151,31 @@
      Check text"), so on a phone the file name keeps the width. As a
      third column it squeezed "Chapter 5 notes.pdf" down to "Chapt…". */
   .src-btn { border: 0; background: none; cursor: pointer; font-size: .8rem; font-weight: 700; color: var(--blue-deep); padding: 0; margin-left: .15rem; text-decoration: underline; text-underline-offset: 3px; white-space: nowrap; }
-  .src-btn:hover { color: var(--ink); }
+  @media (hover: hover) and (pointer: fine) { .src-btn:hover { color: var(--ink); } }
   .src[data-status="error"] .src-btn { color: var(--bad); }
   .src-x { flex: none; width: 34px; height: 34px; border-radius: 999px; border: 0; background: none; cursor: pointer; color: var(--muted); display: grid; place-items: center; }
-  .src-x:hover { background: var(--blue-mist); color: var(--ink); }
+  @media (hover: hover) and (pointer: fine) { .src-x:hover { background: var(--blue-mist); color: var(--ink); } }
   .src-x svg { width: 16px; height: 16px; }
   @media (max-width: 400px) { .src-icon { width: 32px; height: 32px; font-size: .56rem; } .src-row { gap: .6rem; } }
   .src-text { margin-top: .7rem; }
   .src-text textarea { min-height: 150px; font-size: .88rem; }
   .src-text p { font-size: .76rem; color: var(--muted); margin-top: .35rem; }
 
-  .or-line { display: flex; align-items: center; gap: .9rem; margin: .4rem 0 1rem; color: var(--muted); font-size: .8rem; }
-  .or-line::before, .or-line::after { content: ""; flex: 1; height: 1px; background: var(--border); }
   .notes-meta { display: flex; align-items: center; justify-content: space-between; gap: .75rem; margin-top: .45rem; font-size: .78rem; color: var(--muted); min-height: 1.2em; }
   #autosave-indicator { font-size: .74rem; font-weight: 500; color: var(--ok); opacity: 0; transition: opacity .4s; }
   .note-box { margin-top: .7rem; padding: .75rem .95rem; border-radius: 12px; font-size: .84rem; line-height: 1.55; border: 1.5px solid #c8d7fb; background: var(--blue-mist); color: var(--blue-deep); }
-  .topic-field { margin-top: 1.4rem; }
 
   /* ── Choices: one tap answers and moves on ── */
   .choices { display: grid; gap: .55rem; }
   .choice {
     display: flex; align-items: center; gap: .9rem; width: 100%; text-align: left; cursor: pointer;
     padding: .9rem 1rem; border-radius: 16px; border: 1.5px solid var(--border); background: var(--white); color: var(--ink);
-    transition: border-color .18s, background-color .18s;
+    transition: border-color .18s, background-color .18s, scale .12s ease-out;
   }
-  .choice:hover { border-color: var(--blue); }
+  @media (hover: hover) and (pointer: fine) { .choice:hover { border-color: var(--blue); } }
+  .choice:active, .chip:active { scale: .98; }
   .choice[aria-checked="true"] { border-color: var(--blue); background: var(--blue-light); }
-  .choice-key { width: 30px; height: 30px; flex: none; border-radius: 9px; border: 1.5px solid var(--line-strong); display: grid; place-items: center; font-family: var(--mono); font-size: .78rem; color: var(--muted); transition: background-color .18s, border-color .18s, color .18s; }
+  .choice-key { width: 30px; height: 30px; flex: none; border-radius: 9px; border: 1.5px solid var(--line-strong); display: grid; place-items: center; font-size: .8rem; font-weight: 600; color: var(--muted); transition: background-color .18s, border-color .18s, color .18s; }
   .choice[aria-checked="true"] .choice-key { background: var(--blue-btn); border-color: var(--blue-btn); color: #fff; }
   .choice b { display: block; font-size: .98rem; font-weight: 600; }
   .choice small { display: block; font-size: .84rem; color: var(--muted); margin-top: .1rem; line-height: 1.4; }
@@ -176,8 +185,8 @@
 
   /* ── When ── */
   .chips { display: flex; flex-wrap: wrap; gap: .5rem; margin-bottom: 1rem; }
-  .chip { min-height: 44px; padding: .55rem 1.1rem; border-radius: 999px; border: 1.5px solid var(--border); background: var(--white); cursor: pointer; font-size: .92rem; font-weight: 600; color: var(--ink); transition: border-color .18s, background-color .18s; }
-  .chip:hover { border-color: var(--blue); }
+  .chip { min-height: 44px; padding: .55rem 1.1rem; border-radius: 999px; border: 1.5px solid var(--border); background: var(--white); cursor: pointer; font-size: .92rem; font-weight: 600; color: var(--ink); transition: border-color .18s, background-color .18s, scale .12s ease-out; }
+  @media (hover: hover) and (pointer: fine) { .chip:hover { border-color: var(--blue); } }
   .chip[aria-pressed="true"] { border-color: var(--blue); background: var(--blue-light); color: var(--blue-deep); }
   .date-summary { margin-top: .9rem; padding: .9rem 1rem; border-radius: 14px; background: var(--blue-mist); border: 1.5px solid #c8d7fb; font-size: .9rem; line-height: 1.55; color: var(--ink); }
   .date-summary b { color: var(--blue-deep); }
@@ -186,17 +195,16 @@
   /* ── Focus ── */
   .starters { display: flex; flex-wrap: wrap; gap: .45rem; margin-bottom: .7rem; }
   .starter { border: 1.5px dashed var(--line-strong); background: transparent; border-radius: 999px; padding: .4rem .85rem; font-size: .84rem; font-weight: 500; color: var(--ink); cursor: pointer; }
-  .starter:hover { border-color: var(--blue); border-style: solid; }
+  @media (hover: hover) and (pointer: fine) { .starter:hover { border-color: var(--blue); border-style: solid; } }
 
   /* ── Review ── */
-  .review { list-style: none; border: 1.5px solid var(--border); border-radius: 18px; overflow: hidden; margin-bottom: 1.2rem; }
-  .review li { display: flex; align-items: flex-start; gap: 1rem; padding: .85rem 1rem; border-bottom: 1px solid var(--border); }
-  .review li:last-child { border-bottom: 0; }
+  .review { list-style: none; border-top: 1px solid var(--border); margin-bottom: 1.4rem; }
+  .review li { display: flex; align-items: flex-start; gap: 1rem; padding: .85rem 0; border-bottom: 1px solid var(--border); }
   .review dt, .review .rv-k { flex: 0 0 7.2rem; font-size: .9rem; font-weight: 500; color: var(--muted); }
   .rv-v { flex: 1; min-width: 0; font-size: .95rem; font-weight: 600; line-height: 1.45; overflow-wrap: anywhere; }
   .rv-v small { display: block; font-weight: 400; color: var(--muted); font-size: .82rem; margin-top: .1rem; }
   .rv-edit { flex: none; border: 0; background: none; cursor: pointer; font-size: .84rem; font-weight: 600; color: var(--blue-deep); padding: .15rem .4rem; border-radius: 8px; }
-  .rv-edit:hover { background: var(--blue-mist); }
+  @media (hover: hover) and (pointer: fine) { .rv-edit:hover { background: var(--blue-mist); } }
   .review-note { font-size: .84rem; color: var(--muted); line-height: 1.55; margin-top: .8rem; text-align: center; }
 
   /* ── Actions: pinned to the thumb on phones ── */
@@ -210,48 +218,110 @@
 
   /* Drop anywhere on the page, not only on the box. */
   .drop-veil { position: fixed; inset: 0; z-index: 400; display: none; align-items: center; justify-content: center; padding: 1.5rem;
-    background: rgba(14, 20, 42, .55); -webkit-backdrop-filter: blur(4px); backdrop-filter: blur(4px); pointer-events: none; }
+    background: rgba(14, 20, 42, .82); pointer-events: none; }
   .drop-veil.show { display: flex; }
-  .drop-veil div { border: 2.5px dashed #fff; border-radius: 24px; padding: 2.4rem 2rem; color: #fff; text-align: center; font-family: var(--serif); font-size: clamp(1.7rem, 5vw, 2.4rem); max-width: 520px; }
-  .drop-veil small { display: block; font-family: var(--sans); font-size: .9rem; opacity: .85; margin-top: .4rem; }
+  .drop-veil div { border: 2.5px dashed #fff; border-radius: 24px; padding: 2.4rem 2rem; color: #fff; text-align: center; font-weight: 700; letter-spacing: -.02em; font-size: clamp(1.4rem, 4vw, 1.9rem); max-width: 520px; }
+  .drop-veil small { display: block; font-weight: 400; letter-spacing: 0; font-size: .9rem; opacity: .85; margin-top: .4rem; }
 
-  /* ── Building ── */
+  /* ── Upgrade pop-up: the site's buttons, one blue, no blur ── */
+  .up-veil { position: fixed; inset: 0; z-index: 9999; align-items: center; justify-content: center; padding: 1rem; background: rgba(14, 20, 42, .6); }
+  .up-box { width: 100%; max-width: 400px; max-height: 100%; overflow: auto; background: var(--white); color: var(--ink); border: 1.5px solid var(--border); border-radius: 18px; padding: 1.6rem; animation: fadeUp .25s var(--ease-out) both; }
+  .up-why { font-size: .86rem; font-weight: 600; color: var(--blue-deep); margin-bottom: .35rem; }
+  .up-box h2 { font-size: 1.35rem; line-height: 1.2; margin-bottom: .5rem; }
+  .up-msg { font-size: .92rem; line-height: 1.55; color: var(--muted); margin-bottom: 1.1rem; }
+  .up-plans { list-style: none; border-top: 1px solid var(--border); margin-bottom: 1.2rem; }
+  .up-plans li { display: grid; grid-template-columns: 1fr auto; gap: .1rem 1rem; padding: .75rem 0; border-bottom: 1px solid var(--border); }
+  .up-plans b { font-size: .95rem; }
+  .up-plans span { grid-column: 1; font-size: .83rem; color: var(--muted); }
+  .up-plans strong { grid-column: 2; grid-row: 1 / span 2; align-self: center; font-size: .95rem; }
+  .up-box .btn + .btn { margin-top: .4rem; }
+
+  /* ── Building: a big shaded ball bounces on a shadow, a bar shows the days
+     really finished, and every day is a row with its real title. The ball is
+     the brand blue (owner's pick, Dec 2026: "match the palette of the site"). ── */
   .loading-screen { display: none; }
-  .loading-screen.active { display: block; animation: fadeUp .5s var(--ease-out) both; }
-  .build-days { display: flex; flex-wrap: wrap; gap: .4rem; margin: 1.2rem 0 1rem; }
-  .build-day { min-width: 58px; text-align: center; font-family: var(--mono); font-size: .7rem; letter-spacing: .06em; text-transform: uppercase; padding: .45rem .5rem; border-radius: 10px; background: var(--blue-mist); color: var(--muted); border: 1.5px solid var(--border); transition: background-color .4s, color .4s, border-color .4s; }
-  .build-day[data-state="working"] { color: var(--blue-deep); border-color: var(--blue); animation: pulseDot 1.4s ease-in-out infinite; }
-  .build-day[data-state="done"] { background: var(--blue-btn); border-color: var(--blue-btn); color: #fff; }
-  .build-day[data-state="skipped"] { background: transparent; border-style: dashed; }
-  #gen-progress-text { color: var(--blue-deep); font-weight: 600; font-size: .98rem; }
-  .build-eta { color: var(--muted); font-size: .88rem; margin-top: .3rem; line-height: 1.55; }
-  .build-covers { color: var(--ink); font-size: .88rem; margin-top: .55rem; line-height: 1.55; }
+  .loading-screen.active { display: block; animation: fadeUp .3s var(--ease-out) both; }
+  .loading-screen h2, .build-subject, .build-eta, #gen-progress-text { text-align: center; }
+  .build-subject { font-size: .96rem; color: var(--muted); margin-top: -.15rem; overflow-wrap: anywhere; }
+  .bb-stage { position: relative; height: 150px; margin: 1.6rem 0 .4rem; }
+  .bb-wrap { position: absolute; left: 50%; bottom: 14px; width: 58px; height: 58px; margin-left: -29px; }
+  /* Solid layers, not a gradient: a deep base, a lighter face moved up and left,
+     and a small white highlight. */
+  .bb { position: relative; width: 100%; height: 100%; border-radius: 50%; overflow: hidden; background: var(--ball-dk); transform-origin: 50% 100%; animation: bbBounce .9s infinite; }
+  .bb::before { content: ""; position: absolute; left: -9px; top: -9px; width: 55px; height: 55px; border-radius: 50%; background: var(--ball); }
+  .bb::after { content: ""; position: absolute; left: 11px; top: 9px; width: 15px; height: 9px; border-radius: 50%; background: #fff; opacity: .55; transform: rotate(-35deg); }
+  .bb-shadow { position: absolute; left: 50%; bottom: 6px; width: 66px; height: 12px; margin-left: -33px; border-radius: 50%; background: var(--ink); opacity: .14; animation: bbShadow .9s infinite; }
+  @keyframes bbBounce {
+    0%   { transform: translateY(0) scale(1.18, .82); animation-timing-function: cubic-bezier(.33, 1, .68, 1); }
+    50%  { transform: translateY(-78px) scale(.96, 1.05); animation-timing-function: cubic-bezier(.32, 0, .67, 0); }
+    100% { transform: translateY(0) scale(1.18, .82); }
+  }
+  @keyframes bbShadow {
+    0%, 100% { transform: scale(1.05); opacity: .16; }
+    50% { transform: scale(.55); opacity: .06; }
+  }
+  .build-eta { font-size: 1.05rem; font-weight: 600; margin-top: .2rem; font-variant-numeric: tabular-nums; }
+  #gen-progress-text { font-size: .92rem; color: var(--muted); margin-top: .15rem; min-height: 1.4em; }
+  .bb-bar { height: 8px; border-radius: 99px; background: var(--blue-light); overflow: hidden; margin: .9rem 0 0; }
+  .bb-bar i { display: block; height: 100%; width: 100%; border-radius: inherit; background: var(--blue-btn); transform-origin: 0 50%; transform: scaleX(0); transition: transform .6s var(--ease-out); }
+  .build-covers { color: var(--ink); font-size: .88rem; margin-top: .55rem; line-height: 1.55; text-align: center; }
   .build-covers b { font-weight: 600; }
-  .build-fact { margin-top: 1.6rem; padding: 1rem 1.1rem; border-radius: 16px; background: var(--blue-mist); border: 1.5px solid var(--border); min-height: 5.4rem; }
-  .build-fact .kicker { margin-bottom: .35rem; font-size: .72rem; line-height: 1.3; }   /* beats `.build-fact p` */
-  .build-fact p { font-size: .92rem; line-height: 1.6; color: var(--ink); transition: opacity .35s; }
-  .build-fact p b { font-weight: 700; }
+  .build-track { margin: 1.4rem 0 1.4rem; }
+  .build-days { list-style: none; border-top: 1px solid var(--border); }
+  .build-day, .bd-more { display: flex; flex-direction: column; justify-content: center; padding: .5rem 0 .5rem 46px; border-bottom: 1px solid var(--border); }
+  .bd-more { font-size: .82rem; color: var(--muted); min-height: 40px; }
+  .build-day { position: relative; min-height: 58px; }
+  .build-day::before { content: ""; position: absolute; left: 9px; top: 50%; width: 12px; height: 12px; margin-top: -6px; border-radius: 50%; border: 2px solid var(--line-strong); }
+  .build-day[data-state="working"]::before { border-color: var(--blue-btn); background: var(--blue-light); }
+  .build-day[data-state="done"]::before { left: 6px; width: 18px; height: 18px; margin-top: -9px; border: 0;
+    background: var(--blue-btn) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='3.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12.5l4.5 4.5L19 7.5'/%3E%3C/svg%3E") center / 12px no-repeat; }
+  .build-day[data-state="skipped"]::before { border-style: dashed; }
+  .bd-title { font-size: .98rem; font-weight: 600; color: var(--muted); line-height: 1.35; overflow-wrap: anywhere; }
+  .bd-state { font-size: .82rem; color: var(--muted); }
+  .build-day[data-state="working"] .bd-title, .build-day[data-state="done"] .bd-title { color: var(--ink); }
+  .build-day[data-state="working"] .bd-state { color: var(--blue-deep); font-weight: 600; }
+  .build-fact { font-size: .9rem; line-height: 1.6; color: var(--muted); text-align: center; }
+  .build-fact p { transition: opacity .3s; }
+  .build-fact b { font-weight: 700; color: var(--ink); }
+  .build-note { font-size: .84rem; color: var(--muted); margin-top: .8rem; text-align: center; }
+
+  /* ── Touch ── */
+  html { -webkit-tap-highlight-color: transparent; }
+  button, a, [role="button"] { touch-action: manipulation; -webkit-user-select: none; user-select: none; }
+  .starter:active, .rv-edit:active, .src-x:active, .src-btn:active { scale: .97; }
+  @media (pointer: coarse) {
+    .flow-back { width: 44px; height: 44px; }
+    .src-x { width: 44px; height: 44px; }
+    .rv-edit { min-height: 44px; margin: -.65rem 0; padding: 0 .5rem; }
+    .starter { min-height: 44px; }
+    .src-btn { padding: .5rem .2rem; margin: -.5rem 0; }
+  }
+  /* A number key or Enter moves on at once: no slide for the keyboard. */
+  html.by-key .card.active { animation: none; }
 
   /* ── MOBILE ── */
   @media(max-width:768px) {
     .app-container { padding:.8rem 1rem calc(6rem + env(safe-area-inset-bottom, 0px)); }
-    .card { border-radius:20px; }
-    .step-actions { position: sticky; bottom: 0; z-index: 5; margin: 1.2rem calc(-1 * clamp(1.4rem, 4vw, 2.3rem)) calc(-1 * clamp(1.4rem, 4vw, 2.3rem));
-      padding: .9rem clamp(1.4rem, 4vw, 2.3rem) calc(.9rem + env(safe-area-inset-bottom, 0px));
-      background: linear-gradient(to top, var(--white) 72%, rgba(253,253,255,0)); border-radius: 0 0 20px 20px; }
-    body.dark .step-actions { background: linear-gradient(to top, #161b28 72%, rgba(22,27,40,0)); }
-    .paste-hint { display: none; }
-    #upgrade-modal > div { padding:1.5rem 1.2rem; }
+    .up-box { padding: 1.3rem 1.2rem; }
     .review .rv-k { flex-basis: 5.6rem; }
+  }
+  /* Pinned to the thumb, but not on a short window (200% zoom): there the two
+     buttons covered the box being typed in. */
+  @media (max-width: 768px) and (min-height: 600px) {
+    .step-actions { position: sticky; bottom: 0; z-index: 5; margin-top: 1rem;
+      padding: .9rem 0 calc(.9rem + env(safe-area-inset-bottom, 0px));
+      background: linear-gradient(to top, var(--paper) 74%, transparent); }
   }
   @media(max-width:380px) {
     .review li { flex-wrap: wrap; }
     .review .rv-k { flex-basis: 100%; padding-top: 0; }
   }
   @media (prefers-reduced-motion: reduce) {
-    .card.active, .loading-screen.active, .src, .sf-toast { animation: none !important; }
+    .card.active, .loading-screen.active, .src, .sf-toast, .up-box, .bb, .bb-shadow { animation: none !important; }
+    .bb-bar i { transition: none; }
+    .choice:active, .chip:active, .flow-back:active, .starter:active, .rv-edit:active, .src-x:active, .src-btn:active { scale: none; }
     .flow-bar i, .src-bar i { transition: none; }
-    .src-bar.indet i, .build-day[data-state="working"] { animation: none; }
+    .src-bar.indet i { animation: none; }
   }
 
   /* ── inline notice ───────────────────────────────────────────────────
@@ -264,12 +334,12 @@
     to { opacity:0; transform:translate(-50%, 10px); } }
   .sf-toast { position:fixed; left:50%; bottom:calc(1.5rem + env(safe-area-inset-bottom, 0px)); transform:translate(-50%,0);
     z-index:9999; max-width:min(28rem, calc(100vw - 2rem));
-    background:#fff; color:#111827; border:1.5px solid #E2E8F0; border-left:4px solid #c4312f;
+    background:#fff; color:#111827; border:1.5px solid #c4312f;
     border-radius:14px; padding:.8rem 1.1rem; font-family:var(--sans);
     font-size:.9rem; font-weight:600; line-height:1.45;
     box-shadow:0 10px 30px rgba(31,64,122,.16);
     animation:sfToastIn .28s cubic-bezier(.22,.61,.36,1) both; }
-  .sf-toast.is-info { border-left-color:#4A7CF6; }
+  .sf-toast.is-info { border-color:#4A7CF6; }
   .sf-toast.is-out { animation:sfToastOut .24s ease both; }
 </style>
 </head>
@@ -284,26 +354,17 @@
 <script src="sf-nav.js" data-mode="app" data-home="dashboard.html"></script>
 
 <!-- UPGRADE MODAL -->
-<div id="upgrade-modal" style="display:none;position:fixed;inset:0;background:rgba(26,29,46,.6);backdrop-filter:blur(6px);z-index:9999;align-items:center;justify-content:center;">
-  <div style="background:#fff;border-radius:24px;padding:2rem;max-width:380px;width:90%;text-align:center;box-shadow:0 24px 64px rgba(0,0,0,.2);animation:fadeUp .4s cubic-bezier(0.16,1,.3,1) both;">
-    <div style="width:56px;height:56px;border-radius:16px;background:linear-gradient(135deg,#4a7cf6,#2851c8);margin:0 auto 1rem;display:flex;align-items:center;justify-content:center;">
-      <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
-    </div>
-    <div style="font-size:.9rem;font-weight:600;color:var(--blue-deep);margin-bottom:.4rem;" id="upgrade-modal-days">X days until exam</div>
-    <h2 style="font-family:var(--serif);font-size:1.4rem;letter-spacing:-0.02em;margin-bottom:.5rem;color:#1a1d2e;">Unlock more days</h2>
-    <p style="color:#5b6378;font-size:0.88rem;line-height:1.6;margin-bottom:1.5rem;" id="upgrade-modal-msg">Upgrade to get more days.</p>
-    <div style="display:flex;flex-direction:column;gap:.6rem;margin-bottom:1.2rem;">
-      <div style="display:flex;align-items:center;justify-content:space-between;padding:.75rem 1rem;background:#e3ecff;border-radius:12px;border:1.5px solid var(--blue);">
-        <div style="text-align:left;"><div style="font-weight:700;font-size:0.9rem;color:#1a1d2e;">Pro Plan</div><div style="font-size:0.75rem;color:#5b6378;">Up to 14-day plans</div></div>
-        <div style="font-weight:800;color:var(--blue);">$7.99<span style="font-size:0.7rem;font-weight:400;">/mo</span></div>
-      </div>
-      <div style="display:flex;align-items:center;justify-content:space-between;padding:.75rem 1rem;background:#f5f0ff;border-radius:12px;border:1.5px solid #8b5cf6;">
-        <div style="text-align:left;"><div style="font-weight:700;font-size:0.9rem;color:#1a1d2e;">VIP Plan</div><div style="font-size:0.75rem;color:#5b6378;">Unlimited days + AI chat</div></div>
-        <div style="font-weight:800;color:#8b5cf6;">$14.99<span style="font-size:0.7rem;font-weight:400;">/mo</span></div>
-      </div>
-    </div>
-    <a href="pricing.html" style="display:block;background:var(--blue-btn);color:#fff;padding:.9rem;border-radius:999px;font-weight:700;font-size:0.95rem;text-decoration:none;margin-bottom:.6rem;">Upgrade now →</a>
-    <button onclick="closeUpgradeModal()" style="background:none;border:none;color:#5b6378;font-size:0.85rem;cursor:pointer;font-family:var(--sans);">Continue with 7-day plan</button>
+<div id="upgrade-modal" class="up-veil" style="display:none">
+  <div class="up-box" role="dialog" aria-modal="true" aria-labelledby="up-title">
+    <p class="up-why" id="upgrade-modal-days"></p>
+    <h2 id="up-title">Want a longer plan?</h2>
+    <p class="up-msg" id="upgrade-modal-msg"></p>
+    <ul class="up-plans">
+      <li><b>Pro</b><span>5 plans a month, up to 14 days each</span><strong>$7.99/mo</strong></li>
+      <li><b>VIP</b><span>Unlimited plans and days, plus the study tutor</span><strong>$14.99/mo</strong></li>
+    </ul>
+    <a href="pricing.html" class="btn btn-primary btn-block">See plans</a>
+    <button type="button" class="btn btn-text btn-block" onclick="closeUpgradeModal()">Continue with a 7-day plan</button>
   </div>
 </div>
 
@@ -321,50 +382,35 @@
 
   <!-- ── 1 · THE LESSON ─────────────────────────────────────────────── -->
   <section class="card active" id="step-notes" aria-labelledby="h-notes">
-    <p class="kicker">Your lesson</p>
     <h1 id="h-notes" tabindex="-1">What are you studying?</h1>
-    <p class="card-sub">Add your notes, slides, a worksheet or photos of your notebook. The more of the real lesson you give us, the better your plan.</p>
+    <p class="card-sub">Add your notes, slides, a worksheet or a photo of your notebook.</p>
 
     <div id="assign-slot"></div>
 
-    <div id="upload-zone" class="drop" role="button" tabindex="0" aria-describedby="drop-types">
+    <div id="upload-zone" class="composer">
       <input type="file" id="file-input" multiple accept=".pdf,.txt,.doc,.docx,.pptx,.md,.vtt,.srt,.sbv,.png,.jpg,.jpeg,.webp,.gif,.heic,.heif,.mp4,.mov,.m4v,.mp3,.m4a,.wav" hidden onchange="handleFiles(this.files)" />
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
-      <strong>Drop files here, or <u>browse</u></strong>
-      <span id="drop-types">PDF · Word · PowerPoint · photos · captions (.vtt, .srt) · text</span>
+      <input type="file" id="camera-input" accept="image/*" capture="environment" hidden onchange="handleFiles(this.files)" />
+      <label class="sr-only" for="notes-input">Your notes</label>
+      <textarea id="notes-input" placeholder="Type or paste your notes, or drop a file here" aria-describedby="drop-types" oninput="notesChanged();autosaveNotes(this.value)"></textarea>
+      <ul class="sources" id="sources" aria-label="Files added to your lesson"></ul>
+      <div class="composer-bar">
+        <button type="button" class="btn btn-text btn-sm" id="file-btn" aria-label="Add a file"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21.44 11.05l-9.19 9.19a6 6 0 0 1-8.49-8.49l9.19-9.19a4 4 0 0 1 5.66 5.66l-9.2 9.19a2 2 0 0 1-2.83-2.83l8.49-8.48"/></svg><span class="lbl">File</span></button>
+        <button type="button" class="btn btn-text btn-sm" id="photo-btn" aria-label="Take a photo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg><span class="lbl">Photo</span></button>
+        <button type="button" class="btn btn-text btn-sm" id="record-btn" aria-label="Record a class"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="23"/></svg><span class="lbl">Record</span></button>
+        <span class="composer-go"><span id="autosave-indicator">Saved</span></span>
+        <button type="button" class="btn btn-primary btn-sm btn-next" id="notes-next" onclick="goToStep2()">Continue</button>
+      </div>
     </div>
-    <input type="file" id="camera-input" accept="image/*" capture="environment" hidden onchange="handleFiles(this.files)" />
-
-    <div class="src-actions">
-      <button type="button" class="btn btn-secondary btn-sm" id="photo-btn">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>
-        Take a photo
-      </button>
-      <button type="button" class="btn btn-secondary btn-sm" id="record-btn">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="23"/></svg>
-        Record a class
-      </button>
-      <span class="paste-hint">Tip: paste a screenshot with Ctrl/⌘ + V</span>
-    </div>
-
-    <ul class="sources" id="sources" aria-label="Files added to your lesson"></ul>
-    <div id="media-slot"></div>
-
-    <div class="or-line">or type and paste</div>
-    <label class="field-label" for="notes-input">Your notes <span class="opt">definitions, dates, formulas, anything</span> <span id="autosave-indicator">Saved</span></label>
-    <textarea id="notes-input" placeholder="Paste or type your notes here…" oninput="notesChanged();autosaveNotes(this.value)"></textarea>
+    <p class="field-hint" id="drop-types">PDF, Word, PowerPoint, photos, captions (.vtt, .srt) or text. You can paste a screenshot too.</p>
     <div class="notes-meta"><span id="notes-counter"></span></div>
     <div id="notes-warning" class="note-box" hidden></div>
+    <div id="media-slot"></div>
 
-    <div class="field topic-field">
-      <label class="field-label" for="subject-input">Lesson title <span class="opt">optional</span></label>
-      <input type="text" id="subject-input" class="text-input" placeholder="e.g. Photosynthesis, The French Revolution, Two-step equations" autocomplete="off" maxlength="80" />
-      <p class="field-hint" id="topic-hint">We'll fill this in from your notes. Change it if it's not right.</p>
+    <div class="title-line">
+      <label for="subject-input">Lesson title</label>
+      <input type="text" id="subject-input" class="text-input" placeholder="Optional" autocomplete="off" maxlength="80" />
     </div>
-
-    <div class="step-actions">
-      <button type="button" class="btn btn-primary btn-block btn-next" id="notes-next" onclick="goToStep2()">Continue</button>
-    </div>
+    <p class="field-hint" id="topic-hint">We'll fill this in from your notes. Change it if it's not right.</p>
 
     <!-- JOIN A CLASS -->
     <div id="join-class-wrap">
@@ -392,7 +438,7 @@
 
   <!-- ── 2 · WHAT IT IS FOR ─────────────────────────────────────────── -->
   <section class="card" id="step-purpose" aria-labelledby="h-purpose">
-    <p class="kicker" data-topic-kicker>About your lesson</p>
+    <p class="kicker" data-topic-kicker hidden></p>
     <h2 id="h-purpose" tabindex="-1">What's it for?</h2>
     <p class="card-sub">We'll shape the questions like the real thing.</p>
     <div class="choices" role="radiogroup" aria-labelledby="h-purpose" data-group="purpose"></div>
@@ -401,7 +447,7 @@
 
   <!-- ── 3 · WHEN ───────────────────────────────────────────────────── -->
   <section class="card" id="step-date" aria-labelledby="h-date">
-    <p class="kicker" data-topic-kicker>About your lesson</p>
+    <p class="kicker" data-topic-kicker hidden></p>
     <h2 id="h-date" tabindex="-1">When's the test?</h2>
     <p class="card-sub">Your plan spreads the work out and gets harder as the day gets closer.</p>
     <div class="chips" id="date-chips" role="group" aria-label="Quick dates">
@@ -418,7 +464,7 @@
 
   <!-- ── 4 · WHAT THEY KNOW ─────────────────────────────────────────── -->
   <section class="card" id="step-known" aria-labelledby="h-known">
-    <p class="kicker" data-topic-kicker>About you</p>
+    <p class="kicker" data-topic-kicker hidden></p>
     <h2 id="h-known" tabindex="-1">How well do you know it right now?</h2>
     <p class="card-sub">Be honest. It decides where day 1 starts.</p>
     <div class="choices" role="radiogroup" aria-labelledby="h-known" data-group="known"></div>
@@ -427,7 +473,7 @@
 
   <!-- ── 5 · GOAL ───────────────────────────────────────────────────── -->
   <section class="card" id="step-goal" aria-labelledby="h-goal">
-    <p class="kicker" data-topic-kicker>About you</p>
+    <p class="kicker" data-topic-kicker hidden></p>
     <h2 id="h-goal" tabindex="-1">What would success look like?</h2>
     <p class="card-sub">This sets how hard the questions get.</p>
     <div class="choices" role="radiogroup" aria-labelledby="h-goal" data-group="goal"></div>
@@ -436,7 +482,6 @@
 
   <!-- ── 6 · GRADE (asked once, remembered) ─────────────────────────── -->
   <section class="card" id="step-grade" aria-labelledby="h-grade">
-    <p class="kicker">About you</p>
     <h2 id="h-grade" tabindex="-1">What grade are you in?</h2>
     <p class="card-sub">So every question is worded for you, not for a textbook. We'll remember it.</p>
     <div class="choices grid" role="radiogroup" aria-labelledby="h-grade" data-group="grade"></div>
@@ -445,9 +490,9 @@
 
   <!-- ── 7 · FOCUS (optional, in their own words) ───────────────────── -->
   <section class="card" id="step-focus" aria-labelledby="h-focus">
-    <p class="kicker" data-topic-kicker>Almost done</p>
+    <p class="kicker" data-topic-kicker hidden></p>
     <h2 id="h-focus" tabindex="-1">Anything we should focus on?</h2>
-    <p class="card-sub">What did your teacher say will be on it? What keeps confusing you? Optional, but it makes the plan yours.</p>
+    <p class="card-sub">What did your teacher say will be on it? What keeps confusing you? You can skip this.</p>
     <div class="starters" id="starters">
       <button type="button" class="starter" data-text="My teacher said the test covers ">My teacher said the test covers…</button>
       <button type="button" class="starter" data-text="My teacher does it this way: ">My teacher does it this way…</button>
@@ -466,9 +511,8 @@
 
   <!-- ── 8 · REVIEW ─────────────────────────────────────────────────── -->
   <section class="card" id="step-review" aria-labelledby="h-review">
-    <p class="kicker">Ready when you are</p>
-    <h2 id="h-review" tabindex="-1">Here's your plan</h2>
-    <p class="card-sub">Check it over, then we'll build it.</p>
+    <h2 id="h-review" tabindex="-1">Check your answers</h2>
+    <p class="card-sub">Change anything that's wrong, then build your plan.</p>
     <ul class="review" id="review-list"></ul>
     <div class="method-row" id="method-row" hidden aria-live="polite"></div>
     <div class="step-actions">
@@ -481,17 +525,19 @@
   <section class="card" id="gen-error" aria-live="assertive"></section>
 
   <!-- ── BUILDING ───────────────────────────────────────────────────── -->
-  <section class="card loading-screen" id="loading" aria-live="polite">
-    <p class="kicker" id="build-kicker">Building</p>
-    <h2>Making your plan</h2>
-    <p id="gen-progress-text">Building your study plan…</p>
-    <p class="build-eta" id="build-eta">About 40 seconds a day. You can keep this tab open and come back.</p>
+  <section class="card loading-screen" id="loading">
+    <h2 id="build-title" tabindex="-1">Making your plan</h2>
+    <p class="build-subject" id="build-kicker"></p>
+    <div class="bb-stage" aria-hidden="true"><span class="bb-shadow"></span><div class="bb-wrap" id="bd-ball"><div class="bb"></div></div></div>
+    <p id="gen-progress-text" role="status">Getting started…</p>
+    <p class="build-eta" id="build-eta"></p>
+    <div class="bb-bar" id="bb-bar" role="progressbar" aria-label="Days finished" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><i id="bb-fill"></i></div>
     <p class="build-covers" id="build-covers" hidden></p>
-    <div class="build-days" id="build-days" aria-hidden="true"></div>
-    <div class="build-fact" aria-live="off">
-      <p class="kicker">Why it works</p>
-      <p id="build-fact-text"></p>
+    <div class="build-track">
+      <ol class="build-days" id="build-days" aria-label="Days in your plan"></ol>
     </div>
+    <div class="build-fact" aria-live="off"><p id="build-fact-text"></p></div>
+    <p class="build-note">Keep this tab open. You can use other tabs while you wait.</p>
   </section>
 </main>
 
@@ -931,7 +977,7 @@
 
   function stepReady(name, quiet) {
     if (name === 'notes') {
-      if (readingCount()) { if (!quiet) sfNotice('Still reading ' + readingCount() + ' file' + (readingCount() === 1 ? '' : 's') + ' — one moment.', 'info'); return false; }
+      if (readingCount()) { if (!quiet) sfNotice('Still reading ' + readingCount() + ' file' + (readingCount() === 1 ? '' : 's') + '. One moment.', 'info'); return false; }
       if (!allNotes().trim()) { if (!quiet) sfNotice('Add a file or paste your notes first.'); return false; }
       return true;
     }
@@ -1107,8 +1153,8 @@
     var t = (document.getElementById('subject-input').value || '').trim();
     var ks = document.querySelectorAll('[data-topic-kicker]');
     for (var i = 0; i < ks.length; i++) {
-      if (!ks[i].getAttribute('data-default')) ks[i].setAttribute('data-default', ks[i].textContent);
-      ks[i].textContent = t || ks[i].getAttribute('data-default');
+      ks[i].textContent = t;
+      ks[i].hidden = !t;
     }
   }
 
@@ -1120,7 +1166,7 @@
     var topic = (document.getElementById('subject-input').value || '').trim();
     var d = daysUntil(document.getElementById('deadline-input').value);
     var tier = userTier(), n = planDaysFor(d, tier);
-    var dateText = '—';
+    var dateText = 'Not chosen';
     if (d !== null && d >= 0) {
       try {
         var p = document.getElementById('deadline-input').value.split('-');
@@ -1137,11 +1183,11 @@
     var focus = cleanFocus(intake.focus);
     var html =
       row('Lesson', escHtml(topic || 'Named from your notes'), escHtml(parts.join(' + ')) + ' · ' + words.toLocaleString() + ' words', 'notes') +
-      row('For', escHtml((choiceOf('purpose', intake.purpose) || {}).t || '—'), '', 'purpose') +
+      row('For', escHtml((choiceOf('purpose', intake.purpose) || {}).t || 'Not chosen'), '', 'purpose') +
       row(dateCopy(), escHtml(dateText), d === null ? '' : n + '-day plan', 'date') +
-      row('You know', escHtml((choiceOf('known', selectedDifficulty) || {}).t || '—'), '', 'known') +
-      row('Goal', escHtml((choiceOf('goal', selectedGoal) || {}).t || '—'), '', 'goal') +
-      row('Grade', escHtml((choiceOf('grade', intake.grade) || {}).t || 'Not set'), '', 'grade') +
+      row('You know', escHtml((choiceOf('known', selectedDifficulty) || {}).t || 'Not chosen'), '', 'known') +
+      row('Goal', escHtml((choiceOf('goal', selectedGoal) || {}).t || 'Not chosen'), '', 'goal') +
+      row('Grade', escHtml((choiceOf('grade', intake.grade) || {}).t || 'Not chosen'), '', 'grade') +
       row('Focus', focus ? '“' + escHtml(focus) + '”' : '<span style="font-weight:400;color:var(--muted)">Nothing specific</span>', focus ? '<span id="focus-reply" aria-live="polite">Reading your request\u2026</span>' : '', 'focus');
     list.innerHTML = html;
     if (focus) { try { showRequestReply(notes); } catch (e) { console.warn('[request]', e && e.message); } }
@@ -1254,7 +1300,25 @@
   });
 
   // Upgrade modal
-  document.getElementById('upgrade-modal').style.cssText = 'display:none;position:fixed;inset:0;background:rgba(26,29,46,.6);backdrop-filter:blur(6px);z-index:9999;align-items:center;justify-content:center;';
+  /* Escape only puts the pop-up away. It must not call closeUpgradeModal(),
+     which starts a build. */
+  var upgradeOpener = null;
+  document.addEventListener('keydown', function (e) {
+    var m = document.getElementById('upgrade-modal');
+    if (m.style.display !== 'flex') return;
+    if (e.key === 'Escape') {
+      m.style.display = 'none';
+      if (upgradeOpener && upgradeOpener.focus) upgradeOpener.focus();
+      return;
+    }
+    if (e.key !== 'Tab') return;
+    var f = m.querySelectorAll('a.btn, button.btn'), first = f[0], last = f[f.length - 1];
+    if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); }
+    else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
+    else if (!m.contains(document.activeElement)) { e.preventDefault(); first.focus(); }
+  });
+  document.addEventListener('keydown', function () { document.documentElement.classList.add('by-key'); }, true);
+  document.addEventListener('pointerdown', function () { document.documentElement.classList.remove('by-key'); }, true);
 
   /* The modal opens for two different reasons and its second button means
      different things in each. For "the test is more than 7 days away" it
@@ -1268,7 +1332,11 @@
     document.getElementById('upgrade-modal-days').textContent = days;
     var alt = document.querySelector('#upgrade-modal button[onclick="closeUpgradeModal()"]');
     if (alt) alt.textContent = upgradeReason === 'limit' ? 'Not now' : 'Continue with a 7-day plan';
+    document.getElementById('up-title').textContent = upgradeReason === 'limit' ? 'You\u2019ve used this month\u2019s plans' : 'Want a longer plan?';
+    upgradeOpener = document.activeElement;
     document.getElementById('upgrade-modal').style.display = 'flex';
+    var go = document.querySelector('#upgrade-modal a.btn');
+    if (go) try { go.focus({ preventScroll: true }); } catch (e) {}
   }
 
   function closeUpgradeModal() {
@@ -1285,7 +1353,7 @@
     var user = JSON.parse(SFStore.getItem('studyflow_user') || '{}');
     if (user.classCode) {
       document.getElementById('join-class-closed').innerHTML =
-        '<div style="font-size:0.85rem;color:#1a9e80;font-weight:600;">In class ' + user.classCode + ' — your teacher can see your progress.</div>';
+        '<div style="font-size:0.85rem;color:var(--ok);font-weight:600;">You\u2019re in class ' + escHtml(user.classCode) + '. Your teacher can see your progress.</div>';
     }
   }
 
@@ -1294,11 +1362,11 @@
     var msgEl = document.getElementById('join-class-msg');
     var showMsg = function(text, ok) {
       msgEl.style.display = 'block';
-      msgEl.style.color = ok ? '#1a9e80' : '#dc2626';
+      msgEl.style.color = ok ? 'var(--ok)' : 'var(--bad)';
       msgEl.textContent = text;
     };
     if (!/^SF-(?:[A-Z0-9]{4}|[A-Z0-9]{6})$/.test(code)) {
-      showMsg('Codes look like SF-AB12CD — check with your teacher.', false);
+      showMsg('Codes look like SF-AB12CD. Check with your teacher.', false);
       return;
     }
     var user = JSON.parse(SFStore.getItem('studyflow_user') || '{}');
@@ -1329,7 +1397,7 @@
       showMsg('Joined class ' + code + '! Your teacher can now see your progress.', true);
       document.getElementById('join-class-open').style.display = 'none';
       document.getElementById('join-class-closed').innerHTML =
-        '<div style="font-size:0.85rem;color:#1a9e80;font-weight:600;">In class ' + escHtml(code) + ' — your teacher can see your progress.</div>';
+        '<div style="font-size:0.85rem;color:var(--ok);font-weight:600;">You\u2019re in class ' + escHtml(code) + '. Your teacher can see your progress.</div>';
     })
     .catch(function(){
       showMsg('Couldn’t reach StudyFlow. Check your connection and try again.', false);
@@ -1341,7 +1409,7 @@
     if (e === 'class_full') return 'This class is full (max 5 students). Ask your teacher to upgrade their plan.';
     if (e === 'no_such_class') return 'There’s no class with that code. Check it with your teacher.';
     if (e === 'sign_in_required') return 'Sign in again to join your class.';
-    if (e === 'own_class') return 'That’s your own class code — students join with it.';
+    if (e === 'own_class') return 'That’s your own class code. Students join with it.';
     if (e === 'classroom_not_configured') return 'Classes aren’t switched on yet. Try again later.';
     return 'Couldn’t join that class. Try again.';
   }
@@ -1349,6 +1417,7 @@
 
   function toggleDark() {
     var isDark = document.body.classList.toggle('dark');
+    document.getElementById('theme-color').content = isDark ? '#161b28' : '#fdfdff';
     SFStore.setItem('studyflow_dark', isDark ? '1' : '0');
     document.getElementById('dark-icon').innerHTML = isDark
       ? '<circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/>'
@@ -1356,6 +1425,7 @@
   }
   if (SFStore.getItem('studyflow_dark') === '1') {
     document.body.classList.add('dark');
+    document.getElementById('theme-color').content = '#161b28';
     var icon = document.getElementById('dark-icon');
     if (icon) icon.innerHTML = '<circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/>';
   }
@@ -1565,7 +1635,16 @@
   /* Everything that depends on how much lesson there is: the counter, the
      long-notes note, the detected title, and whether Continue is ready. */
   var notesTimer = null;
+  /* The notes box grows with what is in it, up to its CSS max-height. */
+  function growNotes() {
+    var t = document.getElementById('notes-input');
+    if (!t || !t.offsetParent) return;
+    t.style.height = 'auto';
+    t.style.height = t.scrollHeight + 'px';
+  }
+
   function notesChanged() {
+    growNotes();
     var all = allNotes(), words = wordCount(all);
     var counter = document.getElementById('notes-counter');
     var reading = readingCount();
@@ -1711,7 +1790,7 @@
 
   function handleVideoAudio(file) {
     var s = newSource(file.name, 'media', null);
-    srcFail(s, 'Recordings need their captions — see the options below.', false);
+    srcFail(s, 'Recordings need their captions. See the options below.', false);
     showMediaHelp(file.name);
   }
 
@@ -1830,7 +1909,7 @@
       if (out) {
         var words = liveText.trim() ? liveText.trim().split(/\s+/).length : 0;
         out.textContent = 'Listening\u2026 ' + words + ' words captured' +
-          (interim ? ' \u2014 \u201c' + interim.slice(-60) + '\u201d' : '');
+          (interim ? ' \u201c' + interim.slice(-60) + '\u201d' : '');
       }
     };
 
@@ -2044,7 +2123,7 @@
     var text = matches.map(function(m){ return m.slice(1,-1).trim(); })
       .filter(function(t){ return t.length > 2 && /[a-zA-Z]/.test(t); })
       .join(' ').replace(/\s+/g,' ').trim();
-    if (text.length > 50) srcDone(s, text, 'Text pulled from the PDF — check it');
+    if (text.length > 50) srcDone(s, text, 'Text pulled from the PDF. Check it');
     else srcFail(s, 'Couldn’t read this PDF. If it’s a scan, try a photo of each page.');
   }
 
@@ -2221,10 +2300,7 @@
   document.addEventListener('DOMContentLoaded', function() {
     var zone = document.getElementById('upload-zone');
     var veil = document.getElementById('drop-veil');
-    zone.addEventListener('click', function () { document.getElementById('file-input').click(); });
-    zone.addEventListener('keydown', function (e) {
-      if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); document.getElementById('file-input').click(); }
-    });
+    document.getElementById('file-btn').addEventListener('click', function () { document.getElementById('file-input').click(); });
 
     /* A file dragged anywhere over the page lands in the lesson. The old
        target was only the dashed box, and a file dropped a few pixels
@@ -3822,54 +3898,29 @@
     var kick = document.getElementById('build-kicker');
     if (kick) kick.textContent = subject;
 
-    // ── Background tab protection ──
-    // Browsers throttle JS timers and fetch when tab is hidden.
-    // We show a banner and use keepalive:true on fetch to survive it.
-    var bgBanner = document.createElement('div');
-    bgBanner.id = 'bg-banner';
-    bgBanner.style.cssText = 'display:none;position:fixed;bottom:1.2rem;left:50%;transform:translateX(-50%);' +
-      'background:#1a1d2e;color:#fff;padding:.7rem 1.4rem;border-radius:12px;font-family:var(--sans);' +
-      'font-size:0.82rem;font-weight:600;z-index:9999;white-space:nowrap;box-shadow:0 4px 20px rgba(0,0,0,.3);' +
-      'display:flex;align-items:center;gap:.6rem;opacity:0;transition:opacity .3s;';
-    bgBanner.innerHTML = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#f59e0b" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>' +
-      'Generating in background \u2014 keep this tab open';
-    bgBanner.style.display = 'none';
-    document.body.appendChild(bgBanner);
-
-    function showBgBanner() {
-      bgBanner.style.display = 'flex';
-      setTimeout(function() { bgBanner.style.opacity = '1'; }, 10);
-    }
-    function hideBgBanner() {
-      bgBanner.style.opacity = '0';
-      setTimeout(function() { bgBanner.style.display = 'none'; }, 300);
-    }
-
-    document.addEventListener('visibilitychange', function() {
-      if (document.hidden) {
-        showBgBanner();
-        // Set page title to show progress when tab is in background
-        document.title = 'Building plan\u2026 \u2014 StudyFlow';
-      } else {
-        hideBgBanner();
-        document.title = 'StudyFlow \u2014 Build my study plan';
-      }
-    });
+    // ── Background tab: say so in the tab's own title ──
+    var homeTitle = document.title;
+    function onVisibility() { document.title = document.hidden ? 'Building plan\u2026 \u00b7 StudyFlow' : homeTitle; }
+    document.addEventListener('visibilitychange', onVisibility);
 
     // Cleanup on completion
     function cleanupBgHandlers() {
-      hideBgBanner();
-      document.title = 'StudyFlow';
+      document.removeEventListener('visibilitychange', onVisibility);
+      document.title = homeTitle;
     }
 
     // ── Progress ──
-    function setProgress(msg) {
+    /* `quiet`: the day list already shows this, so the line is kept for
+       screen readers only rather than saying everything twice. */
+    function setProgress(msg, quiet) {
       var pEl = document.getElementById('gen-progress-text');
-      if (pEl) pEl.textContent = msg;
+      if (!pEl) return;
+      pEl.textContent = msg;
+      pEl.classList.toggle('sr-only', !!quiet);
     }
 
     // Set correct text immediately
-    setProgress('Building your ' + strategy.label + '\u2026');
+    setProgress('Getting started\u2026');
 
     // ── Checkpoint after every day ──
     function checkpointPlan() {
@@ -3910,40 +3961,37 @@
       box.classList.add('active');
       if (signInLost) {
         box.innerHTML =
-          '<div style="text-align:center;padding:1rem .4rem;">' +
+          '<div>' +
           '<h2 style="margin-bottom:.5rem;">Sign in again</h2>' +
-          '<p class="card-sub" style="margin:0 auto 1.4rem;">Your sign-in has expired. Your notes and answers are saved here, so you can pick up where you left off.</p>' +
-          '<div style="display:grid;gap:.5rem;max-width:340px;margin:0 auto;">' +
+          '<p class="card-sub" style="margin:0 0 1.4rem;">Your sign-in has expired. Your notes and answers are saved here, so you can pick up where you left off.</p>' +
+          '<div style="display:grid;gap:.5rem;max-width:340px;">' +
           '<a id="gen-signin-btn" class="btn btn-primary btn-block btn-next" href="login.html">Sign in</a>' +
           '</div></div>';
         return;
       }
       if (limitHit) {
         box.innerHTML =
-          '<div style="text-align:center;padding:1rem .4rem;">' +
+          '<div>' +
           '<h2 style="margin-bottom:.5rem;">That\u2019s the limit for today</h2>' +
-          '<p class="card-sub" style="margin:0 auto 1.4rem;">Your account has used today\u2019s AI limit. It resets tomorrow, and your notes and answers are saved here until then.</p>' +
-          '<div style="display:grid;gap:.5rem;max-width:340px;margin:0 auto;">' +
+          '<p class="card-sub" style="margin:0 0 1.4rem;">Your account has used today\u2019s AI limit. It resets tomorrow, and your notes and answers are saved here until then.</p>' +
+          '<div style="display:grid;gap:.5rem;max-width:340px;">' +
           '<a class="btn btn-primary btn-block btn-next" href="dashboard.html">Back to my dashboard</a>' +
           '</div></div>';
         return;
       }
       var netDown = window.__sfNetFail === true;
       box.innerHTML =
-        '<div style="text-align:center;padding:1rem .4rem;">' +
-        '<div style="width:56px;height:56px;border-radius:18px;background:var(--bad-soft);display:flex;align-items:center;justify-content:center;margin:0 auto 1rem;">' +
-        '<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#c4312f" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>' +
-        '</div>' +
+        '<div>' +
         (netDown
           ? '<h2 style="margin-bottom:.5rem;">StudyFlow can\u2019t be reached</h2>' +
-            '<p class="card-sub" style="margin:0 auto .5rem;">This computer couldn\u2019t connect to StudyFlow\u2019s server. On a school or work network that usually means a filter is blocking it.</p>' +
-            '<p class="card-sub" style="margin:0 auto 1.4rem;font-size:.86rem;">Try another network, like home Wi-Fi or a phone hotspot, or ask your school\u2019s IT to allow <strong>studyflow-ten-vert.vercel.app</strong>. Your notes and answers are saved.</p>'
+            '<p class="card-sub" style="margin:0 0 .5rem;">This computer couldn\u2019t connect to StudyFlow\u2019s server. On a school or work network that usually means a filter is blocking it.</p>' +
+            '<p class="card-sub" style="margin:0 0 1.4rem;font-size:.86rem;">Try another network, like home Wi-Fi or a phone hotspot, or ask your school\u2019s IT to allow <strong>studyflow-ten-vert.vercel.app</strong>. Your notes and answers are saved.</p>'
           : '<h2 style="margin-bottom:.5rem;">The plan didn\u2019t finish</h2>' +
-            '<p class="card-sub" style="margin:0 auto .5rem;">' +
+            '<p class="card-sub" style="margin:0 0 .5rem;">' +
             'Day ' + dayNum + ' of ' + numDays + ' hit a snag. That is almost always the connection or a busy server.</p>' +
-            '<p class="card-sub" style="margin:0 auto 1.4rem;font-size:.86rem;">Your notes and answers are saved. Retry usually works on the second go.</p>' +
-            (window.__sfLastFail ? '<p class="card-sub" style="margin:-.6rem auto 1.2rem;font-size:.74rem;opacity:.7;word-break:break-word;">What went wrong: ' + escHtml(window.__sfLastFail) + '</p>' : '')) +
-        '<div style="display:grid;gap:.5rem;max-width:340px;margin:0 auto;">' +
+            '<p class="card-sub" style="margin:0 0 1.4rem;font-size:.86rem;">Your notes and answers are saved. Retry usually works on the second go.</p>' +
+            (window.__sfLastFail ? '<p class="card-sub" style="margin:-.6rem 0 1.2rem;font-size:.74rem;opacity:.7;word-break:break-word;">What went wrong: ' + escHtml(window.__sfLastFail) + '</p>' : '')) +
+        '<div style="display:grid;gap:.5rem;max-width:340px;">' +
         '<button id="gen-retry-btn" class="btn btn-primary btn-block btn-next">Retry</button>' +
         '<button id="gen-edit-btn" class="btn btn-text btn-block">Change my answers</button>' +
         '</div></div>';
@@ -4667,26 +4715,28 @@
         attempt++;
         var label = 'day ' + dayNum + ' of ' + totalDays;
         function say(part) {
+          buildDayPart(dayNum, part, attempt, MAX_RETRIES);
           setProgress(
             attempt > 1
-              ? 'Retrying day ' + dayNum + ' (attempt ' + attempt + ' of ' + MAX_RETRIES + ')...'
-              : 'Building your ' + strategy.label + ' plan \u2014 ' + label + ' (' + part + ')...'
+              ? 'Trying day ' + dayNum + ' again (attempt ' + attempt + ' of ' + MAX_RETRIES + ')'
+              : 'Writing the ' + part + ' for ' + label
           );
         }
         var chain = Promise.resolve();
         if (!partLesson) {
-          say('writing the lesson');
+          say('lesson');
           chain = askPart('lesson', lessonPrompt).then(function (o) {
             /* repairJSON's last resort returns a day with a made-up title and
                no lesson. That is not a lesson; ask again. */
             if (!String(o.content || '').trim() && !(Array.isArray(o.concepts) && o.concepts.length) && !(Array.isArray(o.steps) && o.steps.length))
               throw new Error('Lesson unusable');
             partLesson = o;
+            buildDayTitle(dayNum, o.title);
           });
         }
         chain = chain.then(function () {
           if (partQs) return;
-          say('writing the questions');
+          say('questions');
           return askPart('qs', questionsPrompt(partLesson)).then(function (o) {
             partQs = Array.isArray(o.questions) ? o : { questions: [] };
           });
@@ -5121,6 +5171,7 @@
     }
 
     function saveAndGo() {
+      setProgress('Saving your plan\u2026');
       {
               var newPlan = {
                 id: Date.now(),
@@ -5178,7 +5229,7 @@
     function generateAllParallel() {
       results = new Array(numDays);
       completed = 0; settled = 0; nextDay = 1; done = false;
-      setProgress('Building your ' + strategy.label + ' plan\u2026');
+      setProgress('Starting on day 1\u2026');
 
       function pump() {
         while (nextDay <= numDays && (nextDay - 1 - settled) < WAVE_SIZE) {
@@ -5189,8 +5240,7 @@
 
       function onSettled() {
         settled++;
-        setProgress('Building your ' + strategy.label + ' plan\u2026 ' +
-                    completed + '/' + numDays + ' done');
+        setProgress(completed + ' of ' + numDays + ' days ready');
         if (settled === numDays) finish(false);
         else pump();
       }
@@ -5208,6 +5258,7 @@
           }
           results[dayNum - 1] = day;
           completed++;
+          buildDayTitle(dayNum, day.title);
           markBuildDay(dayNum, 'done');
           onSettled();
         });
@@ -5244,7 +5295,7 @@
       if (subjectType === 'math' || !window.SFTopics) { next(); return; }
       var went = false;
       function go() { if (!went) { went = true; next(); } }
-      setProgress('Reading what your notes cover\u2026');
+      setProgress('Reading your notes\u2026');
       SFTopics.request(SFTopics.prompt({ subject: subject, notes: notesForPrompt, days: numDays,
                                          archetypes: SUBTOPICS }), TOPICS_TIMEOUT_MS)
         .then(function (raw) {
@@ -5333,30 +5384,42 @@
 
   /* ── The build screen ─────────────────────────────────────────────────
      Plans are generated one day at a time, about 40 seconds each, so a
-     7-day plan is several minutes of waiting. It used to be one line of
-     text. Now each day has a chip that fills in as it lands, the wait is
-     stated up front, and the "why this works" notes that used to sit in a
-     three-screen modal in front of the first question are read here,
-     while there is genuinely nothing else to do. */
+     7-day plan is several minutes of waiting. Every day is a row, a big
+     ball bounces above them and a bar fills as days really finish.
+     Nothing here runs on a pretend timer: rows change only when a call
+     really starts, returns or fails, and a day's real title appears as soon
+     as its lesson is written (Apple: show content as you get it; NN/g: over
+     10 seconds, say how long is left). */
   var BUILD_FACTS = [
     '<b>Answering beats re-reading.</b> Pulling an idea out of your memory is what makes it stick, so every day is mostly questions.',
     '<b>Spacing it out works.</b> A little each day beats one long night. Questions you miss come back on later days.',
     '<b>It starts easy on purpose.</b> Day 1 is about getting the basics right. It gets harder as your test gets closer.',
-    '<b>Sleep is part of studying.</b> Your brain replays what you learned while you sleep, so the day before counts double.',
+    '<b>Sleep is part of studying.</b> Your brain replays what you learned while you sleep.',
     '<b>Explaining it proves it.</b> Each session ends by asking you to teach the idea back in your own words.'
   ];
-  var factTimer = null, factAt = 0;
+  var factTimer = null, factAt = 0, etaTimer = null;
+  var build = { started: {}, took: [] };
+  var BUILD_WINDOW = 7;   // rows shown at once on a long plan
+  var BUILD_STATE = { waiting: 'Waiting', working: 'Starting\u2026', done: 'Ready', skipped: 'Skipped' };
+
+  function buildRow(dayNum) { return document.querySelector('#build-days .build-day[data-day="' + dayNum + '"]'); }
+
   function showBuildScreen(numDays) {
     var box = document.getElementById('build-days');
     if (box) {
-      var html = '';
-      for (var i = 1; i <= numDays; i++) html += '<span class="build-day" data-day="' + i + '" data-state="waiting">Day ' + i + '</span>';
-      box.innerHTML = html;
+      var html = '<li class="bd-more" data-more="before" hidden></li>';
+      for (var i = 1; i <= numDays; i++) html += '<li class="build-day" data-day="' + i + '" data-state="waiting"><b class="bd-title">Day ' + i + '</b><span class="bd-state">Waiting</span></li>';
+      box.innerHTML = html + '<li class="bd-more" data-more="after" hidden></li>';
     }
-    var mins = Math.max(1, Math.round(numDays * 40 / 60));
-    var eta = document.getElementById('build-eta');
-    if (eta) eta.textContent = 'About ' + mins + ' minute' + (mins === 1 ? '' : 's') + ' for ' + numDays + ' day' + (numDays === 1 ? '' : 's') +
-      '. Keep this tab open — you can switch to another and come back.';
+    build = { started: {}, took: [] };
+    var title = document.getElementById('build-title');
+    if (title) title.textContent = 'Making your ' + numDays + '-day plan';
+    updateTimeLeft();
+    clearInterval(etaTimer);
+    etaTimer = setInterval(function () {
+      if (!document.getElementById('loading').classList.contains('active')) { clearInterval(etaTimer); return; }
+      updateTimeLeft();
+    }, 5000);
     var fact = document.getElementById('build-fact-text');
     if (fact) {
       factAt = 0; fact.innerHTML = BUILD_FACTS[0];
@@ -5365,14 +5428,116 @@
         if (!document.getElementById('loading').classList.contains('active')) { clearInterval(factTimer); return; }
         factAt = (factAt + 1) % BUILD_FACTS.length;
         fact.style.opacity = '0';
-        setTimeout(function () { fact.innerHTML = BUILD_FACTS[factAt]; fact.style.opacity = '1'; }, 350);
-      }, 8000);
+        setTimeout(function () { fact.innerHTML = BUILD_FACTS[factAt]; fact.style.opacity = '1'; }, 300);
+      }, 12000);
     }
+    placeBall();
     try { window.scrollTo(0, 0); } catch (e) {}
+    /* The button that started this is gone, so say where the learner is. */
+    if (title) try { title.focus({ preventScroll: true }); } catch (e) {}
   }
+
+  /* About how long is left, from how long the finished days really took. */
+  function updateTimeLeft() {
+    var el = document.getElementById('build-eta');
+    var rows = document.querySelectorAll('#build-days .build-day');
+    if (!el || !rows.length) return;
+    var left = 0, spent = 0, sum = 0;
+    for (var i = 0; i < rows.length; i++) {
+      var st = rows[i].getAttribute('data-state');
+      if (st === 'waiting' || st === 'working') left++;
+      if (st === 'working') spent = Date.now() - (build.started[rows[i].getAttribute('data-day')] || Date.now());
+    }
+    for (var k = 0; k < build.took.length; k++) sum += build.took[k];
+    var each = build.took.length ? sum / build.took.length : 40000;
+    var mins = (left * each - Math.min(spent, each * 0.8)) / 60000;
+    var text = !left ? 'Almost done'
+      : mins < 1 ? 'Less than a minute left'
+      : 'About ' + Math.ceil(mins) + ' minute' + (Math.ceil(mins) === 1 ? '' : 's') + ' left';
+    if (el.textContent !== text) el.textContent = text;
+  }
+
+  /* A long plan shows only the days around the one being written. */
+  function windowRows(rows, at) {
+    var from = 0, to = rows.length;
+    if (rows.length > BUILD_WINDOW + 1) {
+      from = Math.max(0, Math.min(at - 2, rows.length - BUILD_WINDOW));
+      to = from + BUILD_WINDOW;
+    }
+    for (var i = 0; i < rows.length; i++) rows[i].hidden = i < from || i >= to;
+    var before = document.querySelector('#build-days [data-more="before"]');
+    var after = document.querySelector('#build-days [data-more="after"]');
+    var ready = 0;
+    for (var j = 0; j < from; j++) if (rows[j].getAttribute('data-state') === 'done') ready++;
+    if (before) { before.hidden = !from; before.textContent = from + ' earlier day' + (from === 1 ? '' : 's') + ', ' + ready + ' ready'; }
+    var rest = rows.length - to;
+    if (after) { after.hidden = !rest; after.textContent = rest + ' more day' + (rest === 1 ? '' : 's'); }
+  }
+
+  /* The list shows the days around the one being written. */
+  function placeBall() {
+    var rows = document.querySelectorAll('#build-days .build-day');
+    if (!rows.length) return;
+    var at = -1, i;
+    for (i = 0; i < rows.length; i++) if (rows[i].getAttribute('data-state') === 'working') { at = i; break; }
+    if (at < 0) for (i = 0; i < rows.length; i++) if (rows[i].getAttribute('data-state') === 'waiting') { at = i; break; }
+    if (at < 0) at = rows.length - 1;
+    windowRows(rows, at);
+    updateBar(rows);
+  }
+
+  /* The bar is days really finished; a day whose lesson is written counts as
+     half. It never moves on a guess. */
+  function updateBar(rows) {
+    var bar = document.getElementById('bb-bar'), fill = document.getElementById('bb-fill');
+    if (!bar || !fill || !rows.length) return;
+    var n = 0, i;
+    for (i = 0; i < rows.length; i++) {
+      var st = rows[i].getAttribute('data-state');
+      if (st === 'done' || st === 'skipped') n += 1;
+      else if (st === 'working' && rows[i].getAttribute('data-half') === '1') n += 0.5;
+    }
+    var f = Math.min(1, n / rows.length);
+    fill.style.transform = 'scaleX(' + f + ')';
+    bar.setAttribute('aria-valuenow', String(Math.round(f * 100)));
+  }
+  /* One taller bounce when a day lands: the ball reacts to something real. */
+  function cheerBall() {
+    var w = document.getElementById('bd-ball');
+    var still = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (!w || still || !w.animate) return;
+    w.animate([{ transform: 'translateY(0)' }, { transform: 'translateY(-26px)', offset: 0.45 }, { transform: 'translateY(0)' }],
+      { duration: 520, easing: 'cubic-bezier(.33, 1, .68, 1)' });
+  }
+  window.addEventListener('resize', function () {
+    if (document.getElementById('loading').classList.contains('active')) placeBall();
+  });
+
   function markBuildDay(dayNum, state) {
-    var el = document.querySelector('#build-days .build-day[data-day="' + dayNum + '"]');
-    if (el) el.setAttribute('data-state', state);
+    var el = buildRow(dayNum);
+    if (!el) return;
+    el.setAttribute('data-state', state);
+    var s = el.querySelector('.bd-state');
+    if (s) s.textContent = BUILD_STATE[state] || '';
+    if (state === 'working') build.started[dayNum] = Date.now();
+    if (state === 'done' && build.started[dayNum]) build.took.push(Date.now() - build.started[dayNum]);
+    if (state === 'done') cheerBall();
+    updateTimeLeft();
+    placeBall();
+  }
+  function buildDayPart(dayNum, part, attempt, max) {
+    var el = buildRow(dayNum);
+    var s = el && el.querySelector('.bd-state');
+    if (el && part === 'questions' && attempt === 1) { el.setAttribute('data-half', '1'); updateBar(document.querySelectorAll('#build-days .build-day')); }
+    if (s) s.textContent = attempt > 1 ? 'Trying again (' + attempt + ' of ' + max + ')\u2026' : 'Writing the ' + part + '\u2026';
+  }
+  function buildDayTitle(dayNum, title) {
+    var el = buildRow(dayNum);
+    var b = el && el.querySelector('.bd-title');
+    var t = String(title == null ? '' : title).replace(/^\s*day\s*\d+\s*[:.\-\u2013\u2014]?\s*/i, '').trim();
+    if (!b || !t || t === 'Study Session') return;
+    b.textContent = 'Day ' + dayNum + ': ' + (t.length > 70 ? t.slice(0, 68).trim() + '\u2026' : t);
+    placeBall();
   }
 </script>
 </body>
