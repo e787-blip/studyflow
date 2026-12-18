@@ -972,3 +972,45 @@ What was read:
 What this does not establish: no trial of a "tap the 100%" or "around or inside"
 first step was found, and nothing specific to phones. The first steps are a
 reasoned design, not a tested one.
+
+
+## 23. Grow or shrink, Cover it, What are the chances? (Dec 18)
+
+Three equation cards (`sf-eqreal.js`, kinds `grow`, `cover`, `chance`), for
+HSF.LE.A.1, 7.G.B.6 with 7.EE.B.3 and MP.4, and 7.SP.C.5-7. Notes with sources:
+`docs/daily-question-types/research_notes/Growth chance rounding cards/`. The
+research helpers had thin access (several pages timed out), so only what each
+note marks as verified is claimed here.
+
+What was read:
+
+- [CCSS HSF.LE.A.1](https://www.thecorestandards.org/Math/Content/HSF/LE/A/1/)
+  (verified verbatim): exponential functions grow by equal FACTORS over equal
+  intervals. The card has the learner pick the factor and apply it each step.
+- Exponential growth bias (underestimating compounding) is documented from
+  Wagenaar and Sagaria 1975 and Stango and Zinman 2009, in adult samples; the
+  1975 design is disputed and so is the 2009 interpretation. Doubling-time
+  framing and short interventions reduced it in adult studies. No study of
+  grades 7-10 and no meta-analysis on tables or repeated multiplication was found,
+  so the card's "the last change is bigger than the first" step is a reasoned
+  design, not a tested one.
+- Probability: Fischbein and Schnarch (JRME 1997, grades 5, 7, 9, 11) found some
+  misconceptions fade with age and others persist. Konold 1989 describes the
+  "outcome approach" in 16 undergraduates. Natural frequencies ("out of 20")
+  helped 12-year-olds in Zhu and Gigerenzer 2006, though a 2022 review says the
+  effect is not uniformly replicated. This is why the card asks for COUNTS ("about
+  how many wins in 60 picks") and not a percent. 7.SP.C.6-7 themselves ask for
+  predicting approximate frequencies. Equiprobability bias and part-to-part "odds"
+  were NOT verified at source, so the card does not claim them; it names
+  winners-against-losers as a slip because that is a plain wrong fraction, not
+  because a study says it is common.
+- Rounding in context: Verschaffel, De Corte and Lasure 1994 (Flemish 10-11 year
+  olds) and Silver, Shapiro and Deutsch 1993 (remainder problems) report students
+  giving unrealistic answers; a search summary put realistic responses at about
+  17%, which is not verified at source. MP.4 and 7.EE.B.3 ask students to
+  interpret results in context and judge reasonableness; no CCSS line says "round
+  up" outright and 7.G.B.6 is only about area.
+
+What this does not establish: no study of these three card shapes, nothing
+specific to phones, and no effect sizes. Dot-tapping for a probability, the
+"nearest is never right" rule and the last-change step are design choices.

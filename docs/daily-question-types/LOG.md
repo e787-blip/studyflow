@@ -11,7 +11,58 @@
 
 Branch `daily-question-types`. Nothing here is live until the owner says merge.
 
-## Waiting to be merged: Around or inside, How big a change (Dec 16), Up then down, Steepness (Dec 17). FOUR types. All 14 equation cards from Dec 9 to Dec 15 went live on Dec 15 (merged to main through `d6163bd`).
+## Waiting to be merged: Around or inside, How big a change (Dec 16), Up then down, Steepness (Dec 17), Grow or shrink, Cover it, What are the chances? (Dec 18). SEVEN types. All 14 equation cards from Dec 9 to Dec 15 went live on Dec 15 (merged to main through `d6163bd`).
+
+## 2026-12-18
+
+**3 new types, all equations people use** (kinds `grow`, `cover`, `chance`):
+
+- `grow`, "Grow or shrink" (HSF.LE.A.1, 7.RP.A.3; savings, population, followers,
+  a car or phone losing value, medicine in the blood): bars for each step, pick the
+  multiply-by-the-same-number rule (the "add the same amount" straight-line slip is
+  an option), type the amount after n steps (bars fill to scale), then type the
+  change in the LAST step (not the first's). Named: adding a flat amount, one step
+  early, one step only, the first step's change.
+- `cover`, "Cover it" (7.G.B.6, 7.EE.B.3, MP.4; paint, tiles, sod, wrapping paper,
+  garden beds): a drawn rectangle (with a window or patio cut out), area, exact
+  division, then the whole number. Three stories round UP, two round DOWN, and the
+  nearest whole number is never the right one. Named: not removing the hole, one
+  coat for two, nearest, wrong direction.
+- `chance`, "What are the chances?" (7.SP.C.5-7; raffles, games): a bag drawn as
+  dots, tap every winner (also "NOT blue"), type the chance as winners over ALL,
+  then expected wins in N tries (put back). Counts, not percents. Named: winners
+  against losers, upside-down fraction, using all the tries.
+
+Days: exponential, compound, growth, decay, half-life, depreciation titles get
+`grow` (and drop price tags and two-changes); paint, wallpaper, carpet, tiling,
+lawn, coverage, rounding in context titles get `cover`; probability, chance,
+likelihood, spinner, theoretical/experimental titles get `chance` but not
+conditional, compound-event, permutation, binomial or distribution ones. All
+replace only the app's own generated equations (max two a day), off with a
+teacher's method (plan.method); the maths day keeps 18+ equations.
+
+**Improved first:** found by reading the code, not by playing: "Up, then down"
+stored its state in `window._twState`, the same name the teacher's-way card
+(`renderTeacherWay`) uses, so a day with both could have one overwrite the other.
+Renamed to `_upState`; the new test fails when two functions set one state name.
+**Research:** the deep-research skill was run (three notes, sources in
+`research_notes/Growth chance rounding cards/` and `docs/question-design.md` 23).
+Thin: most pages timed out, so only CCSS wording and a few papers are verified;
+no study of these card shapes. The report-writer step was skipped (the notes are
+the record). **Real model:** 5 Haiku calls asked for day titles on growth, paint,
+probability, compound interest and tiling; all five titles routed to the right
+card (a compound-interest title used to also get price tags and two-changes; fixed).
+Not checked: lesson text from a real day. **Tests:** `test_eq_grow_cover_chance.js`
+(3000 stories each plugged back in; routing both ways; real sessions at 320 light
+and 1280 dark; 106 checks). Related equation tests and math_day pass. Full suite:
+see the report. **Artifact:** `scheduled.js` updated (version 1797622645-6b76); the
+three entries were drawn and answered right and wrong in headless Chrome at 375 and
+1280 (dark), against a Dec 15 copy of the page (the live app.js was not saved).
+
+**Still needs work:** the grow card is tall on a phone (five bars); a cylinder
+volume card (`box` skips cylinders); scale drawings; the chance card has only
+single events and no spinner drawing; not in the teacher builder; not seen on a
+real phone; no real-model lesson text for these days.
 
 ## 2026-12-17
 

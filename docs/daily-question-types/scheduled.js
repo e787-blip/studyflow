@@ -8,6 +8,80 @@
    optionsHtml, wireOptions, shuffle, insertAt, reduced. */
 window.SF_SCHEDULED = [
   {
+    date: '2026-12-18', id: 'grow', name: 'Grow or shrink',
+    what: 'The same percent change again and again: savings with interest, a town growing, followers gained each week, a car losing value, medicine leaving the body. A bar for each year starts with only the first filled in. You pick the rule (multiply by the same number each time, or one of three look-alikes), type the amount after n steps (the bars then fill to scale), then type how much it changed in the LAST step, which is not the first step\'s change.',
+    graded: 'On the phone, every amount made by the app and always a whole number. Credit needs the rule, the final amount and the last change right first time (one retry each). Named slips: adding the same amount each time (a straight line), stopping one step early, using only one step, giving the first step\'s change.',
+    subjects: 'Maths days on exponential growth and decay, compound growth and half-life (HSF.LE.A.1, 7.RP.A.3). Everyday use: savings, population, followers, a car or phone losing value, medicine in the blood.',
+    sample: { chip: 'Grow or shrink', lesson: 'Exponential growth and decay', diff: 'Medium',
+      stem: 'Mia puts $1000 in an account that grows 10% every year. She never adds or takes out money. What is in it after 3 years?',
+      hint: 'Each year multiplies by the same number. Find that number, then multiply again for every year.',
+      why: 'Each year multiplies by 1.1 (it gains 10% of what is there NOW, not of the start). $1000 × 1.1 = $1100; $1100 × 1.1 = $1210; $1210 × 1.1 = $1331. The first year changed by $100, but the last changed by $121, because there was more to grow from. Adding $100 every year would give $1300, which is wrong.' },
+    draw: function (card, s, t) {
+      card.body.innerHTML = '<p><label>Which rule fits? <select class="input gr-r"><option value="">Pick one</option><option value="a">Add 10% of the start each year</option><option value="m">Multiply by 1.1 each year</option><option value="p">Multiply by 0.1 each year</option><option value="n">Add 10 each year</option></select></label></p>' +
+        '<p><label>Amount after 3 years: $ <input class="input gr-a" inputmode="decimal" style="width:6em"></label></p>' +
+        '<p><label>The first year it changed by $100. How much did it change in the LAST year? $ <input class="input gr-b" inputmode="decimal" style="width:6em"></label></p>';
+      var on = function () { card.ready(!!t.$('.gr-r', card.body).value && !!t.$('.gr-a', card.body).value.trim() && !!t.$('.gr-b', card.body).value.trim()); };
+      t.$all('input,select', card.body).forEach(function (i) { i.addEventListener('input', on); i.addEventListener('change', on); });
+      card.needsCheck(function () {
+        var n = function (c) { return Number(t.$(c, card.body).value.replace(/[^0-9.]/g, '')); };
+        var r = t.$('.gr-r', card.body).value, a = n('.gr-a'), b = n('.gr-b');
+        card.grade(r === 'm' && a === 1331 && b === 121, 'Multiply by 1.1, $1331, last change $121', (a === 1300 ? 'You added the same amount every year. ' : '') + s.why);
+      });
+    }
+  },
+  {
+    date: '2026-12-18', id: 'cover', name: 'Cover it',
+    what: 'Paint, tiles, sod or wrapping paper. A drawn rectangle shows the wall, floor or lawn (with a window or patio cut out where there is one). You type the area, then the exact division by what one can or roll covers, then the whole number the story needs: buying enough means round UP, but "how many whole gifts can you wrap" means round DOWN.',
+    graded: 'On the phone, every number made by the app: the division always has at most 2 decimals, and rounding to the nearest is never the right whole number. Credit needs all three right first time (one retry each). Named slips: not taking the window or patio away, one coat instead of two, rounding to the nearest, rounding the wrong way.',
+    subjects: 'Maths days on coverage, painting, flooring, tiling and rounding in context (7.G.B.6, 7.EE.B.3, MP.4: does the answer make sense). Everyday use: how much paint or tile to buy, how many plants fit.',
+    sample: { chip: 'Cover it', lesson: 'Rounding in context', diff: 'Medium',
+      stem: 'A wall is 12 ft wide and 9 ft tall. It has a window 3 ft by 4 ft that will not be painted. You will paint 2 coats. One can covers 60 square feet. How many cans do you buy?',
+      hint: 'Find the area, divide by what one covers, then ask: can you buy part of a can?',
+      why: '12 × 9 = 108, minus 3 × 4 = 12, leaves 96 square feet. Two coats need 96 × 2 = 192. 192 ÷ 60 = 3.2. You cannot buy part of a can, and the part left over still has to be covered: round UP to 4 cans. Rounding to the nearest (3) would leave you short.' },
+    draw: function (card, s, t) {
+      card.body.innerHTML = '<div class="panel" style="padding:10px;margin-top:8px;text-align:center"><svg viewBox="0 0 320 120" style="width:100%;max-width:300px;height:auto" role="img" aria-label="A 12 foot by 9 foot wall with a 3 by 4 foot window"><rect x="70" y="20" width="180" height="90" rx="4" fill="#e3ecff" stroke="#3567e0" stroke-width="2"/><rect x="200" y="28" width="40" height="44" rx="3" fill="#fff" stroke="#1a1d2e" stroke-dasharray="5 4"/><text x="160" y="14" text-anchor="middle" font-size="12" fill="#1a1d2e">12 ft</text><text x="62" y="68" text-anchor="end" font-size="12" fill="#1a1d2e">9 ft</text></svg></div>' +
+        '<p><label>Area to paint, one coat (sq ft): <input class="input cv-a" inputmode="decimal" style="width:6em"></label></p>' +
+        '<p><label>Two coats, divided by 60 (exact decimal): <input class="input cv-b" inputmode="decimal" style="width:6em"></label></p>' +
+        '<p><label>Cans you buy (a whole number): <input class="input cv-c" inputmode="numeric" style="width:6em"></label></p>';
+      var on = function () { card.ready(['.cv-a', '.cv-b', '.cv-c'].every(function (c) { return !!t.$(c, card.body).value.trim(); })); };
+      t.$all('input', card.body).forEach(function (i) { i.addEventListener('input', on); });
+      card.needsCheck(function () {
+        var n = function (c) { return Number(t.$(c, card.body).value.replace(/[^0-9.]/g, '')); };
+        var a = n('.cv-a'), b = n('.cv-b'), c = n('.cv-c');
+        card.grade(a === 96 && Math.abs(b - 3.2) < 1e-9 && c === 4, '96 sq ft, 3.2, so 4 cans', (c === 3 ? 'Rounding to the nearest is a trap here. ' : '') + s.why);
+      });
+    }
+  },
+  {
+    date: '2026-12-18', id: 'chance', name: 'What are the chances?',
+    what: 'A bag of marbles (or a jar of beads) drawn as dots. You tap every one that wins (for "NOT blue" that is everything but blue), type the chance as a fraction with the winners on top and ALL of them underneath, then predict how many wins to expect in a number of tries when each pick is put back.',
+    graded: 'On the phone, from the dots the app drew, so the taps, the fraction and the prediction always agree. Lowest terms or not, any equal fraction counts. Credit needs the taps, the fraction and the prediction right first time (one retry each). Named slips: winners against losers (5/7 instead of 5/12), the fraction upside down, using the whole number of tries.',
+    subjects: 'Maths days on probability of simple events (7.SP.C.5, 7.SP.C.6, 7.SP.C.7). Everyday use: raffles, games, weather chances, a free-throw shooter.',
+    sample: { chip: 'What are the chances?', lesson: 'Probability of simple events', diff: 'Medium',
+      stem: 'A bag holds 12 marbles: 3 black, 4 white, 5 blue. You pick one without looking, then put it back. You win if it is blue.',
+      hint: 'The chance is the winners out of ALL of them. Then multiply by the number of tries.',
+      why: '5 of the 12 marbles win. The chance is 5/12: winners over ALL the marbles, not over the losers (that would be 5/7). In 60 tries, expect about 60 × 5/12 = 25 wins. It is "about": real tries wobble around that number, and the more tries, the closer the share gets to 5/12.' },
+    draw: function (card, s, t) {
+      var cols = ['black', 'white', 'blue', 'white', 'blue', 'black', 'blue', 'white', 'blue', 'black', 'white', 'blue'], fill = { black: '#1a1d2e', white: '#fff', blue: '#3567e0' };
+      card.body.innerHTML = '<div class="panel ch-bag" style="display:flex;flex-wrap:wrap;gap:8px;justify-content:center;padding:12px;margin-top:8px">' + cols.map(function (c, i) {
+        return '<button type="button" class="ch-d" data-c="' + c + '" aria-pressed="false" aria-label="' + c + ' marble ' + (i + 1) + '" style="width:40px;height:40px;border-radius:50%;border:2px solid #8d97b3;padding:0;cursor:pointer;background:' + fill[c] + '"></button>'; }).join('') + '</div>' +
+        '<p class="sub">Tap every marble that wins.</p>' +
+        '<p><label>Chance of winning: <input class="input ch-t" inputmode="numeric" style="width:4em"> / <input class="input ch-u" inputmode="numeric" style="width:4em"></label></p>' +
+        '<p><label>In 60 picks (put back each time), about how many wins? <input class="input ch-n" inputmode="numeric" style="width:5em"></label></p>';
+      t.$all('.ch-d', card.body).forEach(function (b) {
+        b.addEventListener('click', function () { var on = b.getAttribute('aria-pressed') !== 'true'; b.setAttribute('aria-pressed', on ? 'true' : 'false'); b.style.outline = on ? '3px solid #3567e0' : 'none'; b.style.outlineOffset = '2px'; ready(); });
+      });
+      var ready = function () { card.ready(t.$all('.ch-d[aria-pressed="true"]', card.body).length > 0 && ['.ch-t', '.ch-u', '.ch-n'].every(function (c) { return !!t.$(c, card.body).value.trim(); })); };
+      t.$all('input', card.body).forEach(function (i) { i.addEventListener('input', ready); });
+      card.needsCheck(function () {
+        var n = function (c) { return Number(t.$(c, card.body).value.replace(/[^0-9.]/g, '')); };
+        var picks = t.$all('.ch-d[aria-pressed="true"]', card.body), tapsOk = picks.length === 5 && picks.every(function (b) { return b.getAttribute('data-c') === 'blue'; });
+        var a = n('.ch-t'), b = n('.ch-u'), e = n('.ch-n');
+        card.grade(tapsOk && a * 12 === b * 5 && e === 25, 'Blue marbles, 5/12, about 25 wins', (a === 5 && b === 7 ? 'That compares winners with losers. ' : '') + s.why);
+      });
+    }
+  },
+  {
     date: '2026-12-17', id: 'twice', name: 'Up, then down',
     what: 'Two percent changes in a row: a price marked up then put on sale, a sale plus a coupon, a rent that rises two years running. Three bars show Start, After the first change and After the second, growing to scale as you answer. You type the amount after change 1, the final amount (the second percent comes off the NEW amount), then the overall percent change from the start.',
     graded: 'On the phone, every amount made by the app, and the amounts and the overall percent always come out whole. Credit needs all three right first time (one retry each). Named slips: adding the two percents, taking the second percent off the start, stopping after the first change, the wrong sign.',
