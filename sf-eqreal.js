@@ -16,6 +16,9 @@
     return r ? d + '.' + (r < 10 ? '0' : '') + r : String(d);
   }
 
+  /* 25000 -> "25,000"; four digits stay plain, as the answer is typed. */
+  function commas(n) { n = String(n); return n.length < 5 ? n : n.replace(/\B(?=(\d{3})+$)/g, ','); }
+
   /* ── Price tag ─────────────────────────────────────────────────────── */
   /* 50% is left out on purpose: "× 0.5" is then both the right multiplier
      and the "percent alone" mistake, so the card would lose a choice. */
@@ -1026,20 +1029,21 @@
      the two percents are chosen so every amount AND the overall percent are
      whole numbers, and so "add the percents" gives a different answer. */
   var TWICE = [
-    { id: 'jacket', kind: 'ud', pre: '$', suf: '', noun: 'price', lab: ['Start', 'After the mark-up', 'On sale'], text: function (a, p, q) { return 'A store marks a jacket up ' + p + '% from $' + a + '. Later it puts the jacket on sale for ' + q + '% off the new price.'; } },
-    { id: 'game', kind: 'ud', pre: '$', suf: '', noun: 'price', lab: ['Start', 'After the rise', 'After the drop'], text: function (a, p, q) { return 'A video game costs $' + a + '. The price rises ' + p + '% when it is popular, then drops ' + q + '% a month later.'; } },
-    { id: 'club', kind: 'ud', pre: '', suf: ' members', noun: 'number of members', lab: ['Start', 'After fall', 'After spring'], text: function (a, p, q) { return 'A chess club has ' + a + ' members. It grows ' + p + '% in the fall, then shrinks ' + q + '% in the spring.'; } },
-    { id: 'bike', kind: 'dd', pre: '$', suf: '', noun: 'price', lab: ['Start', 'After the sale', 'After the coupon'], text: function (a, p, q) { return 'A bike costs $' + a + '. It is ' + p + '% off in a sale. At the register a coupon takes ' + q + '% off the sale price.'; } },
-    { id: 'shoes', kind: 'dd', pre: '$', suf: '', noun: 'price', lab: ['Start', 'First markdown', 'Second markdown'], text: function (a, p, q) { return 'Shoes that cost $' + a + ' are marked down ' + p + '%. A week later they are marked down ' + q + '% more from that price.'; } },
-    { id: 'views', kind: 'uu', pre: '', suf: ' views', noun: 'number of views', lab: ['Start', 'Day 2', 'Day 3'], text: function (a, p, q) { return 'A video gets ' + a + ' views on Monday. Tuesday it gets ' + p + '% more than Monday. Wednesday it gets ' + q + '% more than Tuesday.'; } },
-    { id: 'rent', kind: 'uu', pre: '$', suf: '', noun: 'rent', lab: ['Start', 'Year 2', 'Year 3'], text: function (a, p, q) { return 'Rent is $' + a + ' a month. It goes up ' + p + '% the next year and then ' + q + '% the year after that.'; } }
+    { id: 'jacket', amts: [100, 200], kind: 'ud', pre: '$', suf: '', noun: 'price', lab: ['Start', 'After the mark-up', 'On sale'], text: function (a, p, q) { return 'A store marks a jacket up ' + p + '% from $' + a + '. Later it puts the jacket on sale for ' + q + '% off the new price.'; } },
+    { id: 'game', amts: [200, 300, 400, 500], kind: 'ud', pre: '$', suf: '', noun: 'price', lab: ['Start', 'After the rise', 'After the drop'], text: function (a, p, q) { return 'A game console costs $' + a + '. The price rises ' + p + '% when it is popular, then drops ' + q + '% a month later.'; } },
+    { id: 'club', amts: [100, 200, 300], kind: 'ud', pre: '', suf: ' members', noun: 'number of members', lab: ['Start', 'After fall', 'After spring'], text: function (a, p, q) { return 'A chess club has ' + a + ' members. It grows ' + p + '% in the fall, then shrinks ' + q + '% in the spring.'; } },
+    { id: 'bike', amts: [200, 300, 400, 500, 600, 800], kind: 'dd', pre: '$', suf: '', noun: 'price', lab: ['Start', 'After the sale', 'After the coupon'], text: function (a, p, q) { return 'A bike costs $' + a + '. It is ' + p + '% off in a sale. At the register a coupon takes ' + q + '% off the sale price.'; } },
+    { id: 'shoes', amts: [100, 200], kind: 'dd', pre: '$', suf: '', noun: 'price', lab: ['Start', 'First markdown', 'Second markdown'], text: function (a, p, q) { return 'Shoes that cost $' + a + ' are marked down ' + p + '%. A week later they are marked down ' + q + '% more from that price.'; } },
+    { id: 'views', amts: [100, 200, 400, 500, 800, 1000], kind: 'uu', pre: '', suf: ' views', noun: 'number of views', lab: ['Start', 'Day 2', 'Day 3'], text: function (a, p, q) { return 'A video gets ' + a + ' views on Monday. Tuesday it gets ' + p + '% more than Monday. Wednesday it gets ' + q + '% more than Tuesday.'; } },
+    { id: 'rent', amts: [500, 600, 800, 1000, 1200, 1500, 2000], top: 25, kind: 'uu', pre: '$', suf: '', noun: 'rent', lab: ['Start', 'Year 2', 'Year 3'], text: function (a, p, q) { return 'Rent is $' + a + ' a month. It goes up ' + p + '% the next year and then ' + q + '% the year after that.'; } }
   ];
-  var TW_PCT = [10, 20, 25, 30, 40, 50], TW_AMT = [100, 200, 300, 400, 500, 600, 800, 1000];
+  var TW_PCT = [10, 20, 25, 30, 40, 50];
   function twice(seed) {
     var h = hash('twice|' + seed), s = TWICE[h % TWICE.length];
     var d1 = s.kind === 'dd' ? -1 : 1, d2 = s.kind === 'uu' ? 1 : -1;
     for (var k = 0; k < 150; k++) {
-      var g = hash(seed + '|w' + k), p = TW_PCT[g % TW_PCT.length], q = TW_PCT[(g >> 4) % TW_PCT.length], a = TW_AMT[(g >> 8) % TW_AMT.length];
+      var g = hash(seed + '|w' + k), p = TW_PCT[g % TW_PCT.length], q = TW_PCT[(g >> 4) % TW_PCT.length], a = s.amts[(g >> 8) % s.amts.length];
+      if (s.top && (p > s.top || q > s.top)) continue;
       var prod = (100 + d1 * p) * (100 + d2 * q);
       if (prod % 100) continue;
       if (d1 < 0 && d2 < 0 && p + q >= 100) continue;
@@ -1150,17 +1154,17 @@
      much it changed in the LAST step, which is not the first step's change.
      Start amounts are chosen so every value is a whole number. */
   var GROW = [
-    { id: 'save', dir: 1, pre: '$', suf: '', per: 'year', pers: 'years', ps: [10, 20, 50], noun: 'savings', lab: 'Year',
+    { id: 'save', dir: 1, pre: '$', suf: '', per: 'year', pers: 'years', ps: [5, 10], amts: [1000, 2000, 3000, 5000, 8000], ask: 'How much is in it', lab: 'Year',
       text: function (a, p, n) { return 'Mia puts $' + a + ' in an account that grows ' + p + '% every year. She never adds or takes out money. What is in it after ' + n + ' years?'; } },
-    { id: 'town', dir: 1, pre: '', suf: ' people', per: 'year', pers: 'years', ps: [10, 20, 50], noun: 'population', lab: 'Year',
+    { id: 'town', dir: 1, pre: '', suf: ' people', per: 'year', pers: 'years', ps: [10, 20], amts: [1000, 2000, 3000, 5000, 10000, 20000], ask: 'How many people live there', lab: 'Year',
       text: function (a, p, n) { return 'A town has ' + a + ' people and grows ' + p + '% every year. How many people live there after ' + n + ' years?'; } },
-    { id: 'fans', dir: 1, pre: '', suf: ' followers', per: 'week', pers: 'weeks', ps: [20, 50], noun: 'followers', lab: 'Week',
+    { id: 'fans', dir: 1, pre: '', suf: ' followers', per: 'week', pers: 'weeks', ps: [10, 20, 50], amts: [400, 500, 800, 1000, 2000, 5000], ask: 'How many followers', lab: 'Week',
       text: function (a, p, n) { return 'A channel has ' + a + ' followers and gains ' + p + '% more every week. How many followers after ' + n + ' weeks?'; } },
-    { id: 'car', dir: -1, pre: '$', suf: '', per: 'year', pers: 'years', ps: [10, 20, 25], noun: 'value', lab: 'Year',
+    { id: 'car', dir: -1, pre: '$', suf: '', per: 'year', pers: 'years', ps: [10, 20], amts: [10000, 15000, 20000, 25000, 30000], ask: 'What is it worth', lab: 'Year',
       text: function (a, p, n) { return 'A new car is worth $' + a + ' and loses ' + p + '% of its value every year. What is it worth after ' + n + ' years?'; } },
-    { id: 'drug', dir: -1, pre: '', suf: ' mg', per: 'hour', pers: 'hours', ps: [20, 25, 50], noun: 'medicine in the blood', lab: 'Hour',
+    { id: 'drug', dir: -1, pre: '', suf: ' mg', per: 'hour', pers: 'hours', ps: [20, 25, 50], amts: [250, 320, 400, 500, 640, 800], ask: 'How much is left', lab: 'Hour',
       text: function (a, p, n) { return 'A dose leaves ' + a + ' mg of medicine in the blood. Every hour the body clears ' + p + '% of what is left. How much is left after ' + n + ' hours?'; } },
-    { id: 'phone', dir: -1, pre: '$', suf: '', per: 'year', pers: 'years', ps: [20, 25, 50], noun: 'resale price', lab: 'Year',
+    { id: 'phone', dir: -1, pre: '$', suf: '', per: 'year', pers: 'years', ps: [20, 25, 50], amts: [500, 640, 800, 1000], ask: 'What is the resale price', lab: 'Year',
       text: function (a, p, n) { return 'A phone sells for $' + a + ' new. Its resale price drops ' + p + '% each year. What is the resale price after ' + n + ' years?'; } }
   ];
   function growVals(a, p, dir, n) {
@@ -1171,7 +1175,7 @@
   function grow(seed) {
     var h = hash('grow|' + seed), s = GROW[h % GROW.length];
     for (var k = 0; k < 200; k++) {
-      var g = hash(seed + '|g' + k), p = s.ps[g % s.ps.length], n = 3 + ((g >> 4) % 2), a = (1 + ((g >> 6) % 20)) * 80;
+      var g = hash(seed + '|g' + k), p = s.ps[g % s.ps.length], n = 3 + ((g >> 4) % 2), a = s.amts[(g >> 6) % s.amts.length];
       var v = growVals(a, p, s.dir, n);
       if (!v || v[n] === v[n - 1]) continue;
       var d1 = Math.abs(v[1] - v[0]), dn = Math.abs(v[n] - v[n - 1]);
@@ -1188,8 +1192,8 @@
       ];
       var order = [0, 1, 2, 3].sort(function (x, y) { return hash(seed + 'o' + x) - hash(seed + 'o' + y); });
       var os = order.map(function (i) { return opts[i]; });
-      return { id: s.id, dir: s.dir, pre: s.pre, suf: s.suf, per: s.per, pers: s.pers, noun: s.noun, lab: s.lab, a: a, p: p, n: n, vals: v,
-        m: m, d1: d1, dn: dn, lin: lin, opts: os, text: s.text(a, p, n), answer: v[n], step: (a * p / 100) };
+      return { id: s.id, dir: s.dir, pre: s.pre, suf: s.suf, per: s.per, pers: s.pers, ask: s.ask, lab: s.lab, a: a, p: p, n: n, vals: v,
+        m: m, d1: d1, dn: dn, lin: lin, opts: os, text: s.text(commas(a), p, n), answer: v[n], step: (a * p / 100) };
     }
     return null;
   }
@@ -1208,10 +1212,11 @@
     return '';
   }
   function whyGrow(t) {
-    var f = function (x) { return t.pre + x + t.suf; }, parts = [];
-    for (var i = 1; i <= t.n; i++) parts.push(f(t.vals[i - 1]) + ' × ' + t.m + ' = ' + f(t.vals[i]));
-    return 'Each ' + t.per + ' multiplies by ' + t.m + ' (it ' + (t.dir > 0 ? 'gains ' : 'loses ') + t.p + '% of what is there NOW, not of the start). ' + parts.join('; ') + '. ' +
-      'The first ' + t.per + ' changed by ' + f(t.d1) + ', but the last changed by ' + f(t.dn) + ', because ' + (t.dir > 0 ? 'there was more to grow from' : 'there was less left to lose') + '. ' + (t.dir > 0 ? 'Adding ' : 'Taking off ') + f(t.step) + ' every ' + t.per + ' would give ' + f(t.lin) + ', which is wrong.';
+    var f = function (x) { return t.pre + commas(x) + t.suf; };
+    return 'Every ' + t.per + ' it ' + (t.dir > 0 ? 'gains ' : 'loses ') + t.p + '% of what is there NOW, so multiply by ' + t.m + ' each time: ' +
+      t.vals.map(function (v, i) { return i === t.n ? f(v) : t.pre + commas(v); }).join(', then ') + '. ' +
+      'The first ' + t.per + ' changed it by ' + f(t.d1) + ' but the last by ' + f(t.dn) + ', because ' + (t.dir > 0 ? 'there was more to grow from' : 'there was less left to lose') + '. ' +
+      (t.dir > 0 ? 'Adding ' : 'Taking off ') + f(t.step) + ' every ' + t.per + ' would give ' + f(t.lin) + ', a straight line.';
   }
 
   /* ── Cover it (Dec 18) ─────────────────────────────────────────────────
@@ -1630,7 +1635,7 @@
     return done;
   }
 
-  var api = { grow: grow, growSlip: growSlip, whyGrow: whyGrow, cover: cover, coverSlip: coverSlip, whyCover: whyCover, chance: chance, judgeChance: judgeChance, chanceSlip: chanceSlip, whyChance: whyChance, twice: twice, twiceSlip: twiceSlip, twiceNet: twiceNet, whyTwice: whyTwice, slope: slope, sg: sg, judgeSlope: judgeSlope, slopeSlip: slopeSlip, slopeNum: slopeNum, whySlope: whySlope, circle: circle, judgeCircle: judgeCircle, circleSlip: circleSlip, circleOptWhy: circleOptWhy, whyCircle: whyCircle,
+  var api = { grow: grow, growSlip: growSlip, whyGrow: whyGrow, commas: commas, cover: cover, coverSlip: coverSlip, whyCover: whyCover, chance: chance, judgeChance: judgeChance, chanceSlip: chanceSlip, whyChance: whyChance, twice: twice, twiceSlip: twiceSlip, twiceNet: twiceNet, whyTwice: whyTwice, slope: slope, sg: sg, judgeSlope: judgeSlope, slopeSlip: slopeSlip, slopeNum: slopeNum, whySlope: whySlope, circle: circle, judgeCircle: judgeCircle, circleSlip: circleSlip, circleOptWhy: circleOptWhy, whyCircle: whyCircle,
     change: change, changeSlip: changeSlip, whyChange: whyChange, typedNumber: typedNumber, priceTag: priceTag, judgeMoney: judgeMoney, multText: multText, why: why, getItAlone: getItAlone,
     judgeRearr: judgeRearr, judgeNumber: judgeNumber, evalExpr: evalExpr, model: model, kindsFor: kindsFor,
     assign: assign, money: money, FORMS: FORMS,

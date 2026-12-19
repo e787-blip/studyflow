@@ -1945,6 +1945,7 @@
   .ci-what { display:grid; grid-template-columns:1fr 1fr; gap:.5rem; margin-bottom:.6rem; }
   .ci-what .em-op { min-height:52px; font-size:.95rem; padding:.35rem .5rem; white-space:normal; line-height:1.25; }
   #ci-work { margin-bottom:.6rem; }
+  #ci-go { margin-top:.6rem; }
   .pc-bars { display:flex; flex-direction:column; gap:.5rem; margin:.2rem 0 .7rem; }
   .pc-bar { position:relative; display:flex; flex-direction:column; align-items:stretch; justify-content:flex-start; gap:.4rem; width:100%; padding:.6rem .7rem .55rem; border:1.5px solid var(--border); border-radius:12px; background:transparent; color:var(--ink); font:inherit; text-align:left; cursor:pointer; transition:border-color .15s ease, background-color .15s ease; }
   .pc-bar:disabled { cursor:default; color:var(--ink); opacity:1; }
@@ -1963,14 +1964,19 @@
   .gr-opts { grid-template-columns:1fr; }
   .gr-opts .em-op { text-align:left; padding:.55rem .8rem; font-size:.98rem; }
   .gr-bars { gap:.35rem; }
-  .gr-bars .tw-row { padding:.4rem .7rem .45rem; }
+  /* One line a step: five boxed rows pushed the rules off a phone's screen. */
+  .gr-bars .tw-row { display:grid; grid-template-columns:auto minmax(40px,1fr) minmax(6.2em,auto); align-items:center; column-gap:.6rem; min-height:30px; padding:0; border:0; }
+  .gr-bars .tw-head { display:contents; }
+  .gr-bars .tw-lab { grid-column:1; grid-row:1; min-width:3.4em; }
+  .gr-bars .tw-track { grid-column:2; grid-row:1; margin:0; }
+  .gr-bars .tw-val { grid-column:3; grid-row:1; font-size:1rem; text-align:right; white-space:nowrap; }
   .cv-svg { display:block; width:100%; height:auto; max-width:340px; margin:0 auto; }
   .cv-rect { fill:#e3ecff; stroke:#3567e0; stroke-width:2; transition:fill .35s ease; }
   .cv-rect.cv-lit { fill:#b9ccf7; }
   .cv-hole { fill:#fff; stroke:#1a1d2e; stroke-width:1.5; stroke-dasharray:5 4; }
   body.dark .cv-hole { fill:#fff; }
-  .ch-bag { display:flex; flex-wrap:wrap; gap:.5rem; justify-content:center; padding:.8rem .6rem; margin:.2rem 0 .7rem; border-radius:14px; }
-  .ch-dot { width:40px; height:40px; border-radius:50%; border:2px solid #8d97b3; padding:0; cursor:pointer; touch-action:manipulation; transition:outline-color .15s ease, box-shadow .15s ease; }
+  .ch-bag { display:flex; flex-wrap:wrap; gap:.8rem; justify-content:center; padding:.8rem .6rem; margin:.2rem 0 .7rem; border-radius:14px; }
+  .ch-dot { width:40px; height:40px; border-radius:50%; outline:3px solid transparent; outline-offset:2px; border:2px solid #8d97b3; padding:0; cursor:pointer; touch-action:manipulation; transition:outline-color .15s ease, box-shadow .15s ease; }
   .ch-blue { background:#3567e0; } .ch-gray { background:#9aa3b8; } .ch-white { background:#fff; } .ch-black { background:#1a1d2e; }
   .ch-dot.ch-on { outline:3px solid #3567e0; outline-offset:2px; }
   .ch-dot.ch-win { outline:3px solid #10b981; outline-offset:2px; }
@@ -15914,7 +15920,7 @@ window.SF_TRANSLATE_AHEAD = (function () {
     var t = SFEqReal.model(q);
     if (!t) return renderBigEquation(q);
     window._grState = { q: q, t: t, step: 0, tries: 0, allOk: true, done: false, optOk: null };
-    var f = function (x) { return t.pre + x + t.suf; }, max = Math.max.apply(null, t.vals);
+    var f = function (x) { return t.pre + SFEqReal.commas(x) + t.suf; }, max = Math.max.apply(null, t.vals);
     var rows = t.vals.map(function (v, i) {
       return '<div class="tw-row" data-i="' + i + '"><span class="tw-head"><span class="tw-lab">' + escHtml(t.lab + ' ' + i) + '</span><span class="tw-val" data-v="' + i + '">' + (i === 0 ? escHtml(f(v)) : '?') + '</span></span>' +
         '<span class="tw-track"><span class="tw-fill" data-fill="' + i + '" style="width:' + (i === 0 ? (v / max * 100).toFixed(2) : 0) + '%"></span></span></div>';
@@ -15943,7 +15949,7 @@ window.SF_TRANSLATE_AHEAD = (function () {
     var oid = t.opts[i].id;
     var why = ok ? 'Yes. ' : oid === 'add' ? 'That adds the same amount every ' + t.per + ' (a straight line). A percent is of what is there now, so the amount changes by more or less each time. ' :
       oid === 'addn' ? 'That adds the plain number ' + t.p + ' each time, but the percent is a share of the amount. ' : oid === 'pct' ? 'That would leave only ' + t.p + '% of it. ' : 'That goes the wrong way. ';
-    document.getElementById('gr-let').textContent = why + 'Multiply by ' + t.m + ' each ' + t.per + '. What is the ' + t.noun + ' after ' + t.n + ' ' + t.pers + '?';
+    document.getElementById('gr-let').textContent = why + 'Multiply by ' + t.m + ' each ' + t.per + '. ' + t.ask + ' after ' + t.n + ' ' + t.pers + '?';
     document.getElementById('gr-in').className = ''; document.getElementById('gr-in').removeAttribute('role');
     document.getElementById('gr-in').innerHTML = grBox('gr-box', 'After ' + t.n, t.pre, t.suf.trim(), 'grGo', 'gr-go', 'Value after ' + t.n + ' ' + t.pers);
     var b = document.getElementById('gr-box'); if (b) b.focus({ preventScroll: true });
@@ -15955,7 +15961,7 @@ window.SF_TRANSLATE_AHEAD = (function () {
     if (!st || st.done || currentAnswered || st.step < 1 || !box || !box.value.trim() || box.disabled) return;
     var t = st.t, last = st.step === 2, want = last ? t.dn : t.answer, stage = last ? 'last' : 'end';
     var ok = SFEqReal.judgeNumber(String(SFEqReal.typedNumber(box.value)), want), sl = ok ? '' : SFEqReal.growSlip(stage, box.value, t);
-    var note = document.getElementById('gr-note'), f = function (x) { return t.pre + x + t.suf; };
+    var note = document.getElementById('gr-note'), f = function (x) { return t.pre + SFEqReal.commas(x) + t.suf; };
     if (!ok && st.tries < 1) {
       st.tries++;
       note.textContent = stage === 'end'
