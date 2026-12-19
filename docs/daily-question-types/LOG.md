@@ -11,7 +11,55 @@
 
 Branch `daily-question-types`. Nothing here is live until the owner says merge.
 
-## Waiting to be merged: Around or inside, How big a change (Dec 16), Up then down, Steepness (Dec 17), Grow or shrink, Cover it, What are the chances? (Dec 18). SEVEN types. All 14 equation cards from Dec 9 to Dec 15 went live on Dec 15 (merged to main through `d6163bd`).
+## Waiting to be merged: Around or inside, How big a change (Dec 16), Up then down, Steepness (Dec 17), Grow or shrink, Cover it, What are the chances? (Dec 18), Read the plan, Slide the point (Dec 19). NINE types. All 14 equation cards from Dec 9 to Dec 15 went live on Dec 15 (merged to main through `d6163bd`).
+
+## 2026-12-19
+
+**2 new types, both equations students must learn** (kinds `plan`, `sci`):
+
+- `plan`, "Read the plan" (7.G.A.1; floor plans, maps, garden plans): a plan on
+  a grid. Count squares and type the real sides, type the real area, then draw
+  a pool or greenhouse of a given real size with plus and minus. Named: squares
+  on the paper, area scaled in one direction only, the perimeter, half right.
+- `sci`, "Slide the point" (8.EE.A.3, 8.EE.A.4; space, germs, populations): slide
+  the decimal point (arrows, drag, keyboard; a curve per hop), type the power
+  with its sign, then how many times as large. 8 real pairs, 16 cards. Named:
+  wrong sign, counting zeros, powers subtracted but fronts forgotten.
+
+**Third idea held back, not rejected:** two cans (cylinder volume, 8.G.C.9):
+predict which holds more, then work out both. Its research note is saved
+(271 8th graders: 60.5% predicted "same volume", 15.1% worked out both volumes
+right). It is closest to cards that exist (circle, box), and nine are waiting.
+
+**Improved first (all seven waiting cards were looked at in screenshots):**
+Grow or shrink is now one line a step (the rules were under a phone's footer),
+"What is the followers after" reads as English, and its percents are real
+(before, almost only 25% and 50% came up); Up, then down has prices that fit;
+bead rings no longer touch; hints that hid behind the footer on a small phone
+are scrolled up, on every equation card.
+
+**Research:** deep-research skill, three notes. Best finding: ages 12-13 got 2%
+of area-scaling items right against 92% of length items (De Bock et al. 1997).
+The report-writer step was skipped; the notes are the record.
+
+**Real model (11 Haiku calls through the plan builder's own prompts, 4 whole
+lessons, every question read):** all the answer keys checked were right. Titles reach the
+cards. Two things found: "Using Scales on Maps and Blueprints" was filled with
+8x + 4x (fixed: ratio equations now), and **3 of the 4 lessons got NO everyday
+card, because their notes showed a method and plan.method switches the cards
+off.** Not changed: it is the owner's rule. Question for the owner: may a card
+stay when its method is the same as the teacher's?
+
+**Artifact:** Scheduled section updated (version 1797718270-34fd, scheduled.js
+only); both entries answered right and wrong first in headless Chrome against
+the live page's own files, 375 light and 1280 dark.
+
+**Tests:** RESULTS_HERE
+
+**Still needs work:** the cylinder card; a map with a bar scale; redrawing a
+plan at a different scale (the rest of 7.G.A.1); adding and multiplying in
+scientific notation; neither card is in the teacher builder; not seen on a real
+phone; motion not watched frame by frame.
 
 ## 2026-12-18
 

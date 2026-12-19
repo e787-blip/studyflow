@@ -1014,3 +1014,43 @@ What was read:
 What this does not establish: no study of these three card shapes, nothing
 specific to phones, and no effect sizes. Dot-tapping for a probability, the
 "nearest is never right" rule and the last-change step are design choices.
+
+
+## 24. Read the plan, Slide the point (Dec 19)
+
+Two equation cards (`sf-eqreal.js`, kinds `plan`, `sci`), for 7.G.A.1 and
+8.EE.A.3-4. Notes with sources:
+`docs/daily-question-types/research_notes/Scale cylinders and big numbers/`
+(it also holds a cylinder note for a card that is not built yet).
+
+Scale drawings and area:
+
+- [CCSS 7.G.A.1](https://www.thecorestandards.org/Math/Content/7/G/) asks for
+  actual lengths AND areas from a scale drawing, and for drawing to scale. The
+  card does all three.
+- [De Bock, Verschaffel and Janssens 1997](https://pedagogischestudien.nl/article/download/15009/16458/32404)
+  (in Dutch, page images read): ages 12-13 (n = 120) got 92% of the length
+  items right and 2% of the area items; ages 15-16 (n = 222) 93% and 17%.
+  Almost all the errors scaled the area like a length. That is the slip the
+  card names ("one direction only").
+- Being told to draw, or being given a drawing, did not help significantly in
+  that study, so the card does not rest on the picture: the learner must count
+  its squares, convert BOTH sides before multiplying, and then sees what one
+  square really covers.
+
+Scientific notation:
+
+- 8.EE.A.3 and A.4 read in full. The standard's own example (7 x 10^9 against
+  3 x 10^8) shows why subtracting the powers is not enough; the card names
+  that slip, though no study measuring how common it is was found.
+- [Karadeniz and Caliskan 2023](https://dergipark.org.tr/en/download/article-file/3074200)
+  (40 Turkish 8th graders): 37.5% could pick the number that is NOT in
+  scientific notation (0.3 x 10^8), and the power was moved the wrong way when
+  the front number was fixed. The card keeps the front number and the hops on
+  screen together for that reason.
+- The quantities are rounded figures from NASA, nano.gov, the UN and Cell
+  Biology by the Numbers, listed with links in the note.
+
+What this does not establish: no trial of scale-drawing practice or of
+scientific notation for ages 11-18 was found, nothing tested these two card
+shapes, and nothing is specific to phones.

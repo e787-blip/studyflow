@@ -8,6 +8,91 @@
    optionsHtml, wireOptions, shuffle, insertAt, reduced. */
 window.SF_SCHEDULED = [
   {
+    date: '2026-12-19', id: 'plan', name: 'Read the plan',
+    what: 'A plan of a backyard, a park, a garden or a cafe drawn on a grid, where the side of one square stands for a real length. You count squares and type the real width and height, then type the real area (both sides grow, so the area grows twice over; one square lights up to show how much it really covers). Last you draw: make a pool, a skate area or a greenhouse of a given real size on the plan with plus and minus buttons, and watch it grow.',
+    graded: 'On the phone, every number made by the app. Credit needs the sides, the area and the drawing (one retry each). Named slips: typing the squares on the paper, scaling the area in one direction only, giving the distance around, drawing the wrong size.',
+    subjects: 'Maths days on scale drawings, scale factor, blueprints and floor plans (7.G.A.1). Everyday use: floor plans, maps, garden and room plans.',
+    sample: { chip: 'Read the plan', lesson: 'Scale drawings', diff: 'Medium',
+      stem: 'On this plan of a garden, the side of one square is really 4 feet. How much ground does the real lawn cover?',
+      hint: 'Count the squares along each side, then turn BOTH sides into real lengths before you multiply.',
+      why: 'The lawn is 3 squares by 2 squares. 3 × 4 = 12 ft and 2 × 4 = 8 ft, so the real area is 12 × 8 = 96 ft². Each square is 4 × 4 = 16 ft², so 6 squares × 4 = 24 is too small: it stretches only one direction. To draw the greenhouse, go back the other way: 16 ÷ 4 = 4 squares and 12 ÷ 4 = 3 squares.' },
+    draw: function (card, s, t) {
+      var C = 30, g = '', i, a = 1, b = 1, touched = false;
+      for (i = 0; i <= 10; i++) g += '<line x1="' + (10 + i * C) + '" y1="8" x2="' + (10 + i * C) + '" y2="248"/>';
+      for (i = 0; i <= 8; i++) g += '<line x1="10" y1="' + (8 + i * C) + '" x2="310" y2="' + (8 + i * C) + '"/>';
+      var step = function (k, name) {
+        return '<div role="group" aria-label="' + name + '"><span class="sub">' + name + '</span><div style="display:grid;grid-template-columns:46px 1fr 46px;align-items:center;text-align:center">' +
+          '<button type="button" class="tile" data-k="' + k + '" data-d="-1" aria-label="' + name + ', one less" style="min-height:46px;padding:0;justify-content:center;text-align:center">−</button><b class="pl-n' + k + '" aria-live="polite">1</b><button type="button" class="tile" data-k="' + k + '" data-d="1" aria-label="' + name + ', one more" style="min-height:46px;padding:0;justify-content:center;text-align:center">+</button></div></div>';
+      };
+      card.body.innerHTML = '<div style="background:#f7f9fe;border-radius:14px;padding:8px;margin:6px 0"><svg viewBox="0 0 320 256" style="display:block;width:100%;max-width:360px;margin:auto" role="img" aria-label="A plan on a grid. The lawn is 3 squares wide and 2 squares tall.">' +
+        '<rect x="40" y="38" width="90" height="60" fill="#c9d8fb" stroke="#3567e0" stroke-width="2"/><rect x="250" y="38" width="60" height="90" fill="#e7eaf1" stroke="#8a93ad"/>' +
+        '<rect class="pl-c" x="40" y="38" width="30" height="30" fill="#3567e0" opacity="0"/><g stroke="#cfd8eb">' + g + '</g>' +
+        '<text x="85" y="88" font-size="13" text-anchor="middle" fill="#1a1d2e">lawn</text><text x="280" y="88" font-size="12" text-anchor="middle" fill="#1a1d2e">shed</text>' +
+        '<rect class="pl-i" x="40" y="158" width="30" height="30" fill="#1a1d2e" fill-opacity=".1" stroke="#1a1d2e" stroke-width="2"/></svg></div>' +
+        '<p><label>Real width <input class="input pl-w" inputmode="decimal" style="width:4.5em"> ft</label> &nbsp; <label>Real height <input class="input pl-h" inputmode="decimal" style="width:4.5em"> ft</label></p>' +
+        '<p><label>Real area <input class="input pl-a" inputmode="decimal" style="width:5em"> ft²</label></p>' +
+        '<p class="sub">Now draw on the plan: a greenhouse that is really 16 ft wide and 12 ft tall.</p><div style="display:grid;grid-template-columns:1fr 1fr;gap:12px">' + step('a', 'Squares wide') + step('b', 'Squares tall') + '</div>';
+      var ready = function () { card.ready(touched && ['.pl-w', '.pl-h', '.pl-a'].every(function (c) { return !!t.$(c, card.body).value.trim(); })); };
+      t.$all('input', card.body).forEach(function (x) { x.addEventListener('input', ready); });
+      t.$all('[data-k]', card.body).forEach(function (x) {
+        x.addEventListener('click', function () {
+          if (card.done) return;
+          var d = +x.getAttribute('data-d'), r = t.$('.pl-i', card.body);
+          if (x.getAttribute('data-k') === 'a') a = Math.max(1, Math.min(7, a + d)); else b = Math.max(1, Math.min(3, b + d));
+          touched = true; r.setAttribute('width', a * C); r.setAttribute('height', b * C);
+          t.$('.pl-na', card.body).textContent = a; t.$('.pl-nb', card.body).textContent = b; ready();
+        });
+      });
+      card.needsCheck(function () {
+        var n = function (c) { return Number(t.$(c, card.body).value.replace(/[^0-9.]/g, '')); }, ar = n('.pl-a');
+        t.$('.pl-c', card.body).setAttribute('opacity', '1');
+        card.grade(n('.pl-w') === 12 && n('.pl-h') === 8 && ar === 96 && a === 4 && b === 3, '12 ft by 8 ft, 96 ft², greenhouse 4 by 3 squares', (ar === 24 ? 'You stretched the area in one direction only. ' : '') + s.why);
+      });
+    }
+  },
+  {
+    date: '2026-12-19', id: 'sci', name: 'Slide the point',
+    what: 'A real very big or very small number: the way to the Moon, people on Earth, a hair, a blood cell, a virus. You slide the decimal point (arrows, a drag, or the keyboard) and it leaves a little curve for every hop, until the front number is from 1 up to 10. Then you type the power of ten and say if it is positive or negative. Last, you work out how many times as big one thing is as another.',
+    graded: 'On the phone, with the facts and the answers stored in the app. Sliding is never marked wrong. Credit needs the power and the last answer (one retry each). Named slips: the wrong sign, counting zeros and not hops, subtracting the powers but forgetting the front numbers.',
+    subjects: 'Maths days on scientific notation, powers of ten, very large and very small numbers (8.EE.A.3, 8.EE.A.4). Everyday use: space, germs, populations, reading numbers in science and the news.',
+    sample: { chip: 'Slide the point', lesson: 'Scientific notation', diff: 'Medium',
+      stem: 'The Moon is about 384,000 km away.',
+      hint: 'Stop when one digit that is not 0 is in front of the point. Count the hops. Bigger than 10 means a positive power, smaller than 1 a negative one.',
+      why: 'The point slides 5 places to the left to give a front number of 3.84. The number is bigger than 10, so the power is positive: 3.84 × 10⁵. To compare, divide the front numbers and subtract the powers: 3.84 ÷ 1.28 = 3, and 5 − 4 = 1. So it is 3 × 10¹ = 30.' },
+    draw: function (card, s, t) {
+      var D = '384000', pos = 6, neg = null, i, dig = '', arcs = '';
+      for (i = 0; i < 6; i++) { dig += '<text class="si-d" x="' + (26 + 28 * i) + '" y="34" font-size="24" font-weight="600" text-anchor="middle" fill="#1a1d2e">' + D.charAt(i) + '</text>'; arcs += '<path class="si-a" d="M' + (15 + 28 * i) + ' 46 Q' + (26 + 28 * i) + ' 60 ' + (37 + 28 * i) + ' 46" fill="none" stroke="#3567e0" stroke-width="2" stroke-linecap="round" opacity="0"/>'; }
+      card.body.innerHTML = '<div style="background:#f7f9fe;border-radius:14px;padding:10px;margin:6px 0"><svg class="si-s" viewBox="0 0 192 62" style="display:block;width:100%;max-width:260px;margin:auto;touch-action:pan-y;cursor:ew-resize" role="img" aria-label="The digits 3 8 4 0 0 0 with a decimal point you can move">' + dig + arcs +
+        '<circle class="si-p" cx="0" cy="34" r="4.5" fill="#3567e0" style="transform:translateX(180px)' + (t.reduced ? '' : ';transition:transform .18s cubic-bezier(.23,1,.32,1)') + '"/></svg></div>' +
+        '<p class="sub">Slide the blue point until the front number is at least 1 and less than 10.</p>' +
+        '<div style="display:grid;grid-template-columns:52px 1fr 52px;gap:8px;align-items:center;text-align:center"><button type="button" class="tile" data-m="-1" aria-label="Move the point left" style="min-height:48px;padding:0;justify-content:center;text-align:center">←</button><div><span class="sub">Front number</span><br><b class="si-f" aria-live="polite">384000</b></div><button type="button" class="tile" data-m="1" aria-label="Move the point right" style="min-height:48px;padding:0;justify-content:center;text-align:center">→</button></div>' +
+        '<p class="sub">Count the hops. Is the power positive or negative?</p><div style="display:grid;grid-template-columns:1fr 1fr;gap:8px"><button type="button" class="tile" data-s="0" aria-pressed="false" style="min-height:48px;justify-content:center;text-align:center">Positive</button><button type="button" class="tile" data-s="1" aria-pressed="false" style="min-height:48px;justify-content:center;text-align:center">Negative</button></div>' +
+        '<p><label>Power of ten <input class="input si-e" inputmode="numeric" style="width:4em"></label></p>' +
+        '<p><label>The Earth is about 1.28 × 10⁴ km across. How many Earths, side by side, would reach the Moon? <input class="input si-n" inputmode="decimal" style="width:5em"></label></p>';
+      var set = function (p) {
+        if (card.done) return;
+        pos = Math.max(0, Math.min(6, p));
+        t.$('.si-p', card.body).style.transform = 'translateX(' + (12 + 28 * pos) + 'px)';
+        t.$all('.si-a', card.body).forEach(function (x, k) { x.setAttribute('opacity', k >= pos ? 1 : 0); });
+        t.$all('.si-d', card.body).forEach(function (x, k) { x.setAttribute('fill', k >= pos && k > 2 ? '#a9b2c8' : '#1a1d2e'); });
+        var tail = D.slice(pos).replace(/0+$/, '');
+        t.$('.si-f', card.body).textContent = (D.slice(0, pos) || '0') + (tail ? '.' + tail : ''); ready();
+      };
+      var ready = function () { card.ready(pos < 6 && neg !== null && !!t.$('.si-e', card.body).value.trim() && !!t.$('.si-n', card.body).value.trim()); };
+      t.$all('[data-m]', card.body).forEach(function (x) { x.addEventListener('click', function () { set(pos + +x.getAttribute('data-m')); }); });
+      t.$all('[data-s]', card.body).forEach(function (x) { x.addEventListener('click', function () { if (card.done) return; neg = x.getAttribute('data-s') === '1'; t.$all('[data-s]', card.body).forEach(function (y) { y.setAttribute('aria-pressed', y === x ? 'true' : 'false'); y.style.borderColor = y === x ? '#3567e0' : ''; }); ready(); }); });
+      t.$all('input', card.body).forEach(function (x) { x.addEventListener('input', ready); });
+      var svg = t.$('.si-s', card.body), down = false, at = function (e) { var r = svg.getBoundingClientRect(); set(Math.round(((e.clientX - r.left) / r.width * 192 - 12) / 28)); };
+      svg.addEventListener('pointerdown', function (e) { down = true; try { svg.setPointerCapture(e.pointerId); } catch (x) {} at(e); });
+      svg.addEventListener('pointermove', function (e) { if (down) at(e); });
+      ['pointerup', 'pointercancel'].forEach(function (n) { svg.addEventListener(n, function () { down = false; }); });
+      card.needsCheck(function () {
+        var e = Number(t.$('.si-e', card.body).value.replace(/[^0-9]/g, '')), n = Number(t.$('.si-n', card.body).value.replace(/[^0-9.]/g, ''));
+        card.grade(pos === 1 && !neg && e === 5 && n === 30, '3.84 × 10⁵, 30 Earths', (neg && e === 5 ? 'The number is bigger than 10, so the power is positive. ' : n === 10 ? 'You subtracted the powers but left out the front numbers. ' : '') + s.why);
+      });
+    }
+  },
+  {
     date: '2026-12-18', id: 'grow', name: 'Grow or shrink',
     what: 'The same percent change again and again: savings with interest, a town growing, followers gained each week, a car losing value, medicine leaving the body. A bar for each year starts with only the first filled in. You pick the rule (multiply by the same number each time, or one of three look-alikes), type the amount after n steps (the bars then fill to scale), then type how much it changed in the LAST step, which is not the first step\'s change.',
     graded: 'On the phone, every amount made by the app and always a whole number. Credit needs the rule, the final amount and the last change right first time (one retry each). Named slips: adding the same amount each time (a straight line), stopping one step early, using only one step, giving the first step\'s change.',

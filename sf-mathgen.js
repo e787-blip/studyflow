@@ -996,7 +996,7 @@
     ['fractions',    /fraction/],
     ['decimals',     /decimal/],
     ['percent',      /percent|%|discount|interest|\btax\b|markup/],
-    ['ratios',       /\bratios?\b|proportion|unit rate|scale drawing|\brates?\b/],
+    ['ratios',       /\bratios?\b|proportion|unit rate|scale (?:drawing|model|factor)|\bblueprints?\b|\bmap scales?\b|\bscales? (?:on|in|of) (?:a )?maps?\b|\brates?\b/],
     ['integers',     /integer|negative number|signed number/],
     ['arithmetic',   /order of operations|pemdas|bodmas|arithmetic|operations with whole/],
   ];
@@ -1006,6 +1006,8 @@
     /* Dec 12: "The metric system" is not a system of equations. Other
        systems (solar, nervous, number...) are dropped before the test. */
     var t = String(title == null ? '' : title).toLowerCase().replace(NOT_SYSTEMS, ' ')
+      /* Dec 19: a "scale factor" is a ratio, not factoring a quadratic */
+      .replace(/scale factors?/g, 'scale drawing')
       /* Dec 14: graphing "on a number line" is not a day about lines */
       .replace(/(?:graph\w* (?:on |with )?(?:a |the )?)?number[- ]lines?/g, ' ');
     for (var i = 0; i < TOPICS.length; i++) if (TOPICS[i][1].test(t)) return TOPICS[i][0];

@@ -1558,7 +1558,7 @@
     /* Dec 19. A scale-drawing day reads a plan first (not dilations or similar
        figures, a different standard). A scientific-notation day slides the
        point; "standard form" is left out, it also means Ax + By = C. */
-    if (/scale (?:drawing|model|factor)|\bscaled? cop(?:y|ies)|\bmap scale|blueprint|floor plans?/.test(title) && !/dilation|similar|trigonometr/.test(title)) out.unshift('plan');
+    if (/scale (?:drawing|model|factor)|\bscaled? cop(?:y|ies)|\bmap scales?\b|\bscales? (?:on|in|of) (?:a )?maps?\b|blueprint|floor plans?/.test(title) && !/dilation|similar|trigonometr/.test(title)) out.unshift('plan');
     if (/scientific notation|\bpowers? of (?:10|ten)\b|orders? of magnitude|very (?:large|big|small) (?:and|or|numbers)/.test(title)) out.unshift('sci');
     return out;
   }

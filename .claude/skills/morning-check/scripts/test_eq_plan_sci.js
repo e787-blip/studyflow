@@ -56,6 +56,10 @@ const K = t => R.kindsFor(t);
 ['Dilations and scale factor', 'Similar triangles', 'Unit rates', 'Musical scales', 'Percent change', 'Temperature scales'].forEach(t => ok(!K(t).includes('plan'), 'no plan card: ' + t));
 ['Scientific notation', 'Very large and very small numbers', 'Operations with Scientific Notation', 'Powers of 10'].forEach(t => ok(K(t).includes('sci'), 'sci card: ' + t));
 ['Exponent rules', 'Standard form of a line', 'Solving exponential equations', 'Negative exponents'].forEach(t => ok(!K(t).includes('sci'), 'no sci card: ' + t));
+// Titles the real model wrote (Dec 19). "Maps and Blueprints" used to be filled with 8x + 4x.
+[['Using Scales on Maps and Blueprints', 'plan'], ['Math: scale drawings', 'plan'], ['Powers of 10 and Scientific Notation', 'sci']].forEach(([t, k]) => ok(K(t)[0] === k, 'a real title reaches its card: ' + t + ' (' + K(t) + ')'));
+ok(global.window.SFMathGen.topicFor('Using Scales on Maps and Blueprints') === 'ratios' && global.window.SFMathGen.topicFor('Scale factor and area') !== 'quadratics' && global.window.SFMathGen.topicFor('Factoring quadratics') === 'quadratics', 'a maps and blueprints day is filled with ratio equations, not plain algebra');
+ok(global.window.SFMathGen.topicFor('Dilations on the coordinate plane') !== 'ratios' && global.window.SFMathGen.topicFor('Scatter plots and scales') !== 'ratios', 'other "scale" days keep their own topic');
 const day = () => Array.from({ length: 20 }, (_, i) => ({ type: 'bigequation', q: { question: 'Solve for x', equation: 'x + ' + i + ' = ' + (i + 4), answer: '4', _generated: i >= 8 } }));
 for (const [title, kind] of [['Scale drawings', 'plan'], ['Scientific notation', 'sci']]) {
   const d = day(); R.assign(d, { title, dayIndex: 1 });
