@@ -1049,7 +1049,10 @@ Scientific notation:
   the front number was fixed. The card keeps the front number and the hops on
   screen together for that reason.
 - The quantities are rounded figures from NASA, nano.gov, the UN and Cell
-  Biology by the Numbers, listed with links in the note.
+  Biology by the Numbers, listed with links in the note. Two are not in it:
+  once round the Earth (40,000 km) is worked out from NASA's 12,756 km width
+  (× π = 40,074), and the 40,000-seat stadium is an example size, worded as
+  such.
 
 What this does not establish: no trial of scale-drawing practice or of
 scientific notation for ages 11-18 was found, nothing tested these two card

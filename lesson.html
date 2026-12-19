@@ -10579,6 +10579,15 @@ window.SF_TRANSLATE_AHEAD = (function () {
       return isNaN(num) ? m : String(num);
     });
 
+    /* A prompt that ENDS in the sum itself ("Actual area = 4 × 3 × (2²)",
+       "Calculate 8 ÷ 2.") is simply worked out. A real reply stated 96 for that
+       first one (Dec 19); the word rules below read only two-number prompts. */
+    var sum = t.match(/(?:=|:|\bcalculate|\bcompute|\bwork out)\s*([\d.()²³\s+\-−–×*÷\/]+?)\s*[.?=]?\s*$/);
+    if (sum && /\d[)²³\s]*[+\-−–×*÷\/]\s*[\d(]/.test(sum[1]) && window.SFEqReal) {
+      var val = SFEqReal.evalExpr(sum[1].replace(/(\d+(?:\.\d+)?)²/g, '($1*$1)').replace(/(\d+(?:\.\d+)?)³/g, '($1*$1*$1)'), {});
+      if (val !== null) return val;
+    }
+
     /* Pull the numbers the prompt actually states. */
     var nums = (t.match(/-?\d+(?:\.\d+)?/g) || []).map(parseFloat);
     if (nums.length < 2) return NaN;

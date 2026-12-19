@@ -801,8 +801,14 @@
     }
     /* One question, for the mid-session top-up, which does not run the whole
        day validator. True = keep. Placement is that call's job (lintDay). */
+    /* "= 96 m², which matches 8 × 6 = 48 m²... wait, let me recalculate": the
+       model found its own mistake in the explanation, after it had written the
+       answer (a real reply, Dec 19). The key is unsafe and the learner would
+       read the muddle, so the question goes. */
+    var SECOND_THOUGHTS = /\bwait,|(?:\.\.\.|…|\bhmm\b,?|\bactually,?)\s*(?:wait|let me)\b|\blet me (?:re-?|double-?)\s?(?:calculate|check|compute|do|consider|examine|think|count|verify)/i;
+    function secondThoughts(q) { return SECOND_THOUGHTS.test(String(q.explanation || '')) || SECOND_THOUGHTS.test(String(q.answer || '')); }
     function lintQuestion(q) {
-      if (!q || !q.type) return false;
+      if (!q || !q.type || secondThoughts(q)) return false;
       if (q.type === 'mcq' || q.type === 'scenario' || q.type === 'passage') {
         if (!lintChoice(q)) return false;
         q._lintPlace = 1;
@@ -824,7 +830,7 @@
       if (!Array.isArray(day.questions)) { day.questions = []; return day; }
       var PH = /^\[.*\]$|^real |^exact |^specific |^numerical answer|^your answer|^formula here/i;
       day.questions = day.questions.filter(function(q) {
-        if (!q || !q.type) return false;
+        if (!q || !q.type || (!edit && secondThoughts(q))) return false;
         // Must have some question text
         var qText = (q.question || q.scenario || '').trim();
 

@@ -43,8 +43,12 @@ of area-scaling items right against 92% of length items (De Bock et al. 1997).
 The report-writer step was skipped; the notes are the record.
 
 **Real model (11 Haiku calls through the plan builder's own prompts, 4 whole
-lessons, every question read):** all the answer keys checked were right. Titles reach the
-cards. Two things found: "Using Scales on Maps and Blueprints" was filled with
+lessons, every question read):** of 52 equation and word-problem keys, 51 were
+right. The wrong one: an 8 m by 6 m room "covers 96 m²" (it is 48), and its
+explanation said "wait, let me recalculate". It would have reached a learner.
+Fixed, for the live kinds of question too: a step that spells out its sum is now
+worked out (`swpExpected`), and a question whose explanation shows second
+thoughts is dropped (`lintQuestion`). Titles reach the cards. Also found: "Using Scales on Maps and Blueprints" was filled with
 8x + 4x (fixed: ratio equations now), and **3 of the 4 lessons got NO everyday
 card, because their notes showed a method and plan.method switches the cards
 off.** Not changed: it is the owner's rule. Question for the owner: may a card
