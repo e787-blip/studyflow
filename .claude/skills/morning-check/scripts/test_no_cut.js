@@ -54,26 +54,23 @@ const none = async () => ({ json: { result: '{"type":"none"}' } });
       const texts = [...svg.querySelectorAll('text')].map(t => t.textContent);
       /* A word broken with a hyphen at a line end is joined back. */
       const all = texts.join(' ').replace(/-\s+/g, '').toLowerCase();
-      const want = [].concat(sp.items || [], sp.outcome || [], sp.center || [],
+      /* Idea tiles (Dec 2026) draw no hub: the topic is the lesson's heading and
+         the caption, so for concept and parts only the ideas must survive. */
+      const tiles = /concept|parts/.test(sp.layout);
+      const want = [].concat(sp.items || [], sp.outcome || [], tiles ? [] : (sp.center || []),
         sp.left ? [sp.left.title].concat(sp.left.items) : [], sp.right ? [sp.right.title].concat(sp.right.items) : []);
       const lost = [];
       want.forEach(s => words(s).forEach(w => { if (all.indexOf(w.replace(/-/g, '')) < 0 && all.replace(/-/g, '').indexOf(w.replace(/-/g, '')) < 0) lost.push(w); }));
       const audit = SFAudit(svg, {})[0].findings.filter(f => f.level === 'fail').map(f => f.code);
-      /* No label outside the blue hub may touch it (a long hub ran into its
-         side ideas' names once it was allowed to grow). */
-      const hub = [...svg.querySelectorAll('rect')].find(x => /^#3563e9$/i.test(x.getAttribute('fill') || ''));
+      /* Idea tiles: every word sits inside its own tile (the hub this replaced
+         was checked for labels running into it). */
       const touch = [];
-      if (!hub && /concept|parts/.test(sp.layout)) touch.push('no hub found');
-      if (hub && /concept|parts/.test(sp.layout)) {
-        const hb = hub.getBoundingClientRect();
+      if (tiles) {
+        const boxes = [...svg.querySelectorAll('rect')].filter(x => x.getAttribute('rx') === '16').map(x => x.getBoundingClientRect());
+        if (boxes.length < (sp.items || []).length) touch.push('only ' + boxes.length + ' tiles');
         svg.querySelectorAll('text').forEach(t => {
           const b = t.getBoundingClientRect();
-          const inside = b.left >= hb.left - 1 && b.right <= hb.right + 1 && b.top >= hb.top - 1 && b.bottom <= hb.bottom + 1;
-          if (!inside && b.right > hb.left && b.left < hb.right && b.bottom > hb.top && b.top < hb.bottom) touch.push(t.textContent);
-        });
-        svg.querySelectorAll('circle').forEach(c => {
-          const b = c.getBoundingClientRect();
-          if (b.width > 20 && b.right > hb.left && b.left < hb.right && b.bottom > hb.top && b.top < hb.bottom) touch.push('a disc');
+          if (!boxes.some(h => b.left >= h.left - 1 && b.right <= h.right + 1 && b.top >= h.top - 1 && b.bottom <= h.bottom + 1)) touch.push(t.textContent);
         });
       }
       out[k] = { ell: texts.filter(t => /…|\.\.\./.test(t)), lost, audit, touch };
@@ -86,7 +83,7 @@ const none = async () => ({ json: { result: '{"type":"none"}' } });
     assert(!v.ell.length, k + ': no label ends in "…" ' + JSON.stringify(v.ell));
     assert(!v.lost.length, k + ': every word that went in is on the picture ' + JSON.stringify(v.lost));
     assert(!v.audit.length, k + ': audit finds no overlap or clipping ' + JSON.stringify(v.audit));
-    assert(!v.touch.length, k + ': nothing runs into the hub ' + JSON.stringify(v.touch));
+    assert(!v.touch.length, k + ': every word inside its tile ' + JSON.stringify(v.touch));
   });
 
   // The lesson card itself, built from a day like the one in the owner's screenshot.
