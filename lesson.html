@@ -7933,6 +7933,12 @@ window.SF_TRANSLATE_AHEAD = (function () {
       var want2 = {}, words = recallWords([q.question, q.scenario, recallAnswerText(q, fmStr(q.type).toLowerCase())].join(' '));
       for (var w2 = 0; w2 < words.length; w2++) want2[words[w2]] = 1;
       var labs = picWalkLabels(r.pic.svg), names = [], seen = {};
+      /* The drawing's own title is not a part to find: "Find Valves let
+         blood go one way, Valve and ..." read as one more label. Same skip
+         list as the labelling card's. */
+      if (fmStr(r.pic.caption)) seen[fmStr(r.pic.caption).toLowerCase()] = 1;
+      if (lessonArt.spec && lessonArt.spec.title) seen[fmStr(lessonArt.spec.title).toLowerCase()] = 1;
+      if (lessonArt.lib && lessonArt.lib.title) seen[fmStr(lessonArt.lib.title).toLowerCase()] = 1;
       for (var j = 0; j < labs.length && names.length < 3; j++) {
         var lw = recallWords(labs[j]), hit = false;
         for (var x = 0; x < lw.length; x++) if (want2[lw[x]]) hit = true;

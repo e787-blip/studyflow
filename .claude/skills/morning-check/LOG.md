@@ -34,6 +34,19 @@ Top first. One item per morning. Tick it when done and say which run did it.
 
 ## Runs
 
+### 2026-12-19 - morning check
+Suite: 74 of 75 at the start; the one failure was `library` (lungs.svg
+gzipped to 81 956 bytes, 36 over the 80 KB rule; this machine's zlib packs a
+little worse). Fixed by collapsing the runs of spaces Illustrator left in
+its path data (same drawing, 81 291 bytes). Visual: the picture walkthrough's
+"On the lesson's picture" step listed the drawing's TITLE as a part to find
+("Find Valves let blood go one way, Valve and ..."); it now skips the title
+and caption, the same list the labelling card skips. Not fixed: the title
+still lights up with the parts on that step. Live site not reachable from
+the cloud (network policy). `origin/claude/morning` was a September branch
+with no shared history with main, so this run started from main and pushed
+to a fresh branch (see report).
+
 ### 2026-10-08 - every language, not just Spanish (asked for)
 17 languages through the plan builder and lesson (`test_languages.js`, fails
 13 ways on the code before). Fixed: CJK fill-ins and dictations dropped by
