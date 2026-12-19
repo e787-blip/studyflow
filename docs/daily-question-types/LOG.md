@@ -54,7 +54,14 @@ stay when its method is the same as the teacher's?
 only); both entries answered right and wrong first in headless Chrome against
 the live page's own files, 375 light and 1280 dark.
 
-**Tests:** RESULTS_HERE
+**Tests:** `test_eq_plan_sci.js` (150 checks; it failed before the cards existed):
+3000 plans and 3000 numbers rebuilt with whole-number arithmetic, real titles,
+then real sessions at 320 and 375 (touch) and 1280. All 79 suite checks were
+run on the final code, four at a time: 78 pass; library fails (the lungs file
+is 80 KB; its files and test are identical to origin/main). Parse, the picture
+budget and the diagram baseline pass. An earlier run, started before the last
+edits and stopped part-way, had edges fail once ("sequence miss offers the
+chip"); it passed in the full run.
 
 **Still needs work:** the cylinder card; a map with a bar scale; redrawing a
 plan at a different scale (the rest of 7.G.A.1); adding and multiplying in
