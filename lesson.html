@@ -1260,6 +1260,8 @@
   .results-score { position:absolute; inset:0; display:flex; align-items:center; justify-content:center;
     font-family:var(--serif); font-weight:650;  font-size:2.6rem; color:var(--ink); line-height:1; }
   .results-score small { font-size:.5em; margin-left:1px; color:var(--muted); }
+  .results-score { letter-spacing:-.02em; }
+  .results-score.is-full { font-size:1.9rem; letter-spacing:-.04em; }
   .r-top-text { min-width:0; }
   .r-kicker { font-size:0.7rem; font-weight:700; letter-spacing:.07em; text-transform:uppercase; color:#3563e9; margin-bottom:.3rem; }
   .results-msg { font-family:var(--serif); font-weight:650; font-size:1.35rem; line-height:1.2; color:var(--ink); }
@@ -1273,6 +1275,17 @@
     border-radius:999px; padding:.05rem .45rem; margin-left:.25rem; white-space:nowrap; }
   body.dark { --ring-track:#222a44; }
   body.dark .r-note { background:rgba(74,124,246,.1); border-color:rgba(74,124,246,.28); }
+  .r-rate { text-align:center; margin:0 0 1.2rem; }
+  .r-rate-q { font-size:.9rem; font-weight:600; color:var(--muted); margin-bottom:.3rem; }
+  .r-stars { display:inline-flex; gap:2px; }
+  .r-star { width:44px; height:44px; border:0; background:none; padding:0; cursor:pointer; color:#c3cde6; display:grid; place-items:center; -webkit-tap-highlight-color:transparent; transition:color .15s ease, scale .15s ease-out; }
+  .r-star svg { width:28px; height:28px; fill:currentColor; }
+  .r-star.on { color:#3567e0; }
+  .r-star:active { scale:.9; }
+  .r-star:focus-visible { outline:2px solid #3567e0; outline-offset:2px; border-radius:10px; }
+  .r-rate-thanks { font-size:.85rem; color:var(--muted); min-height:1.3em; margin-top:.1rem; }
+  body.dark .r-star { color:#46506e; }
+  body.dark .r-star.on { color:#7fa2fa; }
   /* An assignment's hand-in line, and the teacher's "no hints" setting. */
   .asg-handin[data-ok="0"] { background:var(--soft, #f4f6fb); border-color:var(--border, #e3e7f0); }
   .asg-retry { margin-left:.4rem; font:inherit; font-weight:600; color:#2f5fe0; background:none; border:none; padding:0; cursor:pointer; text-decoration:underline; }
@@ -2305,6 +2318,11 @@
   @media (hover:hover) and (pointer:fine) { .fx-menu-item:hover { background:var(--fx-panel); } }
   .fx-menu-score { display:flex; align-items:center; justify-content:space-between; gap:10px; padding:9px 12px 11px; margin-bottom:4px;
     border-bottom:2px solid var(--fx-line); font-size:14px; font-weight:600; color:var(--muted); }
+  .fx-switch { margin-left:auto; flex:none; width:40px; height:24px; border-radius:12px; background:var(--rule,#d9dfee); position:relative; transition:background .2s ease; }
+  .fx-switch::after { content:""; position:absolute; top:2px; left:2px; width:20px; height:20px; border-radius:50%; background:#fff; box-shadow:0 1px 2px rgba(20,30,60,.3); transition:translate .25s var(--spring-soft,cubic-bezier(.34,1.3,.64,1)); }
+  .fx-menu-item[aria-checked="true"] .fx-switch { background:#3567e0; }
+  .fx-menu-item[aria-checked="true"] .fx-switch::after { translate:16px 0; }
+  @media (prefers-reduced-motion:reduce) { .fx-switch, .fx-switch::after { transition:none; } }
   .fx-when-dark { display:none; }
   body.dark .fx-when-dark { display:inline; }
   body.dark .fx-when-light { display:none; }
@@ -2714,6 +2732,115 @@
   :is(h1,h2,h3,h4,#sf-mix):has(em) { font-weight: 500; }
   :is(h1,h2,h3,h4) em { font-family: var(--display-italic); font-style: italic; font-weight: 400;
     font-size: 1.14em; line-height: .9; letter-spacing: -.005em; font-synthesis: none; }
+
+  /* ═══ LESSON DESIGN: ONE SPACING SCALE (Dec 18, 2026) ════════════════════
+     The owner: "redo the spacing side of the lesson ... graphs, words, and the
+     spacing". Measured first, on every card at 390 and 1280: the gaps between
+     the parts of a card were 6, 11, 13, 14, 15, 18 and 22px, picked card by
+     card, the page edge was 10px on a phone, the intro copy was centred at
+     line-height 1.85 under a left-aligned heading, and "Show hint" and "Flag"
+     sat 14px in from the edge everything else starts at.
+     Now every gap is a step of one scale (4, 8, 12, 16, 24, 32, 48), chosen by
+     what the two things ARE to each other, never by which renderer drew them:
+       chip row -> question 12 | question -> answer 24 (20 on a phone)
+       question -> its instruction 12 | instruction -> answer 12
+       answer -> its own Check / confidence 16 | secondary rows 8
+       answer -> verdict 16 | last block -> footer 32 (24 on a phone)
+       title -> body 24 | eyebrow -> title 8
+     Words that are READ (intros, the lesson, a chart's notice) are 17px at
+     line-height 1.6, held to about 66 characters a line (the ui-ux-pro-max
+     guidance: 1.5-1.75 and 65-75ch). Words that label things keep 1.35-1.45.
+     A picture never takes more than ~56% of a laptop screen, or the reading
+     under it starts below the fold.
+     #session-card in each selector: it beats the FOCUS and DE-SLOP rules on
+     specificity without !important, so those stay readable as they were. */
+  body { --sp-1:4px; --sp-2:8px; --sp-3:12px; --sp-4:16px; --sp-5:24px; --sp-6:32px; --sp-7:48px;
+    --gutter:24px; --q-gap:24px; --foot-gap:32px; --col:680px; --measure:66ch; }
+  @media (max-width:600px) { body { --gutter:16px; --q-gap:20px; --foot-gap:24px; } }
+
+  /* The page column, and the bar above it on the same edge (the bar's icons
+     are 44px buttons with a 22px glyph, so the bar sits 11px further out). */
+  html body .container { max-width:calc(var(--col) + 2 * var(--gutter)); padding-left:var(--gutter); padding-right:var(--gutter); }
+  html body .fx-nav-in { max-width:calc(var(--col) + 2 * var(--gutter)); padding-left:calc(var(--gutter) - 11px); padding-right:calc(var(--gutter) - 11px); }
+
+  /* Eyebrow, title, then the body */
+  #session-card .card-header { padding:0 0 var(--sp-5); }
+  #session-card .card-header .card-badge { margin-bottom:var(--sp-2); }
+  #session-card .card-header h2 { margin:0; line-height:1.12; }
+  #session-card .session-card[data-fx="q"] > .card-header { padding-bottom:var(--sp-3); }
+  #session-card .card-body { padding-top:0; }
+
+  /* The question */
+  #session-card .q-meta { margin-bottom:var(--sp-3); gap:var(--sp-2) var(--sp-3); }
+  #session-card .q-text { margin-bottom:var(--q-gap); }
+  #session-card .q-instr { font-size:14px; line-height:1.45; color:var(--muted); margin:0 0 var(--sp-3); max-width:var(--measure); }
+  #session-card .q-text + .q-instr { margin-top:calc(var(--sp-3) - var(--q-gap)); }
+  #session-card .fy-concept { background:var(--blue-tint); color:var(--blue-ink); border-radius:12px; padding:var(--sp-3) var(--sp-4);
+    margin:0 0 var(--sp-3); font-size:16px; font-weight:600; line-height:1.4; }
+
+  /* Answers, then what belongs to them */
+  #session-card .q-options, #session-card .tf-grid { gap:var(--sp-3); }
+  #session-card .confidence-row { margin:var(--sp-4) 0 0; gap:var(--sp-2); }
+  #session-card .hint-row { margin-top:var(--sp-2); }
+  #session-card .hint-row:has(> .hint-btn:first-child) { margin-left:-14px; }
+  #session-card .hint-box { margin-top:var(--sp-2); line-height:1.5; }
+  /* A Check button belongs to the answer above it: 16. (The sequence card puts
+     it after the hint row; it is still 16 from what is above it.) */
+  #session-card #classify-check-btn, #session-card .card-body > .fill-submit { margin-top:var(--sp-4); }
+  #session-card .card-body > .est-row { margin-bottom:0; }
+  #session-card .write-row { margin-top:var(--sp-4); }
+  #session-card .write-area { display:block; }  /* inline-block left a 5px line gap under it */
+  #session-card .write-row .write-submit { margin-top:0; }
+  #session-card .ld-fig { margin-bottom:var(--sp-4); }
+
+  /* The verdict sits close to the answer it is about */
+  #session-card .session-card .feedback-box.show { margin-top:var(--sp-4); padding:var(--sp-4) 20px; }
+  #session-card .feedback-box .feedback-label { margin-bottom:var(--sp-2); }
+  #session-card .feedback-box .feedback-text { line-height:1.55; }
+
+  /* The footer, and the quiet way out under it. The Flag button's text lines
+     up with the column edge, like Show hint. */
+  #session-card .session-card > .card-footer { margin-top:var(--foot-gap); padding-top:var(--sp-3); padding-bottom:calc(var(--sp-3) + env(safe-area-inset-bottom)); gap:var(--sp-3); }
+  #session-card .card-footer .footer-left > .btn-flag:first-child { margin-left:-14px; }
+  body .end-btn { margin-top:var(--sp-4); }
+
+  /* Words that are read */
+  #session-card .content-text { font-size:17px; line-height:1.6; font-weight:400; max-width:var(--measure); }
+  #session-card .content-text p { margin:0 0 var(--sp-3); }
+  #session-card .content-text p:last-child { margin-bottom:0; }
+  #session-card p.content-text + p.content-text { margin-top:var(--sp-3); }
+  /* The end of a review reads like every other card: from the left edge, under
+     its left-aligned heading (it was centred under a left heading). */
+  #session-card .rv-done { text-align:left; }
+  #session-card .rv-tick { margin:0 0 var(--sp-4); }
+  #session-card .rv-done .content-text, #session-card .rv-next { margin-left:0; margin-right:0; }
+  #session-card .rv-next { margin-top:var(--sp-5); }
+
+  /* The lesson card: part label, rail, then the part */
+  #session-card .lp-head { margin-bottom:var(--sp-2); }
+  #session-card .lp-rail { margin-bottom:var(--sp-5); }
+  #session-card .lp-nav { margin-top:var(--sp-5); }
+  #session-card #lesson-art { padding:var(--sp-4) !important; margin-bottom:var(--sp-5); }
+  #session-card #lesson-art > svg { max-height:min(56vh, 520px); }
+  #session-card #lesson-art + .content-text, #session-card .lp-pane > .content-text { margin-top:0 !important; }
+  #session-card .td-grid { gap:var(--sp-3); margin-top:0; }
+  #session-card .td-card { padding:var(--sp-4) 20px; }
+  #session-card .td-card h3 { margin-bottom:var(--sp-3); }
+
+  /* Charts and tables: room inside the frame, the title and the Chart/Table
+     switch on one line, the source under it, a clear gap to the words. */
+  #session-card .sfd-fig { padding:var(--sp-4) var(--sp-4) var(--sp-3); margin:0 0 var(--sp-5); }
+  #session-card .sfd-top { align-items:center; gap:var(--sp-3); margin:0 0 var(--sp-3); }
+  #session-card .sfd-src { margin:var(--sp-2) 0 0; }
+  #session-card .sfd-rule { margin-bottom:var(--sp-3); }
+  #session-card .sfd-fig + .content-text { margin-top:0; }
+
+  /* Short screens (a laptop zoomed in) keep their tighter rhythm. */
+  @media (min-width:601px) and (max-height:640px) {
+    body { --q-gap:12px; --foot-gap:12px; }
+    #session-card .session-card > .card-footer { padding-top:8px; padding-bottom:calc(8px + env(safe-area-inset-bottom)); }
+    #session-card #lesson-art > svg { max-height:none; }
+  }
 </style>
 </head>
 <body>
@@ -2749,14 +2876,14 @@
       </button>
       <div class="fx-menu-pop" id="fx-menu-pop" role="menu" aria-label="Session menu">
         <div class="fx-menu-score"><span>Right so far</span><span class="stat-pill total" id="score-pill" title="Correct so far">0/0</span></div>
-        <button type="button" role="menuitem" class="fx-menu-item" onclick="toggleDark()" id="dark-toggle" aria-label="Switch to dark mode">
+        <button type="button" role="menuitemcheckbox" aria-checked="false" class="fx-menu-item" onclick="toggleDark()" id="dark-toggle" aria-label="Dark mode">
           <svg id="dark-icon" class="theme-ico" viewBox="0 0 24 24" aria-hidden="true">
             <defs><mask id="sf-moon-mask"><rect x="-4" y="-4" width="32" height="32" fill="#fff"/><circle class="cut" cx="24" cy="4" r="7" fill="#000"/></mask></defs>
             <circle class="core" cx="12" cy="12" r="5" fill="currentColor" mask="url(#sf-moon-mask)"/>
             <g class="rays" stroke="currentColor" stroke-width="2" stroke-linecap="round">
               <path d="M12 1.5v2.2M12 20.3v2.2M1.5 12h2.2M20.3 12h2.2M4.6 4.6l1.5 1.5M17.9 17.9l1.5 1.5M4.6 19.4l1.5-1.5M17.9 6.1l1.5-1.5"/>
             </g>
-          </svg><span class="fx-when-light">Dark mode</span><span class="fx-when-dark">Light mode</span>
+          </svg><span>Dark mode</span><span class="fx-switch" aria-hidden="true"></span>
         </button>
         <button type="button" role="menuitem" class="fx-menu-item" id="translate-btn" onclick="event.stopPropagation();sfFxMenu(false);if(window.SFTranslate)SFTranslate.open(document.getElementById('fx-menu-btn'))">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 8 6 6M4 14l6-6 2-3M2 5h12M7 2h1M22 22l-5-10-5 10M14 18h6"/></svg>Translate
@@ -8421,19 +8548,19 @@ window.SF_TRANSLATE_AHEAD = (function () {
 
     if (card.type === 'pretest-intro') {
       html = buildCard('Quick check', 'A few questions before the lesson', false,
-        '<p class="content-text" style="text-align:center;">' + (card.count || 3) + ' question' + ((card.count || 3) === 1 ? '' : 's') + ' on today\'s topic, <strong>before</strong> you are taught it. Guess if you don\'t know: trying first makes the lesson easier to remember.</p>',
+        '<p class="content-text">' + (card.count || 3) + ' question' + ((card.count || 3) === 1 ? '' : 's') + ' on today\'s topic, <strong>before</strong> you are taught it. Guess if you don\'t know: trying first makes the lesson easier to remember.</p>',
         'About 2 minutes', 'Start →', false);
     }
     else if (card.type === 'pretest-done') {
       html = buildCard('Quick check done', 'Now the lesson', false,
-        '<p class="content-text" style="text-align:center;">The lesson covers what those questions asked.</p>',
+        '<p class="content-text">The lesson covers what those questions asked.</p>',
         '', 'Start the lesson →', false);
     }
     else if (card.type === 'review-intro') {
       sfReviewStart(card.block);
       var rvMath = resolveSubjectType(plan, day) === 'math';
       html = buildCard(' Quick Review', 'From your last session', false,
-        '<p class="content-text" style="text-align:center;">You missed <strong>' + card.count + ' question' + (card.count > 1 ? 's' : '') + '</strong> last session. Let\'s try ' + (card.count > 1 ? 'them' : 'it') + ' again before today\'s new material' + (rvMath ? '.' : ' — this is spaced repetition in action!') + '</p>',
+        '<p class="content-text">You missed <strong>' + card.count + ' question' + (card.count > 1 ? 's' : '') + '</strong> last session. Let\'s try ' + (card.count > 1 ? 'them' : 'it') + ' again before today\'s new material' + (rvMath ? '.' : ' — this is spaced repetition in action!') + '</p>',
         rvMath ? '' : 'Science-backed review', 'Let\'s review →', false);
     }
     else if (card.type === 'review-done' || card.type === 'interleave-done') {
@@ -8443,7 +8570,7 @@ window.SF_TRANSLATE_AHEAD = (function () {
       sfReviewStart(card.block);
       var mixMath = resolveSubjectType(plan, day) === 'math';
       html = buildCard('Mixed review', 'Questions from all your previous days', false,
-        '<p class="content-text" style="text-align:center;">' + (mixMath ? 'A few from your earlier days, mixed in. You\'ll see ' : 'Questions from earlier days, mixed together, so you have to work out which idea each one needs. You\'ll see ') + card.count + ' question' + (card.count > 1 ? 's' : '') + ' from earlier sessions.</p>',
+        '<p class="content-text">' + (mixMath ? 'A few from your earlier days, mixed in. You\'ll see ' : 'Questions from earlier days, mixed together, so you have to work out which idea each one needs. You\'ll see ') + card.count + ' question' + (card.count > 1 ? 's' : '') + ' from earlier sessions.</p>',
         '', 'Start →', false);
     }
     else if (card.type === 'elaboration') {
@@ -8789,12 +8916,12 @@ window.SF_TRANSLATE_AHEAD = (function () {
     }
     else if (card.type === 'done') {
       html = buildCard('Session Complete', 'Great work today!', false,
-        '<p class="content-text" style="text-align:center;">You\'ve finished all the cards for this session. Tap below to see your results.</p>',
+        '<p class="content-text">You\'ve finished all the cards for this session. Tap below to see your results.</p>',
         '', 'See results →', false);
     }
     else if (card.type === 'generating') {
       html = buildCard('Loading', 'Preparing your practice', false,
-        '<p class="content-text" style="text-align:center;">Building questions from today\'s material — this takes a few seconds.</p>' +
+        '<p class="content-text">Building questions from today\'s material — this takes a few seconds.</p>' +
         '<div style="display:flex;justify-content:center;margin-top:1rem;"><div class="mini-spinner"></div></div>',
         '', 'Continue →', false);
       /* Poll until the questions actually arrive.
@@ -8836,11 +8963,11 @@ window.SF_TRANSLATE_AHEAD = (function () {
           var body = document.querySelector('#session-card .card-body');
           if (body) {
             body.innerHTML =
-              '<p class="content-text" style="text-align:center;">' +
+              '<p class="content-text">' +
               (why === 'slow'
                 ? 'This is taking longer than usual. Your connection may be slow.'
                 : 'We could not build questions from today\'s material.') +
-              '</p><p class="content-text" style="text-align:center;font-size:.85rem;' +
+              '</p><p class="content-text" style="font-size:.85rem;' +
               'color:var(--muted);margin-top:.4rem;">Tap Continue to try again.</p>';
           }
           /* Allow another attempt on the next tap. */
@@ -9055,7 +9182,7 @@ window.SF_TRANSLATE_AHEAD = (function () {
       '<span class="q-difficulty ' + (q.difficulty || 'medium').toLowerCase() + '">' + (q.difficulty || 'Medium') + '</span></div>' +
       sciDiagram +
       '<div class="q-text" style="line-height:2.2;"' + langDir() + '>' + questionText + '</div>' +
-      '<div style="font-size:0.75rem;color:var(--muted);margin:.6rem 0 .75rem;">' + (targetLang() ? 'Type the missing word' : 'Type the missing word, number, or formula') + '</div>' +
+      '<div class="q-instr">' + (targetLang() ? 'Type the missing word' : 'Type the missing word, number, or formula') + '</div>' +
       '<div class="fill-wrap">' +
       '<input class="fill-input" id="fill-input" type="text" placeholder="Your answer..." autocomplete="off" autocorrect="off" autocapitalize="off" autocomplete="off"' + langDir() + ' />' +
       '<button class="btn btn-primary btn-sm fill-submit" id="fill-btn" onclick="answerFillBtn()">Check →</button>' +
@@ -10930,7 +11057,7 @@ window.SF_TRANSLATE_AHEAD = (function () {
       '<span class="q-difficulty ' + (q.difficulty||'medium').toLowerCase() + '">' + (q.difficulty||'Medium') + '</span></div>' +
       '<div class="q-text">' + qText(q) + '</div>' +
       topicVisual +
-      '<div style="font-size:0.75rem;color:var(--muted);margin-bottom:.6rem;">Tap the step that contains the mistake</div>' +
+      '<div class="q-instr">Tap the step that contains the mistake</div>' +
       stepsHtml +
       '<div class="hint-row"><button class="btn btn-text btn-sm hint-btn" onclick="toggleHint()">Show hint</button>' +
       '<div class="hint-box" id="hint-box">' + (q.hint || 'Check each step carefully against the previous one.') + '</div></div>' +
@@ -11171,12 +11298,12 @@ window.SF_TRANSLATE_AHEAD = (function () {
       '<span class="q-difficulty ' + (q.difficulty||'medium').toLowerCase() + '">' + (q.difficulty||'Medium') + '</span></div>' +
       '<div class="q-text">' + qText(q) + '</div>' +
       timelineHtml +
-      '<div style="font-size:0.75rem;color:var(--muted);margin-bottom:.7rem;">Drag to reorder, then check your answer</div>' +
+      '<div class="q-instr">Drag to reorder, then check your answer</div>' +
       '<div class="seq-wrap" id="seq-wrap">' + itemsHtml + '</div>' +
       '<div class="hint-row"><button class="btn btn-text btn-sm hint-btn" onclick="toggleHint()">Show hint</button>' +
       '<div class="hint-box" id="hint-box">' + (q.hint || 'Think about what logically happens first.') + '</div></div>' +
       '<div class="feedback-box" id="feedback-box"></div>' +
-      '<button class="btn btn-primary fill-submit" id="seq-check-btn" onclick="checkSequence()" style="margin-top:.8rem;">Check order →</button>';
+      '<button class="btn btn-primary fill-submit" id="seq-check-btn" onclick="checkSequence()">Check order →</button>';
 
     setTimeout(initSeqDrag, 50);
 
@@ -11290,7 +11417,7 @@ window.SF_TRANSLATE_AHEAD = (function () {
     var body = '<div class="q-meta"><span class="q-type-label match">Matching</span>' +
       '<span class="q-difficulty ' + (q.difficulty||'medium').toLowerCase() + '">' + (q.difficulty||'Medium') + '</span></div>' +
       '<div class="q-text">' + qText(q) + '</div>' +
-      '<div style="font-size:0.75rem;color:var(--muted);margin-bottom:.7rem;">Tap a term, then tap its match</div>' +
+      '<div class="q-instr">Tap a term, then tap its match</div>' +
       '<div class="match-wrap"><div class="match-col">' + leftHtml + '</div><div class="match-col">' + rightHtml + '</div></div>' +
       '<div class="feedback-box" id="feedback-box"></div>';
 
@@ -11755,11 +11882,11 @@ window.SF_TRANSLATE_AHEAD = (function () {
     var concept = feynmanConcept(q);
     var body = '<div class="q-meta"><span class="q-type-label write">Feynman Technique</span><span class="q-chip-plain">Not scored</span></div>' +
       '<div class="q-text">Explain this concept <strong>in your own words</strong>, as if teaching it to a friend:</div>' +
-      '<div style="background:var(--blue-light);border-radius:10px;padding:.75rem 1rem;margin:.5rem 0 .75rem;font-size:0.88rem;color:var(--blue);font-weight:600;">' + concept + '</div>' +
-      '<div style="font-size:0.78rem;color:var(--muted);margin-bottom:.5rem;">' + getFeynmanTip(plan.subjectType) + '</div>' +
+      '<div class="fy-concept">' + concept + '</div>' +
+      '<div class="q-instr">' + getFeynmanTip(plan.subjectType) + '</div>' +
       '<textarea class="write-area" id="write-input" oninput="autoGrowWrite(this)" ' +
       'placeholder="Write your explanation here. The more specific the better — include examples, causes, effects, dates, names..."></textarea>' +
-      '<div style="display:flex;align-items:center;gap:.75rem;margin-top:.65rem;">' +
+      '<div class="write-row" style="display:flex;align-items:center;gap:12px;">' +
       '<button class="btn btn-primary write-submit" onclick="submitWrite(\'' + esc(q.modelAnswer || q.explanation || '') + '\',\'' + esc(q.question) + '\')">Get AI feedback →</button>' +
       '<div class="write-analyzing" id="write-analyzing"><div class="mini-spinner"></div><span>Claude is analyzing your explanation...</span></div>' +
       '</div>' +
@@ -11788,15 +11915,15 @@ window.SF_TRANSLATE_AHEAD = (function () {
 
     var itemsHtml = shuffled.map(function(item, i) {
       return '<button class="classify-item" data-item="' + esc(item) + '" onclick="classifySelect(this)" ' +
-        'style="padding:.5rem .9rem;border:1.5px solid var(--border);border-radius:999px;background:var(--soft);font-family:var(--sans);font-size:0.82rem;font-weight:600;color:var(--ink);cursor:pointer;transition:all .2s;margin:.25rem;">' +
+        'style="padding:.5rem .9rem;border:1.5px solid var(--border);border-radius:999px;background:var(--soft);font-family:var(--sans);font-size:0.82rem;font-weight:600;color:var(--ink);cursor:pointer;transition:all .2s;margin:0;">' +
         item + '</button>';
     }).join('');
 
     var body = '<div class="q-meta"><span class="q-type-label">Classify</span>' +
       '<span class="q-difficulty ' + (q.difficulty||'medium').toLowerCase() + '">' + (q.difficulty||'Medium') + '</span></div>' +
       '<div class="q-text">' + qText(q) + '</div>' +
-      '<div style="font-size:0.75rem;color:var(--muted);margin-bottom:.8rem;">Tap an item, then tap a category to place it</div>' +
-      '<div style="display:flex;flex-wrap:wrap;gap:.3rem;margin-bottom:1.1rem;" id="classify-pool">' + itemsHtml + '</div>' +
+      '<div class="q-instr">Tap an item, then tap a category to place it</div>' +
+      '<div style="display:flex;flex-wrap:wrap;gap:8px;margin-bottom:16px;" id="classify-pool">' + itemsHtml + '</div>' +
       '<div style="display:grid;grid-template-columns:1fr 1fr;gap:.75rem;">' +
       '<div id="classify-bucketA" onclick="classifyDrop(\'A\')" style="min-height:80px;border:2px dashed #4a7cf6;border-radius:14px;padding:.6rem;background:rgba(74,124,246,.04);cursor:pointer;transition:background .2s;">' +
       '<div style="font-size:0.72rem;font-weight:700;text-transform:uppercase;letter-spacing:.07em;color:#4a7cf6;margin-bottom:.4rem;">' + (q.categoryA||'Category A') + '</div>' +
@@ -11805,7 +11932,7 @@ window.SF_TRANSLATE_AHEAD = (function () {
       '<div class="cl-catB" style="font-size:0.72rem;font-weight:700;text-transform:uppercase;letter-spacing:.07em;color:#475569;margin-bottom:.4rem;">' + (q.categoryB||'Category B') + '</div>' +
       '<div id="classify-b-items" style="display:flex;flex-wrap:wrap;gap:.3rem;min-height:36px;"></div></div>' +
       '</div>' +
-      '<button onclick="checkClassify()" id="classify-check-btn" style="margin-top:.9rem;background:var(--blue);color:#fff;border:none;border-radius:10px;padding:.7rem 1.4rem;font-family:var(--sans);font-size:0.88rem;font-weight:700;cursor:pointer;">Check →</button>' +
+      '<button onclick="checkClassify()" id="classify-check-btn" class="btn btn-primary">Check →</button>' +
       '<div class="feedback-box" id="feedback-box"></div>';
 
     return '<div class="session-card">' +
@@ -12208,10 +12335,10 @@ window.SF_TRANSLATE_AHEAD = (function () {
 
     var body = '<div class="q-meta"><span class="q-type-label">Label the diagram</span>' +
       '<span class="q-difficulty ' + (q.difficulty || 'medium').toLowerCase() + '">' + (q.difficulty || 'Medium') + '</span></div>' +
-      '<div class="q-text" style="margin-bottom:.7rem;">' + esc(q.question || 'Label each numbered part.') + '</div>' +
+      '<div class="q-text">' + esc(q.question || 'Label each numbered part.') + '</div>' +
       '<div class="ld-fig">' + labelPinsSvg(svg, pins) + '</div>' +
       '<div class="ld-rows">' + rows + '</div>' +
-      '<button class="btn btn-primary fill-submit" id="ld-check-btn" onclick="checkLabelDiagram()" style="margin-top:.7rem;">Check answers</button>' +
+      '<button class="btn btn-primary fill-submit" id="ld-check-btn" onclick="checkLabelDiagram()">Check answers</button>' +
       '<div class="hint-row"><button class="btn btn-text btn-sm hint-btn" onclick="toggleHint()">Show hint</button>' +
       '<div class="hint-box" id="hint-box">' + esc(q.hint || 'Work from the part you are surest of.') + '</div></div>' +
       '<div class="feedback-box" id="feedback-box"></div>';
@@ -12527,10 +12654,10 @@ window.SF_TRANSLATE_AHEAD = (function () {
 
     var body = '<div class="q-meta"><span class="q-type-label">Estimate</span>' +
       '<span class="q-difficulty ' + (q.difficulty || 'medium').toLowerCase() + '">' + (q.difficulty || 'Medium') + '</span></div>' +
-      '<div class="q-text" style="margin-bottom:.8rem;">' + esc(q.question) + '</div>' +
+      '<div class="q-text">' + esc(q.question) + '</div>' +
       /* Wraps, and the field flexes: a fixed 150px box with the unit beside it
          pushed a long answer ("3155760000 seconds") past the card edge. */
-      '<div style="display:flex;align-items:center;flex-wrap:wrap;gap:.35rem;margin-bottom:.6rem;">' +
+      '<div class="est-row" style="display:flex;align-items:center;flex-wrap:wrap;gap:8px 12px;">' +
       '<input id="est-in" inputmode="decimal" placeholder="your estimate" ' +
       'style="flex:1 1 130px;min-width:110px;max-width:220px;padding:.55rem .7rem;border:1.5px solid #cbd5e1;' +
       'border-radius:10px;font-family:inherit;font-size:.95rem;font-variant-numeric:tabular-nums;' +
@@ -18309,6 +18436,28 @@ window.SF_TRANSLATE_AHEAD = (function () {
   })();
 
   /* ── END SESSION ── */
+  /* How was today? Five stars on the results screen, kept on the day
+     (plan.days[i].rating) so the dashboard can use it later. */
+  function sfRateHtml() {
+    var cur = (plan && plan.days[dayIndex] && plan.days[dayIndex].rating) || 0, h = '';
+    for (var i = 1; i <= 5; i++) {
+      h += '<button type="button" class="r-star' + (i <= cur ? ' on' : '') + '" role="radio" aria-checked="' + (i === cur) +
+        '" aria-label="' + i + ' of 5 stars" onclick="sfRate(' + i + ')"><svg viewBox="0 0 24 24" aria-hidden="true">' +
+        '<path d="M12 2.5l2.9 6.1 6.6.8-4.9 4.6 1.3 6.6L12 17.3 6.1 20.6l1.3-6.6L2.5 9.4l6.6-.8z"/></svg></button>';
+    }
+    return '<div class="r-rate"><div class="r-rate-q" id="r-rate-q">How was today\'s session?</div>' +
+      '<div class="r-stars" role="radiogroup" aria-labelledby="r-rate-q">' + h + '</div>' +
+      '<div class="r-rate-thanks" id="r-rate-thanks" aria-live="polite">' + (cur ? 'Thanks, saved.' : '') + '</div></div>';
+  }
+  function sfRate(n) {
+    try { plan.days[dayIndex].rating = n; SFStore.setItem('studyflow_plan', JSON.stringify(plan)); } catch (e) {}
+    var bs = document.querySelectorAll('.r-star');
+    for (var i = 0; i < bs.length; i++) {
+      bs[i].classList.toggle('on', i < n);
+      bs[i].setAttribute('aria-checked', String(i === n - 1));
+    }
+    var t = document.getElementById('r-rate-thanks'); if (t) t.textContent = 'Thanks, saved.';
+  }
   function endSession() {
     sfLogFlush();
     if (assignMode) asgSend(true);
@@ -18435,7 +18584,7 @@ window.SF_TRANSLATE_AHEAD = (function () {
     document.getElementById('results-wrap').innerHTML =
       '<div class="results-top">' +
         '<div class="r-ring-wrap" style="animation:scoreReveal .6s cubic-bezier(0.16,1,.3,1) both;">' + ringHtml +
-          '<div class="results-score">' + pct + '<small>%</small></div></div>' +
+          '<div class="results-score' + (pct >= 100 ? ' is-full' : '') + '">' + pct + '<small>%</small></div></div>' +
         '<div class="r-top-text"><div class="r-kicker">Session complete</div>' +
           '<div class="results-msg">' + msg + '</div>' + streakHtml + '</div>' +
       '</div>' +
@@ -18444,7 +18593,7 @@ window.SF_TRANSLATE_AHEAD = (function () {
         '<div class="r-stat"><div class="r-stat-val">' + timeStudied + 'm</div><div class="r-stat-label">Studied</div></div>' +
         '<div class="r-stat"><div class="r-stat-val">' + streak + (streak >= 3 ? ' ' : '') + '</div><div class="r-stat-label">Day streak</div></div>' +
       '</div>' +
-      sleepTip + adviceHtml + wrongHtml + shareHtml +
+      sleepTip + adviceHtml + wrongHtml + sfRateHtml() + shareHtml +
       '<button class="btn btn-primary btn-block btn-dashboard" onclick="goToDashboard()">' +
       (day.isFinal || dayIndex >= plan.days.length - 1 ? 'Back to dashboard →' : 'Next session: Day ' + (dayIndex + 2) + ' →') +
       '</button>';
@@ -24685,7 +24834,7 @@ window.SF_TRANSLATE_AHEAD = (function () {
      true. It used to rewrite the icon's markup. */
   function sfThemeLabel() {
     var b = document.getElementById('dark-toggle');
-    if (b) b.setAttribute('aria-label', document.body.classList.contains('dark') ? 'Switch to light mode' : 'Switch to dark mode');
+    if (b) b.setAttribute('aria-checked', document.body.classList.contains('dark') ? 'true' : 'false');
   }
   function toggleDark() {
     var root = document.documentElement;
