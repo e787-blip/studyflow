@@ -1360,19 +1360,19 @@
   var SCALED = [
     { id: 'yard', unit: 'm', word: 'metres', ks: [2, 3], place: 'a backyard', room: 'patio', item: 'pool', block: 'house', top: 12 },
     { id: 'park', unit: 'm', word: 'metres', ks: [5, 10], place: 'a park', room: 'playground', item: 'skate area', block: 'car park', top: 40 },
-    { id: 'garden', unit: 'ft', word: 'feet', ks: [2, 3, 4], place: 'a garden', room: 'vegetable bed', item: 'greenhouse', block: 'shed', top: 20 },
+    { id: 'garden', unit: 'ft', word: 'feet', ks: [2, 3, 4], place: 'a garden', room: 'lawn', item: 'greenhouse', block: 'shed', top: 20 },
     { id: 'cafe', unit: 'ft', word: 'feet', ks: [3, 4, 5], place: 'a cafe', room: 'kitchen', item: 'seating area', block: 'store', top: 25 }
   ];
   function plan(seed) {
     var h = hash('plan|' + seed), s = SCALED[h % SCALED.length];
     for (var i = 0; i < 400; i++) {
-      var g = hash(seed + '|p' + i), k = s.ks[g % s.ks.length], w = 3 + ((g >> 3) % 4), ht = 2 + ((g >> 6) % 2), a = 2 + ((g >> 9) % 5), b = 1 + ((g >> 13) % 4);
+      var g = hash(seed + '|p' + i), k = s.ks[g % s.ks.length], w = 3 + ((g >> 3) % 4), ht = 2 + ((g >> 6) % 2), a = 2 + ((g >> 9) % 5), b = 1 + ((g >> 13) % 3);
       if (w === ht || a === b || a * k > s.top || b * k > s.top || (a === w && b === ht)) continue;
       var W = w * k, H = ht * k, vals = [W * H, w * ht * k, w * ht, 2 * (W + H)];
       if (new Set(vals).size !== vals.length) continue;
       if (W === ht || H === w) continue;
       var t = { id: s.id, unit: s.unit, word: s.word, place: s.place, room: s.room, item: s.item, block: s.block, k: k, w: w, h: ht, W: W, H: H, a: a, b: b, X: a * k, Y: b * k, answer: W * H,
-        text: 'This is a plan of ' + s.place + '. Each side of a grid square stands for ' + k + ' ' + s.word + '. How much ground does the real ' + s.room + ' cover?' };
+        text: 'On this plan of ' + s.place + ', the side of one square is really ' + k + ' ' + s.word + '. How much ground does the real ' + s.room + ' cover?' };
       return t;
     }
     return null;
@@ -1406,17 +1406,17 @@
      The long number is kept as a string of digits and moved as text, so no
      float is ever shown. */
   var SCI = [
-    { id: 'moon', times: 30, ask: 'How many Earths, side by side, would reach the Moon?', big: { f: '3.84', e: 5, p: '384000', say: 'The Moon is about # km away.' }, small: { f: '1.28', e: 4, p: '12800', say: 'The Earth is about # km across.' } },
-    { id: 'hairgerm', times: 40, ask: 'How many of those germs, end to end, fit across the hair?', big: { f: '8', e: -5, p: '0.00008', say: 'A human hair is about # m wide.' }, small: { f: '2', e: -6, p: '0.000002', say: 'An E. coli germ is about # m long.' } },
-    { id: 'sun', times: 500, ask: 'How many seconds does sunlight take to reach us?', big: { f: '1.5', e: 8, p: '150000000', say: 'The Sun is about # km away.' }, small: { f: '3', e: 5, p: '300000', say: 'Light travels about # km every second.' } },
-    { id: 'bloodvirus', times: 80, ask: 'How many of those viruses, side by side, fit across the cell?', big: { f: '8', e: -6, p: '0.000008', say: 'A red blood cell is about # m across.' }, small: { f: '1', e: -7, p: '0.0000001', say: 'The virus that causes COVID-19 is about # m across.' } },
+    { id: 'moon', times: 30, ask: 'How many Earths, side by side, would reach the Moon?', big: { f: '3.84', e: 5, p: '384000', say: 'The Moon is about # km away.' }, small: { f: '1.28', e: 4, p: '12800', say: 'The Earth is about # km across.' } },
+    { id: 'hairgerm', times: 40, ask: 'How many of those germs, end to end, fit across the hair?', big: { f: '8', e: -5, p: '0.00008', say: 'A human hair is about # m wide.' }, small: { f: '2', e: -6, p: '0.000002', say: 'An E. coli germ is about # m long.' } },
+    { id: 'sun', times: 500, ask: 'How many seconds does sunlight take to reach us?', big: { f: '1.5', e: 8, p: '150000000', say: 'The Sun is about # km away.' }, small: { f: '3', e: 5, p: '300000', say: 'Light travels about # km every second.' } },
+    { id: 'bloodvirus', times: 80, ask: 'How many of those viruses, side by side, fit across the cell?', big: { f: '8', e: -6, p: '0.000008', say: 'A red blood cell is about # m across.' }, small: { f: '1', e: -7, p: '0.0000001', say: 'The virus that causes COVID-19 is about # m across.' } },
     { id: 'people', times: 200000, ask: 'How many of those stadiums would it take to seat everyone?', big: { f: '8', e: 9, p: '8000000000', say: 'About # people live on Earth.' }, small: { f: '4', e: 4, p: '40000', say: 'A football stadium seats # people.' } },
-    { id: 'germvirus', times: 20, ask: 'How many of those viruses, side by side, are as long as the germ?', big: { f: '2', e: -6, p: '0.000002', say: 'An E. coli germ is about # m long.' }, small: { f: '1', e: -7, p: '0.0000001', say: 'The virus that causes COVID-19 is about # m across.' } },
-    { id: 'lap', times: 7.5, ask: 'How many times could light go around the Earth in one second?', big: { f: '3', e: 5, p: '300000', say: 'Light travels about # km every second.' }, small: { f: '4', e: 4, p: '40000', say: 'Once around the Earth is about # km.' } },
-    { id: 'hairvirus', times: 800, ask: 'How many of those viruses, side by side, fit across the hair?', big: { f: '8', e: -5, p: '0.00008', say: 'A human hair is about # m wide.' }, small: { f: '1', e: -7, p: '0.0000001', say: 'The virus that causes COVID-19 is about # m across.' } }
+    { id: 'germvirus', times: 20, ask: 'How many of those viruses, side by side, are as long as the germ?', big: { f: '2', e: -6, p: '0.000002', say: 'An E. coli germ is about # m long.' }, small: { f: '1', e: -7, p: '0.0000001', say: 'The virus that causes COVID-19 is about # m across.' } },
+    { id: 'lap', times: 7.5, ask: 'How many times could light go around the Earth in one second?', big: { f: '3', e: 5, p: '300000', say: 'Light travels about # km every second.' }, small: { f: '4', e: 4, p: '40000', say: 'Once around the Earth is about # km.' } },
+    { id: 'hairvirus', times: 800, ask: 'How many of those viruses, side by side, fit across the hair?', big: { f: '8', e: -5, p: '0.00008', say: 'A human hair is about # m wide.' }, small: { f: '1', e: -7, p: '0.0000001', say: 'The virus that causes COVID-19 is about # m across.' } }
   ];
   function sup(n) { return String(n).replace(/-/g, '⁻').replace(/\d/g, function (d) { return '⁰¹²³⁴⁵⁶⁷⁸⁹'.charAt(+d); }); }
-  function tenPow(o) { return o.f + ' × 10' + sup(o.e); }
+  function tenPow(o) { return o.f + ' × 10' + sup(o.e); }
   function sci(seed) {
     /* a seed ending "|pair1" is the day's second card: the next pair along, and
        the other of its two numbers is the long one (see assign) */

@@ -21,7 +21,7 @@ for (let i = 0; i < 3000; i++) {
   if (R.judgePlanSides(String(t.w), String(t.h), t).slip !== 'squares') bad++;
   if (t.X !== t.a * t.k || t.Y !== t.b * t.k || !R.judgePlanDraw(t.a, t.b, t).ok || !R.judgePlanDraw(t.b, t.a, t).ok) bad++;
   if (R.judgePlanDraw(t.a + 1, t.b, t).ok) bad++;
-  if (t.w + 1 > 7 || t.h > 3 || t.a > 6 || t.b > 4 || t.a === t.b) bad++;  // it all fits the grid that is drawn
+  if (t.w + 1 > 7 || t.h > 3 || t.a > 6 || t.b > 3 || t.a === t.b) bad++;  // it all fits the grid that is drawn
   if (t.text.includes(String(t.answer)) || /undefined|NaN/.test(t.text + R.whyPlan(t))) bad++;
 }
 ok(bad === 0 && made === 3000, '3000 plans: sides, area and the thing to draw all follow the scale; "scaled once", "squares" and the perimeter are never the answer (' + bad + ' bad, ' + made + ' made)');
@@ -118,7 +118,7 @@ for (let k = 0; k < 40; k++) { const d = day(); R.assign(d, { title: 'Scientific
         await page.fill('#pl-w', String(m.W)); await type('pl-h', m.H);
         await type('pl-box', m.w * m.h * m.k);
         ok(/one direction/i.test(await text('pl-note')), tag + ': scaling the area once is named');
-        await shot('5slip');
+        await shot('5slip'); ok(await clear('pl-note'), tag + ': the hint is above the footer, not behind it');
         await type('pl-box', m.w * m.h * m.k);
         await page.click('#pl-go'); await page.click('#pl-go'); await page.waitForTimeout(100);
         ok(await page.evaluate(w => currentAnswered && wrongItems.length === w + 1, w0), tag + ': scaling the area once is a miss');
