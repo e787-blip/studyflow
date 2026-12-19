@@ -24345,8 +24345,11 @@ window.SF_TRANSLATE_AHEAD = (function () {
         var stem = escHtml(w).replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
         /* artery / arteries, vein / veins, boycott / boycotts */
         stem = /[^aeiou]y$/i.test(w) ? stem.slice(0, -1) + '(?:y|ies)' : stem + '(?:e?s)?';
-        var re = new RegExp('(^|[^A-Za-z0-9>])(' + stem + ')(?![A-Za-z0-9])', 'i');
-        if (re.test(h) && !/<strong[^>]*>[^<]*$/.test(h.split(re)[0] || '')) {
+        /* Never inside a tag this has already added ("class", "key"), and
+           never inside words already in bold: the match must be followed by
+           text, not the rest of a tag, and not by a closing </strong>. */
+        var re = new RegExp('(^|[^A-Za-z0-9>])(' + stem + ')(?![A-Za-z0-9])(?![^<]*>)(?![^<]*</strong>)', 'i');
+        if (re.test(h)) {
           h = h.replace(re, function (m, pre, hit) { return pre + '<strong class="lsn-key">' + hit + '</strong>'; });
           used[key] = 1;
         }
