@@ -1349,8 +1349,115 @@
       'In ' + t.N + ' tries, expect about ' + t.N + ' × ' + t.fav + '/' + t.n + ' = ' + t.exp + ' wins. It is "about": real tries wobble around that number, and the more tries, the closer the share gets to ' + t.fav + '/' + t.n + '.';
   }
 
+  /* ── Read the plan (Dec 19) ────────────────────────────────────────────
+     A plan on a grid, one square = k metres (or feet). Count the squares and
+     turn them into real sides, find the real AREA (both sides scale, so an
+     area goes up by k x k), then draw something of a given real size on the
+     plan. CCSS 7.G.A.1 (actual lengths and areas from a scale drawing, and
+     drawing to scale). In De Bock et al. 1997 almost every wrong answer on
+     an area item scaled the area as if it were a length; that slip is named
+     here as "once". docs/question-design.md section 24. */
+  var SCALED = [
+    { id: 'yard', unit: 'm', word: 'metres', ks: [2, 3], place: 'a backyard', room: 'patio', item: 'pool', block: 'house', top: 12 },
+    { id: 'park', unit: 'm', word: 'metres', ks: [5, 10], place: 'a park', room: 'playground', item: 'skate area', block: 'car park', top: 40 },
+    { id: 'garden', unit: 'ft', word: 'feet', ks: [2, 3, 4], place: 'a garden', room: 'vegetable bed', item: 'greenhouse', block: 'shed', top: 20 },
+    { id: 'cafe', unit: 'ft', word: 'feet', ks: [3, 4, 5], place: 'a cafe', room: 'kitchen', item: 'seating area', block: 'store', top: 25 }
+  ];
+  function plan(seed) {
+    var h = hash('plan|' + seed), s = SCALED[h % SCALED.length];
+    for (var i = 0; i < 400; i++) {
+      var g = hash(seed + '|p' + i), k = s.ks[g % s.ks.length], w = 3 + ((g >> 3) % 4), ht = 2 + ((g >> 6) % 2), a = 2 + ((g >> 9) % 5), b = 1 + ((g >> 13) % 4);
+      if (w === ht || a === b || a * k > s.top || b * k > s.top || (a === w && b === ht)) continue;
+      var W = w * k, H = ht * k, vals = [W * H, w * ht * k, w * ht, 2 * (W + H)];
+      if (new Set(vals).size !== vals.length) continue;
+      if (W === ht || H === w) continue;
+      var t = { id: s.id, unit: s.unit, word: s.word, place: s.place, room: s.room, item: s.item, block: s.block, k: k, w: w, h: ht, W: W, H: H, a: a, b: b, X: a * k, Y: b * k, answer: W * H,
+        text: 'This is a plan of ' + s.place + '. Each side of a grid square stands for ' + k + ' ' + s.word + '. How much ground does the real ' + s.room + ' cover?' };
+      return t;
+    }
+    return null;
+  }
+  function judgePlanSides(rw, rh, t) {
+    var w = typedNumber(rw), h = typedNumber(rh);
+    if (w === t.W && h === t.H) return { ok: true };
+    if (w === t.H && h === t.W) return { ok: false, swap: true };
+    return { ok: false, slip: w === t.w && h === t.h ? 'squares' : w === t.w + t.k && h === t.h + t.k ? 'add' : w === t.W || h === t.H ? 'half' : '' };
+  }
+  function planSlip(stage, raw, t) {
+    var n = typedNumber(raw);
+    if (isNaN(n) || n === t.answer) return '';
+    return n === t.w * t.h * t.k ? 'once' : n === t.w * t.h ? 'squares' : n === 2 * (t.W + t.H) ? 'perim' : '';
+  }
+  function judgePlanDraw(a, b, t) { return { ok: (a === t.a && b === t.b) || (a === t.b && b === t.a) }; }
+  function whyPlan(t) {
+    return 'The ' + t.room + ' is ' + t.w + ' squares by ' + t.h + ' squares. Both sides grow: ' + t.w + ' × ' + t.k + ' = ' + t.W + ' ' + t.unit + ' and ' + t.h + ' × ' + t.k + ' = ' + t.H + ' ' + t.unit + '. ' +
+      'The real area is ' + t.W + ' × ' + t.H + ' = ' + t.answer + ' ' + t.unit + '². ' +
+      'Each square is ' + t.k + ' × ' + t.k + ' = ' + (t.k * t.k) + ' ' + t.unit + '², so ' + (t.w * t.h) + ' squares × ' + t.k + ' = ' + (t.w * t.h * t.k) + ' is too small: it stretches only one direction. ' +
+      'To draw the ' + t.item + ', go back the other way: ' + t.X + ' ÷ ' + t.k + ' = ' + t.a + ' squares and ' + t.Y + ' ÷ ' + t.k + ' = ' + t.b + (t.b === 1 ? ' square.' : ' squares.');
+  }
+
+  /* ── Slide the point (Dec 19) ──────────────────────────────────────────
+     A real very big or very small number. Slide the decimal point until the
+     front is at least 1 and less than 10, give the power of ten, then say how
+     many times as large one thing is as another: divide the fronts AND
+     subtract the powers. CCSS 8.EE.A.3, 8.EE.A.4. Facts (all "about") from
+     NASA, nano.gov, Cell Biology by the Numbers and the UN; sources in
+     research_notes/Scale cylinders and big numbers/scientific_notation.md.
+     The long number is kept as a string of digits and moved as text, so no
+     float is ever shown. */
+  var SCI = [
+    { id: 'moon', times: 30, ask: 'How many Earths, side by side, would reach the Moon?', big: { f: '3.84', e: 5, p: '384000', say: 'The Moon is about # km away.' }, small: { f: '1.28', e: 4, p: '12800', say: 'The Earth is about # km across.' } },
+    { id: 'hairgerm', times: 40, ask: 'How many of those germs, end to end, fit across the hair?', big: { f: '8', e: -5, p: '0.00008', say: 'A human hair is about # m wide.' }, small: { f: '2', e: -6, p: '0.000002', say: 'An E. coli germ is about # m long.' } },
+    { id: 'sun', times: 500, ask: 'How many seconds does sunlight take to reach us?', big: { f: '1.5', e: 8, p: '150000000', say: 'The Sun is about # km away.' }, small: { f: '3', e: 5, p: '300000', say: 'Light travels about # km every second.' } },
+    { id: 'bloodvirus', times: 80, ask: 'How many of those viruses, side by side, fit across the cell?', big: { f: '8', e: -6, p: '0.000008', say: 'A red blood cell is about # m across.' }, small: { f: '1', e: -7, p: '0.0000001', say: 'The virus that causes COVID-19 is about # m across.' } },
+    { id: 'people', times: 200000, ask: 'How many of those stadiums would it take to seat everyone?', big: { f: '8', e: 9, p: '8000000000', say: 'About # people live on Earth.' }, small: { f: '4', e: 4, p: '40000', say: 'A football stadium seats # people.' } },
+    { id: 'germvirus', times: 20, ask: 'How many of those viruses, side by side, are as long as the germ?', big: { f: '2', e: -6, p: '0.000002', say: 'An E. coli germ is about # m long.' }, small: { f: '1', e: -7, p: '0.0000001', say: 'The virus that causes COVID-19 is about # m across.' } },
+    { id: 'lap', times: 7.5, ask: 'How many times could light go around the Earth in one second?', big: { f: '3', e: 5, p: '300000', say: 'Light travels about # km every second.' }, small: { f: '4', e: 4, p: '40000', say: 'Once around the Earth is about # km.' } },
+    { id: 'hairvirus', times: 800, ask: 'How many of those viruses, side by side, fit across the hair?', big: { f: '8', e: -5, p: '0.00008', say: 'A human hair is about # m wide.' }, small: { f: '1', e: -7, p: '0.0000001', say: 'The virus that causes COVID-19 is about # m across.' } }
+  ];
+  function sup(n) { return String(n).replace(/-/g, '⁻').replace(/\d/g, function (d) { return '⁰¹²³⁴⁵⁶⁷⁸⁹'.charAt(+d); }); }
+  function tenPow(o) { return o.f + ' × 10' + sup(o.e); }
+  function sci(seed) {
+    /* a seed ending "|pair1" is the day's second card: the next pair along, and
+       the other of its two numbers is the long one (see assign) */
+    var nth = +((String(seed).match(/\|pair(\d+)$/) || [])[1] || 0);
+    var h = hash('sci|' + String(seed).replace(/\|pair\d+$/, '')), s = SCI[(h + nth) % SCI.length], side = ((h >> 4) + nth) % 2 ? 'small' : 'big';
+    var o = s[side], other = s[side === 'big' ? 'small' : 'big'], dot = o.p.indexOf('.'), digits = o.p.replace('.', '');
+    var start = dot < 0 ? digits.length : dot, goal = digits.search(/[1-9]/) + 1;
+    return { id: s.id, side: side, big: s.big, small: s.small, times: s.times, ten: Math.pow(10, s.big.e - s.small.e), answer: s.times, ask: s.ask,
+      plain: o.p, front: o.f, exp: o.e, digits: digits, start: start, goal: goal, moves: Math.abs(goal - start),
+      text: o.say.replace('#', commas(o.p.indexOf('.') < 0 ? o.p : '') || o.p), otherSay: other.say.replace('#', tenPow(other)) };
+  }
+  /* The number as it reads with the point after `pos` digits. */
+  function sciFront(t, pos) {
+    var l = t.digits.slice(0, pos).replace(/^0+(?=\d)/, '') || '0', d = t.digits.slice(pos).replace(/0+$/, '');
+    return l + (d ? '.' + d : '');
+  }
+  function judgePower(raw, neg, t) {
+    var x = String(raw).replace(/[−–]/g, '-').replace(/[^0-9\-]/g, '');
+    if (!/^-?\d+$/.test(x)) return { ok: false, slip: '' };
+    var n = Math.abs(parseInt(x, 10)), v = (x.charAt(0) === '-' || neg === true) ? -n : n;
+    if (v === t.exp) return { ok: true };
+    var zeros = (t.plain.match(/0/g) || []).length;
+    return { ok: false, slip: v === -t.exp ? 'sign' : n === zeros || n === zeros - 1 ? 'zeros' : '' };
+  }
+  function sciSlip(raw, t) {
+    var n = typedNumber(raw), fr = parseFloat(t.big.f) / parseFloat(t.small.f), near = function (a, b) { return Math.abs(a - b) < 1e-9; };
+    if (isNaN(n) || near(n, t.times)) return '';
+    return near(n, t.ten) ? 'ten' : near(n, fr) ? 'front' : near(n * t.times, 1) ? 'flip' : '';
+  }
+  function whySci(t) {
+    var fr = Math.round(parseFloat(t.big.f) / parseFloat(t.small.f) * 100) / 100, d = t.big.e - t.small.e, eS = t.small.e < 0 ? '(−' + (-t.small.e) + ')' : t.small.e, eB = t.big.e < 0 ? '−' + (-t.big.e) : t.big.e;
+    return 'The point slides ' + t.moves + ' places to the ' + (t.exp > 0 ? 'left' : 'right') + ' to give a front number of ' + t.front + '. ' +
+      (t.exp > 0 ? 'The number is bigger than 10, so the power is positive: ' : 'The number is smaller than 1, so the power is negative: ') + t.front + ' × 10' + sup(t.exp) + '. ' +
+      'To compare, divide the front numbers and subtract the powers: ' + t.big.f + ' ÷ ' + t.small.f + ' = ' + fr + ', and ' + eB + ' − ' + eS + ' = ' + d + '. ' +
+      'So it is ' + fr + ' × 10' + sup(d) + ' = ' + commas(t.times) + '.';
+  }
+
   function model(q) {
     if (!q || !q.realSeed) return null;
+    if (q.realKind === 'plan') return plan(q.realSeed);
+    if (q.realKind === 'sci') return sci(q.realSeed);
     if (q.realKind === 'grow') return grow(q.realSeed);
     if (q.realKind === 'cover') return cover(q.realSeed);
     if (q.realKind === 'chance') return chance(q.realSeed);
@@ -1448,6 +1555,11 @@
     }
     if (/\bpaint|wallpaper|carpet|flooring|\btiling\b|\btiles?\b|coverage|\bsod\b|\blawns?\b|wrapping paper|rounding in context|round(?:ing)? (?:up|down)|interpret\w* remainders?|real-?world measurement/.test(title)) { out = out.filter(function (k) { return k !== 'alone'; }); out.push('cover'); }
     if (/probabilit|\bchances?\b|likelihood|\blikely\b|\brandom\b|expected (?:value|outcome|number)|spinners?|sample space|simple events?|theoretical|experimental/.test(title) && !/conditional|permutation|combinat|binomial|bayes|distribution|compound events?|independent|dependent|standard deviation|regression/.test(title)) out.push('chance');
+    /* Dec 19. A scale-drawing day reads a plan first (not dilations or similar
+       figures, a different standard). A scientific-notation day slides the
+       point; "standard form" is left out, it also means Ax + By = C. */
+    if (/scale (?:drawing|model|factor)|\bscaled? cop(?:y|ies)|\bmap scale|blueprint|floor plans?/.test(title) && !/dilation|similar|trigonometr/.test(title)) out.unshift('plan');
+    if (/scientific notation|\bpowers? of (?:10|ten)\b|orders? of magnitude|very (?:large|big|small) (?:and|or|numbers)/.test(title)) out.unshift('sci');
     return out;
   }
   /* At most two cards a day, only in place of the app's own generated
@@ -1467,7 +1579,8 @@
        only when the title names none. */
     var found = kindsFor(opts.title);
     if (!found.length && opts.microTopic) found = kindsFor(String(opts.microTopic).split(/\s*[>›]\s*/).slice(-2).join(' '));
-    var kinds = found.filter(function (k) { return !((k === 'price' || k === 'ratio' || k === 'shade' || k === 'units' || k === 'split' || k === 'pythag' || k === 'interest' || k === 'avg' || k === 'angles' || k === 'even' || k === 'best' || k === 'box' || k === 'circle' || k === 'change' || k === 'twice' || k === 'slope' || k === 'grow' || k === 'cover' || k === 'chance') && opts.method); });
+    /* The two that ask only for numbers (or for the plan's own formula) stay. */
+    var kinds = found.filter(function (k) { return !opts.method || k === 'alone' || k === 'rule'; });
     if (!kinds.length) return 0;
     var n = 0, idx = [], done = 0;
     var special = function (c) { return !!(c && (c.mode || (c.q && c.q.realKind))); };
@@ -1481,7 +1594,21 @@
     idx.forEach(function (i) {
       if (done >= limit || special(cards[i - 1]) || special(cards[i + 1]) || special(cards[i])) return;
       var kind = kinds[done % kinds.length], seed = String(opts.title || '') + '|' + (opts.dayIndex || 0) + '|' + i, q;
-      if (kind === 'price') {
+      if (kind === 'plan') {
+        var pl = plan(seed);
+        if (!pl) return;
+        q = { type: 'bigequation', question: 'Read the plan', equation: pl.text, answer: String(pl.answer), difficulty: 'Medium',
+          realKind: 'plan', realSeed: seed, _generated: true,
+          hint: 'Count the squares along each side, then turn BOTH sides into real lengths before you multiply.',
+          explanation: whyPlan(pl) };
+      } else if (kind === 'sci') {
+        seed = String(opts.title || '') + '|' + (opts.dayIndex || 0) + '|pair' + done;
+        var si = sci(seed);
+        q = { type: 'bigequation', question: 'Slide the point', equation: si.text + ' ' + si.otherSay + ' ' + si.ask, answer: String(si.answer), difficulty: 'Medium',
+          realKind: 'sci', realSeed: seed, _generated: true,
+          hint: 'Stop when one digit that is not 0 is in front of the point. Count the hops. Bigger than 10 means a positive power, smaller than 1 a negative one.',
+          explanation: whySci(si) };
+      } else if (kind === 'price') {
         var t = priceTag(seed);
         q = { type: 'bigequation', question: 'Price tag', equation: t.text, answer: t.answer, difficulty: 'Medium',
           realKind: 'price', realSeed: seed, _generated: true,
@@ -1635,7 +1762,8 @@
     return done;
   }
 
-  var api = { grow: grow, growSlip: growSlip, whyGrow: whyGrow, commas: commas, cover: cover, coverSlip: coverSlip, whyCover: whyCover, chance: chance, judgeChance: judgeChance, chanceSlip: chanceSlip, whyChance: whyChance, twice: twice, twiceSlip: twiceSlip, twiceNet: twiceNet, whyTwice: whyTwice, slope: slope, sg: sg, judgeSlope: judgeSlope, slopeSlip: slopeSlip, slopeNum: slopeNum, whySlope: whySlope, circle: circle, judgeCircle: judgeCircle, circleSlip: circleSlip, circleOptWhy: circleOptWhy, whyCircle: whyCircle,
+  var api = { plan: plan, judgePlanSides: judgePlanSides, planSlip: planSlip, judgePlanDraw: judgePlanDraw, whyPlan: whyPlan,
+    sci: sci, sciFront: sciFront, judgePower: judgePower, sciSlip: sciSlip, whySci: whySci, tenPow: tenPow, sup: sup, grow: grow, growSlip: growSlip, whyGrow: whyGrow, commas: commas, cover: cover, coverSlip: coverSlip, whyCover: whyCover, chance: chance, judgeChance: judgeChance, chanceSlip: chanceSlip, whyChance: whyChance, twice: twice, twiceSlip: twiceSlip, twiceNet: twiceNet, whyTwice: whyTwice, slope: slope, sg: sg, judgeSlope: judgeSlope, slopeSlip: slopeSlip, slopeNum: slopeNum, whySlope: whySlope, circle: circle, judgeCircle: judgeCircle, circleSlip: circleSlip, circleOptWhy: circleOptWhy, whyCircle: whyCircle,
     change: change, changeSlip: changeSlip, whyChange: whyChange, typedNumber: typedNumber, priceTag: priceTag, judgeMoney: judgeMoney, multText: multText, why: why, getItAlone: getItAlone,
     judgeRearr: judgeRearr, judgeNumber: judgeNumber, evalExpr: evalExpr, model: model, kindsFor: kindsFor,
     assign: assign, money: money, FORMS: FORMS,

@@ -1960,6 +1960,49 @@
   body.dark .pc-fill { background:#3a4d80; }
   .pc-seg { position:absolute; top:0; bottom:0; border-radius:4px; background:repeating-linear-gradient(-45deg, #3567e0 0 5px, #6f97f2 5px 10px); transform:scaleX(0); transform-origin:left center; opacity:0; transition:transform .3s cubic-bezier(.23,1,.32,1), opacity .15s ease; }
   .pc-on .pc-seg { transform:scaleX(1); opacity:1; }
+  /* Read the plan and Slide the point (Dec 19) */
+  .pl-fig, .si-fig { padding:.5rem; }
+  .pl-svg, .si-svg { display:block; width:100%; height:auto; margin:0 auto; }
+  .pl-svg { max-width:360px; }
+  .pl-grid { stroke:#cfd8eb; stroke-width:1; }
+  .pl-ground { fill:#fbfcff; stroke:#8a93ad; stroke-width:1.5; }
+  .pl-room { fill:#c9d8fb; stroke:#3567e0; stroke-width:2; }
+  .pl-block { fill:#e7eaf1; stroke:#8a93ad; stroke-width:1.5; }
+  .pl-cell { fill:#3567e0; opacity:0; transition:opacity .2s ease; }
+  .pl-one .pl-cell { opacity:1; }
+  .pl-item { fill:#1a1d2e; fill-opacity:.1; stroke:#1a1d2e; stroke-width:2; }
+  .pl-item.sel-right { fill:#10b981; fill-opacity:.2; stroke:#0f8a63; } .pl-item.sel-wrong { fill:#dc2626; fill-opacity:.12; stroke:#dc2626; }
+  .pl-svg text { font:500 13px var(--sans); fill:#1a1d2e; paint-order:stroke; stroke:#f7f9fe; stroke-width:3px; font-variant-numeric:tabular-nums; }
+  .pl-svg .pl-real { font-weight:600; fill:#2452bd; }
+  .pl-svg .pl-in { stroke:none; }
+  .pl-sides, .pl-steps { display:grid; grid-template-columns:1fr 1fr; gap:.6rem; margin-bottom:.6rem; }
+  .pl-sides label, .pl-step > span:first-child { display:block; font-size:.84rem; color:var(--muted); margin-bottom:.25rem; }
+  .pl-sides .em-amt { width:100%; max-width:none; flex:1; }
+  .pl-ctl { display:grid; grid-template-columns:46px 1fr 46px; align-items:center; border:1.5px solid var(--border); border-radius:12px; overflow:hidden; background:var(--white); }
+  .pl-ctl button { height:46px; border:0; background:transparent; color:var(--blue); font:600 1.35rem var(--sans); cursor:pointer; touch-action:manipulation; }
+  .pl-ctl button:active { background:var(--blue-light); }
+  .pl-ctl button:disabled { color:var(--muted); opacity:.5; cursor:default; }
+  .pl-ctl button:focus-visible { outline:2px solid var(--blue); outline-offset:-3px; border-radius:10px; }
+  .pl-ctl output { text-align:center; font-weight:600; font-size:1.1rem; font-variant-numeric:tabular-nums; color:var(--ink); }
+  .si-svg { touch-action:pan-y; cursor:ew-resize; }
+  .si-svg.is-set { cursor:default; }
+  .si-svg:focus-visible { outline:2px solid var(--blue); outline-offset:2px; border-radius:8px; }
+  .si-svg text { font:600 24px var(--sans); fill:#1a1d2e; font-variant-numeric:tabular-nums; text-anchor:middle; transition:fill .16s ease; }
+  .si-svg text.is-off { fill:#a9b2c8; }
+  .si-dot { fill:#3567e0; transition:transform .18s cubic-bezier(.23,1,.32,1); }
+  .si-arc { fill:none; stroke:#3567e0; stroke-width:2; stroke-linecap:round; opacity:0; transition:opacity .16s ease; }
+  .si-arc.on { opacity:1; }
+  .si-ctl { display:grid; grid-template-columns:52px 1fr 52px; align-items:center; gap:.5rem; margin-bottom:.6rem; }
+  .si-ctl .em-op:disabled { opacity:.4; }
+  .si-read { text-align:center; line-height:1.25; min-width:0; }
+  .si-read span { display:block; font-size:.8rem; color:var(--muted); }
+  .si-read b { font-size:1.25rem; font-weight:600; color:var(--ink); font-variant-numeric:tabular-nums; overflow-wrap:anywhere; }
+  .si-signs { display:grid; grid-template-columns:1fr 1fr; gap:.5rem; margin-bottom:.6rem; }
+  .si-signs .em-op { font-size:.95rem; }
+  .si-pow .ew-x sup { font-size:.7em; }
+  .si-done { margin:0 0 .5rem; font-size:1.15rem; font-weight:600; color:var(--ink); font-variant-numeric:tabular-nums; }
+  body.dark .si-signs .em-op[aria-pressed="true"] { background:rgba(74,124,246,.2); color:#eef2ff; }
+  @media (prefers-reduced-motion: reduce) { .si-dot { transition:none; } }
   /* Grow or shrink, Cover it, What are the chances (Dec 18) */
   .gr-opts { grid-template-columns:1fr; }
   .gr-opts .em-op { text-align:left; padding:.55rem .8rem; font-size:.98rem; }
@@ -8893,6 +8936,7 @@ window.SF_TRANSLATE_AHEAD = (function () {
           : card.q.realKind === 'best' ? renderBestBuy(card.q, card) : card.q.realKind === 'box' ? renderBox(card.q, card)
           : card.q.realKind === 'circle' ? renderCircle(card.q, card) : card.q.realKind === 'change' ? renderChange(card.q, card)
           : card.q.realKind === 'twice' ? renderTwice(card.q, card) : card.q.realKind === 'slope' ? renderSlope(card.q, card)
+          : card.q.realKind === 'plan' ? renderPlan(card.q, card) : card.q.realKind === 'sci' ? renderSci(card.q, card)
           : card.q.realKind === 'grow' ? renderGrow(card.q, card) : card.q.realKind === 'cover' ? renderCover(card.q, card) : card.q.realKind === 'chance' ? renderChances(card.q, card) : renderGetAlone(card.q, card))
         : (card.mode && window.SFEqMoves)
         ? (card.mode === 'moves' ? renderEqMoves(card.q, card) : renderEqWrite(card.q, card))
@@ -16139,6 +16183,239 @@ window.SF_TRANSLATE_AHEAD = (function () {
     dtFinish(st.allOk && ok2, (st.fracSlip === 'part' ? 'You compared winners with losers. ' : '') + SFEqReal.whyChance(t), st.said + ', about ' + box.value.trim());
   }
 
+  /* ── READ THE PLAN, SLIDE THE POINT (Dec 19) ────────────────────────────
+     Graded from sf-eqreal.js (kinds plan, sci). Plan: count squares and type
+     the two real sides, type the real area, then draw a thing of a given
+     real size with plus and minus. Sci: slide the decimal point (buttons,
+     drag, tap or arrow keys; moving it about is never a miss), type the
+     power, then how many times as large. One retry with a named hint. */
+  function plSvg(t) {
+    var C = 30, X0 = 10, Y0 = 8, cols = 10, rows = 9, g = '', i;
+    for (i = 1; i < cols; i++) g += '<line x1="' + (X0 + i * C) + '" y1="' + Y0 + '" x2="' + (X0 + i * C) + '" y2="' + (Y0 + rows * C) + '"/>';
+    for (i = 1; i < rows; i++) g += '<line x1="' + X0 + '" y1="' + (Y0 + i * C) + '" x2="' + (X0 + cols * C) + '" y2="' + (Y0 + i * C) + '"/>';
+    var rx = X0 + C, ry = Y0 + C, bx = X0 + 8 * C;
+    var rect = function (cls, x, y, w, h, id) { return '<rect class="' + cls + '"' + (id ? ' id="' + id + '"' : '') + ' x="' + x + '" y="' + y + '" width="' + w + '" height="' + h + '"/>'; };
+    return '<svg class="pl-svg" viewBox="0 0 320 286" role="img" aria-label="' + escHtml('A plan on a grid. The ' + t.room + ' is ' + t.w + ' squares wide and ' + t.h + ' squares tall.') + '">' +
+      rect('pl-ground', X0, Y0, cols * C, rows * C) + rect('pl-room', rx, ry, t.w * C, t.h * C, 'pl-room') + rect('pl-block', bx, ry, 2 * C, 3 * C) + rect('pl-cell', rx, ry, C, C) +
+      '<g class="pl-grid">' + g + '</g>' +
+      '<text class="pl-in" x="' + (rx + t.w * C / 2) + '" y="' + (ry + t.h * C / 2 + 5) + '" text-anchor="middle">' + escHtml(t.room) + '</text>' +
+      '<text class="pl-in" x="' + (bx + C) + '" y="' + (ry + 1.5 * C + 5) + '" text-anchor="middle" font-size="12">' + escHtml(t.block) + '</text>' +
+      '<g id="pl-labs"></g><g id="pl-draw"></g></svg>';
+  }
+  function renderPlan(q, card) {
+    var t = SFEqReal.model(q);
+    if (!t) return renderBigEquation(q);
+    window._plState = { q: q, t: t, step: 0, tries: 0, allOk: true, done: false, a: 1, b: 1 };
+    var side = function (id, lab, nx) {
+      return '<div><label for="' + id + '">' + lab + '</label><div class="em-row"><input class="em-amt" id="' + id + '" type="text" inputmode="decimal" maxlength="4" autocomplete="off" data-sf-enter="self" onkeydown="if(event.key===\'Enter\'){event.preventDefault();' + nx + '}"><span class="ga-unit">' + escHtml(t.unit) + '</span></div></div>';
+    };
+    var body = nfMeta('Read the plan', q) +
+      '<div class="sp-card">' +
+      '<div class="q-text">' + escHtml(t.text) + '</div>' +
+      '<div class="art-paper sp-fig pl-fig">' + plSvg(t) + '</div>' +
+      '<p class="ew-let" id="pl-let" role="status">First the sides. Count squares, then write the real lengths of the ' + escHtml(t.room) + '.</p>' +
+      '<div id="pl-in"><div class="pl-sides">' + side('pl-w', 'Real width', 'document.getElementById(\'pl-h\').focus();') + side('pl-h', 'Real height', 'plGo();') + '</div>' +
+      '<button type="button" class="btn btn-primary" id="pl-go" onclick="plGo()">Check</button></div>' +
+      '<p class="em-note" id="pl-note" role="status"></p>' +
+      '</div>' +
+      '<div class="feedback-box" id="feedback-box"></div>';
+    return nfShell('Equation', body, card);
+  }
+  function plDraw(a, b, cls) {
+    var C = 30, el = document.getElementById('pl-draw'), t = window._plState.t;
+    el.innerHTML = '<rect class="pl-item' + (cls ? ' ' + cls : '') + '" id="pl-item" x="40" y="158" width="' + a * C + '" height="' + b * C + '"/>' +
+      (cls ? '<text x="' + (40 + a * C + 6) + '" y="' + (158 + b * C / 2 + 5) + '">' + escHtml(a * t.k + ' × ' + b * t.k + ' ' + t.unit) + '</text>' : '');
+  }
+  function plStep(k, d) {
+    var st = window._plState;
+    if (!st || st.step !== 2 || st.done || currentAnswered) return;
+    st[k] = Math.max(1, Math.min(k === 'a' ? 7 : 4, st[k] + d));
+    document.getElementById('pl-n' + k).textContent = st[k];
+    var p = k === 'a' ? 'pl-w' : 'pl-h';
+    document.getElementById(p + 'm').disabled = st[k] === 1; document.getElementById(p + 'p').disabled = st[k] === (k === 'a' ? 7 : 4);
+    plDraw(st.a, st.b);
+  }
+  function plGo() {
+    var st = window._plState;
+    if (!st || st.done || currentAnswered) return;
+    var t = st.t, note = document.getElementById('pl-note'), inn = document.getElementById('pl-in'), let_ = document.getElementById('pl-let');
+    if (st.step === 0) {
+      var w = document.getElementById('pl-w'), h = document.getElementById('pl-h');
+      if (!w.value.trim()) { w.focus(); return; } if (!h.value.trim()) { h.focus(); return; }
+      var r = SFEqReal.judgePlanSides(w.value, h.value, t);
+      if (r.swap) { note.textContent = 'Right lengths, wrong way round. Width goes across, height goes up.'; w.select(); return; }
+      if (!r.ok && st.tries < 1) {
+        st.tries++;
+        note.textContent = r.slip === 'squares' ? 'Those are the squares on the paper. Each one stands for ' + t.k + ' ' + t.word + ', so multiply.' : r.slip === 'add' ? 'That adds ' + t.k + ' once. Every square is ' + t.k + ' ' + t.word + ', so multiply.' : r.slip === 'half' ? 'One side is right. Count the squares along the other one again.' : 'Not yet. Count the squares along each side of the ' + t.room + ', then multiply by ' + t.k + '.';
+        w.select(); return;
+      }
+      if (!r.ok) st.allOk = false;
+      var C = 30, up = 'x="' + (40 + t.w * C / 2) + '" y="32" text-anchor="middle"', sd = 'x="' + (40 + t.w * C + 5) + '" y="' + (38 + t.h * C / 2 + 5) + '"';
+      document.getElementById('pl-labs').innerHTML = '<text class="pl-real" ' + up + '>' + t.W + ' ' + t.unit + '</text><text class="pl-real" ' + sd + '>' + t.H + ' ' + t.unit + '</text>';
+      note.textContent = r.ok ? '' : 'It is ' + t.w + ' × ' + t.k + ' = ' + t.W + ' ' + t.unit + ' wide and ' + t.h + ' × ' + t.k + ' = ' + t.H + ' ' + t.unit + ' tall.';
+      st.step = 1; st.tries = 0;
+      let_.textContent = 'Now the real area of the ' + t.room + ', in square ' + t.word + '.';
+      inn.innerHTML = grBox('pl-box', 'Area', '', t.unit + '²', 'plGo', 'pl-go', 'Real area in square ' + t.word);
+      var nb = document.getElementById('pl-box'); nb.focus({ preventScroll: true });
+      dtReveal('pl-go'); return;
+    }
+    if (st.step === 1) {
+      var box = document.getElementById('pl-box');
+      if (!box.value.trim()) return;
+      var ok = SFEqReal.judgeNumber(String(SFEqReal.typedNumber(box.value)), t.answer), sl = ok ? '' : SFEqReal.planSlip('area', box.value, t);
+      if (!ok && st.tries < 1) {
+        st.tries++;
+        note.textContent = sl === 'once' ? 'That stretches the squares in one direction only. Width AND height both grow, so use the two real sides.' : sl === 'squares' ? 'That is the squares on the paper. Use the two real sides.' : sl === 'perim' ? 'That is the distance around it. Area is the real width times the real height.' : 'Not yet. Multiply the two real sides, ' + t.W + ' and ' + t.H + '.';
+        box.select(); return;
+      }
+      if (!ok) st.allOk = false;
+      st.slip = sl; st.said = box.value.trim();
+      document.querySelector('.pl-svg').classList.add('pl-one');
+      note.textContent = (ok ? '' : 'It is ' + t.W + ' × ' + t.H + ' = ' + t.answer + ' ' + t.unit + '². ') + 'See the dark square: it is ' + t.k + ' by ' + t.k + ' ' + t.word + ', so it covers ' + (t.k * t.k) + ' ' + t.unit + '².';
+      st.step = 2; st.tries = 0;
+      let_.textContent = 'Last, draw on the plan: a ' + t.item + ' that is really ' + t.X + ' ' + t.unit + ' wide and ' + t.Y + ' ' + t.unit + ' tall. How many squares?';
+      var ctl = function (k, p, name) {
+        return '<div class="pl-step" role="group" aria-label="' + name + ' in squares"><span>' + name + '</span><div class="pl-ctl"><button type="button" id="' + p + 'm" aria-label="' + name + ' one less" disabled onclick="plStep(\'' + k + '\',-1)">−</button><output id="pl-n' + k + '" aria-live="polite">1</output><button type="button" id="' + p + 'p" aria-label="' + name + ' one more" onclick="plStep(\'' + k + '\',1)">+</button></div></div>';
+      };
+      inn.innerHTML = '<div class="pl-steps">' + ctl('a', 'pl-w', 'Squares wide') + ctl('b', 'pl-h', 'Squares tall') + '</div><button type="button" class="btn btn-primary" id="pl-go" onclick="plGo()">Check</button>';
+      plDraw(1, 1);
+      dtReveal('pl-go'); return;
+    }
+    var okD = SFEqReal.judgePlanDraw(st.a, st.b, t).ok;
+    if (!okD && st.tries < 1) {
+      st.tries++;
+      note.textContent = 'Your drawing is ' + st.a * t.k + ' by ' + st.b * t.k + ' ' + t.word + ' in real life. It should be ' + t.X + ' by ' + t.Y + '. Divide each side by ' + t.k + '.';
+      return;
+    }
+    if (!okD) st.allOk = false;
+    st.done = true;
+    note.textContent = '';
+    plDraw(okD ? st.a : t.a, okD ? st.b : t.b, 'sel-right');
+    Array.prototype.forEach.call(document.querySelectorAll('.pl-ctl button'), function (b) { b.disabled = true; });
+    if (!okD) { document.getElementById('pl-na').textContent = t.a; document.getElementById('pl-nb').textContent = t.b; }
+    document.getElementById('pl-go').hidden = true;
+    dtFinish(st.allOk, (st.slip === 'once' ? 'You scaled the area once. ' : '') + SFEqReal.whyPlan(t), st.said + ' ' + t.unit + '², drew ' + st.a + ' by ' + st.b + ' squares');
+  }
+
+  function siSvg(t) {
+    var n = t.digits.length, W = n * 28 + 24, out = '', i;
+    for (i = 0; i < n; i++) out += '<text x="' + (12 + 28 * i + 14) + '" y="34" data-i="' + i + '">' + t.digits.charAt(i) + '</text>';
+    for (i = 0; i < n; i++) out += '<path class="si-arc" data-a="' + i + '" d="M' + (12 + 28 * i + 3) + ' 46 Q' + (12 + 28 * i + 14) + ' 60 ' + (12 + 28 * i + 25) + ' 46"/>';
+    return '<svg class="si-svg" style="max-width:' + Math.round(W * 1.25) + 'px" viewBox="0 0 ' + W + ' 62" tabindex="0" role="slider" aria-label="Decimal point" aria-valuemin="0" aria-valuemax="' + n + '" aria-valuenow="' + t.start + '" aria-valuetext="' + t.plain + '">' +
+      out + '<circle class="si-dot" id="si-dot" r="4.5" cy="34" cx="0" style="transform:translateX(' + (12 + 28 * t.start) + 'px)"/></svg>';
+  }
+  function renderSci(q, card) {
+    var t = SFEqReal.model(q);
+    if (!t) return renderBigEquation(q);
+    window._sciState = { q: q, t: t, pos: t.start, step: 0, tries: 0, allOk: true, done: false, neg: null };
+    var body = nfMeta('Slide the point', q) +
+      '<div class="sp-card">' +
+      '<div class="q-text" id="si-q">' + escHtml(t.text) + '</div>' +
+      '<div class="art-paper sp-fig si-fig">' + siSvg(t) + '</div>' +
+      '<p class="ew-let" id="si-let" role="status">Slide the blue point until the front number is at least 1 and less than 10.</p>' +
+      '<div id="si-in"><div class="si-ctl"><button type="button" class="em-op" id="si-l" aria-label="Move the point left" onclick="siMove(-1)">←</button>' +
+      '<div class="si-read"><span>Front number</span><b id="si-front">' + t.plain + '</b></div>' +
+      '<button type="button" class="em-op" id="si-r" aria-label="Move the point right" onclick="siMove(1)">→</button></div>' +
+      '<button type="button" class="btn btn-primary" id="si-go" onclick="siGo()">Check</button></div>' +
+      '<p class="em-note" id="si-note" role="status"></p>' +
+      '</div>' +
+      '<div class="feedback-box" id="feedback-box"></div>';
+    setTimeout(siWire, 0);
+    return nfShell('Equation', body, card);
+  }
+  function siSet(pos) {
+    var st = window._sciState;
+    if (!st || st.step !== 0 || currentAnswered) return;
+    var t = st.t, n = t.digits.length, svg = document.querySelector('.si-svg');
+    pos = Math.max(0, Math.min(n, pos));
+    if (!svg) return;
+    st.pos = pos;
+    var lo = Math.min(pos, t.start), hi = Math.max(pos, t.start), f = SFEqReal.sciFront(t, pos);
+    document.getElementById('si-dot').style.transform = 'translateX(' + (12 + 28 * pos) + 'px)';
+    Array.prototype.forEach.call(svg.querySelectorAll('.si-arc'), function (a, i) { a.classList.toggle('on', i >= lo && i < hi); });
+    Array.prototype.forEach.call(svg.querySelectorAll('text'), function (x, i) {
+      var tail = /^0*$/.test(t.digits.slice(i)), head = /^0*$/.test(t.digits.slice(0, i + 1));
+      x.classList.toggle('is-off', (i >= pos && tail) || (i < pos - 1 && head));
+    });
+    document.getElementById('si-front').textContent = f;
+    document.getElementById('si-l').disabled = pos === 0; document.getElementById('si-r').disabled = pos === n;
+    svg.setAttribute('aria-valuenow', pos); svg.setAttribute('aria-valuetext', f);
+  }
+  function siMove(d) { var st = window._sciState; if (st) siSet(st.pos + d); }
+  function siWire() {
+    var svg = document.querySelector('.si-svg'), st = window._sciState, down = false;
+    if (!svg || !st) return;
+    siSet(st.pos);
+    var at = function (e) { var r = svg.getBoundingClientRect(); siSet(Math.round(((e.clientX - r.left) / r.width * (st.t.digits.length * 28 + 24) - 12) / 28)); };
+    svg.addEventListener('pointerdown', function (e) { if (st.step) return; down = true; try { svg.setPointerCapture(e.pointerId); } catch (x) {} at(e); });
+    svg.addEventListener('pointermove', function (e) { if (down) at(e); });
+    svg.addEventListener('pointerup', function () { down = false; });
+    svg.addEventListener('pointercancel', function () { down = false; });
+    svg.addEventListener('keydown', function (e) {
+      var d = e.key === 'ArrowLeft' ? -1 : e.key === 'ArrowRight' ? 1 : 0;
+      if (d) { e.preventDefault(); e.stopPropagation(); siMove(d); }
+    });
+  }
+  function siSign(neg) {
+    var st = window._sciState;
+    if (!st || st.step !== 1 || currentAnswered) return;
+    st.neg = neg;
+    document.getElementById('si-pos').setAttribute('aria-pressed', String(!neg)); document.getElementById('si-neg').setAttribute('aria-pressed', String(neg));
+    document.getElementById('si-sgn').textContent = neg ? '−' : '';
+  }
+  function siGo() {
+    var st = window._sciState;
+    if (!st || st.done || currentAnswered) return;
+    var t = st.t, note = document.getElementById('si-note'), inn = document.getElementById('si-in'), let_ = document.getElementById('si-let'), box;
+    if (st.step === 0) {
+      /* Sliding is looking, not answering: Check here only says what is off. */
+      if (st.pos !== t.goal) {
+        var f = SFEqReal.sciFront(t, st.pos);
+        note.textContent = 'The front number is ' + f + '. ' + (parseFloat(f) >= 10 ? 'That is 10 or more. It has to be between 1 and 10, so slide left.' : 'That is less than 1. It has to be between 1 and 10, so slide right.');
+        return;
+      }
+      st.step = 1; note.textContent = '';
+      var svg = document.querySelector('.si-svg'); svg.classList.add('is-set'); svg.setAttribute('aria-disabled', 'true'); svg.setAttribute('tabindex', '-1');
+      let_.textContent = 'Front number ' + t.front + '. Count the hops to get the power of ten. Is the power positive or negative?';
+      inn.innerHTML = '<div class="si-signs" role="group" aria-label="Sign of the power"><button type="button" class="em-op" id="si-pos" aria-pressed="false" onclick="siSign(false)">Positive</button><button type="button" class="em-op" id="si-neg" aria-pressed="false" onclick="siSign(true)">Negative</button></div>' +
+        '<div class="em-row si-pow"><label class="ew-x" for="si-pow">' + escHtml(t.front) + ' × 10 to the <span id="si-sgn"></span></label>' +
+        '<input class="em-amt" id="si-pow" type="text" inputmode="numeric" maxlength="3" autocomplete="off" data-sf-enter="self" aria-label="Power of ten" onkeydown="if(event.key===\'Enter\'){event.preventDefault();siGo();}">' +
+        '<button type="button" class="btn btn-primary" id="si-go" onclick="siGo()">Check</button></div>';
+      dtReveal('si-go'); return;
+    }
+    if (st.step === 1) {
+      box = document.getElementById('si-pow');
+      if (!box.value.trim()) { box.focus(); return; }
+      if (st.neg === null && !/[-−–]/.test(box.value)) { note.textContent = 'Pick positive or negative too.'; return; }
+      var r = SFEqReal.judgePower(box.value, st.neg, t);
+      if (!r.ok && st.tries < 1) {
+        st.tries++;
+        note.textContent = r.slip === 'sign' ? (t.exp < 0 ? 'Right number of hops. But the number is smaller than 1, so the power is negative.' : 'Right number of hops. But the number is bigger than 10, so the power is positive.') : r.slip === 'zeros' ? 'That counts the zeros. Count the hops the point made instead: one for each blue curve.' : 'Not yet. Count the blue curves: each one is a hop, and each hop is one power of ten.';
+        box.select(); return;
+      }
+      if (!r.ok) st.allOk = false;
+      note.textContent = r.ok ? '' : 'It is ' + t.front + ' × 10' + SFEqReal.sup(t.exp) + ': ' + t.moves + ' hops, and the number is ' + (t.exp < 0 ? 'smaller than 1.' : 'bigger than 10.');
+      st.step = 2; st.tries = 0;
+      let_.textContent = t.otherSay + ' ' + t.ask;
+      inn.innerHTML = '<p class="si-done">(' + escHtml(SFEqReal.tenPow(t.big)) + ') ÷ (' + escHtml(SFEqReal.tenPow(t.small)) + ')</p>' + grBox('si-box', '=', '', t.id === 'sun' ? 'seconds' : t.id === 'lap' ? 'times' : '', 'siGo', 'si-go', t.ask);
+      document.getElementById('si-box').setAttribute('maxlength', '10');
+      document.getElementById('si-box').focus({ preventScroll: true });
+      dtReveal('si-go'); return;
+    }
+    box = document.getElementById('si-box');
+    if (!box.value.trim() || box.disabled) return;
+    var ok = SFEqReal.judgeNumber(String(SFEqReal.typedNumber(box.value)), t.times), sl = ok ? '' : SFEqReal.sciSlip(box.value, t);
+    if (!ok && st.tries < 1) {
+      st.tries++;
+      note.textContent = sl === 'ten' ? 'That only subtracts the powers. Divide the front numbers too: ' + t.big.f + ' ÷ ' + t.small.f + ', then multiply.' : sl === 'front' ? 'That only divides the front numbers. Subtract the powers too, and multiply by that power of ten.' : sl === 'flip' ? 'That is upside down. The big one goes first.' : 'Not yet. Divide the front numbers, subtract the powers, then multiply the two.';
+      box.select(); return;
+    }
+    if (!ok) st.allOk = false;
+    st.done = true; box.disabled = true; box.classList.add(ok ? 'sel-right' : 'sel-wrong');
+    document.getElementById('si-go').hidden = true; note.textContent = '';
+    dtFinish(st.allOk, (sl === 'ten' ? 'You subtracted the powers but left out the front numbers. ' : '') + SFEqReal.whySci(t), box.value.trim());
+  }
+
   function renderChange(q, card) {
     var t = SFEqReal.model(q);
     if (!t) return renderBigEquation(q);
@@ -18113,6 +18390,8 @@ window.SF_TRANSLATE_AHEAD = (function () {
       else if (q.realKind === 'circle' && window._ciState && window._ciState.q === q) sc.question = 'Around or inside: ' + window._ciState.t.text + ' ' + window._ciState.t.note + ' First decide whether the story wants the distance around the edge or the space inside, then pick the working, then work it out. One length is marked: check whether it is the radius or the diameter.';
       else if (q.realKind === 'change' && window._pcState && window._pcState.q === q) sc.question = 'How big a change: ' + window._pcState.t.text + ' First tap the amount that counts as 100%, then work out how much it changed, then the percent.';
       else if (q.realKind === 'twice' && window._upState && window._upState.q === q) sc.question = 'Up, then down: ' + window._upState.t.text + ' First the amount after the first change, then the final amount (the second change comes off the NEW amount), then the overall percent change from the start.';
+      else if (q.realKind === 'plan' && window._plState && window._plState.q === q) sc.question = 'Read the plan: ' + window._plState.t.text + ' Count the squares and turn both sides into real lengths, multiply them for the real area, then draw a ' + window._plState.t.item + ' ' + window._plState.t.X + ' by ' + window._plState.t.Y + ' ' + window._plState.t.unit + ' on the plan by dividing by the scale.';
+      else if (q.realKind === 'sci' && window._sciState && window._sciState.q === q) sc.question = 'Slide the point: ' + window._sciState.t.text + ' Slide the decimal point until the front number is from 1 up to 10, give the power of ten with its sign, then: ' + window._sciState.t.otherSay + ' ' + window._sciState.t.ask;
       else if (q.realKind === 'grow' && window._grState && window._grState.q === q) sc.question = 'Grow or shrink: ' + window._grState.t.text + ' First pick the rule that multiplies by the same number each ' + window._grState.t.per + ', then the amount after ' + window._grState.t.n + ' ' + window._grState.t.pers + ', then how much it changed in the last one.';
       else if (q.realKind === 'cover' && window._cvState && window._cvState.q === q) sc.question = 'Cover it: ' + window._cvState.t.text + ' First the area, then divide by what one covers, then decide which whole number fits the story.';
       else if (q.realKind === 'chance' && window._chnState && window._chnState.q === q) sc.question = 'What are the chances? ' + window._chnState.t.text + ' Tap the winners, write the chance as winners over all of them, then multiply by the number of tries.';
@@ -18743,6 +19022,8 @@ window.SF_TRANSLATE_AHEAD = (function () {
       if (rm && q.realKind === 'even') return SFEqReal.planKey(rm) + ', x = ' + rm.x + '; ' + rm.p[rm.cheaper].name + ' saves $' + rm.save;
       if (rm && q.realKind === 'best') return rm.lab[0] + ' ' + rm.u[0] + '¢, ' + rm.lab[1] + ' ' + rm.u[1] + '¢; ' + rm.lab[rm.better] + ' saves $' + rm.save;
       if (rm && q.realKind === 'box') return rm.l + ' × ' + rm.w + ' = ' + rm.base + (rm.kind === 'fill' ? ', × ' + rm.h + ' = ' + rm.V + ' ' + rm.unit + '³' : ', ' + rm.V + ' ÷ ' + rm.base + ' = ' + rm.h + ' ' + rm.unit);
+      if (rm && q.realKind === 'plan') return rm.W + ' × ' + rm.H + ' = ' + rm.answer + ' ' + rm.unit + '²; the ' + rm.item + ' is ' + rm.a + ' by ' + rm.b + ' squares';
+      if (rm && q.realKind === 'sci') return rm.front + ' × 10' + SFEqReal.sup(rm.exp) + '; ' + SFEqReal.commas(rm.times) + ' times';
       if (rm && q.realKind === 'grow') return rm.pre + rm.a + rm.suf + ' × ' + rm.m + ' ' + rm.n + ' times = ' + rm.pre + rm.answer + rm.suf;
       if (rm && q.realKind === 'cover') return rm.area + ' sq ft' + (rm.coats > 1 ? ' × 2' : '') + ' ÷ ' + rm.C + ' = ' + rm.q + ', so ' + rm.ans + ' ' + rm.many;
       if (rm && q.realKind === 'chance') return rm.fav + '/' + rm.n + ', about ' + rm.exp + ' wins in ' + rm.N + ' tries';
