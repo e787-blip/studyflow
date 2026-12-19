@@ -4241,6 +4241,30 @@ A translate button in the dashboard's top bar and "Translate" in the lesson's
   read-ahead.
 - `test_translate.js` covers it.
 
+## The phone tab bar and the lesson's opening (Dec 18, branch `tabbar-lesson`)
+
+- **Tab bar (`dashboard.html`, "TAB BAR DRAG")**: iOS 26 liquid glass. A
+  capsule of four tabs (Today, Plans, Progress, Account) plus New plan as its
+  own glass circle (Apple: a tab bar is for places, not actions). Outline
+  icons, filled when chosen. The lens is placed in px (`--lx`) by
+  `tabLensTo`; press and slide moves it 1:1 with rubber-banding, and the
+  release is projected and sprung with the finger's speed. **Nothing opens
+  until the finger lifts.** A slide's trailing click is swallowed. CSS glass
+  (`--lg-*` tokens, both themes), never a canvas copy of the page.
+- **"The big idea" (`lsnProse`)**: the first sentence of `day.content` set
+  large on its own, the rest two sentences at a time, the lesson's own key
+  terms and concept names in bold (plurals and -y/-ies). Escaped, then only
+  `<strong>` added. Works on saved plans; the prompt's rule 3 now asks new
+  plans for short plain sentences with the whole idea first.
+- **How it works / Key ideas**: `.lsn-steps` rail and `.lsn-idea` cards;
+  model text is escaped now (it went into innerHTML raw). Concept icons only
+  when they tell the ideas apart.
+- **The hub ("a nucleus with four legs", the owner) is gone from the lesson
+  picture**: `concept` and `parts` draw `buildIdeas`, one tile per idea with
+  its picture or number, name and meaning (`dgDetails`, from the day's own
+  definitions), 320 units wide so it reads 1:1 on a phone. `buildHub` is kept,
+  unreached.
+
 ## Question lint, spaced review and pitch (Oct 2026)
 
 Merged to `main` 2026-10-17 on the owner's word. Tests: `test_lint.js` (pure, runs under Node or JSC) and
