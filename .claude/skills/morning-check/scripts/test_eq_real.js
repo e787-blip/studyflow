@@ -62,7 +62,7 @@ ok(R.judgeNumber('12', 12) && R.judgeNumber('12 hours', 12) && R.judgeNumber('âˆ
 ok(R.kindsFor('Percent increase and decrease').join() === 'change,price,twice', 'percent increase day: How big a change, then a price tag, then two changes in a row');
 ok(R.kindsFor('Sales tax and tips').join() === 'price,twice', 'tax and tips day: price tags, then two changes in a row');
 ok(R.kindsFor('Rearranging formulas').join() === 'alone' && R.kindsFor('Literal equations').join() === 'alone', 'formulas day: get it alone');
-ok(R.kindsFor('Two-step equations').length === 0 && R.kindsFor('Systems of equations').length === 0 && R.kindsFor('Factoring quadratics').length === 0, 'other maths days get neither');
+ok(R.kindsFor('Two-step equations').length === 0 && R.kindsFor('Systems of equations').length === 0 && R.kindsFor('Completing the square').length === 0 && R.kindsFor('Factoring quadratics').join() === 'sides', 'other maths days get neither (a factoring day gets Find the sides, Dec 20)');
 const day = () => Array.from({ length: 20 }, (_, i) => ({ type: 'bigequation', q: { question: 'Solve for x', equation: 'x + ' + i + ' = ' + (i + 4), answer: '4', _generated: i >= 8 } }));
 let d = day();
 const n = R.assign(d, { title: 'Percent of a number', dayIndex: 1 });

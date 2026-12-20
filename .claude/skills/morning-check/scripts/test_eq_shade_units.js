@@ -73,7 +73,7 @@ ok(K('Solving inequalities') === 'shade' && K('One-step inequalities') === 'shad
 ok(K('Systems of inequalities') === '' && K('Compound inequalities') === '' && K('Absolute value inequalities') === '' && K('Quadratic inequalities') === '' && K('Linear inequalities in two variables') === '', 'harder inequality days get no shade card');
 ok(K('Converting units') === 'units' && K('Dimensional analysis') === 'units' && K('Customary units of measurement') === 'units' && K('The metric system') === 'units', 'unit-conversion days: units');
 ok(K('Unit rates') === 'ratio' && K('Ratios and unit rates') === 'ratio', '"unit rates" stays with the proportion card');
-ok(K('Measurement: area and perimeter') === 'alone' && K('Two-step equations') === '' && K('Factoring quadratics') === '', 'area, two-step and quadratic days get neither');
+ok(K('Measurement: area and perimeter') === 'alone' && K('Two-step equations') === '' && K('Completing the square') === '', 'area, two-step and quadratic days get neither');
 const day = () => Array.from({ length: 20 }, (_, i) => ({ type: 'bigequation', q: { question: 'Solve for x', equation: 'x + ' + i + ' = ' + (i + 4), answer: '4', _generated: i >= 8 } }));
 let d = day();
 ok(R.assign(d, { title: 'Solving inequalities', dayIndex: 1 }) === 2 && d.filter(c => c.q.realKind === 'shade').length === 2, 'two shade cards on an inequalities day');
