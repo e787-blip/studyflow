@@ -2007,6 +2007,20 @@
   .si-done { margin:0 0 .5rem; font-size:1.15rem; font-weight:600; color:var(--ink); font-variant-numeric:tabular-nums; }
   body.dark .si-signs .em-op[aria-pressed="true"] { background:rgba(74,124,246,.2); color:#eef2ff; }
   @media (prefers-reduced-motion: reduce) { .si-dot { transition:none; } }
+  /* Two cans (Dec 20) */
+  .cn-fig { padding:.35rem; }
+  .cn-svg { display:block; width:100%; height:auto; max-width:360px; margin:0 auto; }
+  .cn-svg text { font:500 14px var(--sans); fill:#1a1d2e; font-variant-numeric:tabular-nums; paint-order:stroke; stroke:#f7f9fe; stroke-width:3px; }
+  .cn-svg .cn-name { fill:#4b5470; } .cn-svg .cn-v { font-weight:600; fill:#1a1d2e; stroke:#dfe8fd; }
+  .cn-body { fill:#fff; stroke:#8a93ad; stroke-width:1.5; }
+  .cn-fill { fill:#c9d8fb; transform:scaleY(0); transition:transform .5s cubic-bezier(.23,1,.32,1); }
+  .cn-fill.on { transform:scaleY(1); }
+  .cn-base { fill:#c9d8fb; stroke:#8a93ad; stroke-width:1.5; } .cn-top { fill:#eef2fb; stroke:#8a93ad; stroke-width:1.5; }
+  .cn-dim { stroke:#2452bd; stroke-width:2; }
+  .cn-pour line { stroke:#1a1d2e; stroke-width:2.5; stroke-dasharray:6 4; }
+  .cn-pour { opacity:0; transition:transform .9s cubic-bezier(.23,1,.32,1), opacity .2s ease; }
+  .cn-pour.on { opacity:1; transform:none !important; }
+  @media (prefers-reduced-motion: reduce) { .cn-fill, .cn-pour { transition:opacity .2s ease; } }
   /* Find the sides (Dec 20) */
   .qs-fig { padding:.35rem; }
   .qs-svg { display:block; width:100%; height:auto; max-width:360px; margin:0 auto; }
@@ -2019,10 +2033,10 @@
   .qs-work li { padding:.1rem 0; white-space:pre-wrap; transition:opacity .2s cubic-bezier(.23,1,.32,1), transform .2s cubic-bezier(.23,1,.32,1); }
   .qs-work li:not(:last-child) { color:var(--muted); }
   @starting-style { .qs-work li { opacity:0; transform:translateY(-6px); } }
-  .qs-dial { display:grid; grid-template-columns:56px 1fr 56px; align-items:center; gap:.5rem; margin-bottom:.6rem; }
+  .qs-dial { max-width:380px; display:grid; grid-template-columns:56px 1fr 56px; align-items:center; gap:.5rem; margin-bottom:.6rem; }
   .qs-dial output { text-align:center; font-size:1.05rem; color:var(--muted); }
   .qs-dial b { font-size:1.35rem; font-weight:600; color:var(--ink); font-variant-numeric:tabular-nums; }
-  .qs-zero { display:grid; grid-template-columns:minmax(0,1fr) 68px 68px; align-items:center; gap:.5rem; margin-bottom:.5rem; }
+  .qs-zero { max-width:380px; display:grid; grid-template-columns:minmax(0,1fr) 72px 72px; align-items:center; gap:.5rem; margin-bottom:.5rem; }
   .qs-zero .em-op { font-size:1.05rem; }
   body.dark .qs-zero .em-op[aria-pressed="true"] { background:rgba(74,124,246,.2); color:#eef2ff; }
   @media (prefers-reduced-motion: reduce) { .qs-work li { transition:none; transform:none; } }
@@ -8960,6 +8974,7 @@ window.SF_TRANSLATE_AHEAD = (function () {
           : card.q.realKind === 'circle' ? renderCircle(card.q, card) : card.q.realKind === 'change' ? renderChange(card.q, card)
           : card.q.realKind === 'twice' ? renderTwice(card.q, card) : card.q.realKind === 'slope' ? renderSlope(card.q, card)
           : card.q.realKind === 'sides' ? renderFindSides(card.q, card)
+          : card.q.realKind === 'cans' ? renderCans(card.q, card)
           : card.q.realKind === 'plan' ? renderPlan(card.q, card) : card.q.realKind === 'sci' ? renderSci(card.q, card)
           : card.q.realKind === 'grow' ? renderGrow(card.q, card) : card.q.realKind === 'cover' ? renderCover(card.q, card) : card.q.realKind === 'chance' ? renderChances(card.q, card) : renderGetAlone(card.q, card))
         : (card.mode && window.SFEqMoves)
@@ -16527,7 +16542,7 @@ window.SF_TRANSLATE_AHEAD = (function () {
     }
     st.step = 2;
     qsLine(t.zeros.filter(function (e) { return e.id === 'ok'; })[0].txt);
-    let_.textContent = 'Turn the dial. The two numbers must multiply to ' + qsNum(-t.A) + ' and add to ' + t.k + ', so the two blue boxes make ' + t.k + v + '.';
+    let_.textContent = 'Turn the dial. Every pair multiplies to ' + qsNum(-t.A) + '. Find the one that adds to ' + t.k + ', so the blue boxes make ' + t.k + v + '.';
     inn.innerHTML = '<div class="qs-dial" id="qs-dial" role="group" aria-label="Pairs of numbers"><button type="button" class="em-op" aria-label="Pair before" onclick="qsTurn(-1)">←</button>' +
       '<output id="qs-pair" aria-live="polite"></output><button type="button" class="em-op" aria-label="Next pair" onclick="qsTurn(1)">→</button></div>' +
       '<button type="button" class="btn btn-primary" id="qs-go" onclick="qsGo()">Check</button>';
@@ -16571,9 +16586,9 @@ window.SF_TRANSLATE_AHEAD = (function () {
       qsLine('(' + v + ' + ' + t.p + ')(' + v + ' − ' + t.w + ') = 0');
       st.step = 3; st.tries = 0;
       note.textContent = okP ? '' : 'The pair is ' + t.p + ' and −' + t.w + ': they add to ' + t.k + '.';
-      let_.textContent = 'Two things multiply to 0 only if one of them IS 0. What makes each bracket 0?';
+      let_.textContent = 'Two things multiply to 0 only if one of them IS 0. Tap the ' + v + ' that makes each bracket 0.';
       var row = function (r, br, n) {
-        return '<div class="qs-zero" data-r="' + r + '" role="group" aria-label="' + escHtml(br + ' is 0 when') + '"><span>' + escHtml(br) + ' = 0 when ' + v + ' is</span>' + [-n, n].map(function (x, j) {
+        return '<div class="qs-zero" data-r="' + r + '" role="group" aria-label="' + escHtml(br + ' is 0 when') + '"><span>' + escHtml(br) + ' = 0</span>' + [-n, n].map(function (x, j) {
           return '<button type="button" class="em-op" aria-pressed="false" onclick="qsZero(' + r + ',' + j + ')">' + qsNum(x) + '</button>'; }).join('') + '</div>';
       };
       inn.innerHTML = row(0, v + ' + ' + t.p, t.p) + row(1, v + ' − ' + t.w, t.w) + '<button type="button" class="btn btn-primary" id="qs-go" onclick="qsGo()">Check</button>';
@@ -16617,6 +16632,132 @@ window.SF_TRANSLATE_AHEAD = (function () {
     document.getElementById('qs-fig').innerHTML = qsShape(t, true);
     var lead = { perim: 'You started from the distance around, not the area. ', add: 'You started by adding the sides. Area multiplies them. ', plus: 'Moving ' + t.A + ' across makes it minus ' + t.A + '. ', drop: 'The ' + t.A + ' has to stay in the equation. ', pair: 'The pair has to add to ' + t.k + ' as well as multiply to −' + t.A + '. ', zero: 'Each zero has the opposite sign to the number in its bracket. ' }[st.slip] || '';
     dtFinish(st.allOk, lead + SFEqReal.whySides(t), a.value.trim() + ' by ' + b.value.trim() + ' ' + t.unit);
+  }
+
+  /* ── TWO CANS (Dec 20) ──────────────────────────────────────────────────
+     Graded from sf-eqreal.js (kind cans). A guess first (never marked; it is
+     shown again beside the answer), then both radii, both volumes as a number
+     times pi, which holds more, and how much more. At the end a dashed line
+     rises inside the winner: how far the other one's contents would fill it.
+     The cans are drawn to scale. */
+  function cnSvg(t) {
+    var mh = Math.max(t.c[0].h, t.c[1].h), mr = Math.max(t.c[0].r, t.c[1].r), s = Math.min(118 / mh, 56 / mr), G = 160, out = '';
+    t.c.forEach(function (c, j) {
+      var cx = j ? 212 : 100, w = c.r * s, H = c.h * s, ry = Math.max(4, w * .26), top = G - H;
+      out += '<g class="cn-can" data-j="' + j + '">' +
+        '<rect class="cn-body" x="' + (cx - w) + '" y="' + top + '" width="' + 2 * w + '" height="' + H + '"/>' +
+        '<rect class="cn-fill" id="cn-fill' + j + '" x="' + (cx - w) + '" y="' + top + '" width="' + 2 * w + '" height="' + H + '" style="transform-origin:' + cx + 'px ' + G + 'px"/>' +
+        '<ellipse class="cn-base" cx="' + cx + '" cy="' + G + '" rx="' + w + '" ry="' + ry + '"/>' +
+        '<ellipse class="cn-top" cx="' + cx + '" cy="' + top + '" rx="' + w + '" ry="' + ry + '"/>' +
+        '<line class="cn-dim" x1="' + (cx - w) + '" y1="' + top + '" x2="' + (cx + w) + '" y2="' + top + '"/>' +
+        '<text x="' + cx + '" y="' + (top - ry - 6) + '" text-anchor="middle">' + c.d + ' ' + escHtml(t.unit) + '</text>' +
+        '<text class="cn-h" x="' + (j ? cx + w + 6 : cx - w - 6) + '" y="' + (top + H / 2 + 5) + '" text-anchor="' + (j ? 'start' : 'end') + '">' + c.h + ' ' + escHtml(t.unit) + '</text>' +
+        '<text class="cn-v" id="cn-vl' + j + '" x="' + cx + '" y="' + (top + H / 2 + 5) + '" text-anchor="middle"></text>' +
+        '<text class="cn-name" x="' + cx + '" y="' + (G + ry + 18) + '" text-anchor="middle">' + escHtml(t.names[j]) + '</text>';
+      if (j === t.more) {
+        var lv = G - Math.min(t.V[1 - j], t.V[j]) / (c.r * c.r) * s;
+        out += '<g class="cn-pour" id="cn-pour" style="transform:translateY(' + (G - lv) + 'px)"><line x1="' + (cx - w) + '" y1="' + lv + '" x2="' + (cx + w) + '" y2="' + lv + '"/></g>';
+      }
+      out += '</g>';
+    });
+    return '<svg class="cn-svg" viewBox="0 0 320 200" role="img" aria-label="' + escHtml('Two cylinders drawn to scale. The ' + t.names[0] + ' is ' + t.c[0].d + ' ' + t.unit + ' across and ' + t.c[0].h + ' high. The ' + t.names[1] + ' is ' + t.c[1].d + ' across and ' + t.c[1].h + ' high.') + '">' + out + '</svg>';
+  }
+  function cnPair(id, labs, suf, go) {
+    var one = function (j) {
+      return '<div><label for="' + id + j + '">' + escHtml(labs[j]) + '</label><div class="em-row"><input class="em-amt" id="' + id + j + '" type="text" inputmode="numeric" maxlength="5" autocomplete="off" data-sf-enter="self" onkeydown="if(event.key===\'Enter\'){event.preventDefault();' + (j ? go + '()' : 'document.getElementById(\'' + id + '1\').focus()') + ';}"><span class="ga-unit">' + escHtml(suf) + '</span></div></div>';
+    };
+    return '<div class="pl-sides">' + one(0) + one(1) + '</div><button type="button" class="btn btn-primary" id="cn-go" onclick="' + go + '()">Check</button>';
+  }
+  function renderCans(q, card) {
+    var t = SFEqReal.model(q);
+    if (!t) return renderBigEquation(q);
+    window._cnState = { q: q, t: t, step: 0, tries: 0, allOk: true, done: false, guess: null, slip: '' };
+    var g = ['The tall one', 'The wide one', 'They hold the same'];
+    var body = nfMeta('Two cans', q) +
+      '<div class="sp-card">' +
+      '<div class="q-text">' + escHtml(t.text) + '</div>' +
+      '<div class="art-paper sp-fig cn-fig">' + cnSvg(t) + '</div>' +
+      '<p class="ew-let" id="cn-let" role="status">First a guess. No working yet: which one looks like it holds more?</p>' +
+      '<div id="cn-in"><div class="em-ops gr-opts" role="group" aria-label="Your guess">' + g.map(function (x, i) {
+        return '<button type="button" class="em-op" onclick="cnGuess(' + i + ')">' + x + '</button>'; }).join('') + '</div></div>' +
+      '<p class="em-note" id="cn-note" role="status"></p>' +
+      '</div>' +
+      '<div class="feedback-box" id="feedback-box"></div>';
+    return nfShell('Equation', body, card);
+  }
+  function cnGuess(i) {
+    var st = window._cnState;
+    if (!st || st.step !== 0 || currentAnswered) return;
+    st.guess = i; st.step = 1;
+    document.getElementById('cn-let').textContent = 'Now check it. Volume is π × radius × radius × height. First the radius of each: half the distance across.';
+    document.getElementById('cn-in').innerHTML = cnPair('cn-r', ['Radius, ' + st.t.names[0], 'Radius, ' + st.t.names[1]], st.t.unit, 'cnGo');
+    document.getElementById('cn-r0').focus({ preventScroll: true });
+    dtReveal('cn-go');
+  }
+  function cnPick(j) {
+    var st = window._cnState;
+    if (!st || st.step !== 3 || st.done || currentAnswered) return;
+    st.pick = j;
+    Array.prototype.forEach.call(document.querySelectorAll('#cn-more .em-op'), function (b, i) { b.setAttribute('aria-pressed', String(i === j)); });
+  }
+  function cnGo() {
+    var st = window._cnState;
+    if (!st || st.step < 1 || st.done || currentAnswered) return;
+    var t = st.t, note = document.getElementById('cn-note'), inn = document.getElementById('cn-in'), let_ = document.getElementById('cn-let');
+    var get = function (id) { return [document.getElementById(id + '0'), document.getElementById(id + '1')]; }, box, i;
+    if (st.step === 1 || st.step === 2) {
+      box = get(st.step === 1 ? 'cn-r' : 'cn-v');
+      for (i = 0; i < 2; i++) if (!box[i].value.trim()) { box[i].focus(); return; }
+      var n = box.map(function (b) { return SFEqReal.typedNumber(b.value); });
+      var want = st.step === 1 ? [t.c[0].r, t.c[1].r] : t.V, okAll = n[0] === want[0] && n[1] === want[1];
+      if (!okAll && st.tries < 1) {
+        st.tries++;
+        var j = n[0] !== want[0] ? 0 : 1, c = t.c[j], sl = st.step === 2 ? SFEqReal.canSlip(j, box[j].value, t) : '';
+        note.textContent = st.step === 1 ? (n[j] === c.d ? 'That is the distance across. The radius is half of it.' : 'Not yet. Halve ' + c.d + '.') :
+          sl === 'diam' ? 'That uses the distance across. Use the radius, ' + c.r + '.' : sl === 'nosq' ? 'The radius goes in twice: π × ' + c.r + ' × ' + c.r + ' × ' + c.h + '.' :
+          sl === 'double' ? 'That is 2 × radius × height. The radius is multiplied by ITSELF.' : sl === 'pi' ? 'Leave π out for now: type the number in front of it.' : 'Not yet. Multiply radius × radius × height for the ' + t.names[j] + '.';
+        box[j].select(); return;
+      }
+      if (!okAll) { st.allOk = false; if (st.step === 2) st.slip = st.slip || SFEqReal.canSlip(n[0] !== want[0] ? 0 : 1, box[n[0] !== want[0] ? 0 : 1].value, t) || 'vol'; }
+      box.forEach(function (b, k) { b.disabled = true; b.classList.add(n[k] === want[k] ? 'sel-right' : 'sel-wrong'); });
+      st.tries = 0;
+      if (st.step === 1) {
+        note.textContent = okAll ? '' : 'The radii are ' + t.c[0].r + ' and ' + t.c[1].r + ' ' + t.unit + '.';
+        st.step = 2;
+        let_.textContent = 'Now each volume, as a number times π. Radius × radius × height.';
+        inn.insertAdjacentHTML('beforeend', '<div id="cn-step2">' + cnPair('cn-v', ['Volume, ' + t.names[0], 'Volume, ' + t.names[1]], 'π ' + t.unit + '³', 'cnGo') + '</div>');
+        var old = inn.querySelector('#cn-go'); old.remove();
+        document.getElementById('cn-v0').focus({ preventScroll: true });
+        dtReveal('cn-go'); return;
+      }
+      note.textContent = okAll ? '' : 'They are ' + t.V[0] + 'π and ' + t.V[1] + 'π.';
+      [0, 1].forEach(function (k) { document.getElementById('cn-vl' + k).textContent = t.V[k] + 'π'; document.getElementById('cn-fill' + k).classList.add('on'); });
+      st.step = 3; st.pick = null;
+      inn.querySelector('#cn-go').remove();
+      let_.textContent = 'Which holds more, and how much more? Use 3.14 for π.';
+      inn.insertAdjacentHTML('beforeend', '<div class="em-ops si-signs" id="cn-more" role="group" aria-label="Which holds more">' + [0, 1].map(function (k) {
+        return '<button type="button" class="em-op" aria-pressed="false" onclick="cnPick(' + k + ')">' + escHtml(t.names[k]) + '</button>'; }).join('') + '</div>' +
+        grBox('cn-d', 'More by', '', t.unit + '³', 'cnGo', 'cn-go', 'How much more, in ' + t.cu));
+      dtReveal('cn-go'); return;
+    }
+    box = document.getElementById('cn-d');
+    if (st.pick === null) { note.textContent = 'Tap the one that holds more first.'; return; }
+    if (!box.value.trim()) { box.focus(); return; }
+    var r = SFEqReal.judgeCanDiff(box.value, t), okW = st.pick === t.more;
+    if ((!r.ok || !okW) && st.tries < 1) {
+      st.tries++;
+      note.textContent = !okW ? 'Look at the two volumes again: ' + t.V[0] + 'π and ' + t.V[1] + 'π.' : r.slip === 'nopi' ? 'That is the number in front of π. Multiply by 3.14 too.' : r.slip === 'one' ? 'That is all of the bigger one. Take the smaller one away.' : r.slip === 'sum' ? 'That adds them. "How much more" takes one away from the other.' : 'Not yet. Take one volume from the other, then times 3.14.';
+      box.select(); return;
+    }
+    if (!r.ok || !okW) st.allOk = false;
+    st.done = true; box.disabled = true; box.classList.add(r.ok ? 'sel-right' : 'sel-wrong');
+    Array.prototype.forEach.call(document.querySelectorAll('#cn-more .em-op'), function (b, k) { b.disabled = true; if (k === t.more) b.classList.add('sel-right'); else if (k === st.pick) b.classList.add('sel-wrong'); });
+    document.getElementById('cn-go').hidden = true;
+    var pour = document.getElementById('cn-pour'); if (pour) pour.classList.add('on');
+    var gw = st.guess === 2 ? 'You guessed they hold the same. ' : st.guess === t.more ? 'Your guess was right. ' : 'You guessed the ' + t.names[1 - t.more] + '. ';
+    note.textContent = 'The dashed line shows how far the ' + t.names[1 - t.more] + ' would fill the ' + t.names[t.more] + '.';
+    var lead = { diam: 'You used the distance across instead of the radius. ', nosq: 'The radius has to be multiplied by itself. ', double: 'The radius is multiplied by itself, not by 2. ', pi: '', vol: '' }[st.slip] || '';
+    dtFinish(st.allOk, gw + lead + SFEqReal.whyCans(t), t.names[st.pick] + ', ' + box.value.trim() + ' ' + t.unit + '³ more');
   }
 
   function renderChange(q, card) {
@@ -18594,6 +18735,7 @@ window.SF_TRANSLATE_AHEAD = (function () {
       else if (q.realKind === 'change' && window._pcState && window._pcState.q === q) sc.question = 'How big a change: ' + window._pcState.t.text + ' First tap the amount that counts as 100%, then work out how much it changed, then the percent.';
       else if (q.realKind === 'twice' && window._upState && window._upState.q === q) sc.question = 'Up, then down: ' + window._upState.t.text + ' First the amount after the first change, then the final amount (the second change comes off the NEW amount), then the overall percent change from the start.';
       else if (q.realKind === 'sides' && window._qsState && window._qsState.q === q) sc.question = 'Find the sides: ' + window._qsState.t.text + ' Write the area as an equation, make one side 0, find two numbers that multiply to the last number and add to the middle one, read a zero off each bracket, then keep the side that is not negative.';
+      else if (q.realKind === 'cans' && window._cnState && window._cnState.q === q) sc.question = 'Two cans: ' + window._cnState.t.text + ' Guess first, then halve each distance across for the radius, work out each volume as a number times pi (radius x radius x height), then say which holds more and how much more, using 3.14 for pi.';
       else if (q.realKind === 'plan' && window._plState && window._plState.q === q) sc.question = 'Read the plan: ' + window._plState.t.text + ' Count the squares and turn both sides into real lengths, multiply them for the real area, then draw a ' + window._plState.t.item + ' ' + window._plState.t.X + ' by ' + window._plState.t.Y + ' ' + window._plState.t.unit + ' on the plan by dividing by the scale.';
       else if (q.realKind === 'sci' && window._sciState && window._sciState.q === q) sc.question = 'Slide the point: ' + window._sciState.t.text + ' Slide the decimal point until the front number is from 1 up to 10, give the power of ten with its sign, then: ' + window._sciState.t.otherSay + ' ' + window._sciState.t.ask;
       else if (q.realKind === 'grow' && window._grState && window._grState.q === q) sc.question = 'Grow or shrink: ' + window._grState.t.text + ' First pick the rule that multiplies by the same number each ' + window._grState.t.per + ', then the amount after ' + window._grState.t.n + ' ' + window._grState.t.pers + ', then how much it changed in the last one.';
@@ -19227,6 +19369,7 @@ window.SF_TRANSLATE_AHEAD = (function () {
       if (rm && q.realKind === 'best') return rm.lab[0] + ' ' + rm.u[0] + '¢, ' + rm.lab[1] + ' ' + rm.u[1] + '¢; ' + rm.lab[rm.better] + ' saves $' + rm.save;
       if (rm && q.realKind === 'box') return rm.l + ' × ' + rm.w + ' = ' + rm.base + (rm.kind === 'fill' ? ', × ' + rm.h + ' = ' + rm.V + ' ' + rm.unit + '³' : ', ' + rm.V + ' ÷ ' + rm.base + ' = ' + rm.h + ' ' + rm.unit);
       if (rm && q.realKind === 'sides') return '(' + rm.v + ' + ' + rm.p + ')(' + rm.v + ' − ' + rm.w + ') = 0, so ' + rm.w + ' ' + rm.unit + ' by ' + rm.len + ' ' + rm.unit;
+      if (rm && q.realKind === 'cans') return rm.V[0] + 'π and ' + rm.V[1] + 'π; the ' + rm.names[rm.more] + ' holds ' + rm.diff + 'π ≈ ' + rm.answer + ' ' + rm.unit + '³ more';
       if (rm && q.realKind === 'plan') return rm.W + ' × ' + rm.H + ' = ' + rm.answer + ' ' + rm.unit + '²; the ' + rm.item + ' is ' + rm.a + ' by ' + rm.b + ' squares';
       if (rm && q.realKind === 'sci') return rm.front + ' × 10' + SFEqReal.sup(rm.exp) + '; ' + SFEqReal.commas(rm.times) + ' times';
       if (rm && q.realKind === 'grow') return rm.pre + rm.a + rm.suf + ' × ' + rm.m + ' ' + rm.n + ' times = ' + rm.pre + rm.answer + rm.suf;

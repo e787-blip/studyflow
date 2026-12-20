@@ -124,6 +124,41 @@ if (process.env.SF_RULES) { console.log(fails ? 'EQ SIDES CANS FAILED' : 'rules 
         await page.fill('#qs-w', String(t.w)); await page.fill('#qs-l', String(t.len)); await page.click('#qs-go'); await page.waitForTimeout(100);
         s = await score(); ok(s[0] && s[2] === b[2] + 1 && s[1] === b[1], tag + ': a wrong equation is a miss even when the sides end up right'); await page.waitForTimeout(700); await shot('8miss');
       }
+      if (kind === 'cans') {
+        const pair = async (id, a, b) => { await page.fill('#' + id + '0', String(a)); await page.press('#' + id + '0', 'Enter'); await page.fill('#' + id + '1', String(b)); await page.press('#' + id + '1', 'Enter'); await page.waitForTimeout(80); };
+        const boxes = await page.evaluate(() => [...document.querySelectorAll('.cn-text, .cn-svg text')].filter(x => x.textContent).map(x => x.getBoundingClientRect()).map(r => [r.left, r.top, r.right, r.bottom]));
+        let hit = 0; for (let i = 0; i < boxes.length; i++) for (let j = i + 1; j < boxes.length; j++) { const a = boxes[i], c = boxes[j]; if (a[0] < c[2] && c[0] < a[2] && a[1] < c[3] && c[1] < a[3]) hit++; }
+        const fig = await page.evaluate(() => { const r = document.querySelector('.cn-svg').getBoundingClientRect(), t = [...document.querySelectorAll('.cn-svg text')].map(x => x.getBoundingClientRect()); return t.every(b => b.left >= r.left - 1 && b.right <= r.right + 1); });
+        ok(hit === 0 && fig, tag + ': no labels touch and none hang off the picture');
+        ok(await small() === 0, tag + ': words in the picture are 11px or more');
+        const bodies = await page.evaluate(() => [...document.querySelectorAll('.cn-body')].map(r => [r.getAttribute('width') / 2, +r.getAttribute('height')]));
+        ok(Math.abs(bodies[0][0] / bodies[1][0] - t.c[0].r / t.c[1].r) < .01 && Math.abs(bodies[0][1] / bodies[1][1] - t.c[0].h / t.c[1].h) < .01 && Math.abs(bodies[0][0] / bodies[0][1] - t.c[0].r / t.c[0].h) < .01, tag + ': the cans are drawn to scale');
+        ok(!(await text('session-card')).includes(t.V[0] + 'π'), tag + ': no volume on the card before the work'); await shot('1start');
+        await page.click('#cn-in .em-op >> nth=2'); ok(!(await score())[0], tag + ': the guess is not graded'); await shot('2radius');
+        await pair('cn-r', t.c[0].d, t.c[1].r); ok(/half/.test(await text('cn-note')), tag + ': the diameter for the radius is named');
+        await pair('cn-r', t.c[0].r, t.c[1].r); ok(await clear('cn-go'), tag + ': the volume Check is above the footer'); await shot('3volume');
+        await pair('cn-v', t.c[0].r * t.c[0].h, t.V[1]); ok(/twice/.test(await text('cn-note')), tag + ': not squaring is named');
+        await pair('cn-v', t.V[0], t.V[1]); await page.waitForTimeout(600);
+        ok(await page.locator('.cn-fill.on').count() === 2 && (await text('session-card')).includes(t.V[0] + 'π'), tag + ': the cans fill and show their volumes');
+        ok(await clear('cn-go'), tag + ': the last Check is above the footer'); await shot('4more');
+        await page.click('#cn-go'); ok(/Tap the one/.test(await text('cn-note')), tag + ': it asks which one first');
+        await page.click('#cn-more .em-op >> nth=' + t.more); await page.fill('#cn-d', String(t.diff)); await page.press('#cn-d', 'Enter');
+        ok(/3\.14/.test(await text('cn-note')), tag + ': forgetting π is named');
+        await page.fill('#cn-d', String(Math.round(t.diff * Math.PI))); await page.press('#cn-d', 'Enter'); await page.waitForTimeout(100);
+        let s = await score(); ok(s[0] && s[1] === b[1] + 1, tag + ': each slip fixed on its one retry still counts as right');
+        await page.waitForTimeout(1100); ok(await page.evaluate(() => getComputedStyle(document.getElementById('cn-pour')).opacity) === '1', tag + ': the pour line shows'); await shot('5after');
+        await show('eg2'); t = await page.evaluate(() => SFEqReal.model(currentCard.q)); b = await score();
+        await page.click('#cn-in .em-op >> nth=' + (1 - t.more)); await pair('cn-r', t.c[0].r, t.c[1].r); await pair('cn-v', t.V[0], t.V[1]);
+        await page.click('#cn-more .em-op >> nth=' + t.more); await page.fill('#cn-d', String(t.answer)); await page.press('#cn-d', 'Enter'); await page.waitForTimeout(100);
+        s = await score(); ok(s[0] && s[1] === b[1] + 1, tag + ': all right scores, even after a wrong guess');
+        await show('eg5'); t = await page.evaluate(() => SFEqReal.model(currentCard.q)); b = await score();
+        await page.click('#cn-in .em-op >> nth=0'); await pair('cn-r', t.c[0].r, t.c[1].r);
+        await pair('cn-v', t.c[0].d * t.c[0].d * t.c[0].h, t.V[1]); ok(/radius/.test(await text('cn-note')), tag + ': the diameter in the volume is named');
+        await pair('cn-v', t.c[0].d * t.c[0].d * t.c[0].h, t.V[1]);
+        await page.click('#cn-more .em-op >> nth=' + t.more); await page.fill('#cn-d', String(t.answer)); await page.press('#cn-d', 'Enter'); await page.waitForTimeout(100);
+        s = await score(); ok(s[0] && s[2] === b[2] + 1 && /distance across/.test(await text('feedback-box')), tag + ': the same slip twice is a miss, and named at the end'); await page.waitForTimeout(900); await shot('6right');
+        ok(/guessed/.test(await text('feedback-box')), tag + ': the guess is shown again with the answer');
+      }
       ok((await text('feedback-box')).length > 40, tag + ': the miss is explained');
       const walk = await page.evaluate(k => {
         const t = SFEqReal.model({ realKind: k, realSeed: 'x4' });
