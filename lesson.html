@@ -2007,6 +2007,25 @@
   .si-done { margin:0 0 .5rem; font-size:1.15rem; font-weight:600; color:var(--ink); font-variant-numeric:tabular-nums; }
   body.dark .si-signs .em-op[aria-pressed="true"] { background:rgba(74,124,246,.2); color:#eef2ff; }
   @media (prefers-reduced-motion: reduce) { .si-dot { transition:none; } }
+  /* Find the sides (Dec 20) */
+  .qs-fig { padding:.35rem; }
+  .qs-svg { display:block; width:100%; height:auto; max-width:360px; margin:0 auto; }
+  .qs-svg text { font:500 16px var(--sans); fill:#1a1d2e; font-variant-numeric:tabular-nums; }
+  .qs-svg .qs-side, .qs-svg .qs-edge { font-weight:600; fill:#2452bd; }
+  .qs-rug { fill:#dfe8fd; stroke:#3567e0; stroke-width:2; }
+  .qs-cell { fill:#fff; stroke:#8a93ad; stroke-width:1.5; }
+  .qs-cell.qs-mid { fill:#dfe8fd; } .qs-cell.qs-mid.is-set { fill:#c8f0df; }
+  .qs-work { list-style:none; margin:0 0 .6rem; padding:0; font-size:1.08rem; font-weight:500; font-variant-numeric:tabular-nums; color:var(--ink); }
+  .qs-work li { padding:.1rem 0; white-space:pre-wrap; transition:opacity .2s cubic-bezier(.23,1,.32,1), transform .2s cubic-bezier(.23,1,.32,1); }
+  .qs-work li:not(:last-child) { color:var(--muted); }
+  @starting-style { .qs-work li { opacity:0; transform:translateY(-6px); } }
+  .qs-dial { display:grid; grid-template-columns:56px 1fr 56px; align-items:center; gap:.5rem; margin-bottom:.6rem; }
+  .qs-dial output { text-align:center; font-size:1.05rem; color:var(--muted); }
+  .qs-dial b { font-size:1.35rem; font-weight:600; color:var(--ink); font-variant-numeric:tabular-nums; }
+  .qs-zero { display:grid; grid-template-columns:minmax(0,1fr) 68px 68px; align-items:center; gap:.5rem; margin-bottom:.5rem; }
+  .qs-zero .em-op { font-size:1.05rem; }
+  body.dark .qs-zero .em-op[aria-pressed="true"] { background:rgba(74,124,246,.2); color:#eef2ff; }
+  @media (prefers-reduced-motion: reduce) { .qs-work li { transition:none; transform:none; } }
   /* Grow or shrink, Cover it, What are the chances (Dec 18) */
   .gr-opts { grid-template-columns:1fr; }
   .gr-opts .em-op { text-align:left; padding:.55rem .8rem; font-size:.98rem; }
@@ -8940,6 +8959,7 @@ window.SF_TRANSLATE_AHEAD = (function () {
           : card.q.realKind === 'best' ? renderBestBuy(card.q, card) : card.q.realKind === 'box' ? renderBox(card.q, card)
           : card.q.realKind === 'circle' ? renderCircle(card.q, card) : card.q.realKind === 'change' ? renderChange(card.q, card)
           : card.q.realKind === 'twice' ? renderTwice(card.q, card) : card.q.realKind === 'slope' ? renderSlope(card.q, card)
+          : card.q.realKind === 'sides' ? renderFindSides(card.q, card)
           : card.q.realKind === 'plan' ? renderPlan(card.q, card) : card.q.realKind === 'sci' ? renderSci(card.q, card)
           : card.q.realKind === 'grow' ? renderGrow(card.q, card) : card.q.realKind === 'cover' ? renderCover(card.q, card) : card.q.realKind === 'chance' ? renderChances(card.q, card) : renderGetAlone(card.q, card))
         : (card.mode && window.SFEqMoves)
@@ -16440,6 +16460,165 @@ window.SF_TRANSLATE_AHEAD = (function () {
     dtFinish(st.allOk, (sl === 'ten' ? 'You subtracted the powers but left out the front numbers. ' : '') + SFEqReal.whySci(t), box.value.trim());
   }
 
+  /* ── FIND THE SIDES (Dec 20) ────────────────────────────────────────────
+     Graded from sf-eqreal.js (kind sides). The working builds up line by line
+     as on paper: the equation (a tap), one side made 0 (a tap), the pair
+     (a dial; the learner does the adding), a zero from each bracket (taps),
+     then the real sides. The area box is never drawn as the rug: its edges
+     are w + 8 and w - 5, not the sides, and one of its cells is negative. */
+  function qsNum(n) { return (n < 0 ? '−' : '') + Math.abs(n); }
+  function qsTerm(n) { return (n < 0 ? '− ' : '+ ') + Math.abs(n); }
+  function qsShape(t, done) {
+    var W = Math.min(210, 92 * t.len / t.w), x = (320 - W) / 2, tall = t.v === 'h';
+    var long = done ? t.len + ' ' + t.unit : t.v + ' + ' + t.k, short = done ? t.w + ' ' + t.unit : t.v;
+    return '<svg class="qs-svg" viewBox="0 0 320 150" role="img" aria-label="' + escHtml('The ' + t.the + ', a rectangle. One side is ' + short + ', the other is ' + long + ', and the area is ' + t.A + ' square ' + t.unit + '.') + '">' +
+      '<rect class="qs-rug" x="' + x + '" y="14" width="' + W + '" height="92" rx="3"/>' +
+      '<text x="160" y="66" text-anchor="middle">' + t.A + ' ' + t.unit + '²</text>' +
+      '<text class="qs-side" x="160" y="130" text-anchor="middle">' + escHtml(long) + '</text>' +
+      '<text class="qs-side" x="' + (x - 10) + '" y="65" text-anchor="end">' + escHtml(short) + '</text></svg>';
+  }
+  function qsBox(t, i, set) {
+    var p = t.pairs[i], v = t.v, cell = function (cls, x, y, w, h, s) {
+      return '<rect class="qs-cell ' + cls + '" x="' + x + '" y="' + y + '" width="' + w + '" height="' + h + '"/><text x="' + (x + w / 2) + '" y="' + (y + h / 2 + 5) + '" text-anchor="middle">' + s + '</text>'; };
+    return '<svg class="qs-svg" viewBox="0 0 320 168" role="img" aria-label="' + escHtml('Area box with ' + v + ' and ' + qsNum(p[0]) + ' across the top, ' + v + ' and ' + qsNum(p[1]) + ' down the side.') + '">' +
+      '<text class="qs-edge" x="130" y="20" text-anchor="middle">' + v + '</text><text class="qs-edge" x="228" y="20" text-anchor="middle">' + qsTerm(p[0]) + '</text>' +
+      '<text class="qs-edge" x="62" y="67" text-anchor="end">' + v + '</text><text class="qs-edge" x="62" y="133" text-anchor="end">' + qsTerm(p[1]) + '</text>' +
+      cell('', 74, 30, 112, 64, v + '²') + cell('qs-mid' + (set ? ' is-set' : ''), 186, 30, 84, 64, qsNum(p[0]) + v) +
+      cell('qs-mid' + (set ? ' is-set' : ''), 74, 94, 112, 66, qsNum(p[1]) + v) + cell('', 186, 94, 84, 66, qsNum(-t.A)) + '</svg>';
+  }
+  function qsOpts(list, fn, label) {
+    return '<div class="em-ops gr-opts qs-opts" role="group" aria-label="' + label + '">' + list.map(function (o, i) {
+      return '<button type="button" class="em-op" data-i="' + i + '" onclick="' + fn + '(' + i + ')">' + escHtml(o.txt) + '</button>'; }).join('') + '</div>';
+  }
+  function qsLine(s) { document.getElementById('qs-work').insertAdjacentHTML('beforeend', '<li>' + escHtml(s) + '</li>'); }
+  function renderFindSides(q, card) {
+    var t = SFEqReal.model(q);
+    if (!t) return renderBigEquation(q);
+    window._qsState = { q: q, t: t, step: 0, tries: 0, allOk: true, done: false, i: t.start, z: [null, null], slip: '' };
+    var body = nfMeta('Find the sides', q) +
+      '<div class="sp-card">' +
+      '<div class="q-text">' + escHtml(t.text + ' How long is each side?') + '</div>' +
+      '<div class="art-paper sp-fig qs-fig" id="qs-fig">' + qsShape(t) + '</div>' +
+      '<ol class="qs-work" id="qs-work" aria-label="Your working"></ol>' +
+      '<p class="ew-let" id="qs-let" role="status">Call the ' + t.vName + ' ' + t.v + '. Which equation says what the story says?</p>' +
+      '<div id="qs-in">' + qsOpts(t.eqs, 'qsPick', 'Equations') + '</div>' +
+      '<p class="em-note" id="qs-note" role="status"></p>' +
+      '</div>' +
+      '<div class="feedback-box" id="feedback-box"></div>';
+    return nfShell('Equation', body, card);
+  }
+  /* The two taps. One go each: the wrong one is named and the working goes on. */
+  function qsPick(i) {
+    var st = window._qsState;
+    if (!st || st.step > 1 || st.done || currentAnswered) return;
+    var t = st.t, v = t.v, first = st.step === 0, o = (first ? t.eqs : t.zeros)[i], let_ = document.getElementById('qs-let'), inn = document.getElementById('qs-in');
+    if (!o) return;
+    if (o.id !== 'ok') { st.allOk = false; st.slip = st.slip || o.id; }
+    var why = o.id === 'perim' ? 'You picked the distance around the edge. Area is ' + t.vName + ' times ' + t.lName + '.' : o.id === 'add' ? 'You picked adding the two sides. Area multiplies them.' :
+      o.id === 'plus' ? 'Taking ' + t.A + ' from both sides leaves minus ' + t.A + ', not plus.' : o.id === 'drop' ? 'The ' + t.A + ' cannot vanish. Take it from BOTH sides, so it shows up as minus ' + t.A + '.' : '';
+    if (first) {
+      st.step = 1;
+      qsLine(t.eqs.filter(function (e) { return e.id === 'ok'; })[0].txt);
+      qsLine(v + '² + ' + t.k + v + ' = ' + t.A);
+      let_.textContent = 'Multiplied out. Now get 0 on one side. Which one is the same equation?';
+      inn.innerHTML = qsOpts(t.zeros, 'qsPick', 'Equations');
+      document.getElementById('qs-note').textContent = why;
+      dtReveal(inn.querySelector('.em-op:last-child')); return;
+    }
+    st.step = 2;
+    qsLine(t.zeros.filter(function (e) { return e.id === 'ok'; })[0].txt);
+    let_.textContent = 'Turn the dial. The two numbers must multiply to ' + qsNum(-t.A) + ' and add to ' + t.k + ', so the two blue boxes make ' + t.k + v + '.';
+    inn.innerHTML = '<div class="qs-dial" id="qs-dial" role="group" aria-label="Pairs of numbers"><button type="button" class="em-op" aria-label="Pair before" onclick="qsTurn(-1)">←</button>' +
+      '<output id="qs-pair" aria-live="polite"></output><button type="button" class="em-op" aria-label="Next pair" onclick="qsTurn(1)">→</button></div>' +
+      '<button type="button" class="btn btn-primary" id="qs-go" onclick="qsGo()">Check</button>';
+    document.getElementById('qs-dial').addEventListener('keydown', function (e) {
+      var d = e.key === 'ArrowLeft' ? -1 : e.key === 'ArrowRight' ? 1 : 0;
+      if (d) { e.preventDefault(); e.stopPropagation(); qsTurn(d); }
+    });
+    qsTurn(0);
+    document.getElementById('qs-note').textContent = why;
+    dtReveal('qs-go');
+  }
+  function qsTurn(d) {
+    var st = window._qsState;
+    if (!st || st.step !== 2 || currentAnswered) return;
+    var t = st.t, n = t.pairs.length; st.i = (st.i + d + n) % n;
+    var p = t.pairs[st.i];
+    document.getElementById('qs-pair').innerHTML = '<b>' + qsNum(p[0]) + '</b> and <b>' + qsNum(p[1]) + '</b>';
+    document.getElementById('qs-fig').innerHTML = qsBox(t, st.i);
+    if (d) document.getElementById('qs-note').textContent = '';
+  }
+  function qsZero(r, j) {
+    var st = window._qsState;
+    if (!st || st.step !== 3 || currentAnswered) return;
+    st.z[r] = j;
+    Array.prototype.forEach.call(document.querySelectorAll('.qs-zero[data-r="' + r + '"] .em-op'), function (b, i) { b.setAttribute('aria-pressed', String(i === j)); });
+  }
+  function qsGo() {
+    var st = window._qsState;
+    if (!st || st.step < 2 || st.done || currentAnswered) return;
+    var t = st.t, v = t.v, note = document.getElementById('qs-note'), inn = document.getElementById('qs-in'), let_ = document.getElementById('qs-let');
+    if (st.step === 2) {
+      var p = t.pairs[st.i], sum = p[0] + p[1], okP = sum === t.k;
+      if (!okP && st.tries < 1) {
+        st.tries++;
+        note.textContent = sum === -t.k ? 'So close: the right sizes, the wrong way round. They add to ' + qsNum(sum) + ', and you need ' + t.k + '. Swap the signs.' : 'They multiply to ' + qsNum(-t.A) + ', but they add to ' + qsNum(sum) + '. You need ' + t.k + '.';
+        return;
+      }
+      if (!okP) { st.allOk = false; st.slip = st.slip || 'pair'; }
+      st.i = t.pairs.map(function (x) { return x[0] + x[1]; }).indexOf(t.k);
+      document.getElementById('qs-fig').innerHTML = qsBox(t, st.i, true);
+      qsLine('(' + v + ' + ' + t.p + ')(' + v + ' − ' + t.w + ') = 0');
+      st.step = 3; st.tries = 0;
+      note.textContent = okP ? '' : 'The pair is ' + t.p + ' and −' + t.w + ': they add to ' + t.k + '.';
+      let_.textContent = 'Two things multiply to 0 only if one of them IS 0. What makes each bracket 0?';
+      var row = function (r, br, n) {
+        return '<div class="qs-zero" data-r="' + r + '" role="group" aria-label="' + escHtml(br + ' is 0 when') + '"><span>' + escHtml(br) + ' = 0 when ' + v + ' is</span>' + [-n, n].map(function (x, j) {
+          return '<button type="button" class="em-op" aria-pressed="false" onclick="qsZero(' + r + ',' + j + ')">' + qsNum(x) + '</button>'; }).join('') + '</div>';
+      };
+      inn.innerHTML = row(0, v + ' + ' + t.p, t.p) + row(1, v + ' − ' + t.w, t.w) + '<button type="button" class="btn btn-primary" id="qs-go" onclick="qsGo()">Check</button>';
+      dtReveal('qs-go'); return;
+    }
+    if (st.step === 3) {
+      if (st.z[0] === null || st.z[1] === null) { note.textContent = 'Pick one for each bracket.'; return; }
+      var okZ = st.z[0] === 0 && st.z[1] === 1;
+      if (!okZ && st.tries < 1) {
+        st.tries++;
+        note.textContent = st.z[0] !== 0 ? 'Put it in: ' + t.p + ' + ' + t.p + ' is ' + 2 * t.p + ', not 0. What added to ' + t.p + ' makes 0?' : 'Put it in: −' + t.w + ' − ' + t.w + ' is −' + 2 * t.w + ', not 0. What take away ' + t.w + ' makes 0?';
+        return;
+      }
+      if (!okZ) { st.allOk = false; st.slip = st.slip || 'zero'; }
+      qsLine(v + ' = −' + t.p + '  or  ' + v + ' = ' + t.w);
+      st.step = 4; st.tries = 0;
+      document.getElementById('qs-fig').innerHTML = qsShape(t);
+      note.textContent = okZ ? '' : t.p + ' + (−' + t.p + ') = 0 and ' + t.w + ' − ' + t.w + ' = 0.';
+      let_.textContent = 'Both solve the equation. Only one can be the ' + t.vName + ' of a real ' + t.the + '. Write its sides.';
+      var side = function (id, lab, nx) {
+        return '<div><label for="' + id + '">' + lab + '</label><div class="em-row"><input class="em-amt" id="' + id + '" type="text" inputmode="decimal" maxlength="5" autocomplete="off" data-sf-enter="self" onkeydown="if(event.key===\'Enter\'){event.preventDefault();' + nx + '}"><span class="ga-unit">' + escHtml(t.unit) + '</span></div></div>';
+      };
+      var cap = function (s) { return s.charAt(0).toUpperCase() + s.slice(1); };
+      inn.innerHTML = '<div class="pl-sides">' + side('qs-w', cap(t.vName), 'document.getElementById(\'qs-l\').focus();') + side('qs-l', cap(t.lName), 'qsGo();') + '</div><button type="button" class="btn btn-primary" id="qs-go" onclick="qsGo()">Check</button>';
+      document.getElementById('qs-w').focus({ preventScroll: true });
+      dtReveal('qs-go'); return;
+    }
+    var a = document.getElementById('qs-w'), b = document.getElementById('qs-l');
+    if (!a.value.trim()) { a.focus(); return; } if (!b.value.trim()) { b.focus(); return; }
+    var r = SFEqReal.judgeSides(a.value, b.value, t);
+    if (r.swap) { note.textContent = 'Right numbers, wrong way round. The ' + t.lName + ' is the longer one.'; a.select(); return; }
+    if (!r.ok && st.tries < 1) {
+      st.tries++;
+      note.textContent = r.slip === 'neg' ? 'A side cannot be a negative number of ' + (t.unit === 'm' ? 'metres' : 'feet') + '. Use the other answer.' : r.slip === 'len' ? 'The ' + t.vName + ' is right. The ' + t.lName + ' is ' + t.k + ' more than that.' : 'Not yet. Use the answer that is not negative for the ' + t.vName + ', then add ' + t.k + ' for the ' + t.lName + '.';
+      (r.slip === 'len' ? b : a).select(); return;
+    }
+    if (!r.ok) st.allOk = false;
+    st.done = true; note.textContent = '';
+    [[a, t.w], [b, t.len]].forEach(function (x) { x[0].disabled = true; x[0].classList.add(Number(x[0].value) === x[1] ? 'sel-right' : 'sel-wrong'); });
+    document.getElementById('qs-go').hidden = true;
+    document.getElementById('qs-fig').innerHTML = qsShape(t, true);
+    var lead = { perim: 'You started from the distance around, not the area. ', add: 'You started by adding the sides. Area multiplies them. ', plus: 'Moving ' + t.A + ' across makes it minus ' + t.A + '. ', drop: 'The ' + t.A + ' has to stay in the equation. ', pair: 'The pair has to add to ' + t.k + ' as well as multiply to −' + t.A + '. ', zero: 'Each zero has the opposite sign to the number in its bracket. ' }[st.slip] || '';
+    dtFinish(st.allOk, lead + SFEqReal.whySides(t), a.value.trim() + ' by ' + b.value.trim() + ' ' + t.unit);
+  }
+
   function renderChange(q, card) {
     var t = SFEqReal.model(q);
     if (!t) return renderBigEquation(q);
@@ -18414,6 +18593,7 @@ window.SF_TRANSLATE_AHEAD = (function () {
       else if (q.realKind === 'circle' && window._ciState && window._ciState.q === q) sc.question = 'Around or inside: ' + window._ciState.t.text + ' ' + window._ciState.t.note + ' First decide whether the story wants the distance around the edge or the space inside, then pick the working, then work it out. One length is marked: check whether it is the radius or the diameter.';
       else if (q.realKind === 'change' && window._pcState && window._pcState.q === q) sc.question = 'How big a change: ' + window._pcState.t.text + ' First tap the amount that counts as 100%, then work out how much it changed, then the percent.';
       else if (q.realKind === 'twice' && window._upState && window._upState.q === q) sc.question = 'Up, then down: ' + window._upState.t.text + ' First the amount after the first change, then the final amount (the second change comes off the NEW amount), then the overall percent change from the start.';
+      else if (q.realKind === 'sides' && window._qsState && window._qsState.q === q) sc.question = 'Find the sides: ' + window._qsState.t.text + ' Write the area as an equation, make one side 0, find two numbers that multiply to the last number and add to the middle one, read a zero off each bracket, then keep the side that is not negative.';
       else if (q.realKind === 'plan' && window._plState && window._plState.q === q) sc.question = 'Read the plan: ' + window._plState.t.text + ' Count the squares and turn both sides into real lengths, multiply them for the real area, then draw a ' + window._plState.t.item + ' ' + window._plState.t.X + ' by ' + window._plState.t.Y + ' ' + window._plState.t.unit + ' on the plan by dividing by the scale.';
       else if (q.realKind === 'sci' && window._sciState && window._sciState.q === q) sc.question = 'Slide the point: ' + window._sciState.t.text + ' Slide the decimal point until the front number is from 1 up to 10, give the power of ten with its sign, then: ' + window._sciState.t.otherSay + ' ' + window._sciState.t.ask;
       else if (q.realKind === 'grow' && window._grState && window._grState.q === q) sc.question = 'Grow or shrink: ' + window._grState.t.text + ' First pick the rule that multiplies by the same number each ' + window._grState.t.per + ', then the amount after ' + window._grState.t.n + ' ' + window._grState.t.pers + ', then how much it changed in the last one.';
@@ -19046,6 +19226,7 @@ window.SF_TRANSLATE_AHEAD = (function () {
       if (rm && q.realKind === 'even') return SFEqReal.planKey(rm) + ', x = ' + rm.x + '; ' + rm.p[rm.cheaper].name + ' saves $' + rm.save;
       if (rm && q.realKind === 'best') return rm.lab[0] + ' ' + rm.u[0] + '¢, ' + rm.lab[1] + ' ' + rm.u[1] + '¢; ' + rm.lab[rm.better] + ' saves $' + rm.save;
       if (rm && q.realKind === 'box') return rm.l + ' × ' + rm.w + ' = ' + rm.base + (rm.kind === 'fill' ? ', × ' + rm.h + ' = ' + rm.V + ' ' + rm.unit + '³' : ', ' + rm.V + ' ÷ ' + rm.base + ' = ' + rm.h + ' ' + rm.unit);
+      if (rm && q.realKind === 'sides') return '(' + rm.v + ' + ' + rm.p + ')(' + rm.v + ' − ' + rm.w + ') = 0, so ' + rm.w + ' ' + rm.unit + ' by ' + rm.len + ' ' + rm.unit;
       if (rm && q.realKind === 'plan') return rm.W + ' × ' + rm.H + ' = ' + rm.answer + ' ' + rm.unit + '²; the ' + rm.item + ' is ' + rm.a + ' by ' + rm.b + ' squares';
       if (rm && q.realKind === 'sci') return rm.front + ' × 10' + SFEqReal.sup(rm.exp) + '; ' + SFEqReal.commas(rm.times) + ' times';
       if (rm && q.realKind === 'grow') return rm.pre + rm.a + rm.suf + ' × ' + rm.m + ' ' + rm.n + ' times = ' + rm.pre + rm.answer + rm.suf;

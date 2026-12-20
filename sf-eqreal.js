@@ -1534,7 +1534,7 @@
   ];
   function cans(seed) {
     var h = hash('cans|' + seed), s = CANS[h % CANS.length], want = (h >> 5) % 10 < 7 ? 1 : 0;
-    for (var i = 0; i < 900; i++) {
+    for (var i = 0; i < 4000; i++) {
       var g = hash(seed + '|k' + i), x = hash(i + '|' + seed), rs = s.r[1] - s.r[0] + 1, hs = s.h[1] - s.h[0] + 1;
       var c = [{ r: s.r[0] + g % rs, h: s.h[0] + (g >> 5) % hs }, { r: s.r[0] + x % rs, h: s.h[0] + (x >> 5) % hs }];
       if (c[0].r >= c[1].r || c[0].h < c[1].h + 3) continue;
