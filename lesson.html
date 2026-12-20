@@ -2704,8 +2704,15 @@
   #session-card .q-text { margin-bottom:var(--q-gap); }
   #session-card .q-instr { font-size:14px; line-height:1.45; color:var(--muted); margin:0 0 var(--sp-3); max-width:var(--measure); }
   #session-card .q-text + .q-instr { margin-top:calc(var(--sp-3) - var(--q-gap)); }
-  #session-card .fy-concept { background:var(--blue-tint); color:var(--blue-ink); border-radius:12px; padding:var(--sp-3) var(--sp-4);
-    margin:0 0 var(--sp-3); font-size:16px; font-weight:600; line-height:1.4; }
+  /* Teach it back: title, then ONE panel that says what to explain (a small
+     label over the sentence, ink on the tint - it was a wall of bold blue),
+     then the tip as the label of the box it is about, then the box. */
+  #session-card .q-text.fy-q { margin-bottom:var(--sp-4); }
+  #session-card .fy-concept { background:var(--blue-tint); color:var(--ink); border-radius:14px; padding:var(--sp-4) var(--sp-5);
+    margin:0 0 var(--sp-5); font-size:16px; font-weight:500; line-height:1.55; max-width:var(--measure); }
+  #session-card .fy-concept::before { content:"The idea"; display:block; margin-bottom:var(--sp-2); font-size:12px; font-weight:600;
+    line-height:1.3; color:var(--blue-ink); }
+  #session-card .q-instr.fy-tip { margin:0 0 var(--sp-2); }
 
   /* Answers, then what belongs to them */
   #session-card .q-options, #session-card .tf-grid { gap:var(--sp-3); }
@@ -11870,9 +11877,9 @@ window.SF_TRANSLATE_AHEAD = (function () {
     if (q && q.mode === 'claim') return renderClaim(q);
     var concept = feynmanConcept(q);
     var body = '<div class="q-meta"><span class="q-type-label write">Feynman Technique</span><span class="q-chip-plain">Not scored</span></div>' +
-      '<div class="q-text">Explain this concept <strong>in your own words</strong>, as if teaching it to a friend:</div>' +
+      '<div class="q-text fy-q">Explain it <strong>in your own words</strong></div>' +
       '<div class="fy-concept">' + concept + '</div>' +
-      '<div class="q-instr">' + getFeynmanTip(plan.subjectType) + '</div>' +
+      '<div class="q-instr fy-tip">' + getFeynmanTip(plan.subjectType) + '</div>' +
       '<textarea class="write-area" id="write-input" oninput="autoGrowWrite(this)" ' +
       'placeholder="Write your explanation here. The more specific the better — include examples, causes, effects, dates, names..."></textarea>' +
       '<div class="write-row" style="display:flex;align-items:center;gap:12px;">' +
