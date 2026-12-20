@@ -92,7 +92,8 @@ if (process.env.SF_RULES) { console.log(fails ? 'EQ SIDES CANS FAILED' : 'rules 
         const sc = await text('session-card');
         ok(!new RegExp('\\b' + t.w + ' ' + t.unit).test(sc) && !sc.includes(t.len + ' ' + t.unit), tag + ': the sides are not on the card');
         ok(await small() === 0, tag + ': words in the picture are 11px or more'); await shot('1start');
-        await tap(t.eqs, 'ok'); await shot('2zero'); await tap(t.zeros, 'ok'); await page.waitForTimeout(80);
+        await tap(t.eqs, 'ok'); await shot('2zero');
+        ok(await page.evaluate(() => !!document.activeElement.closest('#qs-in')), tag + ': focus moves to the new choices'); await tap(t.zeros, 'ok'); await page.waitForTimeout(80);
         ok(await page.locator('.qs-mid').count() === 2 && await small() === 0, tag + ': the area box is drawn, big enough to read');
         ok(await clear('qs-go'), tag + ': Check is above the footer');
         ok(!/add to -?−?\d+ ?\./.test(await text('qs-pair')) , tag + ': the dial does not do the adding');
@@ -134,6 +135,7 @@ if (process.env.SF_RULES) { console.log(fails ? 'EQ SIDES CANS FAILED' : 'rules 
         const bodies = await page.evaluate(() => [...document.querySelectorAll('.cn-body')].map(r => [r.getAttribute('width') / 2, +r.getAttribute('height')]));
         ok(Math.abs(bodies[0][0] / bodies[1][0] - t.c[0].r / t.c[1].r) < .01 && Math.abs(bodies[0][1] / bodies[1][1] - t.c[0].h / t.c[1].h) < .01 && Math.abs(bodies[0][0] / bodies[0][1] - t.c[0].r / t.c[0].h) < .01, tag + ': the cans are drawn to scale');
         ok(!(await text('session-card')).includes(t.V[0] + 'π'), tag + ': no volume on the card before the work'); await shot('1start');
+        if (width === 1280) { await page.emulateMedia({ reducedMotion: 'reduce' }); ok(await page.evaluate(() => getComputedStyle(document.querySelector('.cn-fill')).transitionProperty) === 'opacity', tag + ': reduced motion: the cans fill without moving'); }
         await page.click('#cn-in .em-op >> nth=2'); ok(!(await score())[0], tag + ': the guess is not graded'); await shot('2radius');
         await pair('cn-r', t.c[0].d, t.c[1].r); ok(/half/.test(await text('cn-note')), tag + ': the diameter for the radius is named');
         await pair('cn-r', t.c[0].r, t.c[1].r); ok(await clear('cn-go'), tag + ': the volume Check is above the footer'); await shot('3volume');
