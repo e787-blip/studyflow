@@ -67,6 +67,10 @@
     --material: rgba(244, 246, 251, .72);
     --material-strong: rgba(255, 255, 255, .78);
     --glass-edge: rgba(255, 255, 255, .7);
+    /* Liquid glass for the phone tab bar. */
+    --lg-fill: rgba(228, 233, 245, .66); --lg-rim: rgba(255, 255, 255, .95); --lg-rim-low: rgba(255, 255, 255, .45);
+    --lg-edge: rgba(255, 255, 255, .55); --lg-outline: rgba(17, 20, 40, .10); --lg-sheen: rgba(255, 255, 255, .55); --lg-glow: rgba(255, 255, 255, .35);
+    --lg-lens: rgba(255, 255, 255, .96); --lg-lens-press: rgba(255, 255, 255, .55); --lg-ink: #1d2233; --lg-on: #2b5fe0;
     --edge: rgba(26, 29, 46, .07);
     --scrim: rgba(17, 20, 33, .34);
     --shadow-1: 0 1px 2px rgba(26,29,46,.04), 0 2px 10px rgba(26,29,46,.035);
@@ -93,6 +97,9 @@
     --material: rgba(12, 15, 22, .7);
     --material-strong: rgba(24, 30, 44, .78);
     --glass-edge: rgba(255, 255, 255, .08);
+    --lg-fill: rgba(30, 35, 52, .58); --lg-rim: rgba(255, 255, 255, .18); --lg-rim-low: rgba(255, 255, 255, .06);
+    --lg-edge: rgba(255, 255, 255, .10); --lg-outline: rgba(0, 0, 0, .5); --lg-sheen: rgba(255, 255, 255, .10); --lg-glow: rgba(120, 150, 255, .08);
+    --lg-lens: rgba(255, 255, 255, .16); --lg-lens-press: rgba(255, 255, 255, .10); --lg-ink: #e6ebf7; --lg-on: #8fb0ff;
     --edge: rgba(0, 0, 0, .35);
     --scrim: rgba(0, 0, 0, .5);
     --shadow-1: 0 1px 2px rgba(0,0,0,.3);
@@ -621,7 +628,7 @@
   .toast:not(.has-act) { padding-right: 18px; }
 
   /* ── TAB BAR (phones) ────────────────────────────────────────────────── */
-  .tabbar { display: none; }
+  .tabdock { display: none; }
   .tab-fade { display: none; }
 
   /* ── RESPONSIVE ──────────────────────────────────────────────────────── */
@@ -669,29 +676,71 @@
     .path-rail, .path-fill { left: 26px; }
     .toast { bottom: calc(96px + env(safe-area-inset-bottom)); }
 
-    /* A floating bar of glass. Content scrolls under it, fading at the edge
-       rather than meeting a hard line. */
+    /* ── THE TAB BAR (Dec 2026, the owner: "like the Apple Store app or the
+       Instagram app, slideable, liquid glass") ──
+       iOS 26's shape: a capsule of glass floating over the page, a lighter
+       glass bubble (the lens) under the tab you are on, and the one ACTION
+       (New plan) as its own glass circle beside it - Apple: a tab bar is for
+       moving between places, not for doing things. Press and slide your
+       finger along the bar and the lens follows it, grows a little, and
+       lands on the tab you let go over (dashboard script, "TAB BAR DRAG").
+       Outline icons, filled when chosen. CSS glass, not a canvas copy of the
+       page: the page scrolls under it. */
+    .tabdock {
+      display: flex; align-items: center; gap: 10px; pointer-events: none;
+      position: fixed; z-index: 60; left: 14px; right: 14px; bottom: calc(10px + env(safe-area-inset-bottom));
+    }
+    .tabbar, .tab-new { pointer-events: auto; position: relative; isolation: isolate;
+      background: var(--lg-fill);
+      -webkit-backdrop-filter: blur(12px) saturate(190%) brightness(1.04); backdrop-filter: blur(12px) saturate(190%) brightness(1.04);
+      box-shadow: inset 0 1px 0 var(--lg-rim), inset 0 -1px 1px var(--lg-rim-low), inset 0 0 0 .5px var(--lg-edge),
+                  0 0 0 .5px var(--lg-outline), 0 12px 30px -10px rgba(17, 20, 40, .32), 0 2px 6px -2px rgba(17, 20, 40, .12); }
+    /* The sheen: light caught along the top of the glass, fading out by the
+       middle. Under the icons, never over them. */
+    .tabbar::before, .tab-new::before { content: ""; position: absolute; inset: 0; border-radius: inherit; z-index: -1; pointer-events: none;
+      background: linear-gradient(180deg, var(--lg-sheen) 0%, transparent 46%), radial-gradient(120% 90% at 50% 120%, var(--lg-glow), transparent 60%); }
     .tabbar {
-      display: grid; grid-template-columns: repeat(5, 1fr); align-items: center; padding: 0 6px;
-      position: fixed; z-index: 60; left: 12px; right: 12px; bottom: calc(10px + env(safe-area-inset-bottom)); height: 66px;
-      border-radius: 24px; background: var(--material-strong);
-      -webkit-backdrop-filter: saturate(180%) blur(24px); backdrop-filter: saturate(180%) blur(24px);
-      box-shadow: inset 0 0 0 1px var(--glass-edge), 0 14px 34px -10px rgba(17,20,33,.3);
+      flex: 1 1 auto; min-width: 0; height: 64px; border-radius: 999px; padding: 4px;
+      display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); align-items: stretch;
+      touch-action: none; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none;
     }
-    .tab-fade { display: block; position: fixed; left: 0; right: 0; bottom: 0; height: calc(110px + env(safe-area-inset-bottom)); z-index: 59; pointer-events: none;
-                background: linear-gradient(to top, var(--bg) 18%, transparent); opacity: .9; }
+    .tab-fade { display: block; position: fixed; left: 0; right: 0; bottom: 0; height: calc(104px + env(safe-area-inset-bottom)); z-index: 59; pointer-events: none;
+                background: linear-gradient(to top, var(--bg) 10%, transparent); opacity: .75; }
     .tab {
-      position: relative; z-index: 1; height: 58px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px;
-      border: 0; background: none; color: var(--muted); font-size: .66rem; font-weight: 600; letter-spacing: .01em;
-      transition: color .25s ease, transform var(--spring-fast-ms) var(--spring-fast);
+      position: relative; z-index: 1; min-width: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px;
+      border: 0; background: none; padding: 0; border-radius: 999px; color: var(--lg-ink); font: 600 .66rem/1.1 var(--sans, 'DM Sans', system-ui, sans-serif); letter-spacing: .005em;
+      -webkit-tap-highlight-color: transparent; cursor: pointer; transition: color .22s ease;
     }
-    .tab:active { transform: scale(.9); transition-duration: 80ms; }
-    .tab.active { color: var(--blue-ink); }
-    .tab-ind { position: absolute; z-index: 0; top: 6px; bottom: 6px; left: 6px; width: calc((100% - 12px) / 5); border-radius: 18px;
-               background: var(--blue-tint); transform: translateX(calc(var(--t, 0) * 100%)); opacity: var(--o, 1);
-               transition: transform var(--spring-ms) var(--spring), opacity .2s ease; }
-    .tab-new span { width: 46px; height: 46px; border-radius: 999px; display: grid; place-items: center; color: #fff;
-                    background: linear-gradient(150deg, #5b8df8, #2f5fe0); box-shadow: 0 8px 18px -6px rgba(47,95,224,.7), inset 0 1px 0 rgba(255,255,255,.3); }
+    .tab svg { width: 25px; height: 25px; flex: none; }
+    .tab .i-f { display: none; }
+    .tab.active, .tab.is-under { color: var(--lg-on); }
+    .tab.active .i-o, .tab.is-under .i-o { display: none; }
+    .tab.active .i-f, .tab.is-under .i-f { display: block; }
+    .tabbar.is-dragging .tab.active:not(.is-under) { color: var(--lg-ink); }
+    .tabbar.is-dragging .tab.active:not(.is-under) .i-o { display: block; }
+    .tabbar.is-dragging .tab.active:not(.is-under) .i-f { display: none; }
+    .tab:focus-visible { outline: 2.5px solid var(--blue); outline-offset: -4px; }
+    /* The lens. Placed by the script in px (transform), so a drag can carry
+       it anywhere between two tabs. Pressed, it swells and clears like a
+       magnifier, as iOS 26's does under a finger. */
+    .tab-ind {
+      position: absolute; z-index: 0; top: 4px; bottom: 4px; left: 4px; width: calc((100% - 8px) / 4); border-radius: 999px; pointer-events: none;
+      background: var(--lg-lens); opacity: var(--o, 1);
+      box-shadow: inset 0 1px 0 var(--lg-rim), inset 0 0 0 .5px var(--lg-edge), 0 1px 4px rgba(17, 20, 40, .10);
+      transform: translateX(var(--lx, 0px)) scale(var(--ls, 1));
+      transition: background-color .2s ease, box-shadow .2s ease, opacity .2s ease, scale .3s var(--spring-fast, ease);
+      will-change: transform;
+    }
+    .tabbar.is-press .tab-ind { --ls: 1.08; background: var(--lg-lens-press);
+      box-shadow: inset 0 1px 0 var(--lg-rim), inset 0 0 0 1px var(--lg-edge), 0 6px 18px -4px rgba(17, 20, 40, .24); }
+    .tabbar.is-dragging .tab-ind { --ls: 1.14; }
+    .tab-new {
+      flex: none; width: 64px; height: 64px; border-radius: 999px; display: grid; place-items: center; color: var(--blue-ink); text-decoration: none;
+      -webkit-tap-highlight-color: transparent; transition: scale .3s var(--spring-fast, ease);
+    }
+    .tab-new svg { width: 26px; height: 26px; }
+    .tab-new:active { scale: .92; transition-duration: 90ms; }
+    .tab-new:focus-visible { outline: 2.5px solid var(--blue); outline-offset: 3px; }
   }
   @media (max-width: 380px) {
     .stats { gap: 8px; }
@@ -711,17 +760,16 @@
     .layer.as-pop, .dialog { filter: none !important; }
   }
   @media (prefers-reduced-transparency: reduce) {
-    .tabbar { background: var(--bg); -webkit-backdrop-filter: none; backdrop-filter: none; }
-    .tabbar { background: var(--surface); }
+    .tabbar, .tab-new { background: var(--surface); -webkit-backdrop-filter: none; backdrop-filter: none; }
   }
   @media (prefers-contrast: more) {
     :root { --line: #b9c0cf; --line-2: #9aa3b5; --muted: #4b5263; }
     html.dark { --line: #46506a; --line-2: #5a6582; --muted: #b0b9cf; }
-    .tabbar { background: var(--bg); -webkit-backdrop-filter: none; backdrop-filter: none; }
+    .tabbar, .tab-new { background: var(--surface); -webkit-backdrop-filter: none; backdrop-filter: none; box-shadow: 0 0 0 1.5px var(--line-2); }
     .facts li { background: rgba(10,25,90,.45); }
   }
   @media print {
-    #topbar, .tabbar, .tab-fade, .toast, .head-actions { display: none !important; }
+    #topbar, .tabdock, .tab-fade, .toast, .head-actions { display: none !important; }
   }
 
   /* Headings are DM Sans (the owner, Dec 2026). Instrument Serif is kept for the
@@ -972,22 +1020,24 @@
 
 <!-- ── PHONE TAB BAR ── -->
 <div class="tab-fade" aria-hidden="true"></div>
+<div class="tabdock" id="tabdock">
 <nav class="tabbar" id="tabbar" aria-label="Dashboard">
   <span class="tab-ind" id="tab-ind" aria-hidden="true"></span>
-  <button class="tab active" data-action="tab-today" data-tab="0">
-    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 10.5L12 3l9 7.5V20a1.5 1.5 0 0 1-1.5 1.5H15v-6H9v6H4.5A1.5 1.5 0 0 1 3 20z"/></svg>Today
+  <button class="tab active" type="button" data-action="tab-today" data-tab="0">
+    <svg class="i-o" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.8 10.4 12 3.6l8.2 6.8V19a1.6 1.6 0 0 1-1.6 1.6h-3.9v-5.4a1 1 0 0 0-1-1h-3.4a1 1 0 0 0-1 1v5.4H5.4A1.6 1.6 0 0 1 3.8 19z"/></svg><svg class="i-f" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M11.2 3a1.3 1.3 0 0 1 1.6 0l8 6.6c.4.3.6.8.6 1.3V19.4a1.8 1.8 0 0 1-1.8 1.8h-4.1v-5.6a1.1 1.1 0 0 0-1.1-1.1h-4.8a1.1 1.1 0 0 0-1.1 1.1v5.6H4.4a1.8 1.8 0 0 1-1.8-1.8v-8.5c0-.5.2-1 .6-1.3z"/></svg>Today
   </button>
-  <button class="tab" data-action="plans" data-tab="1" aria-haspopup="dialog" aria-controls="plans-layer">
-    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l9 5-9 5-9-5z"/><path d="M3 13l9 5 9-5"/></svg>Plans
+  <button class="tab" type="button" data-action="plans" data-tab="1" aria-haspopup="dialog" aria-controls="plans-layer">
+    <svg class="i-o" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.6" y="9.2" width="16.8" height="11.4" rx="2.6"/><path d="M5.8 6.2h12.4M8.2 3.4h7.6"/></svg><svg class="i-f" viewBox="0 0 24 24" aria-hidden="true"><rect fill="currentColor" x="2.8" y="8.6" width="18.4" height="12.6" rx="2.9"/><rect fill="currentColor" x="5" y="5.2" width="14" height="2.1" rx="1.05" opacity=".75"/><rect fill="currentColor" x="7.6" y="2.3" width="8.8" height="1.9" rx=".95" opacity=".5"/></svg>Plans
   </button>
-  <a class="tab tab-new" href="app.html" id="tab-new" aria-label="New plan"><span><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></span></a>
-  <button class="tab" data-action="tab-progress" data-tab="3">
-    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>Progress
+  <button class="tab" type="button" data-action="tab-progress" data-tab="3">
+    <svg class="i-o" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.6" y="12.6" width="4.2" height="7.8" rx="1.4"/><rect x="9.9" y="7.6" width="4.2" height="12.8" rx="1.4"/><rect x="16.2" y="3.6" width="4.2" height="16.8" rx="1.4"/></svg><svg class="i-f" viewBox="0 0 24 24" aria-hidden="true"><rect fill="currentColor" x="2.9" y="12" width="5.4" height="9" rx="1.6"/><rect fill="currentColor" x="9.3" y="7" width="5.4" height="14" rx="1.6"/><rect fill="currentColor" x="15.7" y="2.9" width="5.4" height="18.1" rx="1.6"/></svg>Progress
   </button>
-  <button class="tab" data-action="account" data-tab="4" aria-haspopup="menu" aria-controls="user-menu">
-    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg>Account
+  <button class="tab" type="button" data-action="account" data-tab="4" aria-haspopup="menu" aria-controls="user-menu">
+    <svg class="i-o" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="10" r="3.1"/><path d="M6.4 18.6c1.3-2.2 3.3-3.3 5.6-3.3s4.3 1.1 5.6 3.3"/></svg><svg class="i-f" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" fill-rule="evenodd" d="M12 2.2a9.8 9.8 0 1 1 0 19.6 9.8 9.8 0 0 1 0-19.6zm0 4.4a3.5 3.5 0 1 0 0 7 3.5 3.5 0 0 0 0-7zm0 8.4c-2.6 0-4.8 1.2-6.2 3.3a8 8 0 0 0 12.4 0C16.8 16.2 14.6 15 12 15z"/></svg>Account
   </button>
 </nav>
+<a class="tab-new" href="app.html" id="tab-new" aria-label="New plan" title="New plan"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></a>
+</div>
 
 <!-- ── LAYERS ── -->
 <div class="scrim" id="scrim"></div>
@@ -2817,11 +2867,91 @@
     if (!ind) return;
     var id = Layer.currentId();
     var idx = id === 'plans-layer' ? 1 : (id === 'user-menu' ? 4 : tabScrollIdx);
-    var slot = { 0: 0, 1: 1, 3: 3, 4: 4 }[idx];
-    ind.style.setProperty('--t', slot);
+    tabLensTo(TAB_SLOT[idx] || 0);
     Array.prototype.forEach.call(document.querySelectorAll('.tab[data-tab]'), function (t) {
-      t.classList.toggle('active', Number(t.getAttribute('data-tab')) === idx);
+      var on = Number(t.getAttribute('data-tab')) === idx;
+      t.classList.toggle('active', on);
+      if (on) t.setAttribute('aria-current', 'page'); else t.removeAttribute('aria-current');
     });
+  }
+
+  /* ── TAB BAR DRAG (Dec 2026) ─────────────────────────────────────────────
+     The lens is a thing you can hold. Press anywhere on the bar and it swells
+     under your finger; slide and it follows 1:1 (rubber-banding past the
+     ends), the tab under it lights up; let go and it is thrown to the tab
+     its momentum points at, carrying the finger's speed into the spring
+     (apple-design 2, 5, 6, 9). Nothing opens until the finger lifts: sliding
+     across Plans must not open the plans sheet on the way to Account. A press
+     that never travels 8px is a tap, and the ordinary click handles it. */
+  var TAB_SLOT = { 0: 0, 1: 1, 3: 2, 4: 3 };
+  var tabLens = { x: 0, sp: null };
+  function tabSlotW() { var b = $('tabbar'); return b ? (b.clientWidth - 8) / 4 : 0; }
+  function tabLensSet(x) { tabLens.x = x; var ind = $('tab-ind'); if (ind) ind.style.setProperty('--lx', x.toFixed(2) + 'px'); }
+  function tabLensTo(slot, velocity) {
+    var to = slot * tabSlotW();
+    if (tabLens.sp) tabLens.sp.stop();
+    if (velocity === undefined && !tabLens.placed) { tabLens.placed = true; tabLensSet(to); return; }
+    tabLens.sp = SFSpring.animate({ from: tabLens.x, to: to, velocity: velocity || 0, damping: velocity ? 0.8 : 1, response: 0.38,
+      restDelta: 0.3, restSpeed: 4, onUpdate: tabLensSet });
+  }
+  (function tabDrag() {
+    var bar = $('tabbar');
+    if (!bar) return;
+    var tabs = Array.prototype.slice.call(bar.querySelectorAll('.tab'));
+    var st = null, swallow = false;
+    function under(x) { return Math.max(0, Math.min(tabs.length - 1, Math.round(x / tabSlotW()))); }
+    function mark(i) { tabs.forEach(function (t, k) { t.classList.toggle('is-under', k === i); }); }
+    bar.addEventListener('pointerdown', function (e) {
+      if (e.button !== 0) return;
+      if (tabLens.sp) tabLens.sp.stop();
+      st = { id: e.pointerId, x0: e.clientX, lx0: tabLens.x, drag: false, hist: [[e.timeStamp, e.clientX]] };
+      bar.classList.add('is-press');
+    });
+    bar.addEventListener('pointermove', function (e) {
+      if (!st || e.pointerId !== st.id) return;
+      var dx = e.clientX - st.x0;
+      if (!st.drag) {
+        if (Math.abs(dx) < 8) return;
+        st.drag = true;
+        /* Grabbed where the finger is, not where the lens was. */
+        st.lx0 = Math.max(0, Math.min(3 * tabSlotW(), e.clientX - bar.getBoundingClientRect().left - 4 - tabSlotW() / 2)) - dx;
+        try { bar.setPointerCapture(e.pointerId); } catch (x) { /* fine */ }
+        bar.classList.add('is-dragging');
+      }
+      var max = 3 * tabSlotW(), x = st.lx0 + dx;
+      if (x < 0) x = -SFSpring.rubberband(-x, bar.clientWidth);
+      else if (x > max) x = max + SFSpring.rubberband(x - max, bar.clientWidth);
+      tabLensSet(x);
+      mark(under(x));
+      st.hist.push([e.timeStamp, e.clientX]);
+      if (st.hist.length > 6) st.hist.shift();
+    });
+    function end(e, cancel) {
+      if (!st || (e && e.pointerId !== st.id)) return;
+      var s0 = st; st = null;
+      bar.classList.remove('is-press', 'is-dragging');
+      mark(-1);
+      if (!s0.drag) return;                       /* a tap: the click does the rest */
+      swallow = true; setTimeout(function () { swallow = false; }, 400);
+      var h = s0.hist, a = h[0], b = h[h.length - 1], dt = (b[0] - a[0]) || 16;
+      var v = cancel ? 0 : (b[1] - a[1]) / dt * 1000;   /* px per second */
+      var i = cancel ? (TAB_SLOT[tabCurrentIdx()] || 0) : under(tabLens.x + SFSpring.project(v, 0.99));
+      /* The tab's own action first (it may move the lens itself), then the
+         throw, so the spring keeps the finger's speed. */
+      if (!cancel) { var t = tabs[i], act = t && ACTIONS[t.getAttribute('data-action')]; if (act) act(t); }
+      tabLensTo(i, v);
+    }
+    bar.addEventListener('pointerup', function (e) { end(e, false); });
+    bar.addEventListener('pointercancel', function (e) { end(e, true); });
+    bar.addEventListener('lostpointercapture', function (e) { if (st && st.drag) end(e, false); });
+    /* The click that follows a slide is not a tap on whatever lies under the
+       finger. */
+    bar.addEventListener('click', function (e) { if (swallow) { e.stopPropagation(); e.preventDefault(); swallow = false; } }, true);
+    window.addEventListener('resize', function () { tabLens.placed = false; tabsReflect(); });
+  })();
+  function tabCurrentIdx() {
+    var id = Layer.currentId();
+    return id === 'plans-layer' ? 1 : (id === 'user-menu' ? 4 : tabScrollIdx);
   }
   var scrollTick = false;
   function onScroll() {

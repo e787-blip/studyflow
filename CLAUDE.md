@@ -4241,6 +4241,30 @@ A translate button in the dashboard's top bar and "Translate" in the lesson's
   read-ahead.
 - `test_translate.js` covers it.
 
+## The phone tab bar and the lesson's opening (Dec 18, branch `tabbar-lesson`)
+
+- **Tab bar (`dashboard.html`, "TAB BAR DRAG")**: iOS 26 liquid glass. A
+  capsule of four tabs (Today, Plans, Progress, Account) plus New plan as its
+  own glass circle (Apple: a tab bar is for places, not actions). Outline
+  icons, filled when chosen. The lens is placed in px (`--lx`) by
+  `tabLensTo`; press and slide moves it 1:1 with rubber-banding, and the
+  release is projected and sprung with the finger's speed. **Nothing opens
+  until the finger lifts.** A slide's trailing click is swallowed. CSS glass
+  (`--lg-*` tokens, both themes), never a canvas copy of the page.
+- **"The big idea" (`lsnProse`)**: the first sentence of `day.content` set
+  large on its own, the rest two sentences at a time, the lesson's own key
+  terms and concept names in bold (plurals and -y/-ies). Escaped, then only
+  `<strong>` added. Works on saved plans; the prompt's rule 3 now asks new
+  plans for short plain sentences with the whole idea first.
+- **How it works / Key ideas**: `.lsn-steps` rail and `.lsn-idea` cards;
+  model text is escaped now (it went into innerHTML raw). Concept icons only
+  when they tell the ideas apart.
+- **The hub ("a nucleus with four legs", the owner) is gone from the lesson
+  picture**: `concept` and `parts` draw `buildIdeas`, one tile per idea with
+  its picture or number, name and meaning (`dgDetails`, from the day's own
+  definitions), 320 units wide so it reads 1:1 on a phone. `buildHub` is kept,
+  unreached.
+
 ## Question lint, spaced review and pitch (Oct 2026)
 
 Merged to `main` 2026-10-17 on the owner's word. Tests: `test_lint.js` (pure, runs under Node or JSC) and
@@ -5213,6 +5237,8 @@ on nothing. A new picture: measure each part (grid of `elementFromPoint` at
 **Nov 20 (final), the owner: "the same nav design as Focus".** The lesson page's bar is the Focus prototype's, exactly: white, no border, a borderless close button, ONE 12px progress track (the session), the time chip, the monochrome streak and a ⋯ menu (score, dark mode, Dashboard, End session early). No logo, no title, no phase labels. It is the page's own `<nav class="fx-nav" id="sbar">`, not `sf-nav.js`. This replaces the shared-nav and Paper-nav notes above.
 
 **Nov 20, de-slop pass on the lesson page** (a `slop-check`; the owner: fix them). Done: the results screen, the recap and the "What to study more" list are plain sections (no bordered rounded cards, no left-rule boxes); the navy gradient "Science tip" box and the "Mistakes are how your brain grows" line are gone; the milestone banner is flat; no glow shadow under the Back-to-dashboard or chat buttons; the tutor panel has no blur; all 26 sparkle glyphs and the check/cross text glyphs are gone; chip labels are sentence case, not tracked caps; the nav's progress bar is a plain 4px line (it was a 12px pill with a shine - the owner: "Duolingo vibe"); the walkthrough link and End-session button are 44px tall. Audit: `audit-slop.js` reads 0 on every card, but it cannot see most of these - look at the styles too. Block "DE-SLOP" at the end of the stylesheet.
+
+**Dec 18 (Lesson Design: one spacing scale, the owner: "redo the spacing ... graphs, words, and the spacing").** Block "LESSON DESIGN: ONE SPACING SCALE" at the end of `lesson.html`'s stylesheet. Every gap on a card is a step of 4, 8, 12, 16, 24, 32, 48 (`--sp-1`...`--sp-7`), picked by what the two things are to each other: chip row to question 12, question to answer 24 (20 on a phone, `--q-gap`), question to its instruction line 12, instruction to answer 12, answer to its own Check or confidence row 16, hint row 8, answer to verdict 16, last block to footer 32 (24 on a phone, `--foot-gap`), eyebrow to title 8, title to body 24. The page edge is `--gutter` (24px, 16px on a phone; it was 10px) and the top bar sits on the same edge. Read text (intros, lesson prose, a chart's notice) is 17px, line-height 1.6, at most 66ch; intro copy is left-aligned like its heading (it was centred at 1.85). "Show hint" and "Flag" are pulled back 14px so their words start on the column edge (a margin, never padding: `test_buttons.js`). The instruction lines under a question are one class, `.q-instr`, and the teach-it-back concept box is `.fy-concept` (both were inline styles). The classify card's Check is now `.btn .btn-primary` and its chips have no inset margin. The estimate, labelling, sequence and teach-it-back cards lost their inline margins (`.est-row`, `.write-row`), and the review-done card reads left like the rest. The lesson picture is held to 56% of a laptop screen so the reading under it starts above the fold; charts get 16px inside their frame and 24px before the words under them. A new card should take its gaps from these variables, not new numbers.
 
 **Nov 21 (starter pass).** The welcome card is "Today": the day's own steps as a numbered "big picture" and up to three "By the end you can" lines from its concepts (or key terms); the course path shows only when there is nothing else. Lesson parts are named The big idea / How it works / See the numbers / Key ideas (`test_data_page.js` reads "See the numbers"). Flashcard labels are larger and the trap card reads "A common mix-up" with no strikethrough (traps are still first). `sf-data.js` `lcName` keeps "O2" and "pH" capitalised in the table question. The interactive graph is capped at 380px wide, has no arrowheads, and its readout is in the sans font. Not done in the real app: the guess-first question (needs an authored question per day), the chart's area fill and value labels, and the graph's coordinate tag. Prototype: the Light and Oxygen Starter artifact.
 
