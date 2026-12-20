@@ -1678,8 +1678,8 @@
        real rectangle (not the formula, completing the square, graphing or a
        special pattern: each is its own method). A cylinder day compares two. */
     if (/factor(?:i[sz])?ing (?:simple )?(?:quadratic|trinomial|polynomial)|quadratic\w*.*\bfactor(?:i[sz])?ing|quadratic\w*.*(?:word problem|real.?(?:world|life)|application)|(?:word problem|real.?(?:world|life)|application)\w*.*quadratic|zero.product|solv\w* quadratic equations?$/.test(title) &&
-        !/formula|complet\w* the square|vertex|graph|parabola|inequalit|system|difference of|perfect square|complex|discriminant|greatest common/.test(title)) out.unshift('sides');
-    if (/cylinder/.test(title) && !/surface area|lateral/.test(title)) out.unshift('cans');
+        !/formula|complet\w* the square|vertex|graph|parabola|inequalit|system|difference of|perfect square|complex|discriminant|greatest common|\ba\s*(?:≠|!=|>)\s*1|a is not (?:1|one)|not one|leading coefficient (?:not|greater|other|of [2-9])|\bax\^?2|\bax²/.test(title)) out.unshift('sides');
+    if (/cylinder/.test(title) && !/surface area|lateral/.test(title) && !(/\bcones?\b|spheres?/.test(title) && /relationship|compar|related|to cylinders|one.third/.test(title))) out.unshift('cans');
     return out;
   }
   /* At most two cards a day, only in place of the app's own generated
