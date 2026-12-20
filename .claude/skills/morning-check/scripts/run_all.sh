@@ -117,6 +117,7 @@ check eq_circle_change "EQ CIRCLE CHANGE OK"  node "$HERE/test_eq_circle_change.
 check eq_twice_slope "EQ TWICE SLOPE OK"  node "$HERE/test_eq_twice_slope.js"
 check eq_grow_cover_chance "EQ GROW COVER CHANCE OK"  node "$HERE/test_eq_grow_cover_chance.js"
 check eq_plan_sci "EQ PLAN SCI OK"  node "$HERE/test_eq_plan_sci.js"
+check eq_sides_cans "EQ SIDES CANS OK"  node "$HERE/test_eq_sides_cans.js"
 check draw_on      "DRAWON OK"             node "$HERE/test_drawon.js"
 check icons        "ICONS OK"              node "$HERE/test_icons.js"
 check render       "RENDER OK"             node "$HERE/test_render.js"

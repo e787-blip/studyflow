@@ -139,6 +139,7 @@ if (process.env.SF_RULES) { console.log(fails ? 'EQ SIDES CANS FAILED' : 'rules 
         await pair('cn-r', t.c[0].r, t.c[1].r); ok(await clear('cn-go'), tag + ': the volume Check is above the footer'); await shot('3volume');
         await pair('cn-v', t.c[0].r * t.c[0].h, t.V[1]); ok(/twice/.test(await text('cn-note')), tag + ': not squaring is named');
         await pair('cn-v', t.V[0], t.V[1]); await page.waitForTimeout(600);
+        ok(await page.locator('#cn-work li').count() === 2 && await page.locator('#cn-in input').count() === 1, tag + ': finished steps fold into lines of working');
         ok(await page.locator('.cn-fill.on').count() === 2 && (await text('session-card')).includes(t.V[0] + 'π'), tag + ': the cans fill and show their volumes');
         ok(await clear('cn-go'), tag + ': the last Check is above the footer'); await shot('4more');
         await page.click('#cn-go'); ok(/Tap the one/.test(await text('cn-note')), tag + ': it asks which one first');

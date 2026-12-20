@@ -16725,16 +16725,16 @@ window.SF_TRANSLATE_AHEAD = (function () {
         note.textContent = okAll ? '' : 'The radii are ' + t.c[0].r + ' and ' + t.c[1].r + ' ' + t.unit + '.';
         st.step = 2;
         let_.textContent = 'Now each volume, as a number times π. Radius × radius × height.';
-        inn.insertAdjacentHTML('beforeend', '<div id="cn-step2">' + cnPair('cn-v', ['Volume, ' + t.names[0], 'Volume, ' + t.names[1]], 'π ' + t.unit + '³', 'cnGo') + '</div>');
-        var old = inn.querySelector('#cn-go'); old.remove();
+        inn.innerHTML = '<ol class="qs-work" id="cn-work"><li>' + escHtml('Radius: ' + t.c[0].r + ' ' + t.unit + ' and ' + t.c[1].r + ' ' + t.unit) + '</li></ol>' + cnPair('cn-v', ['Volume, ' + t.names[0], 'Volume, ' + t.names[1]], 'π ' + t.unit + '³', 'cnGo');
         document.getElementById('cn-v0').focus({ preventScroll: true });
         dtReveal('cn-go'); return;
       }
       note.textContent = okAll ? '' : 'They are ' + t.V[0] + 'π and ' + t.V[1] + 'π.';
       [0, 1].forEach(function (k) { document.getElementById('cn-vl' + k).textContent = t.V[k] + 'π'; document.getElementById('cn-fill' + k).classList.add('on'); });
       st.step = 3; st.pick = null;
-      inn.querySelector('#cn-go').remove();
+      var work = document.getElementById('cn-work').outerHTML.replace('</ol>', '<li>' + escHtml('Volume: ' + t.V[0] + 'π and ' + t.V[1] + 'π ' + t.unit + '³') + '</li></ol>');
       let_.textContent = 'Which holds more, and how much more? Use 3.14 for π.';
+      inn.innerHTML = work;
       inn.insertAdjacentHTML('beforeend', '<div class="em-ops si-signs" id="cn-more" role="group" aria-label="Which holds more">' + [0, 1].map(function (k) {
         return '<button type="button" class="em-op" aria-pressed="false" onclick="cnPick(' + k + ')">' + escHtml(t.names[k]) + '</button>'; }).join('') + '</div>' +
         grBox('cn-d', 'More by', '', t.unit + '³', 'cnGo', 'cn-go', 'How much more, in ' + t.cu));
