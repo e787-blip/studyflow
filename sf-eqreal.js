@@ -1454,8 +1454,122 @@
       'So it is ' + fr + ' × 10' + sup(d) + ' = ' + commas(t.times) + '.';
   }
 
+  /* ── Find the sides (Dec 20) ───────────────────────────────────────────
+     A real rectangle: k longer than it is wide, area known. Pick the equation
+     the story gives, make one side 0, turn through the pairs that multiply to
+     the last number until their sum is the middle one, read a zero off each
+     bracket, then keep the one a width can be. CCSS HSA.CED.A.1, A.3,
+     HSA.REI.B.4b, HSA.SSE.B.3a. Setting the equation up is graded on its own:
+     in Didis and Erbas 2015 x^2 - 5x + 6 = 0 was 80.6% right and an area story
+     46.1%. No study of this card's shape was found; question-design.md 25. */
+  var SIDES = [
+    { id: 'rug', unit: 'ft', lo: 4, hi: 9, the: 'rug', text: function (k, A) { return 'A rug is ' + k + ' ft longer than it is wide. It covers ' + A + ' square feet of floor.'; } },
+    { id: 'patio', unit: 'm', lo: 3, hi: 8, the: 'patio', text: function (k, A) { return 'A patio is ' + k + ' m longer than it is wide. It takes ' + A + ' square metres of paving.'; } },
+    { id: 'bed', unit: 'ft', lo: 3, hi: 8, the: 'vegetable bed', text: function (k, A) { return 'A vegetable bed is ' + k + ' ft longer than it is wide. Seeds go over all ' + A + ' square feet of it.'; } },
+    { id: 'mural', unit: 'm', lo: 3, hi: 6, the: 'mural', text: function (k, A) { return 'A wall painting is ' + k + ' m wider than it is tall. The paint covers ' + A + ' square metres.'; } },
+    { id: 'room', unit: 'm', lo: 3, hi: 7, the: 'classroom', text: function (k, A) { return 'A classroom is ' + k + ' m longer than it is wide. New carpet for it comes to ' + A + ' square metres.'; } },
+    { id: 'pen', unit: 'ft', lo: 5, hi: 12, the: 'dog run', text: function (k, A) { return 'A dog run is ' + k + ' ft longer than it is wide. It has ' + A + ' square feet of grass.'; } }
+  ];
+  function sides(seed) {
+    var h = hash('sides|' + seed), s = SIDES[h % SIDES.length];
+    for (var i = 0; i < 400; i++) {
+      var g = hash(seed + '|s' + i), w = s.lo + g % (s.hi - s.lo + 1), k = 2 + (g >> 4) % 7, L = w + k, A = w * L, f = [], j;
+      if (w === k) continue;
+      for (j = 1; j * j < A; j++) if (A % j === 0) f.push([A / j, j]);
+      if (f.length < 3) continue;
+      /* the four nearest the right size, so the dial is a search and not a chore */
+      var at = f.map(function (x) { return x[1]; }).indexOf(w);
+      f = f.slice(Math.max(0, Math.min(at - 1, f.length - 4)), Math.max(0, Math.min(at - 1, f.length - 4)) + 4);
+      var pairs = [];
+      f.forEach(function (x) { pairs.push([x[0], -x[1]], [-x[0], x[1]]); });
+      var right = pairs.map(function (x) { return x[0] + x[1]; }).indexOf(k), rot = (g >> 8) % 3;
+      var turn = function (a, n) { return a.slice(n).concat(a.slice(0, n)); };
+      var v = s.id === 'mural' ? 'h' : 'w';
+      return { id: s.id, unit: s.unit, the: s.the, v: v, vName: v === 'h' ? 'height' : 'width', lName: v === 'h' ? 'width' : 'length', k: k, A: A, w: w, len: L, p: L, answer: w,
+        pairs: pairs, start: right === 0 ? pairs.length - 1 : 0,
+        eqs: turn([
+          { id: 'ok', txt: v + '(' + v + ' + ' + k + ') = ' + A },
+          { id: 'perim', txt: '2' + v + ' + 2(' + v + ' + ' + k + ') = ' + A },
+          { id: 'add', txt: v + ' + (' + v + ' + ' + k + ') = ' + A }], rot),
+        zeros: turn([
+          { id: 'ok', txt: v + '² + ' + k + v + ' − ' + A + ' = 0' },
+          { id: 'plus', txt: v + '² + ' + k + v + ' + ' + A + ' = 0' },
+          { id: 'drop', txt: v + '² + ' + k + v + ' = 0' }], (rot + 1) % 3),
+        text: s.text(k, A) };
+    }
+    return null;
+  }
+  /* Signs matter here, so not typedNumber (it drops the minus). */
+  function signedNumber(raw) {
+    var x = String(raw).replace(/[−–]/g, '-').replace(/\s+/g, '').replace(/(?:ft|m)$/i, '');
+    return /^-?\d+(\.\d+)?$/.test(x) ? parseFloat(x) : NaN;
+  }
+  function judgeSides(rw, rl, t) {
+    var w = signedNumber(rw), l = signedNumber(rl);
+    if (w === t.w && l === t.len) return { ok: true };
+    if (w === t.len && l === t.w) return { ok: false, swap: true };
+    return { ok: false, slip: w < 0 || l < 0 ? 'neg' : w === t.w ? 'len' : w === t.len ? 'other' : '' };
+  }
+  function whySides(t) {
+    var v = t.v;
+    return 'Area is ' + t.vName + ' times ' + t.lName + ', so ' + v + '(' + v + ' + ' + t.k + ') = ' + t.A + '. ' +
+      'Multiply out and take ' + t.A + ' from both sides: ' + v + '² + ' + t.k + v + ' − ' + t.A + ' = 0. ' +
+      t.p + ' and −' + t.w + ' multiply to −' + t.A + ' and add to ' + t.k + ', so (' + v + ' + ' + t.p + ')(' + v + ' − ' + t.w + ') = 0. ' +
+      'A product is 0 only when one bracket is 0: ' + v + ' = −' + t.p + ' or ' + v + ' = ' + t.w + '. ' +
+      'A ' + t.vName + ' cannot be negative, so it is ' + t.w + ' ' + t.unit + ' by ' + t.len + ' ' + t.unit + '. Check: ' + t.w + ' × ' + t.len + ' = ' + t.A + '.';
+  }
+
+  /* ── Two cans (Dec 20) ─────────────────────────────────────────────────
+     A tall thin cylinder and a short wide one. Guess first (never marked),
+     halve both diameters, work out both volumes as a number times pi, then
+     say how much more the bigger one holds. CCSS 8.G.C.9. In Isiksal et al.
+     2010 (271 8th graders) 60.5% said two such cylinders hold the same and
+     15.1% worked out both volumes. r is at least 3, so r x r is never 2 x r. */
+  var CANS = [
+    { id: 'soup', unit: 'cm', cu: 'cubic centimetres', r: [3, 6], h: [5, 16], a: 'can', of: 'soup', text: 'Two cans of soup cost the same.' },
+    { id: 'candle', unit: 'cm', cu: 'cubic centimetres', r: [3, 6], h: [5, 18], a: 'candle', of: 'wax', text: 'Two candles cost the same.' },
+    { id: 'vase', unit: 'cm', cu: 'cubic centimetres', r: [3, 7], h: [6, 20], a: 'vase', of: 'water', text: 'Two round vases stand side by side.' },
+    { id: 'tank', unit: 'ft', cu: 'cubic feet', r: [3, 7], h: [4, 14], a: 'tank', of: 'rainwater', text: 'A farm can buy one of two round rainwater tanks.' },
+    { id: 'tub', unit: 'in', cu: 'cubic inches', r: [3, 6], h: [4, 14], a: 'tub', of: 'popcorn', text: 'A cinema sells popcorn in two round tubs for the same price.' }
+  ];
+  function cans(seed) {
+    var h = hash('cans|' + seed), s = CANS[h % CANS.length], want = (h >> 5) % 10 < 7 ? 1 : 0;
+    for (var i = 0; i < 900; i++) {
+      var g = hash(seed + '|k' + i), x = hash(i + '|' + seed), rs = s.r[1] - s.r[0] + 1, hs = s.h[1] - s.h[0] + 1;
+      var c = [{ r: s.r[0] + g % rs, h: s.h[0] + (g >> 5) % hs }, { r: s.r[0] + x % rs, h: s.h[0] + (x >> 5) % hs }];
+      if (c[0].r >= c[1].r || c[0].h < c[1].h + 3) continue;
+      var V = c.map(function (o) { return o.r * o.r * o.h; }), more = V[1] > V[0] ? 1 : 0, diff = Math.abs(V[0] - V[1]);
+      if (diff < 21 || more !== want || Math.max(V[0], V[1]) > 2.2 * Math.min(V[0], V[1])) continue;
+      if (c.some(function (o, j) { return new Set([V[j], 4 * V[j], o.r * o.h, 2 * o.r * o.h]).size < 4; })) continue;
+      if (V.concat([c[0].r * c[0].h, c[1].r * c[1].h]).indexOf(diff) > -1) continue;
+      c.forEach(function (o) { o.d = 2 * o.r; });
+      return { id: s.id, unit: s.unit, cu: s.cu, a: s.a, of: s.of, c: c, V: V, more: more, diff: diff, answer: Math.round(diff * 314) / 100,
+        names: ['tall ' + s.a, 'wide ' + s.a],
+        text: s.text + ' The tall one is ' + c[0].d + ' ' + s.unit + ' across and ' + c[0].h + ' ' + s.unit + ' high. The wide one is ' + c[1].d + ' ' + s.unit + ' across and ' + c[1].h + ' ' + s.unit + ' high. Which holds more ' + s.of + '?' };
+    }
+    return null;
+  }
+  function canSlip(j, raw, t) {
+    var n = typedNumber(raw), c = t.c[j];
+    if (isNaN(n) || n === t.V[j]) return '';
+    return n === 4 * t.V[j] ? 'diam' : n === c.r * c.h ? 'nosq' : n === 2 * c.r * c.h ? 'double' : Math.abs(n - 3.14 * t.V[j]) < 1.5 ? 'pi' : '';
+  }
+  /* 3.14 and a calculator's pi both count, to the nearest whole. */
+  function judgeCanDiff(raw, t) {
+    var n = typedNumber(raw);
+    if (n >= t.diff * 3.14 - .51 && n <= t.diff * Math.PI + .51) return { ok: true };
+    return { ok: false, slip: n === t.diff ? 'nopi' : Math.abs(n - 3.14 * Math.max(t.V[0], t.V[1])) < 2 ? 'one' : Math.abs(n - 3.14 * (t.V[0] + t.V[1])) < 4 ? 'sum' : '' };
+  }
+  function whyCans(t) {
+    var one = function (j) { var c = t.c[j]; return 'The ' + t.names[j] + ': radius ' + c.d + ' ÷ 2 = ' + c.r + ', so π × ' + c.r + ' × ' + c.r + ' × ' + c.h + ' = ' + t.V[j] + 'π. '; };
+    return one(0) + one(1) + 'The ' + t.names[t.more] + ' holds ' + Math.max(t.V[0], t.V[1]) + 'π − ' + Math.min(t.V[0], t.V[1]) + 'π = ' + t.diff + 'π more, and 3.14 × ' + t.diff + ' = ' + t.answer + ' ' + t.cu + '. ' +
+      (t.more ? 'The radius is multiplied in twice and the height only once, so being wider counts for more than being taller here.' : 'The extra height wins this time, even though the radius is multiplied in twice.');
+  }
+
   function model(q) {
     if (!q || !q.realSeed) return null;
+    if (q.realKind === 'sides') return sides(q.realSeed);
+    if (q.realKind === 'cans') return cans(q.realSeed);
     if (q.realKind === 'plan') return plan(q.realSeed);
     if (q.realKind === 'sci') return sci(q.realSeed);
     if (q.realKind === 'grow') return grow(q.realSeed);
@@ -1560,6 +1674,12 @@
        point; "standard form" is left out, it also means Ax + By = C. */
     if (/scale (?:drawing|model|factor)|\bscaled? cop(?:y|ies)|\bmap scales?\b|\bscales? (?:on|in|of) (?:a )?maps?\b|blueprint|floor plans?/.test(title) && !/dilation|similar|trigonometr/.test(title)) out.unshift('plan');
     if (/scientific notation|\bpowers? of (?:10|ten)\b|orders? of magnitude|very (?:large|big|small) (?:and|or|numbers)/.test(title)) out.unshift('sci');
+    /* Dec 20. A factoring or quadratic-word-problem day finds the sides of a
+       real rectangle (not the formula, completing the square, graphing or a
+       special pattern: each is its own method). A cylinder day compares two. */
+    if (/factor(?:i[sz])?ing (?:simple )?(?:quadratic|trinomial|polynomial)|quadratic\w*.*\bfactor(?:i[sz])?ing|quadratic\w*.*(?:word problem|real.?(?:world|life)|application)|(?:word problem|real.?(?:world|life)|application)\w*.*quadratic|zero.product|solv\w* quadratic equations?$/.test(title) &&
+        !/formula|complet\w* the square|vertex|graph|parabola|inequalit|system|difference of|perfect square|complex|discriminant|greatest common/.test(title)) out.unshift('sides');
+    if (/cylinder/.test(title) && !/surface area|lateral/.test(title)) out.unshift('cans');
     return out;
   }
   /* At most two cards a day, only in place of the app's own generated
@@ -1601,6 +1721,20 @@
           realKind: 'plan', realSeed: seed, _generated: true,
           hint: 'Count the squares along each side, then turn BOTH sides into real lengths before you multiply.',
           explanation: whyPlan(pl) };
+      } else if (kind === 'sides') {
+        var sd = sides(seed);
+        if (!sd) return;
+        q = { type: 'bigequation', question: 'Find the sides', equation: sd.text + ' How wide and how long is it?', answer: String(sd.answer), difficulty: 'Hard',
+          realKind: 'sides', realSeed: seed, _generated: true,
+          hint: 'Call the shorter side ' + sd.v + '. The other side is ' + sd.v + ' + ' + sd.k + ', and the two multiply to the area.',
+          explanation: whySides(sd) };
+      } else if (kind === 'cans') {
+        var cs = cans(seed);
+        if (!cs) return;
+        q = { type: 'bigequation', question: 'Two cans', equation: cs.text, answer: String(cs.answer), difficulty: 'Medium',
+          realKind: 'cans', realSeed: seed, _generated: true,
+          hint: 'Halve the distance across to get the radius. Volume is π × radius × radius × height.',
+          explanation: whyCans(cs) };
       } else if (kind === 'sci') {
         seed = String(opts.title || '') + '|' + (opts.dayIndex || 0) + '|pair' + done;
         var si = sci(seed);
@@ -1762,7 +1896,8 @@
     return done;
   }
 
-  var api = { plan: plan, judgePlanSides: judgePlanSides, planSlip: planSlip, judgePlanDraw: judgePlanDraw, whyPlan: whyPlan,
+  var api = { sides: sides, judgeSides: judgeSides, whySides: whySides, cans: cans, canSlip: canSlip, judgeCanDiff: judgeCanDiff, whyCans: whyCans,
+    plan: plan, judgePlanSides: judgePlanSides, planSlip: planSlip, judgePlanDraw: judgePlanDraw, whyPlan: whyPlan,
     sci: sci, sciFront: sciFront, judgePower: judgePower, sciSlip: sciSlip, whySci: whySci, tenPow: tenPow, sup: sup, grow: grow, growSlip: growSlip, whyGrow: whyGrow, commas: commas, cover: cover, coverSlip: coverSlip, whyCover: whyCover, chance: chance, judgeChance: judgeChance, chanceSlip: chanceSlip, whyChance: whyChance, twice: twice, twiceSlip: twiceSlip, twiceNet: twiceNet, whyTwice: whyTwice, slope: slope, sg: sg, judgeSlope: judgeSlope, slopeSlip: slopeSlip, slopeNum: slopeNum, whySlope: whySlope, circle: circle, judgeCircle: judgeCircle, circleSlip: circleSlip, circleOptWhy: circleOptWhy, whyCircle: whyCircle,
     change: change, changeSlip: changeSlip, whyChange: whyChange, typedNumber: typedNumber, priceTag: priceTag, judgeMoney: judgeMoney, multText: multText, why: why, getItAlone: getItAlone,
     judgeRearr: judgeRearr, judgeNumber: judgeNumber, evalExpr: evalExpr, model: model, kindsFor: kindsFor,
