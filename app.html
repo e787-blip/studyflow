@@ -1508,8 +1508,17 @@
      asked for (there are no figures to copy) and the lesson says so. */
   var TOPIC_ONLY_WORDS = 14;
   function isTopicOnly(t) { var n = wordCount(t); return n > 0 && n <= TOPIC_ONLY_WORDS && String(t).length <= 140; }
+  /* The lesson's name from typed words: the first sentence when there is
+     more than one, and never cut in the middle of a word ("...Meiosi"). */
   function topicFromText(t) {
-    t = String(t || '').replace(/\s+/g, ' ').replace(/[.:;,!?]+$/, '').trim().substring(0, 80);
+    t = String(t || '').replace(/\s+/g, ' ').trim();
+    var first = t.match(/^(.{3,}?[.!?])\s+\S/);
+    if (first) t = first[1];
+    t = t.replace(/[.:;,!?]+$/, '').trim();
+    if (t.length > 80) {
+      var cut = t.substring(0, 81), sp = cut.lastIndexOf(' ');
+      t = (sp >= 30 ? cut.substring(0, sp) : t.substring(0, 80)).replace(/[\s.:;,!?-]+$/, '');
+    }
     return t ? t.charAt(0).toUpperCase() + t.slice(1) : '';
   }
 
