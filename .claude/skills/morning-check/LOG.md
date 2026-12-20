@@ -16,7 +16,7 @@ Top first. One item per morning. Tick it when done and say which run did it.
       concept, through `SFDraw.request` like `requestMomentArt`. A concept,
       not a question, so invariant 7 does not bite. Spends from the picture
       budget.
-- [~] **Dark mode sweep of every visual card at 320px** (2026-09-30 at 390px: lesson art, labelling card, graded menus, feedback, results, worked-board heading fixed; 320px not yet swept): lesson card, deck,
+- [~] **Dark mode sweep of every visual card at 320px** (2026-12-20: lesson card, deck, results at 320px dark look fine; worked board, picture walkthrough, labelling card not yet. 2026-09-30 at 390px: lesson art, labelling card, graded menus, feedback, results, worked-board heading fixed; 320px not yet swept): lesson card, deck,
       worked board, picture walkthrough, labelling card, results slots.
       Screenshot each; fix anything unreadable or off-palette.
 - [x] **`workedExample.line` has no validator behind its 40-character cap** (2026-09-30: split at a clause break, never an equation)
@@ -32,7 +32,30 @@ Top first. One item per morning. Tick it when done and say which run did it.
 
 (Anything a run found but did not get to. The next run starts here.)
 
+- 2026-12-20: the picture walkthrough's "On the lesson's picture" step reads
+  "Find Valves let blood go one way, Valve and Blood flows: open." - the
+  drawing's blue TITLE and captions are named as if they were parts
+  (`/tmp/sf-morning/wv_step3.png`). Name only blue labels that are not the
+  title or a caption.
+- 2026-12-20: `claude/morning` on GitHub is a September branch with NO shared
+  history with `main` (main was rewritten), so it can never be merged. Today's
+  work went to `claude/laughing-ride-yjhipw` instead (made from `main`).
+
 ## Runs
+
+### 2026-12-20 - morning run
+Suite: 77 ok, 1 failed (`library`); after the fixes 78 ok, 0 failed.
+Fixed: the lungs picture was 80.1 KB gzipped, over the 80 KB cap - the extra
+spaces inside its path data were removed (pixel-identical, now 77.6 KB). If
+`prep_illustration.py lungs` is ever re-run it may grow back; collapse path
+whitespace there too.
+Visual (from today's dark-mode sweep at 320px, better than the backlog's next
+item, which needs model drawings the owner switched off): ending a session
+before answering anything said "100% You know this." over "0/0", saved 100
+to the dashboard's scores and offered "Share my score". Now: a dash in an
+empty ring, "Session ended / No questions answered this time.", a short note,
+no share, no score saved. Checked at 320px light and dark; new check in
+`test_visuals.js`. Live site blocked by the network policy (000).
 
 ### 2026-10-08 - every language, not just Spanish (asked for)
 17 languages through the plan builder and lesson (`test_languages.js`, fails

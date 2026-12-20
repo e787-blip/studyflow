@@ -17903,8 +17903,12 @@ window.SF_TRANSLATE_AHEAD = (function () {
     document.getElementById('milestone-banner').classList.remove('show');
     document.getElementById('recap-card').classList.remove('show');
 
-    var pct = totalAnswered > 0 ? Math.round((correctCount / totalAnswered) * 100) : 100;
-    var msg = pct >= 80 ? 'You know this.' : (pct >= 60 ? 'Mostly there.' : 'A hard one. The list below is what to go over.');
+    /* Nothing answered (the session ended early) is not a perfect score: it
+       read "100% You know this." over "0/0", saved 100 to the dashboard's
+       scores and offered to share it. */
+    var noneAnswered = !(totalAnswered > 0);
+    var pct = noneAnswered ? 0 : Math.round((correctCount / totalAnswered) * 100);
+    var msg = noneAnswered ? 'No questions answered this time.' : pct >= 80 ? 'You know this.' : (pct >= 60 ? 'Mostly there.' : 'A hard one. The list below is what to go over.');
     var timeStudied = Math.max(1, Math.round((totalSeconds - secondsLeft) / 60));
 
     // Calculate streak for end screen
@@ -17966,7 +17970,9 @@ window.SF_TRANSLATE_AHEAD = (function () {
     }
 
     var adviceHtml = '';
-    if (pct < 60) {
+    if (noneAnswered) {
+      adviceHtml = '<div class="r-note">Come back to this day when you have a few minutes. Your score starts with the first question you answer.</div>';
+    } else if (pct < 60) {
       adviceHtml = '<div class="r-note"><strong>Study tip:</strong> Re-read today\'s lesson before your next session. Focus on understanding the why behind each answer, not just memorizing the answer itself.</div>';
     } else if (pct >= 80 && uniqMisses.length > 0) {
       adviceHtml = '<div class="r-note"><strong>Almost perfect!</strong> Review the ' + uniqMisses.length + ' missed question' + (uniqMisses.length>1?'s':'') + ' below — then you\'ll be fully ready.</div>';
@@ -18003,8 +18009,8 @@ window.SF_TRANSLATE_AHEAD = (function () {
     document.getElementById('results-wrap').innerHTML =
       '<div class="results-top">' +
         '<div class="r-ring-wrap" style="animation:scoreReveal .6s cubic-bezier(0.16,1,.3,1) both;">' + ringHtml +
-          '<div class="results-score' + (pct >= 100 ? ' is-full' : '') + '">' + pct + '<small>%</small></div></div>' +
-        '<div class="r-top-text"><div class="r-kicker">Session complete</div>' +
+          '<div class="results-score' + (pct >= 100 ? ' is-full' : '') + '">' + (noneAnswered ? '–' : pct + '<small>%</small>') + '</div></div>' +
+        '<div class="r-top-text"><div class="r-kicker">' + (noneAnswered ? 'Session ended' : 'Session complete') + '</div>' +
           '<div class="results-msg">' + msg + '</div>' + streakHtml + '</div>' +
       '</div>' +
       '<div class="results-stats">' +
@@ -18012,7 +18018,7 @@ window.SF_TRANSLATE_AHEAD = (function () {
         '<div class="r-stat"><div class="r-stat-val">' + timeStudied + 'm</div><div class="r-stat-label">Studied</div></div>' +
         '<div class="r-stat"><div class="r-stat-val">' + streak + (streak >= 3 ? ' ' : '') + '</div><div class="r-stat-label">Day streak</div></div>' +
       '</div>' +
-      sleepTip + adviceHtml + wrongHtml + sfRateHtml() + shareHtml +
+      sleepTip + adviceHtml + wrongHtml + sfRateHtml() + (noneAnswered ? '' : shareHtml) +
       '<button class="btn btn-primary btn-block btn-dashboard" onclick="goToDashboard()">' +
       (day.isFinal || dayIndex >= plan.days.length - 1 ? 'Back to dashboard →' : 'Next session: Day ' + (dayIndex + 2) + ' →') +
       '</button>';
@@ -18020,7 +18026,7 @@ window.SF_TRANSLATE_AHEAD = (function () {
     document.getElementById('results-wrap').classList.add('show');
     try { sfMomentPaintAll(document.getElementById('results-wrap')); } catch (eM) { /* the list stands alone */ }
     plan.days[dayIndex].completed = true;
-    plan.days[dayIndex].score = pct;
+    if (!noneAnswered) plan.days[dayIndex].score = pct;
     SFStore.setItem('studyflow_plan', JSON.stringify(plan));
 
     // TEACHER DATA SYNC — update student stats in Firestore for cross-device access
