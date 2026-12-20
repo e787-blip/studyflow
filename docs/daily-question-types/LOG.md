@@ -48,7 +48,7 @@ graders, 80.6% solved x² − 5x + 6 = 0 but 46.1% an area story, so setting up
 the equation is its own graded step. No randomised study of area boxes or tiles
 was found. Details: `docs/question-design.md` section 25.
 
-**Real model (4 Haiku calls, day titles from two sets of notes):** a cone
+**Real model (5 Haiku calls: 4 for day titles from two sets of notes, 1 for the teacher's-method reader):** a cone
 lesson "Cone Volume and Relationships to Cylinders" got the cans card, and
 "Factoring Trinomials When a is Not One" got the sides card (it only does
 a = 1). Both fixed and in the test. Titles that should reach the cards did.
@@ -60,7 +60,9 @@ each solved again by trying every whole number, 3000 can pairs worked out
 again, routing both ways, then real sessions at 320 (touch), 375 dark (touch)
 and 1280: every step, every named slip, Enter, arrow keys, nothing behind the
 footer, picture text 11px or more, cans to scale, no sideways scroll, no page
-errors. Full suite: SUITE_RESULT
+errors. Full suite on port 8801: 78 passed, 5 failed. Three were older checks that used "Factoring quadratics" as a day with no real-life card (eq_real, eq_ratio_rule, eq_shade_units); that day now gets Find the sides on purpose, so they name "Completing the square" instead, and all three pass. draw_on failed once in the full run (a dark-mode chip) and passed alone on both the branch and a clean copy of origin/main. library fails on the lungs file (80 KB gzipped); its files and test are identical to origin/main. mix, detect, math_day and every eq_* check pass. `SFMathGen.topicFor` now sends any title with "Factoring" to the quadratics filler and prompt rule, not only titles with "factorising" or "quadratic".
+
+**Teacher's method, seen again:** ordinary factoring notes ("find two numbers that multiply to c and add to b", "set each factor equal to 0") give a `plan.method` from `sf-method.js` (one Haiku call), so Find the sides switches off on that lesson, even though the teacher's steps are the card's own steps. Not changed: it is the owner's open question from Dec 19.
 
 **Artifact:** Scheduled section updated (version 1797804795-2863, scheduled.js
 only); both entries answered right and wrong in headless Chrome first, against
