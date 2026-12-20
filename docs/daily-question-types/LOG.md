@@ -11,7 +11,66 @@
 
 Branch `daily-question-types`. Nothing here is live until the owner says merge.
 
-## Waiting to be merged: Around or inside, How big a change (Dec 16), Up then down, Steepness (Dec 17), Grow or shrink, Cover it, What are the chances? (Dec 18), Read the plan, Slide the point (Dec 19). NINE types. All 14 equation cards from Dec 9 to Dec 15 went live on Dec 15 (merged to main through `d6163bd`).
+## Waiting to be merged: Around or inside, How big a change (Dec 16), Up then down, Steepness (Dec 17), Grow or shrink, Cover it, What are the chances? (Dec 18), Read the plan, Slide the point (Dec 19), Find the sides, Two cans (Dec 20). ELEVEN types. All 14 equation cards from Dec 9 to Dec 15 went live on Dec 15 (merged to main through `d6163bd`).
+
+## 2026-12-20
+
+**2 new types, both equations students must learn** (kinds `sides`, `cans`):
+
+- `sides`, "Find the sides" (HSA.CED.A.1 and A.3, HSA.REI.B.4b, HSA.SSE.B.3a;
+  rugs, patios, rooms, garden beds): a rectangle k longer than it is wide with
+  its area. Tap the equation (area, not the perimeter or the sides added), tap
+  the version with 0 on one side, turn a dial of signed factor pairs while an
+  area box fills in (the learner does the adding), tap the zero of each
+  bracket, then type the real sides. The working builds up line by line.
+  Named: perimeter, adding the sides, plus for minus, the 40 dropped, the
+  right pair with the wrong signs, a zero with the bracket's own sign, a
+  negative side.
+- `cans`, "Two cans" (8.G.C.9; cans, candles, vases, tanks, popcorn tubs): two
+  cylinders drawn to scale. An ungraded guess first (shown again with the
+  answer), both radii, both volumes as a number times π, which holds more and
+  how much more with 3.14. A dashed line then shows how far the smaller one
+  would fill the bigger. The wide one wins about 70% of the time, not always.
+  Named: diameter for radius, radius not squared, 2 × r × h, π forgotten, all
+  of the bigger one, the two added.
+
+The cylinder card was held back on Dec 19; it went ahead because its research
+was already verified and the box card routes cylinders away. A third idea was
+not started: eleven are waiting.
+
+**Improved first:** no earlier card was changed. Found on the way: a title
+"Factoring" alone got no quadratics filler (`SFMathGen.topicFor` read only
+"factorising"); it does now.
+
+**Research:** deep-research skill, one researcher (the report-writer step was
+skipped; the note is the record). Best finding: Didiş and Erbaş 2015, 217 tenth
+graders, 80.6% solved x² − 5x + 6 = 0 but 46.1% an area story, so setting up
+the equation is its own graded step. No randomised study of area boxes or tiles
+was found. Details: `docs/question-design.md` section 25.
+
+**Real model (4 Haiku calls, day titles from two sets of notes):** a cone
+lesson "Cone Volume and Relationships to Cylinders" got the cans card, and
+"Factoring Trinomials When a is Not One" got the sides card (it only does
+a = 1). Both fixed and in the test. Titles that should reach the cards did.
+These cards use no model numbers; Haiku's own quadratics questions were not
+generated this run.
+
+**Tests:** `test_eq_sides_cans.js` (failed first: no such kinds): 3000 stories
+each solved again by trying every whole number, 3000 can pairs worked out
+again, routing both ways, then real sessions at 320 (touch), 375 dark (touch)
+and 1280: every step, every named slip, Enter, arrow keys, nothing behind the
+footer, picture text 11px or more, cans to scale, no sideways scroll, no page
+errors. Full suite: SUITE_RESULT
+
+**Artifact:** Scheduled section updated (version 1797804795-2863, scheduled.js
+only); both entries answered right and wrong in headless Chrome first, against
+the live page's own files, 375 light and 1280 dark.
+
+**Still needs work:** the pour line in Two cans is above the fold on a phone
+when the answer lands (the hint says so, but you scroll up to see it); a
+"both roots fit" story so dropping the negative does not become a habit; a
+leading coefficient other than 1; cones and spheres; neither card is in the
+teacher builder; not seen on a real phone; motion not watched frame by frame.
 
 ## 2026-12-19
 

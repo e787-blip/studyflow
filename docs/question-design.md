@@ -1057,3 +1057,41 @@ Scientific notation:
 What this does not establish: no trial of scale-drawing practice or of
 scientific notation for ages 11-18 was found, nothing tested these two card
 shapes, and nothing is specific to phones.
+
+## 25. Find the sides, Two cans (Dec 20)
+
+Two equation cards (`sf-eqreal.js`, kinds `sides`, `cans`). Notes with
+sources: `docs/daily-question-types/research_notes/Quadratics with an area box/`
+and, for the cans, `research_notes/Scale cylinders and big numbers/cylinder_volume.md`.
+
+Find the sides (HSA.CED.A.1 and A.3, HSA.REI.B.4b, HSA.SSE.B.3a; standards
+read on thecorestandards.org through a tool that returned them in pieces):
+
+- [Didiş and Erbaş 2015](https://open.metu.edu.tr/bitstream/handle/11511/46867/index%20(6).pdf)
+  (217 Turkish tenth graders, full text read): x² − 5x + 6 = 0 was 80.6%
+  right, an area story about a rectangle 6 m longer than wide 46.1%, an
+  open-box story 3.7%. So writing the equation from the story is graded as
+  its own step, and the perimeter and adding-the-sides equations are named.
+  The paper reports wrong pairs and signs (−6 and 1 for −2 and −3) and lost
+  roots, without counts; the card shows both 8, −5 and −8, 5, because only
+  the sum tells them apart, and asks for the zero of each bracket as a tap.
+- No rate was found for keeping the negative side, using zero-product when
+  the right side is not 0, or giving the bracket's number as the root. The
+  card names them; it does not call them common.
+- Area models and algebra tiles: no randomised study found. A Spanish study
+  (two classes of 15, ages 12-13) was significant midway and not at the end
+  (p = .083); a Thai study of 26 had no comparison group; the WWC algebra
+  guide rates its related advice "minimal" evidence. The area box is
+  scaffolding the card does not claim is proven, and it is never drawn as the
+  rug (its edges are w + 8 and w − 5, and one cell is −40).
+
+Two cans (8.G.C.9): [Işıksal, Koç and Osmanoğlu 2010](https://educationandscience.ted.org.tr/article/download/861/846)
+(271 eighth graders): 60.5% predicted two cylinders made from one sheet hold
+the same and 15.1% worked out both volumes. The card asks for a guess first,
+never marks it, and shows it again beside the answer; evidence that predicting
+first helps at these ages is small and from other topics (Kim and Kasmer 2007,
+two classes; Theobald and Brod 2021, ages 6-9).
+
+What this does not establish: no study tested either card shape, nothing is
+specific to phones, and the real model's own quadratics and cylinder
+questions were not generated this run (only its day titles).

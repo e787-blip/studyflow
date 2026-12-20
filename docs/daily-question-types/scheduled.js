@@ -8,6 +8,89 @@
    optionsHtml, wireOptions, shuffle, insertAt, reduced. */
 window.SF_SCHEDULED = [
   {
+    date: '2026-12-20', id: 'sides', name: 'Find the sides',
+    what: 'A real rug, patio, garden bed or dog run that is a few feet longer than it is wide, with its area given. You pick the equation the story gives (area, not the distance around), pick the version with 0 on one side, then turn a dial through pairs of numbers that multiply to the last number. An area box fills in as you turn; you do the adding until the two middle boxes make the middle term. Then you tap what makes each bracket 0, and keep the answer a real side can be. The working builds up line by line, like on paper.',
+    graded: 'On the phone, every number made by the app. Credit needs every step (the taps are one go; the dial, the zeros and the sides get one retry). Named slips: the perimeter or adding the sides, plus instead of minus, the right pair with the wrong signs, a zero with the bracket\'s own sign, a negative side.',
+    subjects: 'Algebra 1 days on factoring x² + bx + c, solving quadratics by factoring and quadratic word problems (HSA.SSE.B.3a, HSA.REI.B.4b, HSA.CED.A.1 and A.3). Not on the formula, completing the square, graphing, or a not 1. Everyday use: rugs, rooms, gardens, anything rectangular with a known area.',
+    sample: { chip: 'Find the sides', lesson: 'Factoring quadratics', diff: 'Hard',
+      stem: 'A rug is 3 ft longer than it is wide. It covers 40 square feet of floor. How long is each side?',
+      hint: 'Call the shorter side w. The other side is w + 3, and the two multiply to the area.',
+      why: 'Area is width times length, so w(w + 3) = 40. Take 40 from both sides: w² + 3w − 40 = 0. 8 and −5 multiply to −40 and add to 3, so (w + 8)(w − 5) = 0. A product is 0 only when one bracket is 0: w = −8 or w = 5. A width cannot be negative, so the rug is 5 ft by 8 ft. Check: 5 × 8 = 40.' },
+    draw: function (card, s, t) {
+      var P = [[40, -1], [-40, 1], [20, -2], [-20, 2], [10, -4], [-10, 4], [8, -5], [-8, 5]], i = 0, eq = null, zero = null;
+      var num = function (n) { return (n < 0 ? '−' : '') + Math.abs(n); };
+      var tiles = function (cls, list) { return '<div style="display:grid;gap:8px;margin:6px 0 12px">' + list.map(function (x, k) { return '<button type="button" class="tile ' + cls + '" data-i="' + k + '" aria-pressed="false" style="min-height:46px;justify-content:flex-start;text-align:left">' + t.esc(x) + '</button>'; }).join('') + '</div>'; };
+      card.body.innerHTML = '<div style="background:#f7f9fe;border-radius:14px;padding:8px;margin:6px 0"><svg class="fs-box" viewBox="0 0 320 168" style="display:block;width:100%;max-width:340px;margin:auto" role="img" aria-label="Area box"></svg></div>' +
+        '<p class="sub">Call the width w. Which equation says what the story says?</p>' + tiles('fs-e', ['2w + 2(w + 3) = 40', 'w(w + 3) = 40', 'w + (w + 3) = 40']) +
+        '<p class="sub">Which has 0 on one side?</p>' + tiles('fs-z', ['w² + 3w + 40 = 0', 'w² + 3w = 0', 'w² + 3w − 40 = 0']) +
+        '<p class="sub">Every pair multiplies to −40. Turn to the one that adds to 3.</p>' +
+        '<div style="display:grid;grid-template-columns:52px 1fr 52px;gap:8px;align-items:center;text-align:center;max-width:380px"><button type="button" class="tile fs-d" data-d="-1" aria-label="Pair before" style="min-height:48px;justify-content:center">←</button><b class="fs-p" aria-live="polite"></b><button type="button" class="tile fs-d" data-d="1" aria-label="Next pair" style="min-height:48px;justify-content:center">→</button></div>' +
+        '<p><label>Width <input class="input fs-w" inputmode="decimal" style="width:4.5em"> ft</label> &nbsp; <label>Length <input class="input fs-l" inputmode="decimal" style="width:4.5em"> ft</label></p>';
+      var paint = function () {
+        var p = P[i], c = function (x, y, w, h, txt, mid) { return '<rect x="' + x + '" y="' + y + '" width="' + w + '" height="' + h + '" fill="' + (mid ? '#dfe8fd' : '#fff') + '" stroke="#8a93ad" stroke-width="1.5"/><text x="' + (x + w / 2) + '" y="' + (y + h / 2 + 5) + '" font-size="16" text-anchor="middle" fill="#1a1d2e">' + txt + '</text>'; };
+        var e = function (x, y, a, txt) { return '<text x="' + x + '" y="' + y + '" font-size="16" font-weight="600" text-anchor="' + a + '" fill="#2452bd">' + txt + '</text>'; };
+        t.$('.fs-box', card.body).innerHTML = e(130, 20, 'middle', 'w') + e(228, 20, 'middle', (p[0] < 0 ? '− ' : '+ ') + Math.abs(p[0])) + e(62, 67, 'end', 'w') + e(62, 133, 'end', (p[1] < 0 ? '− ' : '+ ') + Math.abs(p[1])) +
+          c(74, 30, 112, 64, 'w²') + c(186, 30, 84, 64, num(p[0]) + 'w', 1) + c(74, 94, 112, 66, num(p[1]) + 'w', 1) + c(186, 94, 84, 66, '−40');
+        t.$('.fs-p', card.body).textContent = num(p[0]) + ' and ' + num(p[1]);
+      };
+      var ready = function () { card.ready(eq !== null && zero !== null && !!t.$('.fs-w', card.body).value.trim() && !!t.$('.fs-l', card.body).value.trim()); };
+      var pick = function (cls, set) { t.$all('.' + cls, card.body).forEach(function (b) { b.addEventListener('click', function () { if (card.done) return; set(+b.getAttribute('data-i')); t.$all('.' + cls, card.body).forEach(function (o) { o.setAttribute('aria-pressed', String(o === b)); o.classList.toggle('sel', o === b); }); ready(); }); }); };
+      pick('fs-e', function (k) { eq = k; }); pick('fs-z', function (k) { zero = k; });
+      t.$all('.fs-d', card.body).forEach(function (b) { b.addEventListener('click', function () { if (card.done) return; i = (i + +b.getAttribute('data-d') + P.length) % P.length; paint(); }); });
+      t.$all('input', card.body).forEach(function (x) { x.addEventListener('input', ready); });
+      paint();
+      card.needsCheck(function () {
+        var n = function (c) { return Number(t.$(c, card.body).value.replace(/[−–]/g, '-').replace(/[^0-9.\-]/g, '')); }, w = n('.fs-w'), l = n('.fs-l'), pr = P[i][0] + P[i][1];
+        var lead = eq === 0 ? 'That first equation is the distance around, not the area. ' : eq === 2 ? 'Area multiplies the sides; it does not add them. ' : zero === 0 ? 'Taking 40 from both sides leaves minus 40. ' : zero === 1 ? 'The 40 cannot vanish. ' : pr === -3 ? 'Right pair, wrong signs: they add to −3. ' : pr !== 3 ? 'That pair adds to ' + num(pr) + ', not 3. ' : w < 0 || l < 0 ? 'A side cannot be negative. ' : '';
+        card.grade(eq === 1 && zero === 2 && pr === 3 && w === 5 && l === 8, 'w(w + 3) = 40, (w + 8)(w − 5) = 0, so 5 ft by 8 ft', lead + s.why);
+      });
+    }
+  },
+  {
+    date: '2026-12-20', id: 'cans', name: 'Two cans',
+    what: 'Two cylinders drawn to scale: a tall thin one and a short wide one (soup cans, candles, vases, rainwater tanks, popcorn tubs). You guess first which holds more; the guess is never marked, and is shown again beside the answer. Then you halve each distance across for the radius, work out each volume as a number times π (radius × radius × height), and the cans fill as you get them. Last you tap which holds more and type how much more with 3.14. A dashed line rises inside the winner to show how far the other one would fill it.',
+    graded: 'On the phone, every number made by the app; 3.14 and a calculator\'s π both count, to the nearest whole. One retry on each step. Named slips: the distance across used as the radius, the radius not squared, 2 × radius × height, forgetting π, giving all of the bigger one, adding the two.',
+    subjects: 'Grade 8 maths days on the volume of cylinders, or of cylinders, cones and spheres together (8.G.C.9, resting on 7.G.B.4). Not on surface area or cone-only lessons. Everyday use: which can or tank holds more, buying by size.',
+    sample: { chip: 'Two cans', lesson: 'Volume of cylinders', diff: 'Medium',
+      stem: 'Two cans of soup cost the same. The tall one is 6 cm across and 12 cm high. The wide one is 10 cm across and 5 cm high. Which holds more soup?',
+      hint: 'Halve the distance across to get the radius. Volume is π × radius × radius × height.',
+      why: 'The tall can: radius 6 ÷ 2 = 3, so π × 3 × 3 × 12 = 108π. The wide can: radius 10 ÷ 2 = 5, so π × 5 × 5 × 5 = 125π. The wide can holds 125π − 108π = 17π more, and 3.14 × 17 = 53.38 cubic centimetres. The radius is multiplied in twice and the height only once, so being wider counts for more than being taller here.' },
+    draw: function (card, s, t) {
+      var guess = null, more = null, G = 160, k = 118 / 12;
+      var can = function (cx, r, h, d, name, cls) {
+        var w = r * k, H = h * k, ry = Math.max(4, w * .26), top = G - H, tx = function (x, y, a, v, c) { return '<text x="' + x + '" y="' + y + '" font-size="14" text-anchor="' + a + '" fill="' + (c || '#1a1d2e') + '">' + v + '</text>'; };
+        return '<rect x="' + (cx - w) + '" y="' + top + '" width="' + 2 * w + '" height="' + H + '" fill="#fff" stroke="#8a93ad" stroke-width="1.5"/>' +
+          '<rect class="' + cls + '" x="' + (cx - w) + '" y="' + top + '" width="' + 2 * w + '" height="' + H + '" fill="#c9d8fb" style="transform-origin:' + cx + 'px ' + G + 'px;transform:scaleY(0)' + (t.reduced ? '' : ';transition:transform .5s cubic-bezier(.23,1,.32,1)') + '"/>' +
+          '<ellipse cx="' + cx + '" cy="' + G + '" rx="' + w + '" ry="' + ry + '" fill="#c9d8fb" stroke="#8a93ad" stroke-width="1.5"/><ellipse cx="' + cx + '" cy="' + top + '" rx="' + w + '" ry="' + ry + '" fill="#eef2fb" stroke="#8a93ad" stroke-width="1.5"/>' +
+          '<line x1="' + (cx - w) + '" y1="' + top + '" x2="' + (cx + w) + '" y2="' + top + '" stroke="#2452bd" stroke-width="2"/>' +
+          tx(cx, top - ry - 6, 'middle', d + ' cm') + tx(cx < 160 ? cx - w - 6 : cx + w + 6, top + H / 2 + 5, cx < 160 ? 'end' : 'start', h + ' cm') + tx(cx, G + ry + 18, 'middle', name, '#4b5470');
+      };
+      var lv = G - 108 / 25 * k;
+      card.body.innerHTML = '<div style="background:#f7f9fe;border-radius:14px;padding:8px;margin:6px 0"><svg viewBox="0 0 320 200" style="display:block;width:100%;max-width:340px;margin:auto" role="img" aria-label="Two cylinders drawn to scale. The tall can is 6 cm across and 12 cm high. The wide can is 10 cm across and 5 cm high.">' +
+        can(100, 3, 12, 6, 'tall can', 'cn-f') + can(212, 5, 5, 10, 'wide can', 'cn-f') +
+        '<line class="cn-l" x1="' + (212 - 5 * k) + '" y1="' + lv + '" x2="' + (212 + 5 * k) + '" y2="' + lv + '" stroke="#1a1d2e" stroke-width="2.5" stroke-dasharray="6 4" opacity="0"/></svg></div>' +
+        '<p class="sub">First a guess, no working yet: which holds more?</p><div class="opts cn-g" style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px">' + ['Tall one', 'Wide one', 'The same'].map(function (x, i) { return '<button type="button" class="tile" data-g="' + i + '" aria-pressed="false" style="min-height:46px;justify-content:center;text-align:center">' + x + '</button>'; }).join('') + '</div>' +
+        '<p><label>Radius, tall <input class="input cn-r0" inputmode="decimal" style="width:3.5em"> cm</label> &nbsp; <label>Radius, wide <input class="input cn-r1" inputmode="decimal" style="width:3.5em"> cm</label></p>' +
+        '<p><label>Volume, tall <input class="input cn-v0" inputmode="decimal" style="width:4em"> π cm³</label> &nbsp; <label>Volume, wide <input class="input cn-v1" inputmode="decimal" style="width:4em"> π cm³</label></p>' +
+        '<p class="sub">Which holds more, and how much more? Use 3.14 for π.</p><div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">' + ['Tall can', 'Wide can'].map(function (x, i) { return '<button type="button" class="tile" data-m="' + i + '" aria-pressed="false" style="min-height:46px;justify-content:center;text-align:center">' + x + '</button>'; }).join('') + '</div>' +
+        '<p><label>More by <input class="input cn-d" inputmode="decimal" style="width:5em"> cm³</label></p>';
+      var val = function (c) { return Number(t.$(c, card.body).value.replace(/[^0-9.]/g, '')); };
+      var ready = function () { card.ready(guess !== null && more !== null && ['.cn-r0', '.cn-r1', '.cn-v0', '.cn-v1', '.cn-d'].every(function (c) { return !!t.$(c, card.body).value.trim(); })); };
+      var group = function (attr, set) { t.$all('[' + attr + ']', card.body).forEach(function (b) { b.addEventListener('click', function () { if (card.done) return; set(+b.getAttribute(attr)); t.$all('[' + attr + ']', card.body).forEach(function (o) { o.setAttribute('aria-pressed', String(o === b)); o.classList.toggle('sel', o === b); }); ready(); }); }); };
+      group('data-g', function (i) { guess = i; }); group('data-m', function (i) { more = i; });
+      t.$all('input', card.body).forEach(function (x) { x.addEventListener('input', ready); });
+      card.needsCheck(function () {
+        var r0 = val('.cn-r0'), r1 = val('.cn-r1'), v0 = val('.cn-v0'), v1 = val('.cn-v1'), d = val('.cn-d');
+        t.$all('.cn-f', card.body).forEach(function (f) { f.style.transform = 'scaleY(1)'; });
+        t.$('.cn-l', card.body).setAttribute('opacity', '1');
+        var okD = d >= 17 * 3.14 - .51 && d <= 17 * Math.PI + .51;
+        var lead = (guess === 1 ? 'Your guess was right. ' : guess === 2 ? 'You guessed they hold the same. ' : 'You guessed the tall can. ') +
+          (r0 === 6 || r1 === 10 ? 'The radius is half the distance across. ' : v0 === 432 || v1 === 500 ? 'You used the distance across instead of the radius. ' : v0 === 36 || v1 === 25 ? 'The radius has to be multiplied by itself. ' : d === 17 ? 'Multiply by 3.14 too. ' : '');
+        card.grade(r0 === 3 && r1 === 5 && v0 === 108 && v1 === 125 && more === 1 && okD, '108π and 125π; the wide can holds 17π, about 53 cm³, more', lead + s.why + ' The dashed line shows how far the tall can would fill the wide one.');
+      });
+    }
+  },
+  {
     date: '2026-12-19', id: 'plan', name: 'Read the plan',
     what: 'A plan of a backyard, a park, a garden or a cafe drawn on a grid, where the side of one square stands for a real length. You count squares and type the real width and height, then type the real area (both sides grow, so the area grows twice over; one square lights up to show how much it really covers). Last you draw: make a pool, a skate area or a greenhouse of a given real size on the plan with plus and minus buttons, and watch it grow.',
     graded: 'On the phone, every number made by the app. Credit needs the sides, the area and the drawing (one retry each). Named slips: typing the squares on the paper, scaling the area in one direction only, giving the distance around, drawing the wrong size.',
