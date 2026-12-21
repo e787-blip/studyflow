@@ -1095,3 +1095,46 @@ two classes; Theobald and Brod 2021, ages 6-9).
 What this does not establish: no study tested either card shape, nothing is
 specific to phones, and the real model's own quadratics and cylinder
 questions were not generated this run (only its day titles).
+
+
+## 26. Above and below zero, Does it scale? (Dec 21)
+
+Two equation cards (`sf-eqreal.js`, kinds `net`, `prop`). Notes:
+`docs/daily-question-types/research_notes/Fee plus rate and signed numbers/`.
+**The evidence here is thin and the log says so.** Two researchers ran; the
+study papers (PME, NCTM, Springer, Lirias) were paywalled or came back as
+unreadable binary, so every study figure is marked unverified in the notes and
+is NOT repeated here as a finding.
+
+What WAS read in full, on corestandards.org:
+
+- 7.RP.A.2a: decide proportionality "by testing for equivalent ratios in a
+  table" or a graph through the origin. This is Does it scale?'s first step.
+- 8.F.A.3: y = mx + b is linear; give examples of functions that are not
+  linear. A fee plus a rate is linear but fails the 7.RP test.
+- 7.NS.A.1c: distance between two numbers on the number line is the absolute
+  value of their difference, in real-world contexts; 6.NS.C.5 is signed
+  quantities in real contexts. So "how far from -5 to 7" is a grade 7 task.
+
+Seen only in search snippets (unverified): De Bock, Van Dooren, Verschaffel and
+colleagues call the habit of treating everything as proportional the "illusion
+of linearity" (a ceiling-painting task, "more than 80%" linear answers on a
+bag-counting task, ages and sample not seen); Van Dooren et al. 2004 report ten
+lessons for 8th graders breaking it for most students. No study of a
+y/x-constant table check, and no number-line error rates, were found.
+
+Design, from the standards and the named slips (not from an effect size):
+
+- Above and below zero: four readings (below, above, below, above) so the
+  start and the end are never next to each other, which makes the distance
+  (7 + 9 style, the two pieces added) differ from every change in the story;
+  the first draft had three readings and the answer was always one of the
+  changes, so a learner could guess it. Numbers only: it stays when a
+  teacher's own method is set. Named: down for up, adding sizes without seeing
+  one is below zero, dropping the minus, falling from the start again, taking
+  the signs off the distance.
+- Does it scale?: divide every row (the learner's job, one retry), tap
+  same-or-changes, then predict; a table with a fee takes two more boxes (what
+  each extra adds, the fixed amount). Scaling one row up is never the answer
+  (tested over 3000 tables). Switched off by a teacher's own method, because it
+  teaches one check.

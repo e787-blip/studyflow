@@ -8,6 +8,70 @@
    optionsHtml, wireOptions, shuffle, insertAt, reduced. */
 window.SF_SCHEDULED = [
   {
+    date: '2026-12-21', id: 'net', name: 'Above and below zero',
+    what: 'A real reading below zero that changes three times: a cold day, a drone under a cliff top, an overdrawn account, a game score. A number line draws each reading as you type it (a minus key sits beside the box, because a phone number pad has none). Last you type how far apart the START and the END are. They sit on opposite sides of zero, so you add the two pieces; the distance is never one of the changes in the story.',
+    graded: 'On the phone, every number made by the app. Credit needs every step (one retry each, with a named hint). Named slips: going down when it should go up, adding the two sizes without noticing one is below zero, dropping the minus, falling from the start again, taking the signs off the distance (9 - 6 instead of 9 + 6).',
+    subjects: 'Maths days on integers, negative numbers, absolute value and the number line (6.NS.C.5, 7.NS.A.1c). Everyday use: weather, money owed, elevation, scores. Numbers only, so it stays when a teacher\'s own method is set.',
+    sample: { chip: 'Above and below zero', lesson: 'Adding and subtracting integers', diff: 'Medium',
+      stem: 'Maya has overspent, so her account shows -$9. She deposits $12, pays a $6 bill, then deposits $11 more. How many dollars better off is she at the end than at the start?',
+      hint: 'Rising goes up the number line, falling goes down, and zero is not the end of it. The two readings are on opposite sides of zero.',
+      why: 'Up 12 from -9 goes through zero: -9 + 12 = 3. Down 6: 3 - 6 = -3. Up 11: -3 + 11 = 8. From -9 up to zero is 9, and from zero up to 8 is 8, so 9 + 8 = 17 dollars. It is not 8 - 9: that drops the signs, and the two pieces are on opposite sides of zero.' },
+    draw: function (card, s, t) {
+      var R = [-9, 3, -3, 8], NM = ['Start', 'Deposit', 'Bill', 'Deposit 2'], Q = ['after the first deposit', 'after the bill', 'after the second deposit'], got = 0;
+      var Y = function (v) { return 12 + (11 - v) / 28 * 196; };
+      var fmt = function (n) { return (n < 0 ? '\u2212' : '') + '$' + Math.abs(n); };
+      var fig = function (k, gap) {
+        var o = '<line x1="120" x2="120" y1="8" y2="212" stroke="#8a93ad" stroke-width="2"/><line x1="30" x2="210" y1="' + Y(0) + '" y2="' + Y(0) + '" stroke="#1a1d2e" stroke-width="2" stroke-dasharray="5 4"/><text x="24" y="' + (Y(0) + 4) + '" text-anchor="end" font-size="13" fill="#566079">$0</text>';
+        if (gap) o += '<line x1="100" x2="100" y1="' + Y(8) + '" y2="' + Y(-9) + '" stroke="#3567e0" stroke-width="3" stroke-linecap="round"/>';
+        for (var i = 0; i <= k; i++) o += '<circle cx="120" cy="' + Y(R[i]) + '" r="7" fill="#3567e0" stroke="#fff" stroke-width="2"/><text x="136" y="' + (Y(R[i]) + 4) + '" font-size="13" font-weight="500" fill="#1a1d2e">' + t.esc(NM[i] + ': ' + fmt(R[i])) + '</text>';
+        return '<div style="background:#f7f9fe;border-radius:14px;padding:8px;margin:6px 0"><svg viewBox="0 0 320 220" style="display:block;width:100%;max-width:340px;margin:auto" role="img" aria-label="A vertical number line with zero marked">' + o + '</svg></div>';
+      };
+      var box = function (i, lab) { return '<p><label>' + lab + ' <button type="button" class="tile nt-m" data-i="' + i + '" aria-label="Minus sign" style="min-height:40px;min-width:40px;padding:0 10px;justify-content:center">\u2212</button> <input class="input nt-i" data-i="' + i + '" inputmode="text" style="width:5em"></label></p>'; };
+      card.body.innerHTML = '<div class="nt-fig">' + fig(0, false) + '</div>' +
+        box(1, 'Reading ' + Q[0] + '?') + box(2, 'Reading ' + Q[1] + '?') + box(3, 'Reading ' + Q[2] + '?') +
+        '<p><label>How many dollars better off at the end than at the start? <input class="input nt-g" inputmode="decimal" style="width:5em"></label></p>';
+      var num = function (v) { v = String(v).replace(/[\u2212\u2013\u2014]/g, '-').replace(/[\s$,]/g, ''); return /^[+-]?\d+$/.test(v) ? Number(v) : NaN; };
+      var ins = t.$all('.nt-i', card.body), g = t.$('.nt-g', card.body);
+      var ready = function () { card.ready(ins.every(function (x) { return x.value.trim(); }) && !!g.value.trim()); };
+      t.$all('.nt-m', card.body).forEach(function (b) { b.addEventListener('click', function () { var x = ins[+b.getAttribute('data-i') - 1]; x.value = /^[\u2212-]/.test(x.value) ? x.value.replace(/^[\u2212-]/, '') : '\u2212' + x.value; x.focus(); ready(); }); });
+      ins.concat([g]).forEach(function (x) { x.addEventListener('input', ready); });
+      card.needsCheck(function () {
+        var vals = ins.map(function (x) { return num(x.value); }), gap = num(g.value), ok = vals[0] === 3 && vals[1] === -3 && vals[2] === 8 && gap === 17;
+        t.$('.nt-fig', card.body).innerHTML = fig(3, true);
+        card.grade(ok, '3, \u22123, 8; 17 dollars', (gap === -1 ? 'You took the signs off. ' : '') + s.why);
+      });
+    }
+  },
+  {
+    date: '2026-12-21', id: 'prop', name: 'Does it scale?',
+    what: 'A price list or log as a table: apples by the pound, photo prints, gas, a runner, bowling, a taxi, a climbing gym, a skating rink, a phone plan. Half are proportional, half hide a fixed fee. You divide every row to get the cost for ONE, say whether that stays the same, and then predict a bigger number. If a fee is hiding, you find what each extra one adds and the fee paid once, and the prediction uses both. Scaling one row up is the tempting mistake, and it is named.',
+    graded: 'On the phone, every number made by the app. Credit needs the three divisions (one retry), the same-or-changes tap, and each number after it (one retry each). Named slips: the cost for one used as the rate, the whole first row used as the fee, scaling one row up so the fee is paid again and again, leaving the fee out.',
+    subjects: 'Maths days on proportional relationships, ratio tables, constant of proportionality and non-proportional relationships (7.RP.A.2a, 8.F.A.3). Everyday use: any price with a joining fee or a start charge. It teaches one check (cost for one in every row), so a teacher\'s own method switches it off.',
+    sample: { chip: 'Does it scale?', lesson: 'Proportional relationships', diff: 'Medium',
+      stem: 'A skating rink lists its prices. Look at the table. How much for 12 hours? (2 hours $16, 4 hours $26, 5 hours $31)',
+      hint: 'Divide each row to get the cost for ONE. If that number changes, a fee is hiding in the table.',
+      why: 'For ONE: $16 \u00F7 2 = $8; $26 \u00F7 4 = $6.50; $31 \u00F7 5 = $6.20. It changes, so it is not proportional: a fixed $6 is paid once. Each extra one adds $5, so the rule is $5 \u00D7 (how many) + $6. For 12: $5 \u00D7 12 + $6 = $66. Scaling up one row would pay the fixed $6 again for every one.' },
+    draw: function (card, s, t) {
+      var X = [2, 4, 5], Y = [16, 26, 31], sameSel = null;
+      var rows = X.map(function (x, i) { return '<tr><td style="padding:6px">' + x + '</td><td style="padding:6px">$' + Y[i] + '</td><td style="padding:6px"><input class="input pr-r" inputmode="decimal" style="width:4.5em" aria-label="Cost for one, row ' + (i + 1) + '"></td></tr>'; }).join('');
+      card.body.innerHTML = '<div style="background:#f7f9fe;color:#1a1d2e;border-radius:14px;padding:10px;margin:6px 0"><table style="border-collapse:collapse;width:100%;max-width:340px;font-variant-numeric:tabular-nums"><caption style="text-align:left;font-size:13px;color:#566079">Part of the list</caption><thead><tr style="text-align:left;font-size:13px;color:#566079"><th style="padding:6px">Hours</th><th style="padding:6px">Cost</th><th style="padding:6px">Cost for ONE</th></tr></thead><tbody>' + rows + '</tbody></table></div>' +
+        '<p class="sub">Divide each cost by its number. Is the cost for ONE the same in every row?</p>' +
+        '<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px"><button type="button" class="tile pr-s" data-v="1" aria-pressed="false" style="min-height:48px;justify-content:center;text-align:center">The same in every row</button><button type="button" class="tile pr-s" data-v="0" aria-pressed="false" style="min-height:48px;justify-content:center;text-align:center">It changes</button></div>' +
+        '<p><label>If it changes, each extra hour adds $<input class="input pr-k" inputmode="decimal" style="width:4em"></label></p>' +
+        '<p><label>The fixed amount paid once: $<input class="input pr-b" inputmode="decimal" style="width:4em"></label></p>' +
+        '<p><label>How much for 12 hours? $<input class="input pr-a" inputmode="decimal" style="width:5em"></label></p>';
+      var rs = t.$all('.pr-r', card.body), k = t.$('.pr-k', card.body), b = t.$('.pr-b', card.body), a = t.$('.pr-a', card.body);
+      var ready = function () { card.ready(rs.every(function (x) { return x.value.trim(); }) && sameSel !== null && !!k.value.trim() && !!b.value.trim() && !!a.value.trim()); };
+      t.$all('.pr-s', card.body).forEach(function (x) { x.addEventListener('click', function () { if (card.done) return; sameSel = x.getAttribute('data-v') === '1'; t.$all('.pr-s', card.body).forEach(function (y) { y.setAttribute('aria-pressed', y === x ? 'true' : 'false'); y.style.borderColor = y === x ? '#3567e0' : ''; }); ready(); }); });
+      rs.concat([k, b, a]).forEach(function (x) { x.addEventListener('input', ready); });
+      card.needsCheck(function () {
+        var n = function (x) { return Number(x.value.replace(/[^0-9.]/g, '')); }, want = [8, 6.5, 6.2];
+        var ok = rs.every(function (x, i) { return Math.abs(n(x) - want[i]) < 1e-9; }) && sameSel === false && n(k) === 5 && n(b) === 6 && n(a) === 66;
+        card.grade(ok, '$8, $6.50, $6.20; it changes; $5 each, $6 once; $66', (n(a) === 96 || n(a) === 74.4 ? 'You scaled up one row, so the fixed amount was paid again and again. ' : '') + s.why);
+      });
+    }
+  },
+  {
     date: '2026-12-20', id: 'sides', name: 'Find the sides',
     what: 'A real rug, patio, garden bed or dog run that is a few feet longer than it is wide, with its area given. You pick the equation the story gives (area, not the distance around), pick the version with 0 on one side, then turn a dial through pairs of numbers that multiply to the last number. An area box fills in as you turn; you do the adding until the two middle boxes make the middle term. Then you tap what makes each bracket 0, and keep the answer a real side can be. The working builds up line by line, like on paper.',
     graded: 'On the phone, every number made by the app. Credit needs every step (the taps are one go; the dial, the zeros and the sides get one retry). Named slips: the perimeter or adding the sides, plus instead of minus, the right pair with the wrong signs, a zero with the bracket\'s own sign, a negative side.',

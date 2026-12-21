@@ -1566,8 +1566,120 @@
       (t.more ? 'The radius is multiplied in twice and the height only once, so being wider counts for more than being taller here.' : 'The extra height wins this time, even though the radius is multiplied in twice.');
   }
 
+  /* ── Above and below zero (Dec 21) ─────────────────────────────────────
+     A real reading below zero (a cold morning, a cliff, an overdrawn account,
+     a game score) that changes three times. Type the reading after each
+     change, then how far apart the start and the end are. The distance crosses zero, so it is the two pieces ADDED (7 + 5),
+     never 7 - 5. CCSS 6.NS.C.5 (signed numbers in real contexts) and 7.NS.A.1c
+     (distance is the absolute value of the difference). Numbers only: no
+     method is taught, so it stays when a teacher's own method is set. The
+     research note is thin: the standards were read on corestandards.org, no
+     error-rate paper could be read in full (question-design.md 26). */
+  var NET = [
+    { id: 'temp', when: ['at noon', 'at 6 p.m.', 'at midnight'], pre: '', suf: ' °F', zero: '0 °F', names: ['6 a.m.', 'Noon', '6 p.m.', 'Midnight'], unit: 'degrees', lo: 3, hi: 12,
+      text: function (f, c) { return 'On a winter day in Fairbanks it is ' + f(0) + ' at 6 a.m. By noon it rises ' + c[0] + ' degrees. By 6 p.m. it falls ' + c[1] + ' degrees. By midnight it rises ' + c[2] + ' degrees.'; },
+      ask: 'How many degrees warmer is midnight than 6 a.m.?' },
+    { id: 'drone', when: ['after the first climb', 'after the drop', 'after the second climb'], pre: '', suf: ' m', zero: 'cliff top', names: ['Start', 'Climb 1', 'Drop', 'Climb 2'], unit: 'metres', lo: 3, hi: 12,
+      text: function (f, c) { return 'A rescue drone starts at ' + f(0) + ' (that many metres below the top of a cliff). It climbs ' + c[0] + ' m, drops ' + c[1] + ' m, then climbs ' + c[2] + ' m.'; },
+      ask: 'How many metres higher is the drone at the end than at the start?' },
+    { id: 'bank', when: ['after the first deposit', 'after the bill', 'after the second deposit'], pre: '$', suf: '', zero: '$0', names: ['Start', 'Deposit', 'Bill', 'Deposit 2'], unit: 'dollars', lo: 4, hi: 16,
+      text: function (f, c) { return 'Maya has overspent, so her account shows ' + f(0) + '. She deposits $' + c[0] + ', pays a $' + c[1] + ' bill, then deposits $' + c[2] + ' more.'; },
+      ask: 'How many dollars better off is she at the end than at the start?' },
+    { id: 'quiz', when: ['after round 1', 'after round 2', 'after round 3'], pre: '', suf: ' points', zero: '0 points', names: ['Start', 'Round 1', 'Round 2', 'Round 3'], unit: 'points', lo: 3, hi: 12,
+      text: function (f, c) { return 'In a quiz game Leo starts the round on ' + f(0) + '. He wins ' + c[0] + ' points, loses ' + c[1] + ', then wins ' + c[2] + '.'; },
+      ask: 'How many points higher is his final score than his starting score?' }
+  ];
+  function netF(t, n) { return (n < 0 ? '−' : '') + t.pre + Math.abs(n) + t.suf; }
+  /* Four readings: below zero, above, below, above. The start and the end are
+     the pair asked about, and they are never next to each other, so the
+     distance is not one of the changes in the story; no two readings are
+     within 4 of each other (their labels would touch in the picture). */
+  function net(seed) {
+    var h = hash('net|' + seed), s = NET[h % NET.length];
+    var rs = h * 2654435761 % 4294967296 || 1, g = function (k, m) { rs = (Math.imul(rs, 1664525) + 1013904223) >>> 0; return (rs >>> 8) % m; };
+    for (var tryN = 0; tryN < 400; tryN++) {
+      var r0 = -(s.lo + g(1, s.hi - s.lo + 1)), r1 = 3 + g(2, 11), r2 = -(2 + g(3, 12)), r3 = 3 + g(4, 11);
+      var r = [r0, r1, r2, r3], c = [r1 - r0, r1 - r2, r3 - r2], ans = r3 - r0, ok = true, i, j;
+      for (i = 0; i < 4; i++) for (j = i + 1; j < 4; j++) if (Math.abs(r[i] - r[j]) < 4) ok = false;
+      if (c.indexOf(ans) >= 0 || r.some(function (x) { return Math.abs(x) === ans; }) || Math.max(r1, r3) > 13 || r3 === 2 * Math.abs(r0) || r3 === Math.abs(r0)) ok = false;
+      if (!ok) continue;
+      var t = { id: s.id, when: s.when, pre: s.pre, suf: s.suf, zero: s.zero, names: s.names, unit: s.unit, ask: s.ask, r: r, c: c, answer: ans };
+      t.text = s.text(function (k) { return netF(t, r[k]); }, c);
+      return t;
+    }
+    return null;
+  }
+  function signedNum(raw) {
+    var x = String(raw).replace(/[−–—]/g, '-').replace(/[\s$,°]/g, '').replace(/(?:°?[fc]|m|points?|pts|dollars?|degrees?)$/i, '');
+    return /^[+-]?\d+(\.\d+)?$/.test(x) ? parseFloat(x) : NaN;
+  }
+  function judgeNet(raw, want) { var n = signedNum(raw); return !isNaN(n) && Math.abs(n - want) < 1e-9; }
+  /* stage 0, 1, 2: the reading after change 1, 2, 3; stage 3: the distance */
+  function netSlip(stage, raw, t) {
+    var n = signedNum(raw), r = t.r;
+    if (isNaN(n)) return '';
+    if (stage === 1) return n === Math.abs(r[2]) ? 'sign' : n === r[0] - t.c[1] ? 'startagain' : n === r[1] + t.c[1] ? 'way' : '';
+    if (stage < 3) return n === r[stage] - t.c[stage] ? 'way' : n === Math.abs(r[stage]) + t.c[stage] ? 'add' : n === -r[stage + 1] ? 'sign' : n === t.c[stage] ? 'start' : '';
+    return n === r[3] - Math.abs(r[0]) ? 'abs' : n === Math.abs(r[0]) ? 'lowonly' : n === -t.answer ? 'neg' : n === t.c[2] ? 'last' : '';
+  }
+  function whyNet(t) {
+    var f = function (n) { return (n < 0 ? '−' : '') + Math.abs(n); }, r = t.r, c = t.c;
+    return 'Up ' + c[0] + ' from ' + f(r[0]) + ' goes through zero: ' + f(r[0]) + ' + ' + c[0] + ' = ' + f(r[1]) + '. Down ' + c[1] + ': ' + f(r[1]) + ' − ' + c[1] + ' = ' + f(r[2]) + '. Up ' + c[2] + ': ' + f(r[2]) + ' + ' + c[2] + ' = ' + f(r[3]) + '. ' +
+      'From ' + f(r[0]) + ' up to zero is ' + Math.abs(r[0]) + ', and from zero up to ' + f(r[3]) + ' is ' + r[3] + ', so ' + Math.abs(r[0]) + ' + ' + r[3] + ' = ' + t.answer + ' ' + t.unit + '. ' +
+      'It is not ' + r[3] + ' − ' + Math.abs(r[0]) + ': that drops the signs, and the two pieces are on opposite sides of zero.';
+  }
+
+  /* ── Does it scale? (Dec 21) ───────────────────────────────────────────
+     A price list or log as a table. Divide each row (cost for ONE), say
+     whether that number stays the same, and predict. If it does the thing is
+     proportional (y = kx); if not, a fee is paid once and the table is
+     y = kx + b, so scaling up one row is wrong. CCSS 7.RP.A.2a ("testing for
+     equivalent ratios in a table") and 8.F.A.3 (functions that are not
+     proportional). The "illusion of linearity" (De Bock, Van Dooren,
+     Verschaffel) is the reason: study figures could not be read in full
+     (question-design.md 26). The ratio check is the learner's job, so the
+     card teaches one method and is switched off by a teacher's own. */
+  var PROP_YES = [
+    { id: 'apples', intro: 'A farm stand posts its prices.', xn: 'Pounds of apples', yn: 'Price', pre: '$', ks: [2, 3, 4, 5], Ns: [10, 12], ask: function (N) { return 'How much for ' + N + ' pounds of apples?'; } },
+    { id: 'prints', intro: 'A print shop lists what photo prints cost.', xn: 'Prints', yn: 'Cost', pre: '$', ks: [2, 3, 4], Ns: [10, 20], ask: function (N) { return 'How much for ' + N + ' prints?'; } },
+    { id: 'gas', intro: 'A gas station shows what a fill-up costs.', xn: 'Gallons', yn: 'Cost', pre: '$', ks: [3, 4, 5], Ns: [10, 12], ask: function (N) { return 'How much for ' + N + ' gallons?'; } },
+    { id: 'runner', intro: 'A runner writes down her distance.', xn: 'Minutes', yn: 'Metres', pre: '', ks: [150, 200, 240], Ns: [10, 20], ask: function (N) { return 'How many metres in ' + N + ' minutes?'; } },
+    { id: 'tiles', intro: 'A shop sells tiles by the box.', xn: 'Boxes', yn: 'Tiles', pre: '', ks: [6, 8, 12], Ns: [10, 12], ask: function (N) { return 'How many tiles in ' + N + ' boxes?'; } }
+  ];
+  var PROP_NO = [
+    { id: 'bowling', intro: 'A bowling alley posts its prices, shoes included.', xn: 'Games', yn: 'Cost', pre: '$', ks: [3, 4, 5], bs: [4, 5, 6], Ns: [10, 12], ask: function (N) { return 'How much for ' + N + ' games?'; } },
+    { id: 'taxi', intro: 'A taxi company shows sample fares.', xn: 'Miles', yn: 'Fare', pre: '$', ks: [2, 3], bs: [3, 4, 5], Ns: [10, 20], ask: function (N) { return 'What is the fare for ' + N + ' miles?'; } },
+    { id: 'gym', intro: 'A climbing gym lists what a visit costs.', xn: 'Classes', yn: 'Total', pre: '$', ks: [5, 6, 8], bs: [10, 12, 20], Ns: [10, 12], ask: function (N) { return 'What is the total for ' + N + ' classes?'; } },
+    { id: 'rink', intro: 'A skating rink lists its prices.', xn: 'Hours', yn: 'Cost', pre: '$', ks: [4, 5], bs: [5, 6, 10], Ns: [10, 12], ask: function (N) { return 'How much for ' + N + ' hours?'; } },
+    { id: 'phone', intro: 'A phone plan shows sample bills.', xn: 'GB used', yn: 'Bill', pre: '$', ks: [4, 5], bs: [10, 15, 20], Ns: [10, 20], ask: function (N) { return 'What is the bill for ' + N + ' GB?'; } }
+  ];
+  var PROP_X = [[1, 2, 4], [2, 4, 5], [1, 2, 5], [1, 4, 5]];
+  function prop(seed) {
+    var h = hash('prop|' + seed), yes = h % 2 === 0, list = yes ? PROP_YES : PROP_NO, s = list[(h >> 1) % list.length], g = function (k, m) { return Math.floor(h / k) % m; };
+    var k = s.ks[g(5, s.ks.length)], b = yes ? 0 : s.bs[g(31, s.bs.length)], xs = PROP_X[g(211, PROP_X.length)], N = s.Ns[g(1013, s.Ns.length)];
+    var ys = xs.map(function (x) { return b + k * x; }), ratios = ys.map(function (y, i) { return y / xs[i]; });
+    return { prop: yes, id: s.id, intro: s.intro, xn: s.xn, yn: s.yn, pre: s.pre, xs: xs, ys: ys, ratios: ratios, N: N, k: k, b: b, answer: b + k * N,
+      text: s.intro + ' Look at the table. ' + s.ask(N) };
+  }
+  function propSlip(stage, raw, t) {
+    var n = typedNumber(raw), last = t.xs.length - 1, eq = function (a, b) { return Math.abs(a - b) < 1e-6; };
+    if (isNaN(n)) return '';
+    if (stage === 'predict') return eq(n, t.N * t.ratios[0]) ? 'scale1' : eq(n, t.N * t.ratios[last]) ? 'scale' : eq(n, t.k * t.N) ? 'nofee' : '';
+    if (stage === 'rate') return t.ratios.some(function (r) { return eq(n, r); }) ? 'row' : '';
+    if (stage === 'fee') return eq(n, t.ys[0]) ? 'first' : '';
+    return '';
+  }
+  function propMoney(t, n) { return t.pre === '$' && n % 1 ? '$' + n.toFixed(2) : t.pre + n; }
+  function whyProp(t) {
+    var f = function (n) { return propMoney(t, n); }, rows = t.xs.map(function (x, i) { return f(t.ys[i]) + ' ÷ ' + x + ' = ' + f(t.ratios[i]); }).join('; ');
+    if (t.prop) return 'For ONE: ' + rows + '. It is the same every row, so it is proportional: ' + f(t.k) + ' for each one. For ' + t.N + ': ' + f(t.k) + ' × ' + t.N + ' = ' + f(t.answer) + '.';
+    return 'For ONE: ' + rows + '. It changes, so it is not proportional: a fixed ' + f(t.b) + ' is paid once. Each extra one adds ' + f(t.k) + ', so the rule is ' + f(t.k) + ' × (how many) + ' + f(t.b) + '. For ' + t.N + ': ' + f(t.k) + ' × ' + t.N + ' + ' + f(t.b) + ' = ' + f(t.answer) + '. Scaling up one row would pay the fixed ' + f(t.b) + ' again for every one.';
+  }
+
   function model(q) {
     if (!q || !q.realSeed) return null;
+    if (q.realKind === 'net') return net(q.realSeed);
+    if (q.realKind === 'prop') return prop(q.realSeed);
     if (q.realKind === 'sides') return sides(q.realSeed);
     if (q.realKind === 'cans') return cans(q.realSeed);
     if (q.realKind === 'plan') return plan(q.realSeed);
@@ -1679,6 +1791,14 @@
        special pattern: each is its own method). A cylinder day compares two. */
     if (/factor(?:i[sz])?ing (?:simple )?(?:quadratic|trinomial|polynomial)|quadratic\w*.*\bfactor(?:i[sz])?ing|quadratic\w*.*(?:word problem|real.?(?:world|life)|application)|(?:word problem|real.?(?:world|life)|application)\w*.*quadratic|zero.product|solv\w* quadratic equations?$/.test(title) &&
         !/formula|complet\w* the square|vertex|graph|parabola|inequalit|system|difference of|perfect square|complex|discriminant|greatest common|\ba\s*(?:≠|!=|>)\s*1|a is not (?:1|one)|not one|leading coefficient (?:not|greater|other|of [2-9])|\bax\^?2|\bax²/.test(title)) out.unshift('sides');
+    /* Dec 21. A signed-numbers day (integers, temperature below zero, debt) reads
+       and compares readings below zero; adding and subtracting only, so not a
+       multiplying, equation, graph or inequality day. A proportional-or-not or
+       ratio-table day checks the cost for one in every row. */
+    if (/\bintegers?\b|negative (?:numbers?|integers?)|signed numbers?|positive and negative|opposites?\b|absolute value|above and below|below zero|number line|rational numbers?/.test(title) &&
+        !/multipl|divid|order of operations|equation|inequalit|coordinate|graph|exponent|fraction|decimal|expression|distributive/.test(title)) out.unshift('net');
+    if (/proportional (?:relationships?|vs|versus|or)|non-?proportional|constant of proportionality|direct variation|is it proportional|ratio tables?|equivalent ratios/.test(title) &&
+        !/graph|quadratic|inverse|slope|systems?/.test(title)) out.unshift('prop');
     if (/cylinder/.test(title) && !/surface area|lateral/.test(title) && !(/\bcones?\b|spheres?/.test(title) && /relationship|compar|related|to cylinders|one.third/.test(title))) out.unshift('cans');
     return out;
   }
@@ -1700,7 +1820,7 @@
     var found = kindsFor(opts.title);
     if (!found.length && opts.microTopic) found = kindsFor(String(opts.microTopic).split(/\s*[>›]\s*/).slice(-2).join(' '));
     /* The two that ask only for numbers (or for the plan's own formula) stay. */
-    var kinds = found.filter(function (k) { return !opts.method || k === 'alone' || k === 'rule'; });
+    var kinds = found.filter(function (k) { return !opts.method || k === 'alone' || k === 'rule' || k === 'net'; });
     if (!kinds.length) return 0;
     var n = 0, idx = [], done = 0;
     var special = function (c) { return !!(c && (c.mode || (c.q && c.q.realKind))); };
@@ -1721,6 +1841,19 @@
           realKind: 'plan', realSeed: seed, _generated: true,
           hint: 'Count the squares along each side, then turn BOTH sides into real lengths before you multiply.',
           explanation: whyPlan(pl) };
+      } else if (kind === 'net') {
+        var nt = net(seed);
+        if (!nt) return;
+        q = { type: 'bigequation', question: 'Above and below zero', equation: nt.text + ' ' + nt.ask, answer: String(nt.answer), difficulty: 'Medium',
+          realKind: 'net', realSeed: seed, _generated: true,
+          hint: 'Rising goes up the number line, falling goes down, and zero is not the end of it. The two readings are on opposite sides of zero.',
+          explanation: whyNet(nt) };
+      } else if (kind === 'prop') {
+        var pp = prop(seed);
+        q = { type: 'bigequation', question: 'Does it scale?', equation: pp.text, answer: String(pp.answer), difficulty: 'Medium',
+          realKind: 'prop', realSeed: seed, _generated: true,
+          hint: 'Divide each row to get the cost for ONE. If that number changes, a fee is hiding in the table.',
+          explanation: whyProp(pp) };
       } else if (kind === 'sides') {
         var sd = sides(seed);
         if (!sd) return;
@@ -1898,6 +2031,7 @@
 
   var api = { sides: sides, judgeSides: judgeSides, whySides: whySides, cans: cans, canSlip: canSlip, judgeCanDiff: judgeCanDiff, whyCans: whyCans,
     plan: plan, judgePlanSides: judgePlanSides, planSlip: planSlip, judgePlanDraw: judgePlanDraw, whyPlan: whyPlan,
+    net: net, netF: netF, propMoney: propMoney, signedNum: signedNum, judgeNet: judgeNet, netSlip: netSlip, whyNet: whyNet, prop: prop, propSlip: propSlip, whyProp: whyProp,
     sci: sci, sciFront: sciFront, judgePower: judgePower, sciSlip: sciSlip, whySci: whySci, tenPow: tenPow, sup: sup, grow: grow, growSlip: growSlip, whyGrow: whyGrow, commas: commas, cover: cover, coverSlip: coverSlip, whyCover: whyCover, chance: chance, judgeChance: judgeChance, chanceSlip: chanceSlip, whyChance: whyChance, twice: twice, twiceSlip: twiceSlip, twiceNet: twiceNet, whyTwice: whyTwice, slope: slope, sg: sg, judgeSlope: judgeSlope, slopeSlip: slopeSlip, slopeNum: slopeNum, whySlope: whySlope, circle: circle, judgeCircle: judgeCircle, circleSlip: circleSlip, circleOptWhy: circleOptWhy, whyCircle: whyCircle,
     change: change, changeSlip: changeSlip, whyChange: whyChange, typedNumber: typedNumber, priceTag: priceTag, judgeMoney: judgeMoney, multText: multText, why: why, getItAlone: getItAlone,
     judgeRearr: judgeRearr, judgeNumber: judgeNumber, evalExpr: evalExpr, model: model, kindsFor: kindsFor,

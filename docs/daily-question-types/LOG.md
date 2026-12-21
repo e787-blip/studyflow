@@ -11,7 +11,78 @@
 
 Branch `daily-question-types`. Nothing here is live until the owner says merge.
 
-## Waiting to be merged: Around or inside, How big a change (Dec 16), Up then down, Steepness (Dec 17), Grow or shrink, Cover it, What are the chances? (Dec 18), Read the plan, Slide the point (Dec 19), Find the sides, Two cans (Dec 20). ELEVEN types. All 14 equation cards from Dec 9 to Dec 15 went live on Dec 15 (merged to main through `d6163bd`).
+## Waiting to be merged: Around or inside, How big a change (Dec 16), Up then down, Steepness (Dec 17), Grow or shrink, Cover it, What are the chances? (Dec 18), Read the plan, Slide the point (Dec 19), Find the sides, Two cans (Dec 20), Above and below zero, Does it scale? (Dec 21). THIRTEEN types. All 14 equation cards from Dec 9 to Dec 15 went live on Dec 15 (merged to main through `d6163bd`).
+
+## 2026-12-21
+
+**2 new types, both equations students must learn** (kinds `net`, `prop`):
+
+- `net`, "Above and below zero" (CCSS 6.NS.C.5, 7.NS.A.1c; weather, a drone
+  under a cliff top, an overdrawn account, a game score): a reading below zero
+  changes three times. Type each reading (a minus key sits beside the box, a
+  phone number pad has none; the number line draws each one), then how far
+  apart the START and the END are: the two pieces added, never 9 - 6. Named:
+  going down for up, adding sizes without seeing one is below zero, dropping
+  the minus, falling from the start again, taking the signs off. **Numbers
+  only, so it survives `plan.method`.**
+- `prop`, "Does it scale?" (7.RP.A.2a, 8.F.A.3; prices, a runner, a taxi, a
+  gym, a phone plan): a table. Divide every row to get the cost for ONE, tap
+  same-or-changes, predict. Half the tables hide a fee: then two more boxes
+  (what each extra adds, the fixed amount), and scaling one row up (the
+  tempting mistake) is named. **Teaches one check, so `plan.method` switches
+  it off** (like Set up the proportion).
+
+**Design bug caught and fixed before it shipped:** the first `net` had three
+readings, and the distance was then always one of the changes in the story, so
+it could be guessed. Four readings (below, above, below, above) with the
+start and end asked about fixes it; tested over 3000 stories (the answer is
+never a change or a reading).
+
+**Improved first:** Two cans, the known weak spot: on a phone the dashed pour
+line was above the fold when the answer landed; the page now scrolls back to
+the picture. (Eleven were waiting, so no third new type was started.) Still
+open from earlier: a "both roots fit" story for Find the sides, grid columns
+widening, none of the cards in the teacher builder.
+
+**Research (deep-research skill, two researchers, report-writer step skipped):
+THIN.** Standards read in full on corestandards.org (7.RP.A.2a tests
+equivalent ratios in a table; 8.F.A.3; 7.NS.A.1c distance is the absolute
+value of the difference). No study paper could be read: PME, NCTM, Springer
+and Lirias were paywalled or unreadable binary. De Bock / Van Dooren /
+Verschaffel "illusion of linearity" figures and the signed-number error rates
+are search-snippet only and are NOT stated as findings anywhere; no study of
+the y/x-constant table check or of number-line tasks was found. So both cards
+rest on the standards and on named slips, not on an effect size. Notes:
+`research_notes/Fee plus rate and signed numbers/`; `question-design.md` 26.
+
+**Real model (2 small Haiku calls):** notes on integers gave the day title
+"Introduction to Integer Operations Using Number Lines" (routes to `net`) and
+notes on proportional tables "Identifying Proportional Relationships in Tables"
+(routes to `prop`, plus `ratio`). Neither card uses a model number. Haiku's own
+questions on these two days were not generated (not seen).
+
+**Tests:** `test_eq_net_prop.js` (added to `run_all.sh`; first failed: no such
+kinds): 3000 stories each way rebuilt in code (signs, arithmetic, the distance
+never a change, no two readings within 4, same-or-changes matches the
+numbers, scaling one row is never the answer), routing both ways, method on
+and off, then real sessions at 320 (touch), 375 dark (touch) and 1280: every
+step, every named slip, the minus key, Check above the footer, labels not
+touching, no sideways scroll, no page errors. Full suite on port 8765:
+80+ passed; the one failure is `library` (the lungs file is 80 KB gzipped; the
+files and the test are identical to origin/main and it was named as failing on
+main on Dec 19 and Dec 20). `buildscreen` timed out once in an earlier,
+CPU-starved run and passed in the clean full run. All `eq_*` checks pass,
+`eq_sides_cans` too after the Two cans scroll change.
+
+**Artifact:** Scheduled section updated (version 1797883437-dbe8,
+`scheduled.js` only, via `publish_files` in patch mode); both entries answered
+right and wrong in headless Chrome first against the live page's own files at
+375 light and 1280 dark ("Right" / "Not quite" shown, no page errors).
+
+**Still needs work:** both cards are not in the teacher builder; not seen on a
+real phone; motion not watched frame by frame; the research gap (read the
+actual illusion-of-linearity and Bofferding papers if the owner has access);
+signed numbers beyond add/subtract (multiplying, comparing) is a later card.
 
 ## 2026-12-20
 

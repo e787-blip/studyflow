@@ -1857,6 +1857,23 @@
     .cu-u.is-new::after, .cu-slot.cu-turn .cu-fr { animation:none !important; }
     #sh-line, #sh-ans, #cu-solve { transition:opacity .15s ease !important; transform:none !important; }
   }
+
+  /* Above and below zero, Does it scale? (Dec 21) */
+  .nt-axis { stroke:#8a93ad; stroke-width:2; } .nt-zero { stroke:#1a1d2e; stroke-width:2; stroke-dasharray:5 4; }
+  .nt-dot { fill:#3567e0; stroke:#fff; stroke-width:2; transition:r .2s cubic-bezier(.23,1,.32,1); }
+  .nt-gap { stroke:#3567e0; stroke-width:3; stroke-linecap:round; } .nt-lab { font-size:13px; } .nt-z { fill:#566079; }
+  @starting-style { .nt-dot { r:0; } }
+  .nt-neg { flex:0 0 auto; min-width:44px; min-height:44px; font-size:1.2rem; padding:0 .6rem; }
+  .pr-tab { width:100%; max-width:380px; border-collapse:collapse; font:500 15px var(--sans); color:#1a1d2e; font-variant-numeric:tabular-nums; }
+  .pr-tab th, .pr-tab td { padding:.45rem .5rem; text-align:left; border-bottom:1px solid #d5dbec; }
+  .pr-tab th { font-weight:600; font-size:13px; color:#566079; }
+  .pr-cap { caption-side:top; text-align:left; font:600 13px var(--sans); color:#566079; padding:0 .5rem .3rem; }
+  .pr-in { width:100%; max-width:110px; min-height:44px; }
+  .sp-fig:has(.pr-tab) { padding:.6rem .6rem .9rem; display:block; }
+  .pr-tab input.em-amt { background:#fff; color:#1a1d2e; border-color:#c3cbe0; }
+  .pr-tab input.em-amt.sel-right { background:#eafaf2; color:#0b5d3b; border-color:#17a673; }
+  .pr-tab input.em-amt.sel-wrong { background:#fdecec; color:#8f1d1d; border-color:#d9534f; }
+  @media (prefers-reduced-motion: reduce) { .nt-dot { transition:none; } }
   /* Split the shape and Right triangle (Dec 12): a figure on paper, then the working. */
   .sp-fig { margin:.2rem 0 .7rem; padding:.4rem .2rem; display:flex; justify-content:center; }
   .sp-svg { display:block; width:100%; max-width:380px; height:auto; overflow:visible; }
@@ -8980,6 +8997,7 @@ window.SF_TRANSLATE_AHEAD = (function () {
           : card.q.realKind === 'best' ? renderBestBuy(card.q, card) : card.q.realKind === 'box' ? renderBox(card.q, card)
           : card.q.realKind === 'circle' ? renderCircle(card.q, card) : card.q.realKind === 'change' ? renderChange(card.q, card)
           : card.q.realKind === 'twice' ? renderTwice(card.q, card) : card.q.realKind === 'slope' ? renderSlope(card.q, card)
+          : card.q.realKind === 'net' ? renderNet(card.q, card) : card.q.realKind === 'prop' ? renderProp(card.q, card)
           : card.q.realKind === 'sides' ? renderFindSides(card.q, card)
           : card.q.realKind === 'cans' ? renderCans(card.q, card)
           : card.q.realKind === 'plan' ? renderPlan(card.q, card) : card.q.realKind === 'sci' ? renderSci(card.q, card)
@@ -16482,6 +16500,179 @@ window.SF_TRANSLATE_AHEAD = (function () {
     dtFinish(st.allOk, (sl === 'ten' ? 'You subtracted the powers but left out the front numbers. ' : '') + SFEqReal.whySci(t), box.value.trim());
   }
 
+
+  /* ── ABOVE AND BELOW ZERO, DOES IT SCALE? (Dec 21) ──────────────────────
+     Graded from sf-eqreal.js (kinds net, prop). Net: type the reading after
+     each change (a minus key sits beside the box, a phone's number pad has
+     none), tap the lowest reading, type the distance from lowest to highest.
+     Prop: divide every row, say whether the cost for ONE stays the same, then
+     predict (a fee that is paid once takes two more boxes). One retry with a
+     named hint on a typed box; the second miss shows the answer. */
+  function ntY(t, v) { var lo = Math.min.apply(null, t.r) - 3, hi = Math.max.apply(null, t.r) + 3; return 12 + (hi - v) / (hi - lo) * 196; }
+  function ntSvg(t, known, gapSet) {
+    var y0 = ntY(t, 0), dots = '', i;
+    for (i = 0; i < 4; i++) {
+      if (!known[i]) continue;
+      var y = ntY(t, t.r[i]);
+      dots += '<circle class="nt-dot" cx="120" cy="' + y.toFixed(1) + '" r="7"/>' +
+        '<text class="sp-lab nt-lab" x="136" y="' + (y + 4).toFixed(1) + '">' + escHtml(t.names[i] + ': ' + SFEqReal.netF(t, t.r[i])) + '</text>';
+    }
+    var gap = gapSet ? '<line class="nt-gap" x1="100" x2="100" y1="' + ntY(t, t.r[3]).toFixed(1) + '" y2="' + ntY(t, t.r[0]).toFixed(1) + '"/>' : '';
+    return '<svg class="sp-svg nt-svg" viewBox="0 0 320 220" role="img" aria-label="' + escHtml('A vertical number line. Zero is marked ' + t.zero + '. Readings above it are positive and below it are negative.') + '">' +
+      '<line class="nt-axis" x1="120" x2="120" y1="8" y2="212"/><line class="nt-zero" x1="30" x2="210" y1="' + y0.toFixed(1) + '" y2="' + y0.toFixed(1) + '"/>' +
+      '<text class="sp-lab nt-z" x="24" y="' + (y0 + 4).toFixed(1) + '" text-anchor="end">' + escHtml(t.zero) + '</text>' + gap + dots + '</svg>';
+  }
+  function ntBox(id, label, go, btn, aria) {
+    return '<div class="em-row"><label class="ew-x" for="' + id + '">' + escHtml(label) + '</label>' +
+      '<button type="button" class="em-op nt-neg" aria-label="Minus sign" onclick="ntNeg(\'' + id + '\')">−</button>' +
+      '<input class="em-amt" id="' + id + '" type="text" inputmode="text" maxlength="8" autocomplete="off" data-sf-enter="self" aria-label="' + escHtml(aria || label) + '" onkeydown="if(event.key===\'Enter\'){event.preventDefault();' + go + '();}">' +
+      '<button type="button" class="btn btn-primary" id="' + btn + '" onclick="' + go + '()">Check</button></div>';
+  }
+  function ntNeg(id) {
+    var b = document.getElementById(id); if (!b || b.disabled) return;
+    b.value = /^[−-]/.test(b.value) ? b.value.replace(/^[−-]/, '') : '−' + b.value; b.focus({ preventScroll: true });
+  }
+  function ntRepaint(st) {
+    var fig = document.getElementById('nt-fig'); if (fig) fig.innerHTML = ntSvg(st.t, st.known, st.done);
+  }
+  function renderNet(q, card) {
+    var t = SFEqReal.model(q);
+    if (!t) return renderBigEquation(q);
+    window._ntState = { q: q, t: t, step: 0, tries: 0, allOk: true, done: false, known: [true, false, false, false] };
+    var body = nfMeta('Above and below zero', q) +
+      '<div class="sp-card">' +
+      '<div class="q-text">' + escHtml(t.text) + '</div>' +
+      '<div class="art-paper sp-fig" id="nt-fig">' + ntSvg(t, [true, false, false, false], false) + '</div>' +
+      '<p class="ew-let" id="nt-let" role="status">What is the reading ' + escHtml(t.when[0]) + '?</p>' +
+      '<div id="nt-in">' + ntBox('nt-box', 'Reading', 'ntGo', 'nt-go', 'Reading ' + t.when[0]) + '</div>' +
+      '<p class="em-note" id="nt-note" role="status"></p>' +
+      '</div>' +
+      '<div class="feedback-box" id="feedback-box"></div>';
+    setTimeout(function () { var b = document.getElementById('nt-box'); if (b) b.focus({ preventScroll: true }); }, 0);
+    return nfShell('Equation', body, card);
+  }
+  function ntHint(stage, sl, t) {
+    var f = function (n) { return (n < 0 ? '−' : '') + Math.abs(n); }, r = t.r;
+    if (stage === 1) return sl === 'sign' ? 'Right size, but it goes down ' + t.c[1] + ' from ' + f(r[1]) + '. Does that stay above zero?' : sl === 'startagain' ? 'Go down from the new reading (' + f(r[1]) + '), not from the start.' : sl === 'way' ? 'Going down the line means taking it away.' : 'Not yet. Start at ' + f(r[1]) + ' and go DOWN ' + t.c[1] + '.';
+    if (stage < 3) return sl === 'way' ? 'That goes down the line. This one goes up.' : sl === 'add' ? 'That adds ' + Math.abs(r[stage]) + ' and ' + t.c[stage] + ', but the ' + Math.abs(r[stage]) + ' is below zero. Going up first climbs ' + Math.abs(r[stage]) + ' just to reach zero.' : sl === 'sign' ? 'Right size, wrong side. Does it climb past zero?' : sl === 'start' ? 'That is only the change. Start from ' + f(r[stage]) + ' and go up ' + t.c[stage] + '.' : 'Not yet. Start at ' + f(r[stage]) + ' and go UP ' + t.c[stage] + ' on the line.';
+    return sl === 'abs' ? 'That takes the signs off. The start is below zero and the end is above it: count up to zero, then on to the end, and add the two pieces.' : sl === 'lowonly' ? 'That is only the part below zero. Add the part above zero too.' : sl === 'neg' ? 'A distance is not negative. How far apart are they?' : sl === 'last' ? 'That is only the last change. How far apart are the START and the END?' : 'Count from the start up to zero, then from zero up to the end, and add the two pieces.';
+  }
+  function ntGo() {
+    var st = window._ntState, box = document.getElementById('nt-box');
+    if (!st || st.done || currentAnswered || !box || !box.value.trim() || box.disabled) return;
+    var t = st.t, stage = st.step, want = stage < 3 ? t.r[stage + 1] : t.answer, note = document.getElementById('nt-note');
+    var ok = SFEqReal.judgeNet(box.value, want), sl = ok ? '' : SFEqReal.netSlip(stage, box.value, t);
+    if (!ok && st.tries < 1) { st.tries++; note.textContent = ntHint(stage, sl, t); box.select(); return; }
+    if (!ok) st.allOk = false;
+    box.disabled = true; box.classList.add(ok ? 'sel-right' : 'sel-wrong');
+    document.getElementById('nt-go').hidden = true;
+    note.textContent = ok ? '' : 'It is ' + (stage === 3 ? t.answer : (want < 0 ? '−' : '') + Math.abs(want)) + '.';
+    if (stage === 3) { st.done = true; ntRepaint(st); dtFinish(st.allOk, (sl === 'abs' ? 'You took the signs off. ' : '') + SFEqReal.whyNet(t), box.value.trim()); return; }
+    st.known[stage + 1] = true; st.tries = 0; st.step = stage + 1; ntRepaint(st);
+    var let_ = document.getElementById('nt-let'), inn = document.getElementById('nt-in');
+    if (stage < 2) {
+      let_.textContent = 'Now what is the reading ' + t.when[stage + 1] + '?';
+      inn.innerHTML = ntBox('nt-box', 'Reading', 'ntGo', 'nt-go', 'Reading ' + t.when[stage + 1]);
+    } else {
+      let_.textContent = t.ask + ' Count from the start up to zero, then on to the end.';
+      inn.innerHTML = '<div class="em-row"><label class="ew-x" for="nt-box">Gap</label><input class="em-amt" id="nt-box" type="text" inputmode="decimal" maxlength="6" autocomplete="off" data-sf-enter="self" aria-label="Distance in ' + t.unit + '" onkeydown="if(event.key===\'Enter\'){event.preventDefault();ntGo();}"><span class="ga-unit">' + escHtml(t.unit) + '</span><button type="button" class="btn btn-primary" id="nt-go" onclick="ntGo()">Check</button></div>';
+    }
+    var nb = document.getElementById('nt-box'); if (nb) nb.focus({ preventScroll: true });
+    dtReveal('nt-go');
+  }
+
+  function prRow(t, i, set) {
+    return '<tr><td>' + escHtml(String(t.xs[i])) + '</td><td>' + escHtml(SFEqReal.propMoney(t, t.ys[i])) + '</td><td><input class="em-amt pr-in" id="pr-r' + i + '" type="text" inputmode="decimal" maxlength="6" autocomplete="off" data-sf-enter="self" aria-label="' + escHtml(t.yn + ' for one, row ' + (i + 1)) + '" onkeydown="if(event.key===\'Enter\'){event.preventDefault();prGo();}"' + (set ? ' value="' + escHtml(String(t.ratios[i])) + '" disabled' : '') + '></td></tr>';
+  }
+  function renderProp(q, card) {
+    var t = SFEqReal.model(q);
+    if (!t) return renderBigEquation(q);
+    window._prState = { q: q, t: t, step: 0, tries: 0, allOk: true, done: false };
+    var rows = t.xs.map(function (x, i) { return prRow(t, i, false); }).join('');
+    var body = nfMeta('Does it scale?', q) +
+      '<div class="sp-card">' +
+      '<div class="q-text">' + escHtml(t.text) + '</div>' +
+      '<div class="art-paper sp-fig"><table class="pr-tab"><caption class="pr-cap">Part of the list</caption><thead><tr><th scope="col">' + escHtml(t.xn) + '</th><th scope="col">' + escHtml(t.yn) + '</th><th scope="col">' + escHtml(t.yn) + ' for ONE</th></tr></thead><tbody id="pr-body">' + rows + '</tbody></table></div>' +
+      '<p class="ew-let" id="pr-let" role="status">Divide each ' + escHtml(t.yn.toLowerCase()) + ' by its number to get the ' + escHtml(t.yn.toLowerCase()) + ' for ONE. Fill in all three.</p>' +
+      '<div id="pr-in"><button type="button" class="btn btn-primary" id="pr-go" onclick="prGo()">Check</button></div>' +
+      '<p class="em-note" id="pr-note" role="status"></p>' +
+      '</div>' +
+      '<div class="feedback-box" id="feedback-box"></div>';
+    setTimeout(function () { var b = document.getElementById('pr-r0'); if (b) b.focus({ preventScroll: true }); }, 0);
+    return nfShell('Equation', body, card);
+  }
+  function prAsk(st, label, pre, suf, aria) {
+    var wrap = document.getElementById('pr-in');
+    wrap.innerHTML = grBox('pr-box', label, pre, suf, 'prGo', 'pr-go', aria);
+    var b = document.getElementById('pr-box'); if (b) b.focus({ preventScroll: true });
+    dtReveal('pr-go');
+  }
+  function prPick(same) {
+    var st = window._prState;
+    if (!st || st.step !== 1 || currentAnswered) return;
+    var t = st.t, ok = same === t.prop, f = function (n) { return SFEqReal.propMoney(t, n); };
+    if (!ok) st.allOk = false;
+    Array.prototype.forEach.call(document.querySelectorAll('#pr-in .em-op'), function (b) {
+      b.disabled = true; var s = b.getAttribute('data-same') === '1';
+      if (s === t.prop) b.classList.add('sel-right'); else if (s === same) b.classList.add('sel-wrong');
+    });
+    var let_ = document.getElementById('pr-let'), note = document.getElementById('pr-note');
+    note.textContent = ok ? '' : (t.prop ? 'Look again: it is ' + f(t.k) + ' every row, so it is the same.' : 'Look again: the numbers are not all the same, so it changes.');
+    if (t.prop) {
+      st.step = 4; let_.textContent = 'It is ' + f(t.k) + ' for every one. ' + t.text.split('Look at the table. ')[1];
+      setTimeout(function () { prAsk(st, 'Answer', t.pre, '', 'Answer'); }, 0); return;
+    }
+    st.step = 2;
+    let_.textContent = 'The cost for one keeps changing, so a fixed amount is paid once. Each extra one adds the same. How much does one extra ' + t.xn.toLowerCase().replace(/s$/, '') + ' add? (Compare two rows.)';
+    setTimeout(function () { prAsk(st, 'Each extra', t.pre, '', 'What each extra one adds'); }, 0);
+  }
+  function prGo() {
+    var st = window._prState;
+    if (!st || st.done || currentAnswered) return;
+    var t = st.t, note = document.getElementById('pr-note'), f = function (n) { return SFEqReal.propMoney(t, n); }, let_ = document.getElementById('pr-let');
+    if (st.step === 0) {
+      var vals = t.xs.map(function (x, i) { return document.getElementById('pr-r' + i).value; });
+      if (vals.some(function (v) { return !String(v).trim(); })) { var e = vals.findIndex(function (v) { return !String(v).trim(); }); document.getElementById('pr-r' + e).focus(); return; }
+      var oks = vals.map(function (v, i) { return SFEqReal.judgeNumber(String(SFEqReal.typedNumber(v)), t.ratios[i]); }), all = oks.every(Boolean);
+      if (!all && st.tries < 1) {
+        st.tries++;
+        oks.forEach(function (o, i) { document.getElementById('pr-r' + i).classList.toggle('sel-wrong', !o); });
+        note.textContent = 'Check the boxes marked. Divide the ' + t.yn.toLowerCase() + ' by the number on its row: ' + t.yn.toLowerCase() + ' ÷ ' + t.xn.toLowerCase() + '.';
+        var first = oks.indexOf(false); document.getElementById('pr-r' + first).select(); return;
+      }
+      if (!all) st.allOk = false;
+      t.xs.forEach(function (x, i) { var b = document.getElementById('pr-r' + i); b.value = t.ratios[i]; b.disabled = true; b.classList.remove('sel-wrong'); b.classList.add(oks[i] ? 'sel-right' : 'sel-wrong'); });
+      note.textContent = all ? '' : 'Those are ' + t.ratios.map(f).join(', ') + '.';
+      st.step = 1; st.tries = 0;
+      let_.textContent = 'Is the ' + t.yn.toLowerCase() + ' for ONE the same in every row?';
+      document.getElementById('pr-in').innerHTML = '<div class="em-ops gr-opts" role="group" aria-label="Same in every row or not"><button type="button" class="em-op" data-same="1" onclick="prPick(true)">The same in every row</button><button type="button" class="em-op" data-same="0" onclick="prPick(false)">It changes</button></div>';
+      dtReveal(document.querySelector('#pr-in .em-op')); return;
+    }
+    var box = document.getElementById('pr-box');
+    if (!box || !box.value.trim() || box.disabled) return;
+    var stage = st.step === 2 ? 'rate' : st.step === 3 ? 'fee' : 'predict', want = stage === 'rate' ? t.k : stage === 'fee' ? t.b : t.answer;
+    var ok = SFEqReal.judgeNumber(String(SFEqReal.typedNumber(box.value)), want), sl = ok ? '' : SFEqReal.propSlip(stage, box.value, t);
+    if (!ok && st.tries < 1) {
+      st.tries++;
+      note.textContent = stage === 'rate' ? (sl === 'row' ? 'That is the cost for ONE in a row, and it has the fixed amount mixed in. Each extra adds only the change from one row to the next, divided by how far the number moved.' : 'Not yet. Pick two rows: how much more is the ' + t.yn.toLowerCase() + ', and how many more ' + t.xn.toLowerCase() + '?')
+        : stage === 'fee' ? (sl === 'first' ? 'That is the whole first row. Take away the part that grows with the number: ' + f(t.k) + ' × ' + t.xs[0] + '.' : 'Take a row, remove ' + f(t.k) + ' for each one, and what is left is paid once.')
+        : (sl === 'scale1' || sl === 'scale' ? 'That scales one row up, which pays the fixed amount over and over. Use ' + (t.prop ? '' : f(t.k) + ' for each one, plus the fixed ' + f(t.b) + ' once.') : sl === 'nofee' ? 'That leaves out the fixed ' + f(t.b) + '.' : 'Not yet. ' + (t.prop ? 'Multiply the cost for one by ' + t.N + '.' : f(t.k) + ' for each one, plus the fixed ' + f(t.b) + ' once.'));
+      box.select(); return;
+    }
+    if (!ok) st.allOk = false;
+    box.disabled = true; box.classList.add(ok ? 'sel-right' : 'sel-wrong');
+    document.getElementById('pr-go').hidden = true;
+    note.textContent = ok ? '' : 'It is ' + f(want) + '.';
+    if (stage === 'predict') { st.done = true; dtFinish(st.allOk, (sl === 'scale1' || sl === 'scale' ? 'You scaled up one row, so the fixed amount was paid again and again. ' : '') + SFEqReal.whyProp(t), box.value.trim()); return; }
+    st.tries = 0;
+    if (stage === 'rate') {
+      st.step = 3; let_.textContent = 'Each extra adds ' + f(t.k) + '. Now the fixed amount paid once: take a row and remove ' + f(t.k) + ' for each one.';
+      prAsk(st, 'Paid once', t.pre, '', 'The fixed amount'); return;
+    }
+    st.step = 4; let_.textContent = f(t.k) + ' for each one, plus ' + f(t.b) + ' once. ' + t.text.split('Look at the table. ')[1];
+    prAsk(st, 'Answer', t.pre, '', 'Answer');
+  }
+
   /* ── FIND THE SIDES (Dec 20) ────────────────────────────────────────────
      Graded from sf-eqreal.js (kind sides). The working builds up line by line
      as on paper: the equation (a tap), one side made 0 (a tap), the pair
@@ -16765,6 +16956,8 @@ window.SF_TRANSLATE_AHEAD = (function () {
     Array.prototype.forEach.call(document.querySelectorAll('#cn-more .em-op'), function (b, k) { b.disabled = true; if (k === t.more) b.classList.add('sel-right'); else if (k === st.pick) b.classList.add('sel-wrong'); });
     document.getElementById('cn-go').hidden = true;
     var pour = document.getElementById('cn-pour'); if (pour) pour.classList.add('on');
+    /* Dec 21: on a phone the picture is above the fold by now; bring the dashed line back into view */
+    var cfig = document.querySelector('.cn-svg'); if (pour && cfig) { var ct = cfig.getBoundingClientRect().top; if (ct < 64) window.scrollBy(0, ct - 72); }
     var gw = st.guess === 2 ? 'You guessed they hold the same. ' : st.guess === t.more ? 'Your guess was right. ' : 'You guessed the ' + t.names[1 - t.more] + '. ';
     note.textContent = 'The dashed line shows how far the ' + t.names[1 - t.more] + ' would fill the ' + t.names[t.more] + '.';
     var lead = { diam: 'You used the distance across instead of the radius. ', nosq: 'The radius has to be multiplied by itself. ', double: 'The radius is multiplied by itself, not by 2. ', pi: '', vol: '' }[st.slip] || '';
@@ -18745,6 +18938,8 @@ window.SF_TRANSLATE_AHEAD = (function () {
       else if (q.realKind === 'circle' && window._ciState && window._ciState.q === q) sc.question = 'Around or inside: ' + window._ciState.t.text + ' ' + window._ciState.t.note + ' First decide whether the story wants the distance around the edge or the space inside, then pick the working, then work it out. One length is marked: check whether it is the radius or the diameter.';
       else if (q.realKind === 'change' && window._pcState && window._pcState.q === q) sc.question = 'How big a change: ' + window._pcState.t.text + ' First tap the amount that counts as 100%, then work out how much it changed, then the percent.';
       else if (q.realKind === 'twice' && window._upState && window._upState.q === q) sc.question = 'Up, then down: ' + window._upState.t.text + ' First the amount after the first change, then the final amount (the second change comes off the NEW amount), then the overall percent change from the start.';
+      else if (q.realKind === 'net' && window._ntState && window._ntState.q === q) sc.question = 'Above and below zero: ' + window._ntState.t.text + ' ' + window._ntState.t.ask + ' Find the reading after each change, then count from the start up to zero and on to the end and add the two pieces.';
+      else if (q.realKind === 'prop' && window._prState && window._prState.q === q) sc.question = 'Does it scale? ' + window._prState.t.text + ' Divide every row to get the cost for one; if it is not the same every row, a fixed amount is paid once.';
       else if (q.realKind === 'sides' && window._qsState && window._qsState.q === q) sc.question = 'Find the sides: ' + window._qsState.t.text + ' Write the area as an equation, make one side 0, find two numbers that multiply to the last number and add to the middle one, read a zero off each bracket, then keep the side that is not negative.';
       else if (q.realKind === 'cans' && window._cnState && window._cnState.q === q) sc.question = 'Two cans: ' + window._cnState.t.text + ' Guess first, then halve each distance across for the radius, work out each volume as a number times pi (radius x radius x height), then say which holds more and how much more, using 3.14 for pi.';
       else if (q.realKind === 'plan' && window._plState && window._plState.q === q) sc.question = 'Read the plan: ' + window._plState.t.text + ' Count the squares and turn both sides into real lengths, multiply them for the real area, then draw a ' + window._plState.t.item + ' ' + window._plState.t.X + ' by ' + window._plState.t.Y + ' ' + window._plState.t.unit + ' on the plan by dividing by the scale.';
@@ -19379,6 +19574,8 @@ window.SF_TRANSLATE_AHEAD = (function () {
       if (rm && q.realKind === 'even') return SFEqReal.planKey(rm) + ', x = ' + rm.x + '; ' + rm.p[rm.cheaper].name + ' saves $' + rm.save;
       if (rm && q.realKind === 'best') return rm.lab[0] + ' ' + rm.u[0] + '¢, ' + rm.lab[1] + ' ' + rm.u[1] + '¢; ' + rm.lab[rm.better] + ' saves $' + rm.save;
       if (rm && q.realKind === 'box') return rm.l + ' × ' + rm.w + ' = ' + rm.base + (rm.kind === 'fill' ? ', × ' + rm.h + ' = ' + rm.V + ' ' + rm.unit + '³' : ', ' + rm.V + ' ÷ ' + rm.base + ' = ' + rm.h + ' ' + rm.unit);
+      if (rm && q.realKind === 'net') return SFEqReal.netF(rm, rm.r[3]) + ' − (' + SFEqReal.netF(rm, rm.r[0]) + ') = ' + rm.answer + ' ' + rm.unit;
+      if (rm && q.realKind === 'prop') return (rm.prop ? SFEqReal.propMoney(rm, rm.k) + ' × ' + rm.N : SFEqReal.propMoney(rm, rm.k) + ' × ' + rm.N + ' + ' + SFEqReal.propMoney(rm, rm.b)) + ' = ' + SFEqReal.propMoney(rm, rm.answer);
       if (rm && q.realKind === 'sides') return '(' + rm.v + ' + ' + rm.p + ')(' + rm.v + ' − ' + rm.w + ') = 0, so ' + rm.w + ' ' + rm.unit + ' by ' + rm.len + ' ' + rm.unit;
       if (rm && q.realKind === 'cans') return rm.V[0] + 'π and ' + rm.V[1] + 'π; the ' + rm.names[rm.more] + ' holds ' + rm.diff + 'π ≈ ' + rm.answer + ' ' + rm.unit + '³ more';
       if (rm && q.realKind === 'plan') return rm.W + ' × ' + rm.H + ' = ' + rm.answer + ' ' + rm.unit + '²; the ' + rm.item + ' is ' + rm.a + ' by ' + rm.b + ' squares';
