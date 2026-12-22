@@ -1138,3 +1138,28 @@ Design, from the standards and the named slips (not from an effect size):
   each extra adds, the fixed amount). Scaling one row up is never the answer
   (tested over 3000 tables). Switched off by a teacher's own method, because it
   teaches one check.
+
+## 27. Two orders, How many fit? (Dec 22)
+
+Two equation cards (`sf-eqreal.js`, kinds `receipts`, `fits`). Notes:
+`docs/daily-question-types/research_notes/Two prices and fraction division/`.
+**No study of either card's shape was found, and no effect size was read.**
+
+**Two orders.** CCSS 8.EE.C.8c asks for real-world problems leading to two
+linear equations in two variables (read through a fetch tool that shortens
+quotes). Booth, Barbieri, Eyer and Pare-Blagoev 2014 (565 Algebra I students,
+symbolic elimination, not word problems) found negative-sign errors most common
+on systems, and name "solving for only one variable", so the card asks both
+prices. Buying one order twice and taking the other away appears in an Open Up
+Resources lesson (a curriculum, not a study). The WWC algebra guide rates
+filling in missing steps as "minimal" evidence. No study of errors in writing
+two equations from a story was read.
+
+**How many fit?** CCSS 6.NS.A.1 names "how many 3/4-cup servings" (read in a
+state copy of the standard). Naming the leftover as part of a cup instead of a
+serving is a documented mistake (Illustrative Mathematics task commentary; no
+rate). Siegler and Lortie-Forgues 2015: 59 US 6th and 8th graders computed
+fraction division 82% correctly but judged the direction of the result 47%
+correctly (operands below 1). The strip comes from the IES 2010 fractions guide
+(panel advice; the recommendation is rated Moderate and rests mostly on decimal
+studies).

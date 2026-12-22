@@ -11,7 +11,57 @@
 
 Branch `daily-question-types`. Nothing here is live until the owner says merge.
 
-## Waiting to be merged: Around or inside, How big a change (Dec 16), Up then down, Steepness (Dec 17), Grow or shrink, Cover it, What are the chances? (Dec 18), Read the plan, Slide the point (Dec 19), Find the sides, Two cans (Dec 20), Above and below zero, Does it scale? (Dec 21). THIRTEEN types. All 14 equation cards from Dec 9 to Dec 15 went live on Dec 15 (merged to main through `d6163bd`).
+## Waiting to be merged: Around or inside, How big a change (Dec 16), Up then down, Steepness (Dec 17), Grow or shrink, Cover it, What are the chances? (Dec 18), Read the plan, Slide the point (Dec 19), Find the sides, Two cans (Dec 20), Above and below zero, Does it scale? (Dec 21), Two orders, How many fit? (Dec 22). FIFTEEN types. All 14 equation cards from Dec 9 to Dec 15 went live on Dec 15 (merged to main through `d6163bd`).
+
+## 2026-12-22
+
+**2 new types, both equations students must learn** (kinds `receipts`, `fits`):
+
+- `receipts`, "Two orders" (8.EE.C.8c, HSA.CED.A.3, HSA.REI.C.6; working out
+  prices from two receipts): tap the equation order 1 says, pick how many times
+  to buy it so one item matches (the receipt changes), type the new total, take
+  order 2 away, type both prices. Named: counts swapped or added together, the
+  money not multiplied, adding instead of subtracting, the price of all given
+  as the price of one. Switched off by `plan.method` (one method).
+- `fits`, "How many fit?" (6.NS.A.1; servings, ribbon, drinks, pet food): pick
+  the division, lay whole pieces along a strip with a tap each until no more
+  fit, say what part of ONE piece the leftover is, type the total. Named:
+  divided the wrong way round, multiplied, leftover named in cups, leftover
+  dropped. Switched off by `plan.method`.
+
+**Improved first:** "Does it scale?" table rows are tighter, so all three rows
+show on a 320 x 640 phone (the third was behind the footer).
+
+**Research (deep-research skill, two researchers, report-writer step
+skipped):** standards read through a fetch tool or state copies; no study of
+either card's shape; no effect size read. `question-design.md` 27.
+
+**Real model (4 Haiku calls, the plan builder's own lesson and method prompts,
+2 note sets):** titles "Elimination Method for Systems of Equations" and
+"Dividing by Fractions" reach the cards. BUT both note sets showed a method, so
+`sf-method.js` set `plan.method` and BOTH CARDS WOULD BE OFF on those lessons,
+even though the elimination steps in the notes are the card's own steps. This
+is the owner's open question from Dec 19 and Dec 20. Haiku's own questions on
+these days were not generated (the cards use no model number).
+
+**Tests:** `test_eq_receipts_fits.js` (added to `run_all.sh`; failed first: no
+such kinds): 3000 order pairs solved again by brute force, no price printed in
+its story, 3000 strips counted again, routing both ways, method on and off,
+then real sessions at 320 (touch), 375 dark (touch), 1280 and reduced motion.
+Full suite on port 8801: 81 passed, 4 failed. Three were older checks that
+expected a plain systems day to get no everyday card (`eq_real`,
+`eq_ratio_rule`, `eq_angles_even`); updated, all three pass. `translate` fails
+the same way on a clean copy of origin/main (the teach-it-back question on a
+language lesson), so it is not from this branch.
+
+**Artifact:** Scheduled section updated (version 1797976108-c7e6,
+`scheduled.js` only); both entries answered right and wrong in headless Chrome
+first, 375 light and 1280 dark. The owner had checked 5 of the earlier types.
+
+**Still needs work:** not in the teacher builder; not seen on a real phone;
+motion not watched frame by frame; the translate feature was not tried on any
+equation card; a systems card for substitution and for graphing; on a small
+phone the fraction story is tall.
 
 ## 2026-12-21
 

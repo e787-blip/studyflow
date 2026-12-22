@@ -8,6 +8,116 @@
    optionsHtml, wireOptions, shuffle, insertAt, reduced. */
 window.SF_SCHEDULED = [
   {
+    date: '2026-12-22', id: 'receipts', name: 'Two orders',
+    what: 'Two receipts, two prices you do not know. First tap the equation that says what order 1 says. Then buy order 1 enough times that one item matches order 2 (the receipt changes), type the new total, take order 2 away, and type each price.',
+    graded: 'On the phone, every number made by the app. Credit needs every step (one retry each, with a named hint). Named slips: the counts swapped or added together, the money not multiplied with the items, adding instead of taking away, the price of all of them given as the price of one.',
+    subjects: 'Maths days on systems of equations and elimination (8.EE.C.8c, HSA.CED.A.3, HSA.REI.C.6). Everyday use: working out prices from two receipts. It shows one method, so it switches off when your notes show a teacher\'s own method.',
+    sample: { chip: 'Two orders', lesson: 'Solving systems of equations', diff: 'Hard',
+      stem: 'At a food truck you see two orders. What does one taco cost, and one lemonade?',
+      hint: 'Buy the first order enough times that the tacos match, then take the second order away.',
+      why: 'A taco is $4 and a lemonade is $2.' },
+    draw: function (card, s, t) {
+      s.why = 'Order 1 is 2t + 3l = 14. Twice: 4t + 6l = 28. Take away 4t + 1l = 18: 5l = 10, so l = 2. Then 2t + 6 = 14, so t = 4. A taco is $4 and a lemonade is $2. Check order 2: 4 \u00d7 4 + 2 = 18.';
+      var slip = function (h, a, b, tot) { return '<div style="flex:1 1 140px;background:#fff;color:#1a1d2e;border:1px solid #d5dbec;border-bottom:2px dashed #c3cbe0;border-radius:10px;padding:8px 12px"><b style="font-size:13px;color:#566079">' + h + '</b><div>' + a + '</div><div>' + b + '</div><div style="border-top:1px solid #d5dbec;margin-top:4px;padding-top:4px;font-weight:700">Total ' + tot + '</div></div>'; };
+      card.body.innerHTML = '<div class="rc-s" style="display:flex;flex-wrap:wrap;gap:8px">' + slip('Order 1', '2 tacos', '3 lemonades', '$14') + slip('Order 2', '4 tacos', '1 lemonade', '$18') + '</div><p class="sub rc-q"></p><div class="rc-in"></div><p class="sub rc-n" role="status"></p>';
+      var q = card.body.querySelector('.rc-q'), inn = card.body.querySelector('.rc-in'), n = card.body.querySelector('.rc-n'), all = true, tries = 0;
+      var choose = function (text, list, right, note, next) {
+        q.textContent = text; tries = 0;
+        inn.innerHTML = '<div class="opts">' + list.map(function (v, i) { return '<button type="button" class="opt" data-i="' + i + '">' + t.esc(v) + '</button>'; }).join('') + '</div>';
+        t.$all('button', inn).forEach(function (b) { b.onclick = function () {
+          if (+b.getAttribute('data-i') === right) { n.textContent = ''; next(); }
+          else { all = false; b.disabled = true; n.textContent = note; }
+        }; });
+      };
+      var type = function (text, lab, want, note, next) {
+        q.textContent = text; tries = 0;
+        inn.innerHTML = '<label class="label">' + t.esc(lab) + ' <input class="input" inputmode="decimal" style="width:6em"></label> <button type="button" class="tile">Check</button>';
+        var box = inn.querySelector('input'), go = inn.querySelector('button');
+        var run = function () {
+          if (!box.value.trim()) return;
+          var good = Number(box.value.replace(/[$\s]/g, '')) === want;
+          if (!good && tries++ < 1) { n.textContent = note; box.select(); return; }
+          if (!good) all = false;
+          n.textContent = good ? '' : 'It is ' + want + '.'; next();
+        };
+        go.onclick = run; box.onkeydown = function (e) { if (e.key === 'Enter') { e.preventDefault(); run(); } };
+        box.focus({ preventScroll: true });
+      };
+      choose('Let t be one taco and l one lemonade. Which equation says what order 1 says?', ['3t + 2l = 14', '2t + 3l = 14', '5(t + l) = 14'], 1, 'Each price keeps its own count: 2 tacos, 3 lemonades.', function () {
+        choose('How many times would you buy order 1 to get 4 tacos too?', ['2 times', '3 times', '4 times'], 0, 'Count the tacos you would get.', function () {
+          card.body.querySelector('.rc-s').innerHTML = slip('Order 1, 2 times', '4 tacos', '6 lemonades', '?') + slip('Order 2', '4 tacos', '1 lemonade', '$18');
+          type('What does order 1 bought twice cost?', 'New total $', 28, 'Multiply the money by 2 as well.', function () {
+            card.body.querySelector('.rc-s').innerHTML = slip('Order 1, 2 times', '<s>4 tacos</s>', '6 lemonades', '$28') + slip('Order 2', '<s>4 tacos</s>', '1 lemonade', '$18');
+            type('Take order 2 away. The tacos cancel, leaving 5 lemonades. How much money is left?', 'Money left $', 10, 'Subtract the two totals.', function () {
+              type('What does one lemonade cost?', 'l = $', 2, 'Share $10 among 5.', function () {
+                type('Back to order 1: 2t + 3 \u00d7 2 = 14. What does one taco cost?', 't = $', 4, 'Take away the lemonades, then share by 2.', function () {
+                  inn.innerHTML = ''; q.textContent = ''; card.grade(all, 'taco $4, lemonade $2', s.why);
+                });
+              });
+            });
+          });
+        });
+      });
+    }
+  },
+  {
+    date: '2026-12-22', id: 'fits', name: 'How many fit?',
+    what: 'Dividing by a fraction, shown as how many of something fit. Pick the calculation, then lay whole batches along a strip until no more fit. If some is left over, say what part of a BATCH it is (not of a cup), then type the total.',
+    graded: 'On the phone, every number made by the app. A wrong calculation, or two wrong taps on the strip, counts as a miss. Named slips: divided the wrong way round, multiplied, the leftover named as part of a cup, the part left out.',
+    subjects: 'Maths days on dividing fractions (6.NS.A.1). Everyday use: cooking servings, ribbon, drinks, pet food. It shows one way to think, so it switches off when your notes show a teacher\'s own method.',
+    sample: { chip: 'How many fit?', lesson: 'Dividing fractions', diff: 'Medium',
+      stem: 'One batch of muffins uses 3/8 cup of flour. You have 1 1/4 cups. How many batches can you make, counting part of a batch?',
+      hint: 'Ask how many 3/8s fit in 1 1/4. What is left is a part of one batch.',
+      why: '1 1/4 \u00f7 3/8: three whole batches fit, with 1/8 cup left. A batch needs 3/8 cup, so 1/8 cup is 1/3 of a batch. Answer: 3 1/3.' },
+    draw: function (card, s, t) {
+      var laid = 0, all = true, miss = 0;
+      var strip = function (left) {
+        var o = '<rect x="8" y="6" width="300" height="40" rx="4" fill="#fff" stroke="#8a93ad"/>', i;
+        for (i = 1; i < 10; i++) o += '<line x1="' + (8 + i * 30) + '" x2="' + (8 + i * 30) + '" y1="' + (i === 8 ? 6 : 34) + '" y2="46" stroke="' + (i === 8 ? '#566079' : '#c3cbe0') + '"/>';
+        for (i = 0; i < laid; i++) o += '<rect x="' + (8 + i * 90) + '" y="6" width="90" height="26" rx="3" fill="' + (i % 2 ? '#dde7ff' : '#c9d8ff') + '" stroke="#3567e0"/><text x="' + (53 + i * 90) + '" y="24" text-anchor="middle" font-size="14" fill="#1a2f66">' + (i + 1) + '</text>';
+        if (left) o += '<rect x="278" y="6" width="30" height="26" rx="3" fill="#eaf0fd" stroke="#3567e0" stroke-width="2" stroke-dasharray="4 3"/>';
+        o += '<text x="8" y="64" text-anchor="middle" font-size="14" fill="#3d4560">0</text><text x="248" y="64" text-anchor="middle" font-size="14" fill="#3d4560">1</text><text x="308" y="80" text-anchor="end" font-size="14" fill="#3d4560">1 1/4 cups in all</text>';
+        return '<svg viewBox="0 0 316 84" style="display:block;width:100%;max-width:420px;margin:auto" role="img" aria-label="A strip of 1 and a quarter cups">' + o + '</svg>';
+      };
+      card.body.innerHTML = '<div class="fn-f" style="background:#f7f9fe;border-radius:14px;padding:6px;margin:6px 0" hidden></div><p class="sub fn-q">Which calculation answers this?</p><div class="fn-in"></div><p class="sub fn-n" role="status"></p>';
+      var f = card.body.querySelector('.fn-f'), q = card.body.querySelector('.fn-q'), inn = card.body.querySelector('.fn-in'), n = card.body.querySelector('.fn-n');
+      var type = function (text, wantN, wantD, note, next) {
+        var tries = 0; q.textContent = text;
+        inn.innerHTML = '<input class="input" style="width:8em" inputmode="text" aria-label="Type a number or fraction"> <button type="button" class="tile">Check</button>';
+        var box = inn.querySelector('input'), go = inn.querySelector('button');
+        var run = function () {
+          var m = /^(?:(\d+) )?(\d+)\/(\d+)$|^(\d+)$/.exec(box.value.trim().replace(/\s+/g, ' '));
+          if (!box.value.trim()) return;
+          var good = !!m && (m[4] ? +m[4] * wantD === wantN : ((+m[1] || 0) * +m[3] + +m[2]) * wantD === wantN * +m[3]);
+          if (!good && tries++ < 1) { n.textContent = note; box.select(); return; }
+          if (!good) all = false;
+          n.textContent = good ? '' : 'Not quite.'; next(box.value.trim());
+        };
+        go.onclick = run; box.onkeydown = function (e) { if (e.key === 'Enter') { e.preventDefault(); run(); } };
+        box.focus({ preventScroll: true });
+      };
+      var lay = function () {
+        f.hidden = false; f.innerHTML = strip(false);
+        q.textContent = 'Lay batches of 3/8 cup along the strip until no more whole ones fit.';
+        inn.innerHTML = '<button type="button" class="tile a">Lay one batch</button> <button type="button" class="tile b">No more fit</button>';
+        var wrong = function (msg) { if (++miss >= 2) all = false; n.textContent = msg; };
+        inn.querySelector('.a').onclick = function () { if (laid >= 3) { wrong('Only 1/8 cup is left, and a batch needs 3/8 cup.'); return; } laid++; n.textContent = ''; f.innerHTML = strip(false); };
+        inn.querySelector('.b').onclick = function () {
+          if (laid < 3) { wrong('A whole batch still fits.'); return; }
+          n.textContent = ''; f.innerHTML = strip(true);
+          type('1/8 cup is left (dashed). What part of a batch is that?', 1, 3, 'That is a part of a batch, not of a cup. A batch is 3/8 cup.', function () {
+            type('So how many batches altogether?', 10, 3, 'Three whole batches, plus the part.', function (v) { inn.innerHTML = ''; q.textContent = ''; card.grade(all, v, s.why); });
+          });
+        };
+      };
+      inn.innerHTML = '<div class="opts"><button type="button" class="opt" data-k="flip">3/8 \u00f7 1 1/4</button><button type="button" class="opt" data-k="ok">1 1/4 \u00f7 3/8</button><button type="button" class="opt" data-k="times">1 1/4 \u00d7 3/8</button></div>';
+      t.$all('button', inn).forEach(function (b) { b.onclick = function () {
+        var k = b.getAttribute('data-k'); if (k !== 'ok') all = false;
+        n.textContent = k === 'ok' ? '' : 'It is 1 1/4 \u00f7 3/8: how many 3/8s fit in 1 1/4.'; lay();
+      }; });
+    }
+  },
+  {
     date: '2026-12-21', id: 'net', name: 'Above and below zero',
     what: 'A real reading below zero that changes three times: a cold day, a drone under a cliff top, an overdrawn account, a game score. A number line draws each reading as you type it (a minus key sits beside the box, because a phone number pad has none). Last you type how far apart the START and the END are. They sit on opposite sides of zero, so you add the two pieces; the distance is never one of the changes in the story.',
     graded: 'On the phone, every number made by the app. Credit needs every step (one retry each, with a named hint). Named slips: going down when it should go up, adding the two sizes without noticing one is below zero, dropping the minus, falling from the start again, taking the signs off the distance (9 - 6 instead of 9 + 6).',
