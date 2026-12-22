@@ -156,7 +156,7 @@ const ok = (c, m) => { console.log((c ? 'ok   ' : 'FAIL ') + m); if (!c) fails++
     cardIndex = i; showNextCard();
     await new Promise(r => setTimeout(r, 2200));
     const card = document.querySelector('#session-card'), t = s => [...card.querySelectorAll(s)].map(e => e.textContent.trim());
-    return { i, chips: t('.q-meta span'), q: t('.q-text'), opts: t('.q-option'), tiles: t('.sb-word'), meaning: t('.sb-meaning'),
+    return { i, chips: t('.q-meta span'), q: t('.q-text'), idea: t('.fy-concept .fy-text'), idealabel: t('.fy-concept .fy-label'), opts: t('.q-option'), tiles: t('.sb-word'), meaning: t('.sb-meaning'),
       btns: t('button.btn'), ph: [...card.querySelectorAll('[placeholder]')].map(e => e.placeholder) };
   }, pred);
   const L1 = await lcard(p, "c.q.type === 'mcq' && /How are you/.test(c.q.question)");
@@ -173,7 +173,7 @@ const ok = (c, m) => { console.log((c ? 'ok   ' : 'FAIL ') + m); if (!c) fails++
   ok(L4.tiles.length >= 4 && L4.tiles.every(t => !t.includes('«')), 'language lesson: the word tiles stay as written ' + JSON.stringify(L4.tiles));
   ok(L4.q[0] && L4.q[0].includes('«') && L4.meaning[0] && L4.meaning[0].includes('«'), 'language lesson: the instruction and the meaning are translated');
   const L5 = await lcard(p, "c.q.type === 'write'");
-  ok(L5.q.some(t => t.includes('«') && t.includes("'How are you?'")), 'language lesson: the teach-it-back question is translated around its quote ' + JSON.stringify(L5.q).slice(0, 140));
+  ok(L5.q[0] && L5.q[0].includes('«') && L5.idea.some(t => t.includes('«') && t.includes("'How are you?'")), 'language lesson: the teach-it-back idea is translated around its quote ' + JSON.stringify(L5.idea).slice(0, 140));
   ok(L5.ph.some(t => t.includes('«')) && L5.btns.some(t => /«Get AI feedback/.test(t)), 'language lesson: the answer box and Get AI feedback are translated');
   const sentAll = sent(p);
   ok(!sentAll.some(t => /I am twelve|It is Monday|After about 6 pm|Nice to <|^Nice$|^meet$/.test(t)), 'language lesson: no answer choice, tile or gapped sentence is sent');

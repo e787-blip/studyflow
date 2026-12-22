@@ -23,6 +23,7 @@ const tag = process.argv[3] || 'w';
   }
   if (!found) { console.log('card not found'); await browser.close(); return; }
   await wrong(); await page.waitForTimeout(1200);
+  if (want === 'label' && await page.evaluate(() => /Tap each menu/.test((document.querySelector('#session-card .footer-left') || {}).textContent || ''))) errors.push('the graded labelling card still says "Tap each menu"');
   await page.screenshot({ path: tag + '_0card.png', fullPage: true });
   const hasBtn = await page.$('.sfwb-explain');
   if (!hasBtn) { console.log('no walkthrough button'); await browser.close(); return; }
@@ -30,6 +31,8 @@ const tag = process.argv[3] || 'w';
   await page.click('.sfwb-explain'); await page.waitForTimeout(900);
   const info = await page.evaluate(() => ({ type: window.currentCard && window.currentCard.type, kind: window.currentCard && window.currentCard.walk && window.currentCard.walk.kind, rows: window.currentCard && window.currentCard.walk && window.currentCard.walk.rows.map(r => r.label + ': ' + r.detail) }));
   console.log(JSON.stringify(info, null, 1));
+  /* The lesson-picture step names PARTS, never the drawing's title or a caption. */
+  for (const r of info.rows || []) if (/^On the lesson/.test(r) && /Valves let blood go one way|Blood (flows|falls):/.test(r)) errors.push('walkthrough names a title or caption as a part: ' + r);
   const n = info.rows ? info.rows.length : 1;
   for (let s = 0; s < n; s++) {
     await page.waitForTimeout(500);

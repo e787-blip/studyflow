@@ -16,7 +16,7 @@ Top first. One item per morning. Tick it when done and say which run did it.
       concept, through `SFDraw.request` like `requestMomentArt`. A concept,
       not a question, so invariant 7 does not bite. Spends from the picture
       budget.
-- [~] **Dark mode sweep of every visual card at 320px** (2026-12-20: lesson card, deck, results at 320px dark look fine; worked board, picture walkthrough, labelling card not yet. 2026-09-30 at 390px: lesson art, labelling card, graded menus, feedback, results, worked-board heading fixed; 320px not yet swept): lesson card, deck,
+- [x] **Dark mode sweep of every visual card at 320px** (2026-12-22: finished - worked board fixed, picture walkthrough and labelling card fine. 2026-12-20: lesson card, deck, results at 320px dark look fine; worked board, picture walkthrough, labelling card not yet. 2026-09-30 at 390px: lesson art, labelling card, graded menus, feedback, results, worked-board heading fixed; 320px not yet swept): lesson card, deck,
       worked board, picture walkthrough, labelling card, results slots.
       Screenshot each; fix anything unreadable or off-palette.
 - [x] **`workedExample.line` has no validator behind its 40-character cap** (2026-09-30: split at a clause break, never an equation)
@@ -32,16 +32,18 @@ Top first. One item per morning. Tick it when done and say which run did it.
 
 (Anything a run found but did not get to. The next run starts here.)
 
-- 2026-12-20: the picture walkthrough's "On the lesson's picture" step reads
-  "Find Valves let blood go one way, Valve and Blood flows: open." - the
-  drawing's blue TITLE and captions are named as if they were parts
-  (`/tmp/sf-morning/wv_step3.png`). Name only blue labels that are not the
-  title or a caption.
-- 2026-12-20: `claude/morning` on GitHub is a September branch with NO shared
-  history with `main` (main was rewritten), so it can never be merged. Today's
-  work went to `claude/laughing-ride-yjhipw` instead (made from `main`).
+- Nothing open. (`claude/morning` shares history with `main` again.)
 
 ## Runs
+
+### 2026-12-22 - morning run
+Suite: 1 failed (`translate`), live site blocked (000). That failure was the
+test: the 20 December redesign moved the teach-it-back idea to `.fy-concept`.
+Fixed: the walkthrough named a drawing's title and captions as parts ("Find
+Valves let blood go one way..."); the graded labelling and Find it cards still
+said "Tap each menu" / "Tap the picture" (now the score).
+Visual: worked board in dark mode - the waiting card, disabled Back, Got it
+and dots are faint outlines, not grey blocks. Looked at, 320px light and dark.
 
 ### 2026-12-20 - morning run
 Suite: 77 ok, 1 failed (`library`); after the fixes 78 ok, 0 failed.

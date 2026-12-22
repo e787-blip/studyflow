@@ -7936,6 +7936,23 @@ window.SF_TRANSLATE_AHEAD = (function () {
     return out;
   }
 
+  /* Is this label a PART of the picture? The drawing's title and its
+     sentence captions ("Blood flows: open") are not: "Find Valves let blood
+     go one way" sent the learner looking for the heading. */
+  function picIsPart(txt, svg) {
+    var t = fmStr(txt).toLowerCase();
+    if (!t || t.indexOf(':') !== -1) return false;
+    var titles = [], first = /<text\b([^>]*)>([\s\S]*?)<\/text>/i.exec(svg || '');
+    if (lessonArt.spec) titles.push(lessonArt.spec.title);
+    if (lessonArt.lib) titles.push(lessonArt.lib.title);
+    /* A drawing's title is its first words, centred across the top. */
+    if (first && /text-anchor="middle"/.test(first[1]) && parseFloat(rcAttr(first[1], 'y')) <= 30) {
+      titles.push(first[2].replace(/<[^>]*>/g, ' ').replace(/&amp;/g, '&').replace(/\s+/g, ' ').trim());
+    }
+    for (var i = 0; i < titles.length; i++) if (fmStr(titles[i]).toLowerCase() === t) return false;
+    return true;
+  }
+
   /* What the walkthrough of THIS question would be, or null for the board. */
   function sfPicWalkFor(q) {
     if (!q || !day) return null;
@@ -7994,7 +8011,7 @@ window.SF_TRANSLATE_AHEAD = (function () {
       for (var j = 0; j < labs.length && names.length < 3; j++) {
         var lw = recallWords(labs[j]), hit = false;
         for (var x = 0; x < lw.length; x++) if (want2[lw[x]]) hit = true;
-        if (hit && !seen[labs[j].toLowerCase()] && labs[j].length <= 40) { seen[labs[j].toLowerCase()] = 1; names.push(labs[j]); }
+        if (hit && picIsPart(labs[j], r.pic.svg) && !seen[labs[j].toLowerCase()] && labs[j].length <= 40) { seen[labs[j].toLowerCase()] = 1; names.push(labs[j]); }
       }
       if (names.length) {
         base.splice(at, 0, { label: 'On the lesson’s picture', names: names,
@@ -8156,9 +8173,10 @@ window.SF_TRANSLATE_AHEAD = (function () {
        drawing on screen, so it works whether it was cached or just landed. */
     if (row.blue && !row.named) {
       var names = [], seenN = {};
+      var shown = fig.querySelector('svg'), shownSvg = shown ? shown.outerHTML : '';
       for (i = 0; i < texts.length && names.length < 2; i++) {
         var tf = (texts[i].getAttribute('fill') || '').toLowerCase(), tt = fmStr(texts[i].textContent).trim();
-        if ((tf === '#1e40af' || tf === '#4a7cf6') && tt && tt.length <= 32 && !seenN[tt.toLowerCase()]) {
+        if ((tf === '#1e40af' || tf === '#4a7cf6') && tt && tt.length <= 32 && picIsPart(tt, shownSvg) && !seenN[tt.toLowerCase()]) {
           seenN[tt.toLowerCase()] = 1; names.push(tt);
         }
       }
@@ -12359,6 +12377,13 @@ window.SF_TRANSLATE_AHEAD = (function () {
       '<button class="btn btn-primary btn-next" id="btn-next" disabled onclick="showNextCard()">Next \u2192</button></div></div>';
   }
 
+  /* "Tap each menu" is an instruction: once graded, the footer shows the
+     score like every other question card. */
+  function scoreInFooter() {
+    var f = document.querySelector('#session-card .footer-left');
+    if (f) f.textContent = correctCount + '/' + totalAnswered + ' correct';
+  }
+
   function checkLabelDiagram() {
     var st = window._labelState;
     if (!st || currentAnswered) return;
@@ -12391,6 +12416,7 @@ window.SF_TRANSLATE_AHEAD = (function () {
     handleResult(all, (all ? '' : right + ' of ' + st.pins.length + ' labelled. ') +
                  (st.q.explanation || ''), btn);
     enableNext();
+    scoreInFooter();
   }
 
   /* Find it: tap the part that is named. One card, several questions, scored as
@@ -12438,6 +12464,7 @@ window.SF_TRANSLATE_AHEAD = (function () {
           var walk = document.querySelectorAll('#feedback-box .sfwb-explain');
           for (var w = 0; w < walk.length; w++) walk[w].parentNode.removeChild(walk[w]);
           enableNext();
+          scoreInFooter();
         }
       });
     }).catch(function () {
@@ -26735,6 +26762,14 @@ var SFBoard = (function () {
   'body.dark .sfb-title{color:#E8ECF4;}' +
   'body.dark .sfb .sfb-hp{fill:#E8ECF4;}body.dark .sfb .sfb-hk{fill:#A9B4C6;}' +
   'body.dark .sfb-count,body.dark .sfb-prose .content-text{color:#A9B4C6;}' +
+  /* The waiting card and the chrome are faint outlines on the dark page: at
+     light-mode strength the ghost was a grey slab and a disabled Back a
+     solid grey box. */
+  'body.dark .sfb .sfb-b.sfb-wp.is-ahead{opacity:.09;}' +
+  'body.dark .sfb-btn:not(.is-primary){background:transparent;border-color:#333d5c;color:#E8ECF4;}' +
+  'body.dark .sfb-btn:not(.is-primary):hover:not(:disabled){background:#1b2236;}' +
+  'body.dark .sfb-dot:not(.is-now):not(.is-done){background:#2a3350;}' +
+  'body.dark .sfb-dot.is-done:not(.is-now){background:#566587;}' +
 
   '@media (prefers-reduced-motion:reduce){.sfb-b{transition:none;}}' +
   '@media (max-width:520px){.sfb-btn span{display:none;}.sfb-dot{width:16px;}}';
