@@ -4220,8 +4220,20 @@ A translate button in the dashboard's top bar and "Translate" in the lesson's
 - **Never sent**: names and emails (`translate="no"` - add it to any new
   place that prints one), pictures, equations, symbol and accent keys, the
   tutor.
-- **A language lesson's card is never translated** (`SF_TRANSLATE_HOLD`): it
-  would give the answers away.
+- **Language lessons (Dec 22)**: the questions, instructions, buttons and
+  feedback ARE translated; what is being learned is not. Kept as written in
+  a language lesson (`SF_TRANSLATE_HOLD`): answer choices, tiles and
+  sentence pieces (`KEEP` in sf-translate.js, plus `.sft-keep` and any
+  element with `lang`), the fill-in sentence, and any quoted phrase in a
+  question (sent as `<n/>`, so it never leaves the page). `.sb-meaning` is
+  the exception: it is the meaning, so it is translated. The endpoint gets
+  `studying` (subject: day title) and tells the model to keep words in the
+  language being learned. Saved words for language lessons sit under their
+  own cache keys. Read-ahead skips the cards there. The Feynman feedback is
+  written by the model in the chosen language (its text nodes are not
+  simple enough to translate in place); headings stay English for parsing.
+  **A new kind of answer tile in a language lesson goes in `KEEP`**, or it
+  gets translated and gives the answer away.
 - Typed answers are still graded in English; the list says so.
 - Hawaiian and Samoan are left out on purpose until someone who reads them
   has checked what the model writes. **Not seen from a real model at all**:
@@ -4239,7 +4251,24 @@ A translate button in the dashboard's top bar and "Translate" in the lesson's
   choosing a language still waits. Costs about 50% more text sent (mock
   lesson: 3.0k to 4.4k characters, 7 calls to 10). The dashboard has no
   read-ahead.
-- `test_translate.js` covers it.
+- **A failed call never switches translation off (Dec 22).** It used to:
+  one failed call (the model busy, a slow or badly shaped reply, a dropped
+  connection) set a flag that stopped every later call, so in a Korean
+  lesson only the ⋯ menu (the first call) was translated and every card
+  after it stayed English. Now a failed batch is tried again, split in half
+  on a bad reply, and after three tries left in English for 45s; a 503 or
+  504 drops to one call at a time for 20s. Only a 401 ("Sign in again") and
+  the daily limit stop it. Haiku translated all 26 real batches of a lesson
+  correctly when replayed, so the fault was the page, not the model.
+- **Translate has its own daily allowance** (`DAILY.translate`, free 400,
+  pro 800, VIP and up 1500). A translated lesson is about 25 small calls; on
+  the `ai` count a few lessons used up the day and the next plan could not be
+  built.
+- **No words in CSS `content:`.** "The idea" on the teach-it-back card was a
+  `::before` and could never be translated; it is a `.fy-label` span now.
+  The tutor (`.chat-panel`) is still left in English on purpose.
+- `test_translate.js` covers it (Korean on every card type, a busy and a
+  bad reply, a 401, the walkthrough sheet).
 
 ## The phone tab bar and the lesson's opening (Dec 18, branch `tabbar-lesson`)
 

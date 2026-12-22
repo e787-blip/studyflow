@@ -68,6 +68,14 @@ const wrong = page => page.evaluate(() => {
   assert(env.errors.length === 0, 'dark walk: no page errors ' + env.errors.join('|'));
   await env.browser.close();
 
+  // 2b. Ending before answering anything is not a perfect score (it read "100% You know this." over 0/0).
+  env = await h.open({ mock: async () => ({ json: { result: '{}' } }) }); page = env.page;
+  const none = await page.evaluate(() => { endSession(); const r = document.getElementById('results-wrap');
+    return { score: r.querySelector('.results-score').textContent, msg: r.querySelector('.results-msg').textContent, share: /Share my score/.test(r.textContent), saved: plan.days[dayIndex].score }; });
+  assert(!/100/.test(none.score) && !/know this/i.test(none.msg) && !none.share && none.saved == null,
+    'nothing answered: no score, no "You know this", nothing to share, nothing saved (' + JSON.stringify(none) + ')');
+  await env.browser.close();
+
   // 3. A question with nothing to picture walks as steps, never the old text board, and says the answer.
   env = await h.open({ plan: FX[3], mock: async () => ({ json: { result: '{"type":"none"}' } }) }); page = env.page;
   for (let i = 0; i < 30; i++) {
