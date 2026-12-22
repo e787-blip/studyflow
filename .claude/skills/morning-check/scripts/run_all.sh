@@ -119,6 +119,7 @@ check eq_grow_cover_chance "EQ GROW COVER CHANCE OK"  node "$HERE/test_eq_grow_c
 check eq_plan_sci "EQ PLAN SCI OK"  node "$HERE/test_eq_plan_sci.js"
 check eq_sides_cans "EQ SIDES CANS OK"  node "$HERE/test_eq_sides_cans.js"
 check eq_net_prop "EQ NET PROP OK"  node "$HERE/test_eq_net_prop.js"
+check eq_receipts_fits "EQ RECEIPTS FITS OK"  node "$HERE/test_eq_receipts_fits.js"
 check draw_on      "DRAWON OK"             node "$HERE/test_drawon.js"
 check icons        "ICONS OK"              node "$HERE/test_icons.js"
 check render       "RENDER OK"             node "$HERE/test_render.js"

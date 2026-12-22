@@ -569,6 +569,119 @@
       ' in all. You have ' + t.scores.join(' + ') + ' = ' + t.sum + ', so you need ' + t.total + ' − ' + t.sum + ' = ' + t.answer + '.';
   }
 
+  /* ── Two orders (Dec 22) ───────────────────────────────────────────────
+     Two receipts, two unknown prices. Write the first as an equation, make it
+     enough times over that one item matches, take the other order away, then
+     read off both prices. CCSS 8.EE.C.8c, HSA.CED.A.3, HSA.REI.C.6. "Solved
+     for only one variable" is a named systems error (Booth et al. 2014), so
+     both prices are asked. No study of this card's shape; question-design 27. */
+  var ORDERS = [
+    { id: 'taco', A: 'taco', As: 'tacos', B: 'lemonade', Bs: 'lemonades', va: 't', vb: 'l', where: 'At a food truck' },
+    { id: 'movie', A: 'ticket', As: 'tickets', B: 'popcorn bag', Bs: 'popcorn bags', va: 't', vb: 'p', where: 'At the cinema' },
+    { id: 'school', A: 'notebook', As: 'notebooks', B: 'marker', Bs: 'markers', va: 'n', vb: 'm', where: 'At the school store' },
+    { id: 'garden', A: 'rose bush', As: 'rose bushes', B: 'soil bag', Bs: 'soil bags', va: 'r', vb: 's', where: 'At a garden shop' },
+    { id: 'pool', A: 'towel', As: 'towels', B: 'ball', Bs: 'balls', va: 't', vb: 'b', where: 'At the pool shop' }
+  ];
+  function items(n, one, many) { return n + ' ' + (n === 1 ? one : many); }
+  function receipts(seed) {
+    var h = hash('receipts|' + seed), s = ORDERS[h % ORDERS.length];
+    for (var i = 0; i < 2000; i++) {
+      var g = hash(seed + '|r' + i), x = 3 + g % 10, y = 2 + (g >> 4) % 8, a = 2 + (g >> 7) % 3, b = 2 + (g >> 9) % 4, k = 2 + (g >> 11) % 2;
+      var n = 2 + (g >> 13) % 5, c = k * a, d = k * b - n, T1 = a * x + b * y, T2 = c * x + d * y;
+      if (x === y || d < 1 || c > 9 || k * b > 12) continue;
+      if ([a, b, c, d, T1, T2].indexOf(x) >= 0 || [a, b, c, d, T1, T2].indexOf(y) >= 0) continue;
+      var eqs = [
+        { id: 'ok', txt: a + s.va + ' + ' + b + s.vb + ' = ' + T1 },
+        { id: 'swap', txt: (a === b ? a + s.va + ' = ' + T1 + s.vb : b + s.va + ' + ' + a + s.vb + ' = ' + T1) },
+        { id: 'lump', txt: (a + b) + '(' + s.va + ' + ' + s.vb + ') = ' + T1 }];
+      var rot = (g >> 17) % 3;
+      return { id: s.id, A: s.A, As: s.As, B: s.B, Bs: s.Bs, va: s.va, vb: s.vb, x: x, y: y, a: a, b: b, c: c, d: d, k: k, n: n,
+        T1: T1, T2: T2, gap: n * y, short: s.where + ' you see two orders. What does one ' + s.A + ' cost, and one ' + s.B + '?', eqs: eqs.slice(rot).concat(eqs.slice(0, rot)), answer: x + ', ' + y,
+        text: s.where + ', ' + items(a, s.A, s.As) + ' and ' + items(b, s.B, s.Bs) + ' cost $' + T1 + '. ' +
+          items(c, s.A, s.As) + ' and ' + items(d, s.B, s.Bs) + ' cost $' + T2 + '. What does each one cost?' };
+    }
+    return null;
+  }
+  function judgeWhole(raw, want) {
+    var v = String(raw).replace(/[$,\s]/g, '');
+    return /^\d+(\.0+)?$/.test(v) && Number(v) === want;
+  }
+  /* stage: 'total' (order 1 k times over), 'gap' (after taking order 2 away),
+     'b' then 'a' (the two prices). */
+  function receiptSlip(stage, raw, t) {
+    var v = Number(String(raw).replace(/[$,\s]/g, ''));
+    if (stage === 'total') return v === t.T1 ? 'items' : v === t.T1 + t.k ? 'plus' : '';
+    if (stage === 'gap') return v === t.k * t.T1 + t.T2 ? 'added' : v === t.T2 - t.T1 ? 'unscaled' : v === t.y ? 'one' : '';
+    if (stage === 'b') return v === t.gap ? 'all' : v === t.x ? 'other' : '';
+    return v === t.a * t.x ? 'all' : v === t.y ? 'other' : v === t.T1 - t.y ? 'onlyone' : '';
+  }
+  function whyReceipts(t) {
+    return 'Order 1 is ' + t.a + t.va + ' + ' + t.b + t.vb + ' = ' + t.T1 + '. Order it ' + t.k + ' times: ' + t.c + t.va + ' + ' + t.k * t.b + t.vb + ' = ' + t.k * t.T1 + '. ' +
+      'Take order 2 (' + t.c + t.va + ' + ' + t.d + t.vb + ' = ' + t.T2 + ') away: the ' + t.As + ' cancel, so ' + t.n + t.vb + ' = ' + t.gap + ' and ' + t.vb + ' = ' + t.y + '. ' +
+      'Put that in order 1: ' + t.a + t.va + ' + ' + t.b * t.y + ' = ' + t.T1 + ', so ' + t.va + ' = ' + t.x + '. A ' + t.A + ' is $' + t.x + ' and a ' + t.B + ' is $' + t.y + '. ' +
+      'Check in order 2: ' + t.c + ' × ' + t.x + ' + ' + t.d + ' × ' + t.y + ' = ' + t.T2 + '.';
+  }
+
+  /* ── How many fit? (Dec 22) ────────────────────────────────────────────
+     Dividing by a fraction as "how many of this fit in that": pick the
+     calculation, lay whole batches along a strip, then say what part of a
+     BATCH the leftover is. CCSS 6.NS.A.1. Naming the leftover as part of a
+     cup is a documented slip (Illustrative Mathematics task commentary; no
+     rate found). The strip is IES 2010 panel advice; question-design 27. */
+  var FITS = [
+    { id: 'muffin', U: 'cup', Us: 'cups', one: 'batch', many: 'batches', text: function (S, T) { return 'One batch of muffins uses ' + S + ' of flour. You have ' + T + '. How many batches can you make, counting part of a batch?'; } },
+    { id: 'ribbon', U: 'yard', Us: 'yards', one: 'bow', many: 'bows', text: function (S, T) { return 'One gift bow takes ' + S + ' of ribbon. The roll holds ' + T + '. How many bows is that, counting part of a bow?'; } },
+    { id: 'juice', U: 'liter', Us: 'liters', one: 'glass', many: 'glasses', text: function (S, T) { return 'One glass holds ' + S + ' of juice. A jug holds ' + T + '. How many glasses can it fill, counting part of a glass?'; } },
+    { id: 'dog', U: 'cup', Us: 'cups', one: 'meal', many: 'meals', text: function (S, T) { return 'A dog eats ' + S + ' of food at each meal. The bag has ' + T + ' left. How many meals is that, counting part of a meal?'; } }
+  ];
+  var FIT_SIZE = [[3, 4], [2, 3], [3, 8], [3, 2], [3, 5]];
+  function frac(n, d) { var g = gcd(n, d) || 1; return [n / g, d / g]; }
+  function mixed(f) {
+    var r = frac(f[0], f[1]), n = r[0], d = r[1], w = Math.floor(n / d), m = n - w * d;
+    return !m ? String(w) : (w ? w + ' ' : '') + m + '/' + d;
+  }
+  function readFrac(raw) {
+    var v = String(raw).trim().replace(/\s+and\s+/i, ' ').replace(/\s*\/\s*/g, '/').replace(/\s+/g, ' '), m;
+    if ((m = /^(?:(\d{1,4}) )?(\d{1,4})\/(\d{1,4})$/.exec(v))) return +m[3] ? frac((+m[1] || 0) * +m[3] + +m[2], +m[3]) : null;
+    if ((m = /^(\d{1,4})(?:\.(\d{1,4}))?$/.exec(v))) { var p = Math.pow(10, (m[2] || '').length); return frac(+m[1] * p + +(m[2] || 0), p); }
+    return null;
+  }
+  function judgeFrac(raw, want) { var f = readFrac(raw); return !!f && f[0] * want[1] === want[0] * f[1]; }
+  function fitAmount(f, t) { var s = mixed(f); return s + ' ' + (f[0] > f[1] ? t.Us : t.U); }
+  function fits(seed) {
+    var h = hash('fits|' + seed), s = FITS[h % FITS.length];
+    for (var i = 0; i < 300; i++) {
+      var g = hash(seed + '|f' + i), z = FIT_SIZE[g % FIT_SIZE.length], p = z[0], q = z[1];
+      var T = 2 * p + (g >> 5) % (6 * p), whole = Math.floor(T / p), rem = T - whole * p;
+      if (T > 32 || T <= q || whole > 8 || (!rem && (g >> 9) % 3)) continue;
+      var t = { id: s.id, U: s.U, Us: s.Us, one: s.one, many: s.many, p: p, q: q, T: T, whole: whole, rem: rem };
+      t.size = frac(p, q); t.total = frac(T, q); t.answer = frac(T, p); t.part = frac(rem, p); t.left = frac(rem, q);
+      var S = mixed(t.size), A = mixed(t.total), exprs = [
+        { id: 'ok', txt: A + ' ÷ ' + S }, { id: 'flip', txt: S + ' ÷ ' + A }, { id: 'times', txt: A + ' × ' + S }], rot = (g >> 12) % 3;
+      t.exprs = exprs.slice(rot).concat(exprs.slice(0, rot));
+      t.text = s.text(fitAmount(t.size, t), fitAmount(t.total, t));
+      return t;
+    }
+    return null;
+  }
+  function fitSlip(stage, raw, t) {
+    var f = readFrac(raw);
+    if (!f) return '';
+    var is = function (n, d) { return d && f[0] * d === n * f[1]; };
+    if (stage === 'part') return is(t.rem, t.q) ? 'cups' : is(t.rem, 1) ? 'count' : '';
+    if (t.rem && is(t.whole * t.q + t.rem, t.q)) return 'cups';
+    if (is(t.T * t.p, t.q * t.q)) return 'times';
+    if (is(t.p, t.T)) return 'flip';
+    if (t.rem && is(t.whole, 1)) return 'drop';
+    return '';
+  }
+  function whyFits(t) {
+    var S = mixed(t.size), A = mixed(t.total);
+    return '"How many ' + S + '-' + t.U + ' ' + t.many + ' fit in ' + fitAmount(t.total, t) + '" is ' + A + ' ÷ ' + S + '. ' +
+      t.whole + ' whole ' + t.many + ' fit' + (t.rem ? ', with ' + fitAmount(t.left, t) + ' left. A ' + t.one + ' needs ' + fitAmount(t.size, t) + ', so what is left is ' + mixed(t.part) + ' of a ' + t.one : ' with nothing left') +
+      '. So ' + A + ' ÷ ' + S + ' = ' + mixed(t.answer) + '. Check: ' + mixed(t.answer) + ' × ' + S + ' = ' + A + '.';
+  }
+
   /* The model for a question that carries {realKind, realSeed}. */
 
   /* ── Split the shape (Dec 12) ──────────────────────────────────────────
@@ -1678,6 +1791,8 @@
 
   function model(q) {
     if (!q || !q.realSeed) return null;
+    if (q.realKind === 'receipts') return receipts(q.realSeed);
+    if (q.realKind === 'fits') return fits(q.realSeed);
     if (q.realKind === 'net') return net(q.realSeed);
     if (q.realKind === 'prop') return prop(q.realSeed);
     if (q.realKind === 'sides') return sides(q.realSeed);
@@ -1800,6 +1915,13 @@
     if (/proportional (?:relationships?|vs|versus|or)|non-?proportional|constant of proportionality|direct variation|is it proportional|ratio tables?|equivalent ratios/.test(title) &&
         !/graph|quadratic|inverse|slope|systems?/.test(title)) out.unshift('prop');
     if (/cylinder/.test(title) && !/surface area|lateral/.test(title) && !(/\bcones?\b|spheres?/.test(title) && /relationship|compar|related|to cylinders|one.third/.test(title))) out.unshift('cans');
+    /* Dec 22. A systems day lines up two receipts (elimination: not a
+       substitution, graphing or inequality day, which have their own method);
+       a fraction-division day lays batches on a strip. */
+    if (/systems? of (?:two )?(?:linear )?equations|linear systems?\b|solv\w* (?:linear )?systems|elimination method|by elimination|simultaneous (?:linear )?equations|two unknowns/.test(title) &&
+        !/substitut|graph|inequalit|three|quadratic|consisten|number of solutions|no solution|matri|non-?linear/.test(title)) out.unshift('receipts');
+    if (/divi(?:de|ding|sion)\b.*\b(?:fractions?|mixed numbers?)|fractions?\b.*\b(?:dividing|division)\b|multiply(?:ing)? and divid\w* (?:fractions|mixed numbers)/.test(title) &&
+        !/decimal|algebraic|rational expression|polynomial/.test(title)) out.unshift('fits');
     return out;
   }
   /* At most two cards a day, only in place of the app's own generated
@@ -1834,7 +1956,21 @@
     idx.forEach(function (i) {
       if (done >= limit || special(cards[i - 1]) || special(cards[i + 1]) || special(cards[i])) return;
       var kind = kinds[done % kinds.length], seed = String(opts.title || '') + '|' + (opts.dayIndex || 0) + '|' + i, q;
-      if (kind === 'plan') {
+      if (kind === 'receipts') {
+        var rc = receipts(seed);
+        if (!rc) return;
+        q = { type: 'bigequation', question: 'Two orders', equation: rc.text, answer: rc.answer, difficulty: 'Hard',
+          realKind: 'receipts', realSeed: seed, _generated: true,
+          hint: 'Order the first one enough times that the ' + rc.As + ' match, then take the second order away.',
+          explanation: whyReceipts(rc) };
+      } else if (kind === 'fits') {
+        var ft = fits(seed);
+        if (!ft) return;
+        q = { type: 'bigequation', question: 'How many fit?', equation: ft.text, answer: mixed(ft.answer), difficulty: 'Medium',
+          realKind: 'fits', realSeed: seed, _generated: true,
+          hint: 'Ask how many of the small amount fit in the big one. A part left over is a part of one ' + ft.one + '.',
+          explanation: whyFits(ft) };
+      } else if (kind === 'plan') {
         var pl = plan(seed);
         if (!pl) return;
         q = { type: 'bigequation', question: 'Read the plan', equation: pl.text, answer: String(pl.answer), difficulty: 'Medium',
@@ -2029,7 +2165,8 @@
     return done;
   }
 
-  var api = { sides: sides, judgeSides: judgeSides, whySides: whySides, cans: cans, canSlip: canSlip, judgeCanDiff: judgeCanDiff, whyCans: whyCans,
+  var api = { receipts: receipts, judgeWhole: judgeWhole, receiptSlip: receiptSlip, whyReceipts: whyReceipts,
+    fits: fits, mixed: mixed, readFrac: readFrac, judgeFrac: judgeFrac, fitAmount: fitAmount, fitSlip: fitSlip, whyFits: whyFits, sides: sides, judgeSides: judgeSides, whySides: whySides, cans: cans, canSlip: canSlip, judgeCanDiff: judgeCanDiff, whyCans: whyCans,
     plan: plan, judgePlanSides: judgePlanSides, planSlip: planSlip, judgePlanDraw: judgePlanDraw, whyPlan: whyPlan,
     net: net, netF: netF, propMoney: propMoney, signedNum: signedNum, judgeNet: judgeNet, netSlip: netSlip, whyNet: whyNet, prop: prop, propSlip: propSlip, whyProp: whyProp,
     sci: sci, sciFront: sciFront, judgePower: judgePower, sciSlip: sciSlip, whySci: whySci, tenPow: tenPow, sup: sup, grow: grow, growSlip: growSlip, whyGrow: whyGrow, commas: commas, cover: cover, coverSlip: coverSlip, whyCover: whyCover, chance: chance, judgeChance: judgeChance, chanceSlip: chanceSlip, whyChance: whyChance, twice: twice, twiceSlip: twiceSlip, twiceNet: twiceNet, whyTwice: whyTwice, slope: slope, sg: sg, judgeSlope: judgeSlope, slopeSlip: slopeSlip, slopeNum: slopeNum, whySlope: whySlope, circle: circle, judgeCircle: judgeCircle, circleSlip: circleSlip, circleOptWhy: circleOptWhy, whyCircle: whyCircle,

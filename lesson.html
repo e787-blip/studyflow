@@ -1874,6 +1874,40 @@
   .pr-tab input.em-amt.sel-right { background:#eafaf2; color:#0b5d3b; border-color:#17a673; }
   .pr-tab input.em-amt.sel-wrong { background:#fdecec; color:#8f1d1d; border-color:#d9534f; }
   @media (prefers-reduced-motion: reduce) { .nt-dot { transition:none; } }
+  /* Two orders, How many fit? (Dec 22). Receipts and the strip are paper, so
+     they keep a light ground in dark mode. */
+  .rc-slips { display:grid; grid-template-columns:repeat(auto-fit, minmax(160px, 1fr)); gap:.6rem; margin:.1rem 0 .8rem; }
+  .rc-slip { background:#fff; color:#1a1d2e; border:1px solid #d5dbec; border-bottom:2px dashed #c3cbe0; border-radius:10px 10px 4px 4px; padding:.6rem .7rem .55rem; font:500 .95rem var(--sans); font-variant-numeric:tabular-nums; }
+  .rc-head { font-weight:600; font-size:.8rem; color:#566079; margin-bottom:.3rem; }
+  .rc-row { display:flex; justify-content:space-between; gap:.5rem; padding:.18rem 0; }
+  .rc-row span:first-child { position:relative; }
+  .rc-row span:first-child::after { content:""; position:absolute; left:0; right:0; top:52%; height:2px; background:#566079; transform:scaleX(0); transform-origin:left; transition:transform .22s cubic-bezier(.23,1,.32,1); }
+  .rc-row.rc-gone { color:#6b7390; } .rc-row.rc-gone span:first-child::after { transform:scaleX(1); }
+  .rc-tot { border-top:1px solid #d5dbec; margin-top:.25rem; padding-top:.35rem; font-weight:700; }
+  .rc-new { animation:rcNew .22s cubic-bezier(.23,1,.32,1); display:inline-block; }
+  @keyframes rcNew { from { opacity:0; transform:translateY(5px); } }
+  .rc-list { display:flex; flex-direction:column; gap:.45rem; }
+  .rc-list .em-op, .fn-list .em-op { font-size:1.05rem; min-height:48px; }
+  .rc-mults { display:grid; grid-template-columns:repeat(3, 1fr); gap:.45rem; }
+  .rc-done { font-variant-numeric:tabular-nums; margin:.2rem 0 .5rem; font-weight:500; }
+  .fn-list { display:flex; flex-direction:column; gap:.45rem; }
+  .fn-paper { max-width:480px; margin:.2rem auto .7rem; padding:.5rem .35rem .3rem; border-radius:14px; }
+  .fn-strip { display:block; width:100%; height:auto; overflow:visible; }
+  .fn-strip text { font-family:var(--sans); fill:#3d4560; font-size:14px; font-weight:500; }
+  .fn-bar { fill:#fff; stroke:#8a93ad; stroke-width:1.5; }
+  .fn-tick { stroke:#c3cbe0; stroke-width:1; } .fn-unit { stroke:#566079; stroke-width:1.5; }
+  .fn-piece rect { fill:#c9d8ff; stroke:#3567e0; stroke-width:1.5; } .fn-piece:nth-of-type(even) rect { fill:#dde7ff; }
+  .fn-piece text { fill:#1a2f66 !important; }
+  .fn-piece { transform-box:fill-box; transform-origin:left center; animation:fnLay .2s cubic-bezier(.23,1,.32,1); }
+  @keyframes fnLay { from { transform:scaleX(.2); opacity:0; } }
+  .fn-left { fill:rgba(53,103,224,.1); stroke:#3567e0; stroke-width:2; stroke-dasharray:4 3; }
+  .fn-btns { display:grid; grid-template-columns:1fr 1fr; gap:.45rem; }
+  .fn-btns .em-op { font-size:1rem; padding:.3rem .4rem; line-height:1.2; }
+  .fn-key { flex:0 0 auto; min-width:44px; min-height:44px; font-size:1rem; padding:0 .5rem; }
+  .fn-row { display:grid; grid-template-columns:auto auto 1fr; gap:.45rem; }
+  .sp-card .fn-row .ew-x, .sp-card .fn-row .em-amt { grid-column:1 / -1; max-width:none; }
+  .fn-row .fn-key { min-width:64px; height:48px; }
+  @media (prefers-reduced-motion: reduce) { .rc-new, .fn-piece { animation:none; } .rc-row span:first-child::after { transition:none; } }
   /* Split the shape and Right triangle (Dec 12): a figure on paper, then the working. */
   .sp-fig { margin:.2rem 0 .7rem; padding:.4rem .2rem; display:flex; justify-content:center; }
   .sp-svg { display:block; width:100%; max-width:380px; height:auto; overflow:visible; }
@@ -9007,6 +9041,7 @@ window.SF_TRANSLATE_AHEAD = (function () {
           : card.q.realKind === 'best' ? renderBestBuy(card.q, card) : card.q.realKind === 'box' ? renderBox(card.q, card)
           : card.q.realKind === 'circle' ? renderCircle(card.q, card) : card.q.realKind === 'change' ? renderChange(card.q, card)
           : card.q.realKind === 'twice' ? renderTwice(card.q, card) : card.q.realKind === 'slope' ? renderSlope(card.q, card)
+          : card.q.realKind === 'receipts' ? renderReceipts(card.q, card) : card.q.realKind === 'fits' ? renderFits(card.q, card)
           : card.q.realKind === 'net' ? renderNet(card.q, card) : card.q.realKind === 'prop' ? renderProp(card.q, card)
           : card.q.realKind === 'sides' ? renderFindSides(card.q, card)
           : card.q.realKind === 'cans' ? renderCans(card.q, card)
@@ -16513,6 +16548,221 @@ window.SF_TRANSLATE_AHEAD = (function () {
   }
 
 
+  /* ── TWO ORDERS, HOW MANY FIT? (Dec 22) ─────────────────────────────────
+     Graded from sf-eqreal.js (kinds receipts, fits); no model number. One
+     retry with a named note on each step; a second miss shows the step and
+     the card counts as missed. */
+  function rcSlip(t, which, mul) {
+    var one = which === 1, m = mul || 1;
+    var qa = (one ? t.a : t.c) * m, qb = (one ? t.b : t.d) * m, tot = (one ? t.T1 : t.T2);
+    var cls = mul ? ' rc-new' : '';
+    var nm = function (n, a, b) { return n + ' ' + (n === 1 ? a : b); };
+    return '<div class="rc-slip" data-o="' + which + '"><div class="rc-head">Order ' + which + (mul ? ', ' + m + ' times' : '') + '</div>' +
+      '<div class="rc-row rc-ra"><span class="' + cls + '">' + escHtml(nm(qa, t.A, t.As)) + '</span></div>' +
+      '<div class="rc-row rc-rb"><span class="' + cls + '">' + escHtml(nm(qb, t.B, t.Bs)) + '</span></div>' +
+      '<div class="rc-row rc-tot"><span>Total</span><span class="rc-money">$' + tot + '</span></div></div>';
+  }
+  function renderReceipts(q, card) {
+    var t = SFEqReal.model(q);
+    if (!t) return renderBigEquation(q);
+    window._rcState = { q: q, t: t, step: 'eq', tries: 0, allOk: true, done: false };
+    var eqs = t.eqs.map(function (o) { return '<button type="button" class="em-op rc-eq" data-id="' + o.id + '" onclick="rcEq(this)">' + escHtml(o.txt) + '</button>'; }).join('');
+    var body = nfMeta('Two orders', q) +
+      '<div class="sp-card">' +
+      '<div class="q-text">' + escHtml(t.short) + '</div>' +
+      '<div class="rc-slips" id="rc-slips">' + rcSlip(t, 1) + rcSlip(t, 2) + '</div>' +
+      '<p class="ew-let" id="rc-let" role="status">Let ' + t.va + ' be the price of one ' + escHtml(t.A) + ' and ' + t.vb + ' the price of one ' + escHtml(t.B) + '. Which equation says what order 1 says?</p>' +
+      '<div id="rc-in"><div class="rc-list" role="group" aria-label="Equation for order 1">' + eqs + '</div></div>' +
+      '<p class="em-note" id="rc-note" role="status"></p>' +
+      '</div>' +
+      '<div class="feedback-box" id="feedback-box"></div>';
+    return nfShell('Equation', body, card);
+  }
+  function rcLet(text) { var el = document.getElementById('rc-let'); if (el) el.textContent = text; }
+  function rcNote(text) { var el = document.getElementById('rc-note'); if (el) el.textContent = text || ''; }
+  function rcMults() {
+    var st = window._rcState, t = st.t;
+    st.step = 'mult'; st.tries = 0;
+    rcLet('Order 2 has ' + t.c + ' ' + t.As + '. How many times would you have to buy order 1 to get ' + t.c + ' ' + t.As + ' too?');
+    document.getElementById('rc-in').innerHTML = '<div class="rc-mults" role="group" aria-label="Times">' + [2, 3, 4].map(function (k) {
+      return '<button type="button" class="em-op rc-mult" data-k="' + k + '" onclick="rcMult(this)">' + k + ' times</button>';
+    }).join('') + '</div>';
+    dtReveal(document.querySelector('.rc-mult'));
+  }
+  function rcEq(btn) {
+    var st = window._rcState;
+    if (!st || st.step !== 'eq' || currentAnswered) return;
+    var t = st.t, id = btn.getAttribute('data-id'), ok = id === 'ok';
+    if (!ok) st.allOk = false;
+    Array.prototype.forEach.call(document.querySelectorAll('.rc-eq'), function (b) {
+      b.disabled = true; var v = b.getAttribute('data-id');
+      if (v === 'ok') b.classList.add('sel-right'); else if (v === id) b.classList.add('sel-wrong');
+    });
+    rcNote(ok ? '' : id === 'swap' ? 'That swaps the counts. There are ' + t.a + ' ' + t.As + ', so ' + t.a + ' goes with ' + t.va + '.' : 'That adds the two counts together, as if everything cost the same. Each price keeps its own count.');
+    rcMults();
+  }
+  function rcMult(btn) {
+    var st = window._rcState;
+    if (!st || st.step !== 'mult' || currentAnswered) return;
+    var t = st.t, k = +btn.getAttribute('data-k');
+    if (k !== t.k) {
+      btn.classList.add('sel-wrong'); btn.disabled = true;
+      if (++st.tries < 2) { rcNote(k + ' times order 1 has ' + k * t.a + ' ' + t.As + ', but order 2 has ' + t.c + '.'); return; }
+      st.allOk = false;
+      rcNote('It is ' + t.k + ' times: ' + t.k + ' × ' + t.a + ' = ' + t.c + ' ' + t.As + '.');
+    } else rcNote('');
+    var first = document.querySelector('.rc-slip[data-o="1"]');
+    first.outerHTML = rcSlip(t, 1, t.k);
+    var money = document.querySelector('.rc-slip[data-o="1"] .rc-money');
+    money.textContent = '?';
+    rcAsk('total', t.k + ' times order 1 is ' + t.c + ' ' + t.As + ' and ' + t.k * t.b + ' ' + t.Bs + '. What does it cost now?', 'New total', '$');
+  }
+  function rcAsk(step, text, label, pre) {
+    var st = window._rcState;
+    st.step = step; st.tries = 0; rcLet(text);
+    document.getElementById('rc-in').innerHTML = grBox('rc-box', escHtml(label), pre, '', 'rcGo', 'rc-go', text);
+    var b = document.getElementById('rc-box'); if (b) b.focus({ preventScroll: true });
+    dtReveal('rc-go');
+  }
+  function rcHint(step, sl, t) {
+    if (step === 'total') return sl === 'items' ? 'That is the old money. You bought everything ' + t.k + ' times, so pay ' + t.k + ' times too.' : 'Not yet. Multiply the total by ' + t.k + ', just like the items.';
+    if (step === 'gap') return sl === 'added' ? 'That added the two totals. You are taking order 2 away, so subtract.' : sl === 'unscaled' ? 'Take order 2 away from the NEW total, ' + t.k * t.T1 + ', not the old one.' : sl === 'one' ? 'That is one ' + t.B + '. First: what do all ' + t.n + ' left over cost together?' : 'Not yet. Subtract the totals: ' + t.k * t.T1 + ' take away ' + t.T2 + '.';
+    if (step === 'b') return sl === 'all' ? 'That is what all ' + t.n + ' ' + t.Bs + ' cost together. What does one cost?' : sl === 'other' ? 'That is the price of the other thing.' : 'Not yet. Share $' + t.gap + ' equally among ' + t.n + ' ' + t.Bs + '.';
+    return sl === 'all' ? 'That is what all ' + t.a + ' ' + t.As + ' cost. Share it by ' + t.a + '.' : sl === 'other' ? 'That is the price of one ' + t.B + '. Now the ' + t.A + '.' : sl === 'onlyone' ? 'Order 1 has ' + t.b + ' ' + t.Bs + ', so take away ' + t.b + ' × ' + t.y + '.' : 'Not yet. In order 1, take away the ' + t.Bs + ' (' + t.b + ' × $' + t.y + '), then share what is left.';
+  }
+  function rcGo() {
+    var st = window._rcState, box = document.getElementById('rc-box');
+    if (!st || st.done || currentAnswered || !box || !box.value.trim() || box.disabled) return;
+    var t = st.t, step = st.step, want = step === 'total' ? t.k * t.T1 : step === 'gap' ? t.gap : step === 'b' ? t.y : t.x;
+    var ok = SFEqReal.judgeWhole(box.value, want);
+    if (!ok && st.tries < 1) { st.tries++; rcNote(rcHint(step, SFEqReal.receiptSlip(step, box.value, t), t)); box.select(); return; }
+    if (!ok) st.allOk = false;
+    box.disabled = true; box.classList.add(ok ? 'sel-right' : 'sel-wrong');
+    document.getElementById('rc-go').hidden = true;
+    rcNote(ok ? '' : 'It is $' + want + '.');
+    if (step === 'total') {
+      var money = document.querySelector('.rc-slip[data-o="1"] .rc-money');
+      if (money) { money.textContent = '$' + want; money.classList.add('rc-new'); }
+      Array.prototype.forEach.call(document.querySelectorAll('.rc-ra'), function (r) { r.classList.add('rc-gone'); });
+      rcAsk('gap', 'Both orders now have ' + t.c + ' ' + t.As + ', so take order 2 away. The ' + t.As + ' cancel, leaving ' + t.k * t.b + '\u00a0−\u00a0' + t.d + '\u00a0=\u00a0' + t.n + ' ' + t.Bs + '. How much money is left?', 'Money left', '$');
+    } else if (step === 'gap') {
+      rcAsk('b', t.n + ' ' + t.Bs + ' cost $' + t.gap + '. What does one ' + t.B + ' cost?', t.vb + ' =', '$');
+    } else if (step === 'b') {
+      Array.prototype.forEach.call(document.querySelectorAll('.rc-ra'), function (r) { r.classList.remove('rc-gone'); });
+      rcAsk('a', 'One ' + t.B + ' is $' + t.y + '. Back to order 1: ' + t.a + t.va + ' + ' + t.b + ' × ' + t.y + ' = ' + t.T1 + '. What does one ' + t.A + ' cost?', t.va + ' =', '$');
+    } else {
+      st.done = true;
+      dtFinish(st.allOk, SFEqReal.whyReceipts(t), '$' + box.value.trim().replace(/^\$/, ''));
+    }
+  }
+
+  function fnSvg(t, laid, showLeft) {
+    var X = function (u) { return 8 + u / t.T * 304; }, i, o = '<rect class="fn-bar" x="8" y="6" width="304" height="40" rx="4"/>';
+    for (i = 1; i < t.T; i++) o += '<line class="' + (i % t.q ? 'fn-tick' : 'fn-unit') + '" x1="' + X(i).toFixed(1) + '" x2="' + X(i).toFixed(1) + '" y1="' + (i % t.q ? 34 : 6) + '" y2="46"/>';
+    for (i = 0; i <= Math.floor(t.T / t.q); i++) o += '<text x="' + X(i * t.q).toFixed(1) + '" y="64" text-anchor="middle">' + i + '</text>';
+    if (t.T % t.q) o += '<text x="312" y="80" text-anchor="end">' + escHtml(SFEqReal.fitAmount(t.total, t)) + ' in all</text>';
+    else o += '<text x="312" y="80" text-anchor="end">' + escHtml(t.Us) + '</text>';
+    for (i = 0; i < laid; i++) {
+      var x = X(i * t.p), w = X((i + 1) * t.p) - x;
+      o += '<g class="fn-piece"' + (i < laid - 1 ? ' style="animation:none"' : '') + '><rect x="' + x.toFixed(1) + '" y="6" width="' + w.toFixed(1) + '" height="26" rx="3"/><text x="' + (x + w / 2).toFixed(1) + '" y="24" text-anchor="middle">' + (i + 1) + '</text></g>';
+    }
+    if (showLeft && t.rem) o += '<rect class="fn-left" x="' + X(t.whole * t.p).toFixed(1) + '" y="6" width="' + (X(t.T) - X(t.whole * t.p)).toFixed(1) + '" height="26" rx="3"/>';
+    return '<svg class="fn-strip" viewBox="0 0 320 84" role="img" aria-label="' + escHtml('A strip ' + SFEqReal.fitAmount(t.total, t) + ' long, marked in ' + t.q + 'ths. ' + laid + ' ' + (laid === 1 ? t.one : t.many) + ' laid.') + '">' + o + '</svg>';
+  }
+  function renderFits(q, card) {
+    var t = SFEqReal.model(q);
+    if (!t) return renderBigEquation(q);
+    window._fnState = { q: q, t: t, step: 'expr', tries: 0, laid: 0, allOk: true, done: false };
+    var ex = t.exprs.map(function (o) { return '<button type="button" class="em-op fn-expr" data-id="' + o.id + '" onclick="fnExpr(this)">' + escHtml(o.txt) + '</button>'; }).join('');
+    var body = nfMeta('How many fit?', q) +
+      '<div class="sp-card">' +
+      '<div class="q-text">' + escHtml(t.text) + '</div>' +
+      '<div class="art-paper fn-paper" id="fn-fig" hidden></div>' +
+      '<p class="ew-let" id="fn-let" role="status">Which calculation answers this?</p>' +
+      '<div id="fn-in"><div class="fn-list" role="group" aria-label="Calculation">' + ex + '</div></div>' +
+      '<p class="em-note" id="fn-note" role="status"></p>' +
+      '</div>' +
+      '<div class="feedback-box" id="feedback-box"></div>';
+    return nfShell('Equation', body, card);
+  }
+  function fnLet(text) { var el = document.getElementById('fn-let'); if (el) el.textContent = text; }
+  function fnNote(text) { var el = document.getElementById('fn-note'); if (el) el.textContent = text || ''; }
+  function fnPaint(showLeft) { var st = window._fnState, f = document.getElementById('fn-fig'); if (f) { f.hidden = false; f.innerHTML = fnSvg(st.t, st.laid, showLeft); } }
+  function fnExpr(btn) {
+    var st = window._fnState;
+    if (!st || st.step !== 'expr' || currentAnswered) return;
+    var t = st.t, id = btn.getAttribute('data-id'), ok = id === 'ok', size = SFEqReal.fitAmount(t.size, t);
+    if (!ok) st.allOk = false;
+    fnNote(ok ? '' : id === 'flip' ? 'That asks how much of the big amount fits in the small one. You want how many ' + size + ' pieces fit in ' + SFEqReal.fitAmount(t.total, t) + '.' : 'Multiplying would give ' + SFEqReal.mixed(t.total) + ' lots of ' + SFEqReal.mixed(t.size) + '. You want how many fit, so divide.');
+    st.step = 'lay';
+    fnPaint(false);
+    fnLet('Lay ' + t.many + ' of ' + size + ' along the strip until no more whole ones fit.');
+    document.getElementById('fn-in').innerHTML = '<div class="fn-btns"><button type="button" class="em-op" id="fn-lay" onclick="fnLay()">Lay one ' + escHtml(t.one) + '</button><button type="button" class="em-op" id="fn-stop" onclick="fnStop()">No more fit</button></div>';
+    var b = document.getElementById('fn-lay'); b.focus({ preventScroll: true });
+    dtReveal(b);
+  }
+  function fnSlipUp() { var st = window._fnState; if (++st.tries >= 2) st.allOk = false; }
+  function fnLay() {
+    var st = window._fnState;
+    if (!st || st.step !== 'lay' || currentAnswered) return;
+    var t = st.t;
+    if (st.laid >= t.whole) {
+      fnSlipUp();
+      fnNote(t.rem ? 'Only ' + SFEqReal.fitAmount(t.left, t) + ' is left, and a ' + t.one + ' needs ' + SFEqReal.fitAmount(t.size, t) + '.' : 'The strip is full: nothing is left.');
+      return;
+    }
+    st.laid++; fnNote(''); fnPaint(false);
+  }
+  function fnStop() {
+    var st = window._fnState;
+    if (!st || st.step !== 'lay' || currentAnswered) return;
+    var t = st.t;
+    if (st.laid < t.whole) { fnSlipUp(); fnNote('A whole ' + t.one + ' still fits in the empty part.'); return; }
+    fnNote('');
+    fnPaint(true);
+    if (t.rem) fnAsk('part', SFEqReal.fitAmount(t.left, t) + ' is left over (dashed). One whole ' + t.one + ' needs ' + SFEqReal.fitAmount(t.size, t) + '. What part of a ' + t.one + ' is left?', 'Part of a ' + t.one);
+    else fnAsk('total', 'Nothing is left over. So how many ' + t.many + ' is that?', t.many.charAt(0).toUpperCase() + t.many.slice(1));
+  }
+  function fnAsk(step, text, label) {
+    var st = window._fnState;
+    st.step = step; st.tries = 0; fnLet(text);
+    document.getElementById('fn-in').innerHTML = '<div class="em-row fn-row"><label class="ew-x" for="fn-box">' + escHtml(label) + '</label>' +
+      '<input class="em-amt" id="fn-box" type="text" inputmode="decimal" maxlength="9" autocomplete="off" data-sf-enter="self" aria-label="' + escHtml(text) + ' Type a whole number, a fraction like 2/3, or both with a space." onkeydown="if(event.key===\'Enter\'){event.preventDefault();fnGo();}">' +
+      '<button type="button" class="em-op fn-key" data-ch=" " aria-label="Space" onclick="fnKey(this)">space</button>' +
+      '<button type="button" class="em-op fn-key" data-ch="/" aria-label="Fraction bar" onclick="fnKey(this)">/</button>' +
+      '<button type="button" class="btn btn-primary" id="fn-go" onclick="fnGo()">Check</button></div>';
+    var b = document.getElementById('fn-box'); if (b) b.focus({ preventScroll: true });
+    dtReveal('fn-go');
+  }
+  function fnKey(k) {
+    var b = document.getElementById('fn-box'); if (!b || b.disabled) return;
+    var ch = k.getAttribute('data-ch'), at = b.selectionStart == null ? b.value.length : b.selectionStart, to = b.selectionEnd == null ? at : b.selectionEnd;
+    b.value = b.value.slice(0, at) + ch + b.value.slice(to); b.focus({ preventScroll: true }); b.setSelectionRange(at + 1, at + 1);
+  }
+  function fnHint(step, sl, t) {
+    var size = SFEqReal.fitAmount(t.size, t), left = SFEqReal.fitAmount(t.left, t);
+    if (step === 'part') return sl === 'cups' ? 'That is the part of a ' + t.U + ' that is left, not of a ' + t.one + '. A ' + t.one + ' is ' + size + ': how much of that is ' + left + '?' : 'Not yet. Count the small marks: how many does the leftover cover, out of how many in one ' + t.one + '?';
+    return sl === 'cups' ? 'The part you added is a part of a ' + t.U + '. It has to be a part of one ' + t.one + '.' : sl === 'times' ? 'That multiplies. Count the ' + t.many + ' on the strip.' : sl === 'flip' ? 'That is the division the wrong way round. Count the ' + t.many + ' on the strip.' : sl === 'drop' ? 'Those are the whole ones. The question counts part of a ' + t.one + ' too.' : 'Not yet. Count the whole ' + t.many + ' on the strip' + (t.rem ? ', then add the part.' : '.');
+  }
+  function fnGo() {
+    var st = window._fnState, box = document.getElementById('fn-box');
+    if (!st || st.done || currentAnswered || !box || !box.value.trim() || box.disabled) return;
+    var t = st.t, step = st.step, want = step === 'part' ? t.part : t.answer;
+    var ok = SFEqReal.judgeFrac(box.value, want);
+    if (!ok && st.tries < 1) { st.tries++; fnNote(fnHint(step, SFEqReal.fitSlip(step, box.value, t), t)); box.select(); return; }
+    if (!ok) st.allOk = false;
+    box.disabled = true; box.classList.add(ok ? 'sel-right' : 'sel-wrong');
+    Array.prototype.forEach.call(document.querySelectorAll('.fn-key'), function (b) { b.hidden = true; });
+    document.getElementById('fn-go').hidden = true;
+    fnNote(ok ? '' : 'It is ' + SFEqReal.mixed(want) + '.');
+    if (step === 'part') {
+      fnAsk('total', t.whole + ' whole ' + t.many + ' and ' + SFEqReal.mixed(t.part) + ' of a ' + t.one + '. So how many ' + t.many + ' altogether?', t.many.charAt(0).toUpperCase() + t.many.slice(1));
+      return;
+    }
+    st.done = true;
+    dtFinish(st.allOk, SFEqReal.whyFits(t), box.value.trim());
+  }
+
   /* ── ABOVE AND BELOW ZERO, DOES IT SCALE? (Dec 21) ──────────────────────
      Graded from sf-eqreal.js (kinds net, prop). Net: type the reading after
      each change (a minus key sits beside the box, a phone's number pad has
@@ -18960,6 +19210,8 @@ window.SF_TRANSLATE_AHEAD = (function () {
       else if (q.realKind === 'circle' && window._ciState && window._ciState.q === q) sc.question = 'Around or inside: ' + window._ciState.t.text + ' ' + window._ciState.t.note + ' First decide whether the story wants the distance around the edge or the space inside, then pick the working, then work it out. One length is marked: check whether it is the radius or the diameter.';
       else if (q.realKind === 'change' && window._pcState && window._pcState.q === q) sc.question = 'How big a change: ' + window._pcState.t.text + ' First tap the amount that counts as 100%, then work out how much it changed, then the percent.';
       else if (q.realKind === 'twice' && window._upState && window._upState.q === q) sc.question = 'Up, then down: ' + window._upState.t.text + ' First the amount after the first change, then the final amount (the second change comes off the NEW amount), then the overall percent change from the start.';
+      else if (q.realKind === 'receipts' && window._rcState && window._rcState.q === q) sc.question = 'Two orders: ' + window._rcState.t.text + ' Write order 1 as an equation, order it enough times that one item matches order 2, take order 2 away to get one price, then use an order to get the other.';
+      else if (q.realKind === 'fits' && window._fnState && window._fnState.q === q) sc.question = 'How many fit: ' + window._fnState.t.text + ' Pick the division, lay whole pieces along the strip, then say what part of one more piece the leftover is.';
       else if (q.realKind === 'net' && window._ntState && window._ntState.q === q) sc.question = 'Above and below zero: ' + window._ntState.t.text + ' ' + window._ntState.t.ask + ' Find the reading after each change, then count from the start up to zero and on to the end and add the two pieces.';
       else if (q.realKind === 'prop' && window._prState && window._prState.q === q) sc.question = 'Does it scale? ' + window._prState.t.text + ' Divide every row to get the cost for one; if it is not the same every row, a fixed amount is paid once.';
       else if (q.realKind === 'sides' && window._qsState && window._qsState.q === q) sc.question = 'Find the sides: ' + window._qsState.t.text + ' Write the area as an equation, make one side 0, find two numbers that multiply to the last number and add to the middle one, read a zero off each bracket, then keep the side that is not negative.';
@@ -19602,6 +19854,8 @@ window.SF_TRANSLATE_AHEAD = (function () {
       if (rm && q.realKind === 'even') return SFEqReal.planKey(rm) + ', x = ' + rm.x + '; ' + rm.p[rm.cheaper].name + ' saves $' + rm.save;
       if (rm && q.realKind === 'best') return rm.lab[0] + ' ' + rm.u[0] + '¢, ' + rm.lab[1] + ' ' + rm.u[1] + '¢; ' + rm.lab[rm.better] + ' saves $' + rm.save;
       if (rm && q.realKind === 'box') return rm.l + ' × ' + rm.w + ' = ' + rm.base + (rm.kind === 'fill' ? ', × ' + rm.h + ' = ' + rm.V + ' ' + rm.unit + '³' : ', ' + rm.V + ' ÷ ' + rm.base + ' = ' + rm.h + ' ' + rm.unit);
+      if (rm && q.realKind === 'receipts') return 'a ' + rm.A + ' $' + rm.x + ', a ' + rm.B + ' $' + rm.y;
+      if (rm && q.realKind === 'fits') return SFEqReal.mixed(rm.total) + ' ÷ ' + SFEqReal.mixed(rm.size) + ' = ' + SFEqReal.mixed(rm.answer);
       if (rm && q.realKind === 'net') return SFEqReal.netF(rm, rm.r[3]) + ' − (' + SFEqReal.netF(rm, rm.r[0]) + ') = ' + rm.answer + ' ' + rm.unit;
       if (rm && q.realKind === 'prop') return (rm.prop ? SFEqReal.propMoney(rm, rm.k) + ' × ' + rm.N : SFEqReal.propMoney(rm, rm.k) + ' × ' + rm.N + ' + ' + SFEqReal.propMoney(rm, rm.b)) + ' = ' + SFEqReal.propMoney(rm, rm.answer);
       if (rm && q.realKind === 'sides') return '(' + rm.v + ' + ' + rm.p + ')(' + rm.v + ' − ' + rm.w + ') = 0, so ' + rm.w + ' ' + rm.unit + ' by ' + rm.len + ' ' + rm.unit;
