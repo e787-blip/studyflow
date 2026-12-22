@@ -35,7 +35,7 @@ module.exports = async function handler(req, res) {
       texts.join('').length > MAX_TOTAL_CHARS)
     return res.status(400).json({ error: 'bad_texts' });
 
-  if (!(await allow(res, user, 'ai'))) return;
+  if (!(await allow(res, user, 'translate'))) return;
   const apiKey = process.env.ANTHROPIC_API_KEY;
   if (!apiKey) return res.status(500).json({ error: 'Server misconfiguration' });
 

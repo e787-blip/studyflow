@@ -50,6 +50,16 @@
   var aheadBusy = false, aheadOff = false;
   var AT_ONCE = 3;
   var worked = false;             // one call has come back since the choice
+  /* A call that fails for a passing reason (the model busy, a slow reply, a
+     reply of the wrong shape, a dropped connection) is tried again, split in
+     half, and in the end left in English for a while - it never switches
+     translation off for the rest of the page. Only "sign in again" and the
+     daily limit stop it. (Dec 22: one failed call left every later card of a
+     Korean lesson in English, with only the menu translated.) */
+  var dead = {};                  // gave up on, for now: text -> when
+  var DEAD_MS = 45000;
+  var slowUntil = 0;              // the model said it was busy: one call at a time
+  var lastNote = 0;
   var cache = {};
 
   function loadCache() {
@@ -295,13 +305,14 @@
     var mine = generation;
     /* One call until one has worked: signed out or over the daily limit,
        three side by side would all be refused and all be counted. */
-    while (active < (worked ? AT_ONCE : 1) && queue.length && !failed) {
+    while (active < (worked && Date.now() > slowUntil ? AT_ONCE : 1) && queue.length && !failed) {
       (function (batch) {
         active++;
         ask(batch).then(function (out) {
           if (mine !== generation) return;
           active--;
           worked = true;
+          aheadOff = false;
           keep(batch, out);
           paintSaved();
           if (queue.length) pump();
@@ -309,19 +320,56 @@
         }).catch(function (e) {
           if (mine !== generation) return;
           active--;
-          batch.forEach(function (s) { delete pending[s]; });
-          queue.forEach(function (b) { b.forEach(function (s) { delete pending[s]; }); });
-          queue = [];
-          busy(false);
-          if (failed) return;
-          failed = true;
           var s = e && e.status;
-          note(s === 401 ? 'Sign in again to translate.'
-            : s === 429 ? 'You have used today\'s AI limit. Translation is back tomorrow.'
-            : 'Couldn\'t translate just now.', s === 401 || s === 429 ? null : 'Try again');
+          if (s === 401 || s === 429) { stop(s, batch); return; }
+          again(batch, s);
+          if (queue.length) pump();
+          else if (!active) busy(false);
         });
       })(queue.shift());
     }
+  }
+
+  /* Signed out, or over today's limit: nothing more is asked for until the
+     learner says so. */
+  function stop(s, batch) {
+    batchesLeft().concat(batch || []).forEach(function (st) { delete pending[st]; });
+    queue = [];
+    busy(false);
+    if (failed) return;
+    failed = true;
+    note(s === 401 ? 'Sign in again to translate.' : 'You have used today\'s AI limit. Translation is back tomorrow.', null);
+  }
+  function batchesLeft() { var out = []; queue.forEach(function (b) { out = out.concat(b); }); return out; }
+
+  /* A passing failure: the same words again after a pause, in two halves when
+     there are several (one odd sentence must not sink thirty), and after the
+     third try left in English until DEAD_MS has passed. */
+  function again(batch, s) {
+    var tries = (batch.tries || 0) + 1, mine = generation;
+    if (s === 503 || s === 504) slowUntil = Date.now() + 20000;
+    if (batch.length > 1 && (s === 502 || tries >= 2)) {
+      var half = Math.ceil(batch.length / 2), a = batch.slice(0, half), b = batch.slice(half);
+      a.tries = b.tries = tries;
+      queue.unshift(a, b);
+      return;
+    }
+    if (tries < 3) {
+      batch.tries = tries;
+      setTimeout(function () { if (mine !== generation) return; queue.unshift(batch); busy(true); pump(); }, 700 * tries * tries);
+      return;
+    }
+    var now = Date.now();
+    batch.forEach(function (st) { delete pending[st]; dead[st] = now; });
+    if (now - lastNote > 60000) {
+      lastNote = now;
+      note('Part of this page couldn\'t be translated just now.', 'Try again');
+    }
+  }
+  function isDead(k) {
+    if (!dead[k]) return false;
+    if (Date.now() - dead[k] > DEAD_MS) { delete dead[k]; return false; }
+    return true;
   }
 
   /* The words of the pages that are coming: {html:[], texts:[]} from the
@@ -331,7 +379,7 @@
     try { src = window.SF_TRANSLATE_AHEAD && window.SF_TRANSLATE_AHEAD(); } catch (e) { return out; }
     if (!src) return out;
     function add(k) {
-      if (!k || seen[k] || saved(k) || pending[k] || k.length > 1500 || !HAS_LETTER.test(k)) return;
+      if (!k || seen[k] || saved(k) || pending[k] || isDead(k) || k.length > 1500 || !HAS_LETTER.test(k)) return;
       seen[k] = 1; out.push(k);
     }
     (src.html || []).forEach(function (h) {
@@ -359,6 +407,8 @@
       readAhead();
     }).catch(function () {
       if (mine !== generation) return;
+      /* Quiet: the page on screen asks for itself. Reading ahead waits for
+         the next call on screen to work. */
       aheadBusy = false; aheadOff = true;
       batch.forEach(function (s) { delete pending[s]; });
       schedule(0);
@@ -367,7 +417,7 @@
 
   function run() {
     if (!lang || !document.body) return;
-    var need = paintSaved().filter(function (s) { return !pending[s]; });
+    var need = paintSaved().filter(function (s) { return !pending[s] && !isDead(s); });
     if (failed) return;
     if (!need.length) { readAhead(); return; }
     need.forEach(function (s) { pending[s] = 1; });
@@ -428,7 +478,7 @@
       var b = document.createElement('button');
       b.type = 'button';
       b.textContent = action;
-      b.onclick = function () { hideNote(); failed = false; aheadOff = false; schedule(0); };
+      b.onclick = function () { hideNote(); failed = false; aheadOff = false; dead = {}; schedule(0); };
       noteEl.appendChild(b);
     }
     document.body.appendChild(noteEl);
@@ -514,7 +564,7 @@
     if (!valid(code) || (code === lang && !failed)) return;
     generation++;
     failed = false; aheadOff = false; aheadBusy = false;
-    pending = {}; queue = []; active = 0; worked = false;
+    pending = {}; queue = []; active = 0; worked = false; dead = {}; slowUntil = 0;
     clearTimeout(timer);
     hideNote();
     if (observer) observer.disconnect();

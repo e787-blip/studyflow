@@ -2710,7 +2710,8 @@
   #session-card .q-text.fy-q { margin-bottom:var(--sp-4); }
   #session-card .fy-concept { background:var(--blue-tint); color:var(--ink); border-radius:14px; padding:var(--sp-4) var(--sp-5);
     margin:0 0 var(--sp-5); font-size:16px; font-weight:500; line-height:1.55; max-width:var(--measure); }
-  #session-card .fy-concept::before { content:"The idea"; display:block; margin-bottom:var(--sp-2); font-size:12px; font-weight:600;
+  /* A real element, not ::before content: words drawn by CSS cannot be translated. */
+  #session-card .fy-concept .fy-label { display:block; margin-bottom:var(--sp-2); font-size:12px; font-weight:600;
     line-height:1.3; color:var(--blue-ink); }
   #session-card .q-instr.fy-tip { margin:0 0 var(--sp-2); }
 
@@ -3008,7 +3009,8 @@ window.SF_TRANSLATE_AHEAD = (function () {
     'A common mix-up', 'Key word', 'Actually', 'What it means', 'Tap to turn', 'Multiple Choice', 'True / False', 'True', 'False',
     'Easy', 'Medium', 'Hard', 'How confident?', 'Sure', 'Not sure', 'Show hint', 'Flag', 'Correct!', 'Not quite',
     'Fill in the Blank', 'Complete the answer', 'Check', 'Put in Order', 'Classify', 'Matching', 'Sentence Builder',
-    'Feynman Technique', 'Teach it back', 'Not scored', 'Get AI feedback →', 'Walkthrough', 'Review Question', '0 words'];
+    'Feynman Technique', 'Teach it back', 'Not scored', 'Get AI feedback →', 'Walkthrough', 'Review Question', '0 words',
+    'The idea', 'Write your explanation here. The more specific the better — include examples, causes, effects, dates, names...'];
   /* The only fields each kind of card prints. */
   var FIELDS = { lesson: ['content', 'steps', 'concepts'], flashcards: ['keyTerms', 'misconceptions'] };
   var HIDE = { type:1, mode:1, id:1, aid:1, svg:1, drawing:1, visual:1, subtopic:1, _lint:1, data:1 };
@@ -3045,6 +3047,7 @@ window.SF_TRANSLATE_AHEAD = (function () {
       for (i = 1; i <= n; i++) texts.push('Card ' + i + ' of ' + n);
     }
     html.push('<div>Explain this concept <strong>in your own words</strong>, as if teaching it to a friend:</div>');
+    html.push('<div>Explain it <strong>in your own words</strong></div>');
     card(sessionCards[cardIndex + 1]);
     card(sessionCards[cardIndex + 2]);
     return { texts: texts, html: html };
@@ -11878,7 +11881,7 @@ window.SF_TRANSLATE_AHEAD = (function () {
     var concept = feynmanConcept(q);
     var body = '<div class="q-meta"><span class="q-type-label write">Feynman Technique</span><span class="q-chip-plain">Not scored</span></div>' +
       '<div class="q-text fy-q">Explain it <strong>in your own words</strong></div>' +
-      '<div class="fy-concept">' + concept + '</div>' +
+      '<div class="fy-concept"><span class="fy-label">The idea</span><span class="fy-text">' + concept + '</span></div>' +
       '<div class="q-instr fy-tip">' + getFeynmanTip(plan.subjectType) + '</div>' +
       '<textarea class="write-area" id="write-input" oninput="autoGrowWrite(this)" ' +
       'placeholder="Write your explanation here. The more specific the better — include examples, causes, effects, dates, names..."></textarea>' +

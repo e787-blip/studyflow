@@ -176,7 +176,11 @@ async function lookUpTier(user, opts) {
    learner never meets them and a runaway loop or a script does. */
 const DAILY = {
   ai:   { free: 150, pro: 300, vip: 600, classroom: 600, school: 600 },  // generate, extract, illustration
-  chat: { free: 0,   pro: 0,   vip: 200, classroom: 0,   school: 0 }     // the study tutor (VIP)
+  chat: { free: 0,   pro: 0,   vip: 200, classroom: 0,   school: 0 },    // the study tutor (VIP)
+  /* Translate counts on its own (Dec 22): one translated lesson is about 25
+     small calls, so on the ai count a few lessons in Korean used up the day
+     and the next plan could not be built. */
+  translate: { free: 400, pro: 800, vip: 1500, classroom: 1500, school: 1500 }
 };
 /* Plans a month and days a plan, as the pricing page sells them. */
 const PLAN_LIMITS = {
@@ -229,7 +233,7 @@ async function spend(user, kind) {
     const used = fresh ? 0 : (Number(cur[kind]) || 0);
     if (used >= limit) return { result: { ok: false, limit, tier } };
     const next = Object.assign({}, cur, { email: user.email, day });
-    if (fresh) { next.ai = 0; next.chat = 0; }
+    if (fresh) { next.ai = 0; next.chat = 0; next.translate = 0; }
     next[kind] = used + 1;
     return { write: next, result: { ok: true } };
   }, { ok: true });

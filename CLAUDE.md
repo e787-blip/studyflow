@@ -4239,7 +4239,24 @@ A translate button in the dashboard's top bar and "Translate" in the lesson's
   choosing a language still waits. Costs about 50% more text sent (mock
   lesson: 3.0k to 4.4k characters, 7 calls to 10). The dashboard has no
   read-ahead.
-- `test_translate.js` covers it.
+- **A failed call never switches translation off (Dec 22).** It used to:
+  one failed call (the model busy, a slow or badly shaped reply, a dropped
+  connection) set a flag that stopped every later call, so in a Korean
+  lesson only the ⋯ menu (the first call) was translated and every card
+  after it stayed English. Now a failed batch is tried again, split in half
+  on a bad reply, and after three tries left in English for 45s; a 503 or
+  504 drops to one call at a time for 20s. Only a 401 ("Sign in again") and
+  the daily limit stop it. Haiku translated all 26 real batches of a lesson
+  correctly when replayed, so the fault was the page, not the model.
+- **Translate has its own daily allowance** (`DAILY.translate`, free 400,
+  pro 800, VIP and up 1500). A translated lesson is about 25 small calls; on
+  the `ai` count a few lessons used up the day and the next plan could not be
+  built.
+- **No words in CSS `content:`.** "The idea" on the teach-it-back card was a
+  `::before` and could never be translated; it is a `.fy-label` span now.
+  The tutor (`.chat-panel`) is still left in English on purpose.
+- `test_translate.js` covers it (Korean on every card type, a busy and a
+  bad reply, a 401, the walkthrough sheet).
 
 ## The phone tab bar and the lesson's opening (Dec 18, branch `tabbar-lesson`)
 
