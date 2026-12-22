@@ -18,8 +18,15 @@
      (window.SF_TRANSLATE_AHEAD) are translated quietly in the background.
      All of it only while a language is chosen.
    - Never translated: names and emails (translate="no"), pictures (SVG),
-     equations, code, symbol and accent keys, the tutor, and - on a language
-     lesson - the card itself, which would give the answers away.
+     equations, code, symbol and accent keys, the tutor.
+   - A language lesson (window.SF_TRANSLATE_HOLD) IS translated - the
+     headings, questions, instructions, buttons, feedback and walkthroughs -
+     but what is being learned stays as written, so nothing gives an answer
+     away: the answer choices and word tiles (KEEP), anything the page marks
+     with a lang attribute or .sft-keep, and every phrase in quotes. The
+     model is told which language is being studied and keeps its words too.
+     It used to leave the whole card in English, which left a learner who
+     reads only the chosen language with nothing but the menu (Dec 22).
    - Everything the model returns goes in as text, never as HTML.
    - One translation is asked for once: kept in localStorage per language. */
 (function () {
@@ -35,6 +42,10 @@
     '.sft-pop,.sft-note,.chat-panel,.mx-panel,.accent-key,.mx-key,.time-label,.stat-pill,.opt-letter,.nav-logo';
   var INLINE = { STRONG: 1, B: 1, EM: 1, I: 1, SPAN: 1, BR: 1, A: 1, U: 1, MARK: 1, SUP: 1, SUB: 1, SMALL: 1 };
   var CACHE_MAX = 900;
+  var MEANING = '.sb-meaning';
+  /* On a language lesson: the material itself, never sent. */
+  var KEEP = '.sft-keep,[lang]:not(html),.q-option,.option-btn,.sb-word,.sb-line,.sb-bank,.dict-text,.dict-gap,' +
+    '.match-item,.seq-item,.classify-item,.fc-front,.ew-tile,.av-tile,.tw-choice,.wp-word,.cm-chip';
 
   function store(k, v) {
     try { if (v === undefined) return localStorage.getItem(k); localStorage.setItem(k, v); } catch (e) { return null; }
@@ -76,13 +87,37 @@
   /* ── what on the page is text ─────────────────────────────────────── */
   var HAS_LETTER = /\p{L}{2,}|^\s*[A-Za-z]\s*[?.!]?$/u;
 
+  /* Is this a language lesson? Asked once per pass, not once per element. */
+  var heldNow = null;
+  function held() {
+    if (heldNow === null) {
+      try { heldNow = !!(window.SF_TRANSLATE_HOLD && window.SF_TRANSLATE_HOLD()); } catch (e) { heldNow = false; }
+      setTimeout(function () { heldNow = null; }, 0);
+    }
+    return heldNow;
+  }
+  /* A language lesson's translations are asked for with what is studied
+     kept, so they are saved apart from the same words anywhere else. */
+  function ck(k) { return held() ? '\u0001L' + k : k; }
+
   function skipped(el) {
     if (el.closest(SKIP)) return true;
-    /* A language lesson's card is the test itself. */
-    if (window.SF_TRANSLATE_HOLD && el.closest('#session-card')) {
-      try { return !!window.SF_TRANSLATE_HOLD(); } catch (e) { return false; }
+    return held() && !!el.closest(KEEP);
+  }
+
+  /* "Buenos días" in an instruction is the thing being learned: on a
+     language lesson each quoted phrase goes in as an untouchable piece. */
+  var QUOTED = /(["\u201c\u00ab\u300c])([^"\u201c\u201d\u00ab\u00bb\u300c\u300d\n]{1,120}?)(["\u201d\u00bb\u300d])|(^|[\s(\[\u2014\u2013-])(['\u2018])([^'\u2018\u2019\n]{1,80}?)(['\u2019])(?=$|[\s.,;:!?)\]\u2014\u2013-])/g;
+  function quoteSplit(text) {
+    var out = [], last = 0, m;
+    QUOTED.lastIndex = 0;
+    while ((m = QUOTED.exec(text))) {
+      var lead = m[4] || '', start = m.index + lead.length;
+      out.push({ text: text.slice(last, start) }, { keep: text.slice(start, QUOTED.lastIndex) });
+      last = QUOTED.lastIndex;
     }
-    return false;
+    out.push({ text: text.slice(last) });
+    return out;
   }
   function directText(el) {
     for (var n = el.firstChild; n; n = n.nextSibling) if (n.nodeType === 3 && n.nodeValue.trim()) return true;
@@ -103,8 +138,19 @@
   /* The sentence as one string, and what is needed to put it back together. */
   function encode(el) {
     var kids = Array.prototype.slice.call(el.childNodes), out = '', parts = [];
+    /* The sentence builder's meaning is quoted by the page and is the
+       learner's own language: it is translated whole. */
+    var lesson = held() && !el.closest(MEANING);
     kids.forEach(function (n) {
-      if (n.nodeType === 3) { out += n.nodeValue; return; }
+      if (n.nodeType === 3) {
+        if (!lesson) { out += n.nodeValue; return; }
+        quoteSplit(n.nodeValue).forEach(function (piece) {
+          if (piece.text !== undefined) { out += piece.text; return; }
+          out += '<' + parts.length + '/>';
+          parts.push({ el: document.createTextNode(piece.keep), opaque: true });
+        });
+        return;
+      }
       if (n.nodeType !== 1) return;
       var i = parts.length;
       if (opaque(n)) { parts.push({ el: n, opaque: true }); out += '<' + i + '/>'; }
@@ -203,7 +249,7 @@
       if (rec && rec.shown === el.textContent) { taken.add(el); continue; }
       if (!HAS_LETTER.test(el.textContent)) continue;
       var job = encode(el);
-      if (!job.src || job.src.length > 1500) continue;
+      if (!job.src || job.src.length > 1500 || !HAS_LETTER.test(job.src.replace(/<\d+\/>/g, ' '))) continue;
       job.el = el;
       taken.add(el);
       jobs.push(key(job));
@@ -262,9 +308,15 @@
 
   function ask(texts) {
     var go = window.SFAuth ? window.SFAuth.apiFetch : window.fetch.bind(window);
+    var body = { lang: lang, texts: texts };
+    if (held()) {
+      var studying = '';
+      try { studying = String((window.SF_TRANSLATE_STUDYING && window.SF_TRANSLATE_STUDYING()) || ''); } catch (e) { /* none */ }
+      body.studying = studying.replace(/\s+/g, ' ').trim().slice(0, 120) || 'a language';
+    }
     return go('api/translate', {
       method: 'POST', headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ lang: lang, texts: texts })
+      body: JSON.stringify(body)
     }).then(function (r) {
       if (!r.ok) throw { status: r.status };
       return r.json();
@@ -274,7 +326,7 @@
     });
   }
 
-  function saved(k) { return Object.prototype.hasOwnProperty.call(cache, k); }
+  function saved(k) { return Object.prototype.hasOwnProperty.call(cache, ck(k)); }
 
   /* Paint everything already translated. Returns what is still missing, the
      words on screen first. */
@@ -290,12 +342,12 @@
       var r = j.el.getBoundingClientRect();      // all measured before any word changes
       (r.height && r.top < window.innerHeight && r.bottom > 0 ? here : below).push(j.key);
     });
-    if (ready.length) hush(function () { ready.forEach(function (j) { paint(j, cache[j.key]); }); });
+    if (ready.length) hush(function () { ready.forEach(function (j) { paint(j, cache[ck(j.key)]); }); });
     return here.concat(below);
   }
 
   function keep(batch, out) {
-    batch.forEach(function (s, i) { cache[s] = out[i]; delete pending[s]; });
+    batch.forEach(function (s, i) { cache[ck(s)] = out[i]; delete pending[s]; });
     saveCache();
   }
 
@@ -575,7 +627,7 @@
     if (!lang) return;
     styles(); busy(false); observe(); schedule(0);
     if (window.SF_TRANSLATE_HOLD && window.SF_TRANSLATE_HOLD())
-      note('The questions stay as they are in a language lesson, so the translation doesn\'t give answers away.');
+      note('In a language lesson, the answer choices and the words you are learning stay as written.');
   }
 
   /* The element's text as the page wrote it, translated or not. */

@@ -4220,8 +4220,20 @@ A translate button in the dashboard's top bar and "Translate" in the lesson's
 - **Never sent**: names and emails (`translate="no"` - add it to any new
   place that prints one), pictures, equations, symbol and accent keys, the
   tutor.
-- **A language lesson's card is never translated** (`SF_TRANSLATE_HOLD`): it
-  would give the answers away.
+- **Language lessons (Dec 22)**: the questions, instructions, buttons and
+  feedback ARE translated; what is being learned is not. Kept as written in
+  a language lesson (`SF_TRANSLATE_HOLD`): answer choices, tiles and
+  sentence pieces (`KEEP` in sf-translate.js, plus `.sft-keep` and any
+  element with `lang`), the fill-in sentence, and any quoted phrase in a
+  question (sent as `<n/>`, so it never leaves the page). `.sb-meaning` is
+  the exception: it is the meaning, so it is translated. The endpoint gets
+  `studying` (subject: day title) and tells the model to keep words in the
+  language being learned. Saved words for language lessons sit under their
+  own cache keys. Read-ahead skips the cards there. The Feynman feedback is
+  written by the model in the chosen language (its text nodes are not
+  simple enough to translate in place); headings stay English for parsing.
+  **A new kind of answer tile in a language lesson goes in `KEEP`**, or it
+  gets translated and gives the answer away.
 - Typed answers are still graded in English; the list says so.
 - Hawaiian and Samoan are left out on purpose until someone who reads them
   has checked what the model writes. **Not seen from a real model at all**:

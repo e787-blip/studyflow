@@ -2995,8 +2995,11 @@
 <script src="/sf-auth.js"></script>
 <script src="/sf-back.js"></script>
 <!-- Translate, in the ⋯ menu. On a language lesson the card is the test, so
-     sf-translate.js leaves it alone. -->
-<script data-sf-boot>window.SF_TRANSLATE_HOLD = function () { return typeof resolveSubjectType === 'function' && !!plan && !!day && resolveSubjectType(plan, day) === 'language'; };</script>
+     sf-translate.js translates the words around it and keeps the answer
+     choices, word tiles, quoted phrases and .sft-keep text as written, and
+     tells the model which language is studied (SF_TRANSLATE_STUDYING). -->
+<script data-sf-boot>window.SF_TRANSLATE_HOLD = function () { return typeof resolveSubjectType === 'function' && !!plan && !!day && resolveSubjectType(plan, day) === 'language'; };
+window.SF_TRANSLATE_STUDYING = function () { return window.SF_TRANSLATE_HOLD() ? [fmStr(plan.subject), fmStr(day.title)].filter(Boolean).join(': ') : ''; };</script>
 <script data-sf-boot>
 /* What the learner is about to see, for sf-translate.js to translate before
    they get there (only while a language is chosen), nearest first: the other
@@ -3015,7 +3018,11 @@ window.SF_TRANSLATE_AHEAD = (function () {
   var FIELDS = { lesson: ['content', 'steps', 'concepts'], flashcards: ['keyTerms', 'misconceptions'] };
   var HIDE = { type:1, mode:1, id:1, aid:1, svg:1, drawing:1, visual:1, subtopic:1, _lint:1, data:1 };
   return function () {
-    if (!sessionCards || window.SF_TRANSLATE_HOLD()) return null;
+    if (!sessionCards) return null;
+    /* A language lesson reads ahead only the page's own labels and the open
+       lesson's parts (which go through the same keeping as the screen):
+       never a question's raw fields, which hold the answers. */
+    var lesson = window.SF_TRANSLATE_HOLD();
     var texts = [], html = [], i, n;
     function walk(v, depth) {
       if (depth > 4 || v == null || texts.length > 250) return;
@@ -3024,7 +3031,7 @@ window.SF_TRANSLATE_AHEAD = (function () {
       Object.keys(v).forEach(function (k) { if (!HIDE[k]) walk(v[k], depth + 1); });
     }
     function card(c) {
-      if (!c) return;
+      if (!c || lesson) return;
       if (c.q) {
         walk(c.q, 0);
         if (day && day.title) texts.push(day.title);
@@ -9180,7 +9187,9 @@ window.SF_TRANSLATE_AHEAD = (function () {
       '<div class="q-meta"><span class="q-type-label fill">Fill in the Blank</span>' +
       '<span class="q-difficulty ' + (q.difficulty || 'medium').toLowerCase() + '">' + (q.difficulty || 'Medium') + '</span></div>' +
       sciDiagram +
-      '<div class="q-text" style="line-height:2.2;"' + langDir() + '>' + questionText + '</div>' +
+      /* On a language lesson the sentence with the gap is the test: a
+         translation keeps it as written (sf-translate.js, .sft-keep). */
+      '<div class="q-text' + (targetLang() ? ' sft-keep' : '') + '" style="line-height:2.2;"' + langDir() + '>' + questionText + '</div>' +
       '<div class="q-instr">' + (targetLang() ? 'Type the missing word' : 'Type the missing word, number, or formula') + '</div>' +
       '<div class="fill-wrap">' +
       '<input class="fill-input" id="fill-input" type="text" placeholder="Your answer..." autocomplete="off" autocorrect="off" autocapitalize="off" autocomplete="off"' + langDir() + ' />' +
@@ -17077,6 +17086,16 @@ window.SF_TRANSLATE_AHEAD = (function () {
         ' KNOWLEDGE GAPS: [name which part is weakest - claim, evidence or reasoning - and why]\n' +
         ' ADVICE: [one concrete change that would make the argument stronger]\n\nNever be generic.'
       : 'You are a tutor grading a student explanation using the Feynman Technique. Be specific, honest, and encouraging.\n\nCONCEPT: ' + question + '\nCORRECT EXPLANATION: ' + modelAnswer + '\nSTUDENT WROTE: ' + answer + '\n\nRespond in this exact format:\n SCORE: X/10\n WHAT YOU NAILED: [1-2 specific things they got right, reference their exact words]\n KNOWLEDGE GAPS: [specific concepts they missed or got wrong — be precise]\n ADVICE: [one concrete tip to fill the biggest gap]\n\nBe specific — reference actual content from their answer. Never be generic.';
+    /* Translate is on: the feedback is written in that language (its lines
+       sit between headings, where the page translator does not reach). The
+       four headings stay in English, because they are read below. */
+    var fbLang = '';
+    try {
+      var cur = window.SFTranslate && SFTranslate.current();
+      (window.SFTranslate ? SFTranslate.languages : []).forEach(function (l) { if (cur && l[0] === cur) fbLang = l[1]; });
+    } catch (e) { fbLang = ''; }
+    if (fbLang) prompt += '\n\nWrite everything after each heading in ' + fbLang + ' (the student reads it, and may have written in it). ' +
+      'Keep the headings SCORE:, WHAT YOU NAILED:, KNOWLEDGE GAPS: and ADVICE: in English exactly as shown.';
 
     (window.SFAuth ? SFAuth.apiFetch : fetch)('api/generate', {
       method: 'POST', headers: { 'Content-Type': 'application/json' },
