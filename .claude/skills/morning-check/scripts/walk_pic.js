@@ -24,6 +24,11 @@ const tag = process.argv[3] || 'w';
   if (!found) { console.log('card not found'); await browser.close(); return; }
   await wrong(); await page.waitForTimeout(1200);
   if (want === 'label' && await page.evaluate(() => /Tap each menu/.test((document.querySelector('#session-card .footer-left') || {}).textContent || ''))) errors.push('the graded labelling card still says "Tap each menu"');
+  /* Every corrected menu says what was picked, or a red box holding the right word reads as wrong. */
+  if (want === 'label') {
+    const g = await page.evaluate(() => ({ wrong: document.querySelectorAll('.ld-sel.sel-wrong').length, notes: Array.from(document.querySelectorAll('.ld-was')).map(e => e.textContent), picks: (window._labelState || {}).picks }));
+    if (!g.wrong || g.notes.length !== g.wrong || !g.notes.every(t => (g.picks || []).some(p => p && t.indexOf(p) >= 0) || /left this blank/.test(t))) errors.push('corrected labels do not say what was picked: ' + JSON.stringify(g));
+  }
   await page.screenshot({ path: tag + '_0card.png', fullPage: true });
   const hasBtn = await page.$('.sfwb-explain');
   if (!hasBtn) { console.log('no walkthrough button'); await browser.close(); return; }

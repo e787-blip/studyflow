@@ -36,6 +36,15 @@ Top first. One item per morning. Tick it when done and say which run did it.
 
 ## Runs
 
+### 2026-12-23 - morning run
+Suite: 0 failed, before and after. No bugs to fix. Live site blocked (000).
+Visual: a corrected labelling card showed five red menus holding the RIGHT
+words, so they read as wrong. Each now says "You chose ..." (or "You left this
+blank") under it; the dead "<- correct" option that never showed is gone.
+Looked at, 390px light and 320px dark; new check in `walk_pic.js`.
+Note: the full suite now takes about 30 minutes here, not 5 - start it in the
+background with no short `timeout` around it.
+
 ### 2026-12-22 - morning run
 Suite: 1 failed (`translate`), live site blocked (000). That failure was the
 test: the 20 December redesign moved the teach-it-back idea to `.fy-concept`.

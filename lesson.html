@@ -496,6 +496,8 @@
   .ld-num { flex:0 0 22px; height:22px; border-radius:50%; background:var(--blue-light);
     color:var(--blue); font-size:.72rem; font-weight:800; display:flex;
     align-items:center; justify-content:center; }
+  .ld-was { margin:-.2rem 0 .15rem calc(22px + .55rem); font-size:.8rem; line-height:1.4;
+    color:var(--muted); overflow-wrap:anywhere; }
   .ld-sel { flex:1 1 auto; min-width:0; padding:.45rem .55rem; border:1.5px solid var(--border);
     border-radius:9px; font-family:inherit; font-size:.85rem; background:var(--white); color:var(--ink); }
   /* Every drawing is ink for paper, so whatever holds one keeps a paper
@@ -12403,10 +12405,15 @@ window.SF_TRANSLATE_AHEAD = (function () {
       } else {
         sels[k].classList.add('sel-wrong');
         /* Show what it should have been - a wrong label with no correction
-           teaches the wrong label twice. */
-        var opt = document.createElement('option');
-        opt.value = want; opt.textContent = want + '  \u2190 correct';
-        sels[k].appendChild(opt); sels[k].value = want;
+           teaches the wrong label twice. A red menu holding the right word
+           read as "this word is wrong", so a line under it says whose miss
+           it was. */
+        sels[k].value = want;
+        var was = document.createElement('div');
+        was.className = 'ld-was';
+        was.textContent = got ? 'You chose ' + got
+                              : 'You left this blank';
+        sels[k].parentNode.parentNode.insertBefore(was, sels[k].parentNode.nextSibling);
       }
     }
     var all = right === st.pins.length && st.pins.length > 0;
