@@ -206,12 +206,12 @@ const saved = page => page.evaluate(() => { const p = JSON.parse(SFStore.getItem
   assert(ep.calls.pick.length === 1 && s[2] && s[2].file === 'File:Good Krebs.svg', 'tomorrow\'s picture is picked during today\'s lesson and saved on tomorrow (' + JSON.stringify(s[2]) + ')');
   await env.browser.close();
 
-  // 6. Dark mode keeps paper under it.
+  // 6. Dark mode: the picture goes dark with the page (the owner, Dec 23).
   ep = endpoint({ picks: PICKS });
   env = await h.open({ plan: planOf([before, krebsDay(2)]), day: 1, dark: true, mock: none, settle: 900, modelArt: false, routes: ep.routes });
   await toLesson(env.page);
   r = await env.page.evaluate(() => { const m = /(\d+), (\d+), (\d+)/.exec(getComputedStyle(document.querySelector('#lesson-art')).backgroundColor); return m ? (0.2126 * m[1] + 0.7152 * m[2] + 0.0722 * m[3]) / 255 : 0; });
-  assert(r > 0.85, 'in dark mode the picture sits on paper (luminance ' + r.toFixed(2) + ')');
+  assert(r < 0.25, 'in dark mode the picture sits on a dark ground (luminance ' + r.toFixed(2) + ')');
   await env.browser.close();
 
   console.log(fails ? fails + ' FAILED' : 'WEBART OK');

@@ -561,10 +561,10 @@ window.SF_SCHEDULED = [
     draw: function (card, s, t) {
       var svg = '<svg viewBox="0 0 320 200" style="width:100%;max-width:360px;display:block;margin:6px auto;background:#f7f9fe;border-radius:12px" role="img" aria-label="Line graph with points A at 2, 20 and B at 4, 40">' +
         '<line x1="40" y1="170" x2="300" y2="170" stroke="#1a1d2e" stroke-width="1.5"/><line x1="40" y1="170" x2="40" y2="15" stroke="#1a1d2e" stroke-width="1.5"/>' +
-        '<line x1="40" y1="170" x2="300" y2="10" stroke="#3567e0" stroke-width="3" stroke-linecap="round"/>' +
-        '<line class="sl-v" x1="170" y1="90" x2="170" y2="50" stroke="#1a1d2e" stroke-width="2" stroke-dasharray="5 4" opacity="0"/><line class="sl-h" x1="105" y1="90" x2="170" y2="90" stroke="#1a1d2e" stroke-width="2" stroke-dasharray="5 4" opacity="0"/>' +
-        '<circle cx="105" cy="90" r="5.5" fill="#3567e0" stroke="#fff" stroke-width="2"/><circle cx="170" cy="50" r="5.5" fill="#3567e0" stroke="#fff" stroke-width="2"/>' +
-        '<text x="114" y="107" font-size="12" font-weight="600" fill="#1a1d2e">A (2, 20)</text><text x="124" y="44" font-size="12" font-weight="600" fill="#1a1d2e">B (4, 40)</text>' +
+        '<line x1="40" y1="170" x2="170" y2="10" stroke="#3567e0" stroke-width="3" stroke-linecap="round"/>' +
+        '<line class="sl-v" x1="170" y1="90" x2="170" y2="10" stroke="#1a1d2e" stroke-width="2" stroke-dasharray="5 4" opacity="0"/><line class="sl-h" x1="105" y1="90" x2="170" y2="90" stroke="#1a1d2e" stroke-width="2" stroke-dasharray="5 4" opacity="0"/>' +
+        '<circle cx="105" cy="90" r="5.5" fill="#3567e0" stroke="#fff" stroke-width="2"/><circle cx="170" cy="10" r="5.5" fill="#3567e0" stroke="#fff" stroke-width="2"/>' +
+        '<text x="114" y="107" font-size="12" font-weight="600" fill="#1a1d2e">A (2, 20)</text><text x="180" y="16" font-size="12" font-weight="600" fill="#1a1d2e">B (4, 40)</text>' +
         '<text x="170" y="190" font-size="11" text-anchor="middle" fill="#2a3350">Hours</text><text x="40" y="11" font-size="11" fill="#2a3350">Miles</text></svg>';
       var opts = [['Each 1 hour adds 10 miles', true], ['Each 10 hours adds 1 mile', false], ['At B it is 40 miles', false]], pick = null;
       card.body.innerHTML = svg + '<p><label>Rise <input class="input sl-a" inputmode="decimal" style="width:5em"></label> &nbsp; <label>Run <input class="input sl-b" inputmode="decimal" style="width:5em"></label></p>' +

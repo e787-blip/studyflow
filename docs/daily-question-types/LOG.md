@@ -13,6 +13,27 @@ Branch `daily-question-types`. Nothing here is live until the owner says merge.
 
 ## Waiting to be merged: Around or inside, How big a change (Dec 16), Up then down, Steepness (Dec 17), Grow or shrink, Cover it, What are the chances? (Dec 18), Read the plan, Slide the point (Dec 19), Find the sides, Two cans (Dec 20), Above and below zero, Does it scale? (Dec 21), Two orders, How many fit? (Dec 22), Shadow height, Draw the line (Dec 23). SEVENTEEN types. All 14 equation cards from Dec 9 to Dec 15 went live on Dec 15 (merged to main through `d6163bd`).
 
+## 2026-12-23, later (the owner, live: dark mode and spacing)
+
+Asked: dark should go dark on the other screens too, and fix spacing and
+overlapping letters on all the cards.
+
+- **App:** pictures no longer sit on white paper in dark mode (block "DARK
+  PICTURES" in `lesson.html`: dark panel, drawing inverted with hues turned
+  back). Home, Our story, Plans, Help, Terms, Privacy and both sign-in pages
+  now have a dark version (`sf-dark.css`, follows `studyflow_dark`). Fixed: the
+  Find-the-rule table cut off on phones, "0 points" losing letters on the
+  number line, the unit chain spilling off a 320px screen.
+- **Artifact:** every card scanned in dark and light; drawings dark, text no
+  longer jammed against pictures, two-box rows stacked, the Change column fits,
+  and the Steepness entry's points A and B are on its line now (they were not).
+  Version 1798054782-21de. Another session had changed `style.css` the same
+  morning to keep a lighter paper in dark mode; its other changes are kept,
+  and the dark pictures win.
+- **Tests:** older checks that required white paper in dark mode now require a
+  dark ground. Full suite: 84 passed, 2 failed: `translate` (fails on main too)
+  and `webart` (one of those old paper checks; updated, passes alone).
+
 ## 2026-12-23
 
 **2 new types, both equations students must learn** (kinds `shadow`, `draw`):
