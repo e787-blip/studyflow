@@ -40,20 +40,25 @@ skipped):** `question-design.md` 28. No study of either card.
 
 **Real model (2 whole one-day plans, 7 Haiku calls):** titles "Similar
 Triangles" and "Graphing linear equations" reach the cards, and both plans set
-`plan.method` - these two cards stayed on. The method read for shadows was
-"height over shadow", so the card's explanation was rewritten to say it that
-way. Every answer key in Haiku's 28 questions that I read was right. Haiku's graphing
+`plan.method` - these two cards stayed on. So the shadow card's hint,
+retry notes and explanation name no way of working (no "divide", no
+"times as long"): only what matches what, and that the shapes are the same.
+Every answer key in Haiku's 28 questions that I read was right. Haiku's graphing
 day is nearly all "what is m, what is b" (variety: not changed). It also writes
 similar-triangle cards as "h / 12 = 5 / 3", already set up.
 
-**Artifact:** Scheduled section updated (version 1798043265-615b,
+**Artifact:** Scheduled section updated (version 1798043861-b0b3,
 `scheduled.js` only); both entries answered right and wrong in headless Chrome
 first, 375 light and 1280 dark.
 
 **Tests:** `test_eq_shadow_draw.js` (added to `run_all.sh`; failed first: no
 such kinds): 3000 shadow stories, 3000 graphs with every grid point judged,
 routing both ways, method on and off, sessions at 320 (touch), 375 dark
-(touch), 1280 and reduced motion. SUITE_LINE
+(touch), 1280 and reduced motion. Full suite on the final code, port
+8801: 85 passed, 1 failed. `translate` (the teach-it-back question on a language
+lesson) fails the same way on a copy of origin/main. An earlier, partial run had
+`edges` fail once; it passes alone on the branch and on main. All 17 equation
+checks pass.
 
 **Still needs work:** neither card is in the teacher builder; not seen on a
 real phone; motion not watched frame by frame; the shadow card has one story

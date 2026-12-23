@@ -1867,12 +1867,11 @@
     if (near(raw, add)) return 'add';
     return near(raw, flip) ? 'flip' : '';
   }
-  /* Written the way most classes write it, height over shadow equal for
-     both: the real model's method reader named exactly that for shadow notes,
-     and a card shown beside a teacher's method must not teach another. */
+  /* Says what is true of the finished answer, not how to get it: this card
+     stays on beside a teacher's own method, so it must teach none. The same
+     goes for its hint and its retry notes. */
   function whyShadow(t) {
-    var h = t.ask === 'height';
-    return 'The sun hits both at the same angle, so height ÷ shadow is the same for both: ' + t.h + ' ÷ ' + t.s + ' = ' + (h ? '? ÷ ' + t.S : t.H + ' ÷ ?') + '. The missing ' + (h ? 'height' : 'shadow') + ' is ' + t.answer + ' m, because ' + t.H + ' ÷ ' + t.S + ' matches ' + t.h + ' ÷ ' + t.s + '.';
+    return 'The sun hits both at the same angle, so the two triangles are the same shape and the missing ' + t.ask + ' is ' + t.answer + ' m. Check: the ' + t.small + ' is ' + t.h + ' m tall with ' + t.s + ' m of shadow, and the ' + t.big + ' is ' + t.H + ' m tall with ' + t.S + ' m of shadow. Those two pairs are in the same ratio.';
   }
 
   /* ── Draw the line (Dec 23) ───────────────────────────────────────────
@@ -2066,7 +2065,7 @@
         if (!sw) return;
         q = { type: 'bigequation', question: 'Shadow height', equation: sw.text, answer: String(sw.answer), difficulty: 'Medium',
           realKind: 'shadow', realSeed: seed, _generated: true,
-          hint: 'Height ÷ shadow is the same for both triangles. Write it for the small one, then for the big one.',
+          hint: 'The two triangles are the same shape: height goes with height, and shadow with shadow.',
           explanation: whyShadow(sw) };
       } else if (kind === 'draw') {
         var dw = draw(seed);

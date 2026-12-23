@@ -17022,7 +17022,7 @@ window.SF_TRANSLATE_AHEAD = (function () {
     var unknown = t.ask === 'height' ? t.big + '’s height' : t.big + '’s shadow';
     var body = nfMeta('Shadow height', q) +
       '<div class="sp-card">' +
-      '<div class="q-text">' + escHtml(t.text) + '</div>' +
+      '<div class="q-text">' + escHtml(t.text).replace(/(\d) m\b/g, '$1\u00a0m') + '</div>' +
       '<div class="art-paper sp-fig" id="sd-fig">' + shSvg(t, '', false) + '</div>' +
       '<p class="ew-let" id="sd-let" role="status">The ' + escHtml(unknown) + ' is unknown. Which part of the small triangle matches it?</p>' +
       '<div id="sd-in"><div class="em-ops sd-opts" role="group" aria-label="Sides of the small triangle">' + ['h', 's', 'r'].map(function (k) {
@@ -17061,9 +17061,9 @@ window.SF_TRANSLATE_AHEAD = (function () {
     var ok = SFEqReal.judgeNumber(String(SFEqReal.typedNumber(box.value)), t.answer), sl = ok ? '' : SFEqReal.shadowSlip(box.value, t);
     if (!ok && st.tries < 1) {
       st.tries++;
-      note.textContent = sl === 'add' ? 'That adds the same number of metres to both. Triangles of the same shape grow by TIMES, not by plus: keep height ÷ shadow the same for both.'
-        : sl === 'flip' ? 'The ratio is upside down. Keep height with height and shadow with shadow.'
-        : 'Not yet. Height ÷ shadow has to come out the same for the small triangle and the big one.';
+      note.textContent = sl === 'add' ? 'That adds the same number of metres to both. Triangles of the same shape grow by TIMES, not by plus.'
+        : sl === 'flip' ? 'Something is paired the wrong way round. Height goes with height, and shadow with shadow.'
+        : 'Not yet. The big triangle has to be the same shape as the small one.';
       box.select(); return;
     }
     if (!ok) st.allOk = false;

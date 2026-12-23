@@ -14,8 +14,8 @@ window.SF_SCHEDULED = [
     subjects: 'Maths days on similar triangles and indirect measurement (8.G.A.5, HSG.SRT.B.5). Everyday use: finding the height of something too tall to measure. No method is taught, so it stays when your notes show a teacher\'s own.',
     sample: { chip: 'Shadow height', lesson: 'Similar triangles', diff: 'Medium',
       stem: 'At the same time of day, a 2 m post casts a 3 m shadow and a tree casts a 12 m shadow. How tall is the tree?',
-      hint: 'Height \u00f7 shadow is the same for both.',
-      why: 'Height \u00f7 shadow is the same for both: 2 \u00f7 3 = 8 \u00f7 12. The tree is 8 m.' },
+      hint: 'The two triangles are the same shape: height goes with height, and shadow with shadow.',
+      why: 'The two triangles are the same shape and the tree is 8 m. Check: the post is 2 m to 3 m of shadow, the tree 8 m to 12 m, the same ratio.' },
     draw: function (card, s, t) {
       var all = true, tries = 0;
       var line = function (on, x1, y1, x2, y2, ray) { return '<line x1="' + x1 + '" y1="' + y1 + '" x2="' + x2 + '" y2="' + y2 + '" stroke="' + (on ? '#3567e0' : ray ? '#8a93ad' : '#1a1d2e') + '" stroke-width="' + (on ? 5 : ray ? 1.75 : 2.5) + '"' + (ray ? ' stroke-dasharray="5 4"' : '') + ' stroke-linecap="round"/>'; };
@@ -37,7 +37,7 @@ window.SF_SCHEDULED = [
         var run = function () {
           if (!box.value.trim()) return;
           var v = Number(box.value.replace(/[m\s]/g, '')), good = v === 8;
-          if (!good && tries++ < 1) { n.textContent = v === 11 ? 'That adds 9 m to both. Triangles of the same shape grow by times, not by plus.' : 'Height \u00f7 shadow has to come out the same for both.'; box.select(); return; }
+          if (!good && tries++ < 1) { n.textContent = v === 11 ? 'That adds 9 m to both. Triangles of the same shape grow by times, not by plus.' : 'The big triangle has to be the same shape as the small one.'; box.select(); return; }
           if (!good) all = false;
           f.innerHTML = fig(true, '8 m'); inn.innerHTML = ''; q.textContent = ''; n.textContent = '';
           card.grade(all, '8 m', s.why);

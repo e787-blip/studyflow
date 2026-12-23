@@ -31,6 +31,7 @@ for (let i = 0; i < 3000; i++) {
   if (R.shadowSlip(String(want), t) !== '') bad.push('right answer named a slip ' + i);
   if (t.pick !== (t.ask === 'height' ? 'h' : 's')) bad.push('pick ' + i);
   if (/undefined|NaN/.test(t.text + R.whyShadow(t))) bad.push('text ' + i);
+  if (/÷|times|multipl|cross/i.test(R.whyShadow(t))) bad.push('teaches a method ' + i);
 }
 ok(!bad.length, '3000 shadow stories: similar, halves only, answer never printed, slips never right ' + bad.slice(0, 4));
 ok(Object.keys(ids).length >= 6 && asks.height && asks.shadow, 'six or more stories, both unknowns (' + Object.keys(ids) + ')');
@@ -104,7 +105,7 @@ const seedFor = (kind, pred) => { for (let i = 0; i < 800; i++) { const s = 'ts'
         const s1 = seedFor('shadow', t => t.ask === 'height' && t.id === 'school'), s2 = seedFor('shadow', t => t.ask === 'shadow');
         await show(s1); let t = await page.evaluate(() => SFEqReal.model(currentCard.q)); b = await score();
         const sc = await text('session-card');
-        ok(!new RegExp('(^|\\D)' + t.answer + ' m').test(sc), tag + ': the answer is not on the card');
+        ok(!new RegExp('(^|\\D)' + t.answer + '\\sm').test(sc), tag + ': the answer is not on the card');
         ok((await small()).length === 0, tag + ': picture words are readable ' + await small());
         ok((await overlap('.sd-svg')).length === 0, tag + ': no label touches another ' + await overlap('.sd-svg')); await shot('1start');
         ok(await page.locator('.sd-opts .em-op').count() === 3 && await page.locator('#sd-box').count() === 0, tag + ': first the matching side, no box yet');
@@ -127,7 +128,9 @@ const seedFor = (kind, pred) => { for (let i = 0; i < 800; i++) { const s = 'ts'
         const s1 = seedFor('draw', t => t.id === 'gym'), s2 = seedFor('draw', t => t.m < 0);
         const press = async (x, y, t) => { const p = await page.evaluate(([x, y, u]) => { const s = document.getElementById('ln-svg'), p = s.createSVGPoint(); p.x = 46 + x * 32; p.y = 264 - y / u * 23; const q = p.matrixTransform(s.getScreenCTM()); return [q.x, q.y]; }, [x, y, t.u]); if (touch) await page.touchscreen.tap(p[0], p[1]); else await page.mouse.click(p[0], p[1]); await page.waitForTimeout(80); };
         const place = async (x, y, t) => { await page.evaluate(() => document.getElementById('ln-svg').scrollIntoView({ block: 'center' })); await press(x, y, t); await page.click('#ln-place'); await page.waitForTimeout(120); };
-        await show(s1); let t = await page.evaluate(() => SFEqReal.model(currentCard.q)); b = await score();
+        await show(s1); let t = await page.evaluate(() => SFEqReal.model(currentCard.q));
+        await place(1, t.b, t); ok(/not at 1 visit/.test(await text('ln-note')) && await page.locator('.ln-pt.is-bad').count() === 1 && !(await score())[0], tag + ': the start plotted at 1, as a first try, is named');
+        await show(s1); b = await score();
         ok((await small()).length === 0, tag + ': grid words are readable ' + await small());
         ok((await overlap('.ln-svg')).length === 0, tag + ': no label touches another ' + await overlap('.ln-svg'));
         ok(await page.locator('#ln-place').isDisabled(), tag + ': nothing to place yet'); await shot('1start');
@@ -135,8 +138,7 @@ const seedFor = (kind, pred) => { for (let i = 0; i < 800; i++) { const s = 'ts'
         await press(3, 0 + t.m * 3, t); ok((await text('ln-read')).includes(String(t.m * 3)) && await page.locator('.ln-pt').count() === 0, tag + ': a tap shows where you are, and places nothing'); await shot('2cursor');
         await page.click('#ln-place'); await page.waitForTimeout(150);
         ok(/starts from 0/.test(await text('ln-note')) && !(await score())[0], tag + ': leaving out the start is named'); await shot('3slip');
-        await place(1, t.b, t); ok(/not at 1 visit|starting amount/.test(await text('ln-note')) || (await page.locator('.ln-pt:not(.is-bad)').count()) === 1, tag + ': the start plotted at week 1 is answered');
-        await page.evaluate(() => { const s = window._lnState; s.pts = []; s.tries = 0; s.allOk = true; s.miss = []; });
+        await show(s1); b = await score();
         await place(0, t.b, t); ok(await page.locator('.ln-pt').count() === 1, tag + ': the first point is placed');
         await place(0, t.b, t); ok(/already have a point/.test(await text('ln-note')), tag + ': the same number twice is refused');
         await place(2, t.b + 2 * t.m, t); await page.waitForTimeout(600);
