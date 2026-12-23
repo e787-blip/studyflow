@@ -11,7 +11,54 @@
 
 Branch `daily-question-types`. Nothing here is live until the owner says merge.
 
-## Waiting to be merged: Around or inside, How big a change (Dec 16), Up then down, Steepness (Dec 17), Grow or shrink, Cover it, What are the chances? (Dec 18), Read the plan, Slide the point (Dec 19), Find the sides, Two cans (Dec 20), Above and below zero, Does it scale? (Dec 21), Two orders, How many fit? (Dec 22). FIFTEEN types. All 14 equation cards from Dec 9 to Dec 15 went live on Dec 15 (merged to main through `d6163bd`).
+## Waiting to be merged: Around or inside, How big a change (Dec 16), Up then down, Steepness (Dec 17), Grow or shrink, Cover it, What are the chances? (Dec 18), Read the plan, Slide the point (Dec 19), Find the sides, Two cans (Dec 20), Above and below zero, Does it scale? (Dec 21), Two orders, How many fit? (Dec 22), Shadow height, Draw the line (Dec 23). SEVENTEEN types. All 14 equation cards from Dec 9 to Dec 15 went live on Dec 15 (merged to main through `d6163bd`).
+
+## 2026-12-23
+
+**2 new types, both equations students must learn** (kinds `shadow`, `draw`):
+
+- `shadow`, "Shadow height" (8.G.A.5, HSG.SRT.B.5; finding a height you cannot
+  measure): two triangles of the same shape. Tap the part of the small one that
+  matches the unknown, then type the missing length any way you like. Named:
+  adding the same number of metres to both, the ratio upside down. **Numbers
+  only, so it stays with `plan.method`.**
+- `draw`, "Draw the line" (8.F.B.4, HSA.CED.A.2; gym, savings, taxi, candle,
+  battery): tap a grid point (a readout says what it means), press Place; any
+  two points that fit draw the line; then type when it reaches a dashed target.
+  Arrow keys and Enter work. Named: starting from 0, going the wrong way, the
+  start put at 1. **Also stays with `plan.method`.**
+
+**Picked by measurement:** `kindsFor` run over 60 lesson titles; similar
+triangles got no card and graphing days only got "Find the rule".
+
+**Improved first:** on a 320px phone a long story on the equation cards ran to
+six or seven lines; it is smaller there now. A keyboard or script focus ring on
+the cards' choices is the app's blue (this Mac drew it orange).
+
+**Research (deep-research skill, two researchers, report-writer step
+skipped):** `question-design.md` 28. No study of either card.
+
+**Real model (2 whole one-day plans, 7 Haiku calls):** titles "Similar
+Triangles" and "Graphing linear equations" reach the cards, and both plans set
+`plan.method` - these two cards stayed on. The method read for shadows was
+"height over shadow", so the card's explanation was rewritten to say it that
+way. Every answer key in Haiku's 28 questions that I read was right. Haiku's graphing
+day is nearly all "what is m, what is b" (variety: not changed). It also writes
+similar-triangle cards as "h / 12 = 5 / 3", already set up.
+
+**Artifact:** Scheduled section updated (version 1798043265-615b,
+`scheduled.js` only); both entries answered right and wrong in headless Chrome
+first, 375 light and 1280 dark.
+
+**Tests:** `test_eq_shadow_draw.js` (added to `run_all.sh`; failed first: no
+such kinds): 3000 shadow stories, 3000 graphs with every grid point judged,
+routing both ways, method on and off, sessions at 320 (touch), 375 dark
+(touch), 1280 and reduced motion. SUITE_LINE
+
+**Still needs work:** neither card is in the teacher builder; not seen on a
+real phone; motion not watched frame by frame; the shadow card has one story
+shape (no mirror method, no overlapped triangles); the graph card draws its own
+axes (choosing a scale is not practised).
 
 ## 2026-12-22
 

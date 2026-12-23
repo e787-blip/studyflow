@@ -8,6 +8,109 @@
    optionsHtml, wireOptions, shuffle, insertAt, reduced. */
 window.SF_SCHEDULED = [
   {
+    date: '2026-12-23', id: 'shadow', name: 'Shadow height',
+    what: 'A post and a tree stand in the sun. First tap the part of the small triangle that matches what you do not know, then work out the missing length any way you like.',
+    graded: 'On the phone, every number made by the app. A wrong side is a miss. The typed length gets one retry with a named hint: adding the same number of metres to both, or turning the ratio upside down.',
+    subjects: 'Maths days on similar triangles and indirect measurement (8.G.A.5, HSG.SRT.B.5). Everyday use: finding the height of something too tall to measure. No method is taught, so it stays when your notes show a teacher\'s own.',
+    sample: { chip: 'Shadow height', lesson: 'Similar triangles', diff: 'Medium',
+      stem: 'At the same time of day, a 2 m post casts a 3 m shadow and a tree casts a 12 m shadow. How tall is the tree?',
+      hint: 'Height \u00f7 shadow is the same for both.',
+      why: 'Height \u00f7 shadow is the same for both: 2 \u00f7 3 = 8 \u00f7 12. The tree is 8 m.' },
+    draw: function (card, s, t) {
+      var all = true, tries = 0;
+      var line = function (on, x1, y1, x2, y2, ray) { return '<line x1="' + x1 + '" y1="' + y1 + '" x2="' + x2 + '" y2="' + y2 + '" stroke="' + (on ? '#3567e0' : ray ? '#8a93ad' : '#1a1d2e') + '" stroke-width="' + (on ? 5 : ray ? 1.75 : 2.5) + '"' + (ray ? ' stroke-dasharray="5 4"' : '') + ' stroke-linecap="round"/>'; };
+      var lab = function (x, y, a, txt) { return '<text x="' + x + '" y="' + y + '" text-anchor="' + a + '" font-size="13" fill="#1a1d2e">' + txt + '</text>'; };
+      var fig = function (on, h) {
+        var tri = function (x, w, ht) { return '<polygon points="' + x + ',142 ' + x + ',' + (142 - ht) + ' ' + (x + w) + ',142" fill="#eaf0fe"/>' + line(false, x, 142 - ht, x + w, 142, true) + line(on, x, 142, x, 142 - ht) + line(false, x, 142, x + w, 142); };
+        return '<svg viewBox="0 0 320 180" style="display:block;width:100%;max-width:380px;margin:auto" role="img" aria-label="Two triangles of the same shape: a 2 metre post with a 3 metre shadow, and a tree with a 12 metre shadow"><line x1="4" x2="316" y1="142" y2="142" stroke="#c3cbe0"/>' +
+          tri(40, 75, 50) + tri(160, 138, 92) + lab(34, 121, 'end', '2 m') + lab(77, 158, 'middle', '3 m') + lab(77, 176, 'middle', 'post') + lab(154, 100, 'end', h) + lab(229, 158, 'middle', '12 m') + lab(229, 176, 'middle', 'tree') + '</svg>';
+      };
+      card.body.innerHTML = '<div class="sd-f" style="background:#f7f9fe;border-radius:14px;padding:6px;margin:6px 0">' + fig(false, '?') + '</div><p class="sub sd-q">The tree\u2019s height is unknown. Which part of the small triangle matches it?</p><div class="sd-in"><div class="opts">' +
+        ['Post (2 m)', 'Its shadow (3 m)', 'The sun\u2019s ray'].map(function (v, i) { return '<button type="button" class="opt" data-i="' + i + '">' + t.esc(v) + '</button>'; }).join('') + '</div></div><p class="sub sd-n" role="status"></p>';
+      var f = card.body.querySelector('.sd-f'), q = card.body.querySelector('.sd-q'), inn = card.body.querySelector('.sd-in'), n = card.body.querySelector('.sd-n');
+      t.$all('button', inn).forEach(function (b) { b.onclick = function () {
+        if (+b.getAttribute('data-i') !== 0) { all = false; n.textContent = 'It matches the post: both stand straight up.'; }
+        f.innerHTML = fig(true, '?');
+        q.textContent = 'Now find the tree\u2019s height, any way you like.';
+        inn.innerHTML = '<label class="label">Height <input class="input" inputmode="decimal" style="width:6em"> m</label> <button type="button" class="tile">Check</button>';
+        var box = inn.querySelector('input'), go = inn.querySelector('button');
+        var run = function () {
+          if (!box.value.trim()) return;
+          var v = Number(box.value.replace(/[m\s]/g, '')), good = v === 8;
+          if (!good && tries++ < 1) { n.textContent = v === 11 ? 'That adds 9 m to both. Triangles of the same shape grow by times, not by plus.' : 'Height \u00f7 shadow has to come out the same for both.'; box.select(); return; }
+          if (!good) all = false;
+          f.innerHTML = fig(true, '8 m'); inn.innerHTML = ''; q.textContent = ''; n.textContent = '';
+          card.grade(all, '8 m', s.why);
+        };
+        go.onclick = run; box.onkeydown = function (e) { if (e.key === 'Enter') { e.preventDefault(); run(); } };
+        box.focus({ preventScroll: true });
+      }; });
+    }
+  },
+  {
+    date: '2026-12-23', id: 'draw', name: 'Draw the line',
+    what: 'A story with a start and a rate. Tap points on a grid to plot it (a line under the grid says what each tap means), place two that fit, and the line draws itself. Then say when it reaches a target.',
+    graded: 'On the phone. Any two points that fit are right. Each point gets one retry with a named hint: starting from zero, going the wrong way, putting the start at 1. The typed number gets one retry too.',
+    subjects: 'Maths days on graphing linear equations and slope-intercept form (8.F.B.4, HSA.CED.A.2). Everyday use: gym costs, savings, taxi fares, a burning candle. No method is taught, so it stays when your notes show a teacher\'s own.',
+    sample: { chip: 'Draw the line', lesson: 'Graphing linear equations', diff: 'Medium',
+      stem: 'A climbing gym charges $10 to join and then $5 for each visit.',
+      hint: 'Where does it start, at 0 visits?',
+      why: 'It starts at $10 and goes up $5 each visit: 10 + 5 \u00d7 6 = 40, so 6 visits.' },
+    draw: function (card, s, t) {
+      var pts = [], cur = null, all = true, tries = 0, X = function (x) { return 46 + x * 32; }, Y = function (y) { return 264 - y / 5 * 23; };
+      var grid = function (line, done) {
+        var o = '', i;
+        for (i = 0; i <= 8; i++) o += '<line x1="' + X(i) + '" x2="' + X(i) + '" y1="34" y2="264" stroke="#e1e6f2"/><text x="' + X(i) + '" y="280" text-anchor="middle" font-size="12.5" fill="#3d465f">' + i + '</text>';
+        for (i = 0; i <= 10; i++) o += '<line x1="46" x2="302" y1="' + Y(i * 5) + '" y2="' + Y(i * 5) + '" stroke="#e1e6f2"/>' + (i % 2 ? '' : '<text x="39" y="' + (Y(i * 5) + 4) + '" text-anchor="end" font-size="12.5" fill="#3d465f">' + i * 5 + '</text>');
+        o += '<path d="M46 34 V264 H302" fill="none" stroke="#5b6480" stroke-width="1.75"/><text x="4" y="18" font-size="12.5" font-weight="600" fill="#1a1d2e">Total ($)</text><text x="302" y="296" text-anchor="end" font-size="12.5" font-weight="600" fill="#1a1d2e">Visits</text>';
+        if (line) o += '<line x1="46" x2="302" y1="' + Y(40) + '" y2="' + Y(40) + '" stroke="#1a1d2e" stroke-dasharray="6 4"/><line x1="' + X(0) + '" y1="' + Y(10) + '" x2="' + X(8) + '" y2="' + Y(50) + '" stroke="#3567e0" stroke-width="3"/>';
+        if (done) o += '<circle cx="' + X(6) + '" cy="' + Y(40) + '" r="7" fill="#fff" stroke="#1a1d2e" stroke-width="2.5"/>';
+        pts.forEach(function (p) { o += '<circle cx="' + X(p[0]) + '" cy="' + Y(p[1]) + '" r="6.5" fill="#3567e0" stroke="#fff" stroke-width="2"/>'; });
+        if (cur) o += '<circle cx="' + X(cur[0]) + '" cy="' + Y(cur[1]) + '" r="8" fill="rgba(53,103,224,.22)" stroke="#3567e0" stroke-width="2.25"/>';
+        return o;
+      };
+      card.body.innerHTML = '<p class="sub ln-q">Put two points on the graph, any two that fit.</p><div style="background:#f7f9fe;border-radius:14px;padding:6px"><svg class="ln-s" viewBox="0 0 320 302" style="display:block;width:100%;max-width:400px;margin:auto;cursor:crosshair;touch-action:manipulation" tabindex="0" role="application" aria-label="Graph grid. Arrow keys move the point, Enter places it.">' + grid() + '</svg></div><div class="ln-in"><p class="sub ln-r" aria-live="polite">Tap a point on the grid.</p><button type="button" class="tile ln-go">Place point</button></div><p class="sub ln-n" role="status"></p>';
+      var svg = card.body.querySelector('.ln-s'), q = card.body.querySelector('.ln-q'), inn = card.body.querySelector('.ln-in'), n = card.body.querySelector('.ln-n'), r = card.body.querySelector('.ln-r');
+      var set = function (x, k) { if (pts.length > 1) return; cur = [Math.max(0, Math.min(8, x)), Math.max(0, Math.min(10, k)) * 5]; svg.innerHTML = grid(); r.textContent = 'At ' + cur[0] + (cur[0] === 1 ? ' visit: $' : ' visits: $') + cur[1]; };
+      var place = function () {
+        if (!cur || pts.length > 1) return;
+        var x = cur[0], y = cur[1];
+        if (pts.some(function (p) { return p[0] === x; })) { n.textContent = 'You already have a point at ' + x + '.'; return; }
+        if (y !== 10 + 5 * x) {
+          if (tries++ < 1) { n.textContent = y === 5 * x ? 'That starts from 0. The story already has $10 at 0 visits.' : (y === 10 && x === 1) ? '$10 is where it starts, at 0 visits, not at 1 visit.' : 'Not on the line: start with $10, then add $5 for each visit.'; cur = null; svg.innerHTML = grid(); return; }
+          all = false; x = pts.some(function (p) { return p[0] === 0; }) ? 1 : 0; y = 10 + 5 * x; n.textContent = 'At ' + x + ' it is $' + y + '. That point is on the graph now.';
+        } else n.textContent = '';
+        pts.push([x, y]); cur = null; tries = 0; svg.innerHTML = grid();
+        if (pts.length < 2) return;
+        svg.innerHTML = grid(true); q.textContent = 'There is your line. After how many visits has it cost $40 altogether?';
+        inn.innerHTML = '<label class="label">Visits <input class="input" inputmode="decimal" style="width:6em"></label> <button type="button" class="tile">Check</button>';
+        var box = inn.querySelector('input'), go = inn.querySelector('button');
+        var run = function () {
+          if (!box.value.trim()) return;
+          var good = Number(box.value) === 6;
+          if (!good && tries++ < 1) { n.textContent = Number(box.value) === 8 ? 'That forgets the $10 it starts with.' : 'Follow the dashed line until it meets yours, then look down.'; box.select(); return; }
+          if (!good) all = false;
+          svg.innerHTML = grid(true, true); inn.innerHTML = ''; q.textContent = ''; n.textContent = '';
+          card.grade(all, '6 visits', s.why);
+        };
+        go.onclick = run; box.onkeydown = function (e) { if (e.key === 'Enter') { e.preventDefault(); run(); } };
+        box.focus({ preventScroll: true });
+      };
+      svg.onclick = function (e) {
+        var p = svg.createSVGPoint(); p.x = e.clientX; p.y = e.clientY; p = p.matrixTransform(svg.getScreenCTM().inverse());
+        var x = Math.round((p.x - 46) / 32), k = Math.round((264 - p.y) / 23);
+        if (x < 0 || x > 8 || k < 0 || k > 10) return;
+        if (cur && cur[0] === x && cur[1] === k * 5) place(); else set(x, k);
+      };
+      svg.onkeydown = function (e) {
+        var d = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, 1], ArrowDown: [0, -1] }[e.key];
+        if (d) { e.preventDefault(); set(cur ? cur[0] + d[0] : 0, cur ? cur[1] / 5 + d[1] : 0); }
+        else if (e.key === 'Enter') { e.preventDefault(); place(); }
+      };
+      card.body.querySelector('.ln-go').onclick = place;
+    }
+  },
+  {
     date: '2026-12-22', id: 'receipts', name: 'Two orders',
     what: 'Two receipts, two prices you do not know. First tap the equation that says what order 1 says. Then buy order 1 enough times that one item matches order 2 (the receipt changes), type the new total, take order 2 away, and type each price.',
     graded: 'On the phone, every number made by the app. Credit needs every step (one retry each, with a named hint). Named slips: the counts swapped or added together, the money not multiplied with the items, adding instead of taking away, the price of all of them given as the price of one.',

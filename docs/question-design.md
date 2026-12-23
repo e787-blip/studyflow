@@ -1163,3 +1163,26 @@ fraction division 82% correctly but judged the direction of the result 47%
 correctly (operands below 1). The strip comes from the IES 2010 fractions guide
 (panel advice; the recommendation is rated Moderate and rests mostly on decimal
 studies).
+
+## 28. Shadow height, Draw the line (Dec 23)
+
+Two equation cards (`sf-eqreal.js`, kinds `shadow`, `draw`). Notes:
+`docs/daily-question-types/research_notes/Graphing lines and shadow heights/`.
+**No study of either card's shape was found.**
+
+**Shadow height.** CCSS 8.G.A.5 gives the angle-angle criterion and HSG.SRT.B.5
+asks for similarity used to solve problems (the second read through a
+summarising fetch tool, so check the page before quoting it). No measured rate
+was found for the additive or upside-down ratio mistakes on shadow problems;
+one upside-down ratio appears as a worked student example (Wirawong et al.
+2026). Biber 2020 (55 Grade 9 students, one selective school): 92% correct with
+the two triangles apart, 53% overlapped; this card draws them apart. Tapping
+the matching side is a design choice, not a research finding.
+
+**Draw the line.** CCSS 8.F.B.4 (rate and starting value of a linear
+relationship) and HSA.CED.A.2 (graph it, with labels and scales: the card
+draws the axes itself, so it covers only part). Hattikudur et al. 2012 (180
+students, grades 6-8, "$7 to start, $3 a week"): the start plotted at week 1
+14.4%, a wrong intercept 20%, and on a separate item a line from the origin
+33.9%. Both first two are named slips here. No study showing that plotting
+teaches more than reading a graph was found, so the card does not claim it.

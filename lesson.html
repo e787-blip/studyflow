@@ -1909,6 +1909,46 @@
   .sp-card .fn-row .ew-x, .sp-card .fn-row .em-amt { grid-column:1 / -1; max-width:none; }
   .fn-row .fn-key { min-width:64px; height:48px; }
   @media (prefers-reduced-motion: reduce) { .rc-new, .fn-piece { animation:none; } .rc-row span:first-child::after { transition:none; } }
+  /* Dec 23. On a very small phone a story in the card's large type ran to
+     seven lines and pushed the working under the footer. And a keyboard
+     focus ring on these cards' choices is the app's blue, not the system's
+     accent colour (orange on some Macs). */
+  @media (max-width: 360px) { body .sp-card > .q-text, body .sp-card > .q-text.fx-long { font-size:1.08rem; line-height:1.38; } }
+  .sp-card .em-op:focus-visible, .sp-card .btn:focus-visible { outline:2px solid #3567e0; outline-offset:2px; }
+  /* Shadow height and Draw the line (Dec 23). Both figures sit on paper. */
+  .sd-svg .sd-fill { fill:#eaf0fe; }
+  .sd-side { stroke:#1a1d2e; stroke-width:2.5; stroke-linecap:round; transition:stroke .18s ease, stroke-width .18s cubic-bezier(.23,1,.32,1); }
+  .sd-side[data-s="r"] { stroke:#8a93ad; stroke-width:1.75; stroke-dasharray:5 4; }
+  .sd-side.is-on { stroke:#3567e0; stroke-width:5; }
+  .sd-hit { stroke:transparent; stroke-width:22; cursor:pointer; }
+  .sd-ground { stroke:#c3cbe0; stroke-width:1.5; }
+  .sd-arc { fill:none; stroke:#3567e0; stroke-width:1.75; }
+  .sp-svg .sd-q { fill:#3567e0; font-weight:600; font-size:17px; }
+  .sp-svg .sd-note { fill:#566079; font-size:11px; }
+  .sd-opts { display:grid; grid-template-columns:repeat(auto-fit, minmax(130px, 1fr)); gap:.5rem; }
+  .sp-card .sd-opts .em-op { font-size:.95rem; min-height:48px; padding:.3rem .5rem; line-height:1.2; }
+  .ln-svg { display:block; width:100%; max-width:400px; height:auto; cursor:crosshair; touch-action:manipulation; border-radius:8px; }
+  .ln-svg:focus { outline:none; }
+  .ln-svg:focus-visible { outline:2px solid #3567e0; outline-offset:2px; }
+  .ln-grid { stroke:#e1e6f2; stroke-width:1; }
+  .ln-axis { fill:none; stroke:#5b6480; stroke-width:1.75; }
+  .ln-num { font:500 12.5px var(--sans); fill:#3d465f; font-variant-numeric:tabular-nums; }
+  .ln-name { font:600 12.5px var(--sans); fill:#1a1d2e; }
+  .ln-cross { stroke:#3567e0; stroke-width:1.25; stroke-dasharray:4 4; }
+  .ln-cur { fill:rgba(53,103,224,.22); stroke:#3567e0; stroke-width:2.25; }
+  .ln-pt { fill:#3567e0; stroke:#fff; stroke-width:2; transform-box:fill-box; transform-origin:center; transition:transform .2s cubic-bezier(.23,1,.32,1), opacity .2s ease; }
+  .ln-pt.is-given { fill:#fff; stroke:#3567e0; stroke-width:2.5; }
+  .ln-pt.is-bad { fill:#fdecec; stroke:#c83c3c; }
+  @starting-style { .ln-pt { opacity:0; transform:scale(.6); } }
+  .ln-line { stroke:#3567e0; stroke-width:3; stroke-linecap:round; }
+  .ln-line:not(.is-drawn) { stroke-dasharray:1; animation:ln-draw .5s cubic-bezier(.77,0,.175,1) both; }
+  @keyframes ln-draw { from { stroke-dashoffset:1; } to { stroke-dashoffset:0; } }
+  .ln-target { stroke:#1a1d2e; stroke-width:1.5; stroke-dasharray:6 4; }
+  .ln-tlab { font:600 12.5px var(--sans); fill:#1a1d2e; paint-order:stroke; stroke:#fff; stroke-width:4px; }
+  .ln-drop { stroke:#3567e0; stroke-width:1.5; stroke-dasharray:4 4; }
+  .ln-hit { fill:#fff; stroke:#1a1d2e; stroke-width:2.5; }
+  .ln-read { margin:.1rem 0 .6rem; font:600 1rem var(--sans); font-variant-numeric:tabular-nums; text-align:center; }
+  @media (prefers-reduced-motion: reduce) { .ln-line:not(.is-drawn) { animation:none; stroke-dasharray:none; } .ln-pt { transition:none; } .sd-side { transition:none; } }
   /* Split the shape and Right triangle (Dec 12): a figure on paper, then the working. */
   .sp-fig { margin:.2rem 0 .7rem; padding:.4rem .2rem; display:flex; justify-content:center; }
   .sp-svg { display:block; width:100%; max-width:380px; height:auto; overflow:visible; }
@@ -9033,7 +9073,8 @@ window.SF_TRANSLATE_AHEAD = (function () {
     }
     else if (card.type === 'bigequation') {
       html = (card.q && card.q.realKind && window.SFEqReal)
-        ? (card.q.realKind === 'price' ? renderPriceTag(card.q, card) : card.q.realKind === 'ratio' ? renderRatioSetup(card.q, card)
+        ? (card.q.realKind === 'shadow' ? renderShadow(card.q, card) : card.q.realKind === 'draw' ? renderDraw(card.q, card)
+          : card.q.realKind === 'price' ? renderPriceTag(card.q, card) : card.q.realKind === 'ratio' ? renderRatioSetup(card.q, card)
           : card.q.realKind === 'rule' ? renderFindRule(card.q, card) : card.q.realKind === 'shade' ? renderShade(card.q, card)
           : card.q.realKind === 'units' ? renderConvert(card.q, card) : card.q.realKind === 'split' ? renderSplit(card.q, card)
           : card.q.realKind === 'pythag' ? renderPythag(card.q, card)
@@ -16936,6 +16977,218 @@ window.SF_TRANSLATE_AHEAD = (function () {
     prAsk(st, 'Answer', t.pre, '', 'Answer');
   }
 
+  /* ── SHADOW HEIGHT, DRAW THE LINE (Dec 23) ─────────────────────────────
+     Graded from sf-eqreal.js (kinds shadow, draw). Shadow: tap the side of
+     the small triangle that matches the unknown (one go), then type it any
+     way you like. Draw: tap a grid point (a readout says what it stands for),
+     then Place; two points that fit draw the line, then say when it reaches
+     the dashed target. A typed box gets one retry with a named hint, a plotted
+     point too; the second miss shows the answer. */
+  function shSvg(t, pick, done) {
+    var W = t.ask === 'height' ? t.H : t.S;   /* only for the aria text */
+    var k = Math.min(132 / t.S, 108 / t.H), bw = Math.max(70, t.S * k), bh = Math.max(56, t.H * k);
+    if (bw > 140) { bh *= 140 / bw; bw = 140; }
+    var sw = bw * 0.55, sh = bh * 0.55, gy = 142, sx = 40, bx = 320 - 22 - bw;
+    var tri = function (x, w, h, id, partners) {
+      var side = function (key, x1, y1, x2, y2) {
+        return '<line class="sd-side' + (partners[key] || '') + '" data-s="' + key + '" x1="' + x1 + '" y1="' + y1 + '" x2="' + x2 + '" y2="' + y2 + '"/>' +
+          (id === 'small' ? '<line class="sd-hit" x1="' + x1 + '" y1="' + y1 + '" x2="' + x2 + '" y2="' + y2 + '" onclick="sdPick(\'' + key + '\')"/>' : '');
+      };
+      return '<polygon class="sd-fill" points="' + x + ',' + gy + ' ' + x + ',' + (gy - h) + ' ' + (x + w) + ',' + gy + '"/>' +
+        side('r', x, gy - h, x + w, gy) + side('h', x, gy, x, gy - h) + side('s', x, gy, x + w, gy) +
+        '<path class="sd-arc" d="M ' + (x + w - 16) + ' ' + gy + ' A 16 16 0 0 1 ' + (x + w - 16 * w / Math.sqrt(w * w + h * h)) + ' ' + (gy - 16 * h / Math.sqrt(w * w + h * h)) + '"/>';
+    };
+    var cls = {}, big = {};
+    if (pick) { cls[pick] = ' is-on'; big[pick] = ' is-on'; }
+    if (done) { cls = {}; big = {}; cls[t.pick] = ' is-on'; big[t.pick] = ' is-on'; }
+    var u = function (side) { return t.ask === side && !done; };
+    var hv = u('height') ? '?' : t.H + ' m', sv = u('shadow') ? '?' : t.S + ' m';
+    var lab = function (x, y, a, txt, c) { return '<text class="sp-lab' + (c ? ' ' + c : '') + '" x="' + x + '" y="' + y + '" text-anchor="' + a + '">' + escHtml(txt) + '</text>'; };
+    return '<svg class="sp-svg sd-svg" viewBox="0 0 320 180" role="img" aria-label="' + escHtml('Two right triangles of the same shape. The ' + t.small + ' is ' + t.h + ' metres tall with a ' + t.s + ' metre shadow. The ' + t.big + (t.ask === 'height' ? ' has a ' + t.S + ' metre shadow.' : ' is ' + t.H + ' metres tall.')) + '">' +
+      '<line class="sd-ground" x1="4" x2="316" y1="' + gy + '" y2="' + gy + '"/>' +
+      tri(sx, sw, sh, 'small', cls) + tri(bx, bw, bh, 'big', big) +
+      lab(sx - 6, gy - sh / 2 + 4, 'end', t.h + ' m') + lab(sx + sw / 2, gy + 16, 'middle', t.s + ' m') +
+      lab(sx + sw / 2, gy + 34, 'middle', t.small) +
+      lab(bx - 6, gy - bh / 2 + 4, 'end', hv, u('height') ? 'sd-q' : '') + lab(bx + bw / 2, gy + 16, 'middle', sv, u('shadow') ? 'sd-q' : '') +
+      lab(bx + bw / 2, gy + 34, 'middle', t.big) +
+      lab(316, 12, 'end', 'Not to scale', 'sd-note') + '</svg>';
+  }
+  function sdPaint(st) { var f = document.getElementById('sd-fig'); if (f) f.innerHTML = shSvg(st.t, st.pick, st.done); }
+  function renderShadow(q, card) {
+    var t = SFEqReal.model(q);
+    if (!t) return renderBigEquation(q);
+    window._sdState = { q: q, t: t, step: 0, tries: 0, pick: '', allOk: true, done: false };
+    var names = { h: t.small.charAt(0).toUpperCase() + t.small.slice(1) + ' (' + t.h + ' m)', s: 'Its shadow (' + t.s + ' m)', r: 'The sun’s ray' };
+    var unknown = t.ask === 'height' ? t.big + '’s height' : t.big + '’s shadow';
+    var body = nfMeta('Shadow height', q) +
+      '<div class="sp-card">' +
+      '<div class="q-text">' + escHtml(t.text) + '</div>' +
+      '<div class="art-paper sp-fig" id="sd-fig">' + shSvg(t, '', false) + '</div>' +
+      '<p class="ew-let" id="sd-let" role="status">The ' + escHtml(unknown) + ' is unknown. Which part of the small triangle matches it?</p>' +
+      '<div id="sd-in"><div class="em-ops sd-opts" role="group" aria-label="Sides of the small triangle">' + ['h', 's', 'r'].map(function (k) {
+        return '<button type="button" class="em-op" data-k="' + k + '" onclick="sdPick(\'' + k + '\')">' + escHtml(names[k]) + '</button>'; }).join('') + '</div></div>' +
+      '<p class="em-note" id="sd-note" role="status"></p>' +
+      '</div>' +
+      '<div class="feedback-box" id="feedback-box"></div>';
+    return nfShell('Equation', body, card);
+  }
+  function sdPick(k) {
+    var st = window._sdState;
+    if (!st || st.step !== 0 || currentAnswered) return;
+    var t = st.t, ok = k === t.pick;
+    if (!ok) st.allOk = false;
+    st.pick = t.pick; st.step = 1;
+    Array.prototype.forEach.call(document.querySelectorAll('#sd-in .em-op'), function (b) {
+      b.disabled = true; var v = b.getAttribute('data-k');
+      if (v === t.pick) b.classList.add('sel-right'); else if (v === k) b.classList.add('sel-wrong');
+    });
+    sdPaint(st);
+    var part = t.pick === 'h' ? 'the ' + t.small + '’s height (both stand straight up)' : 'the ' + t.small + '’s shadow (both lie on the ground)';
+    document.getElementById('sd-note').textContent = ok ? '' : 'It matches ' + part + '.';
+    document.getElementById('sd-let').textContent = 'The two triangles are the same shape. Work out the missing length any way you like.';
+    setTimeout(function () {
+      var w = document.getElementById('sd-in');
+      if (!w || window._sdState !== st) return;
+      w.innerHTML = grBox('sd-box', t.ask === 'height' ? 'Height' : 'Shadow', '', 'm', 'sdGo', 'sd-go', (t.ask === 'height' ? 'Height' : 'Shadow') + ' of the ' + t.big + ' in metres');
+      var b = document.getElementById('sd-box'); if (b) b.focus({ preventScroll: true });
+      dtReveal('sd-go');
+    }, ok ? 260 : 700);
+  }
+  function sdGo() {
+    var st = window._sdState, box = document.getElementById('sd-box');
+    if (!st || st.done || currentAnswered || !box || !box.value.trim() || box.disabled) return;
+    var t = st.t, note = document.getElementById('sd-note');
+    var ok = SFEqReal.judgeNumber(String(SFEqReal.typedNumber(box.value)), t.answer), sl = ok ? '' : SFEqReal.shadowSlip(box.value, t);
+    if (!ok && st.tries < 1) {
+      st.tries++;
+      note.textContent = sl === 'add' ? 'That adds the same number of metres to both. Triangles of the same shape grow by TIMES, not by plus: keep height ÷ shadow the same for both.'
+        : sl === 'flip' ? 'The ratio is upside down. Keep height with height and shadow with shadow.'
+        : 'Not yet. Height ÷ shadow has to come out the same for the small triangle and the big one.';
+      box.select(); return;
+    }
+    if (!ok) st.allOk = false;
+    box.disabled = true; box.classList.add(ok ? 'sel-right' : 'sel-wrong');
+    document.getElementById('sd-go').hidden = true;
+    note.textContent = ok ? '' : 'It is ' + t.answer + ' m.';
+    st.done = true; sdPaint(st);
+    dtFinish(st.allOk, SFEqReal.whyShadow(t), box.value.trim() + ' m');
+  }
+
+  var LN = { L: 46, B: 264, cw: 32, ch: 23 };
+  function lnX(x) { return LN.L + x * LN.cw; }
+  function lnY(t, y) { return LN.B - y / t.u * LN.ch; }
+  function lnMoney(t, y) { return t.pre + y + t.suf; }
+  function lnSvg(st) {
+    var t = st.t, i, out = '', top = LN.B - 10 * LN.ch;
+    for (i = 0; i <= 8; i++) out += '<line class="ln-grid" x1="' + lnX(i) + '" x2="' + lnX(i) + '" y1="' + top + '" y2="' + LN.B + '"/><text class="ln-num" x="' + lnX(i) + '" y="' + (LN.B + 16) + '" text-anchor="middle">' + i + '</text>';
+    for (i = 0; i <= 10; i++) out += '<line class="ln-grid" x1="' + LN.L + '" x2="' + lnX(8) + '" y1="' + lnY(t, i * t.u) + '" y2="' + lnY(t, i * t.u) + '"/>' + (i % 2 ? '' : '<text class="ln-num" x="' + (LN.L - 7) + '" y="' + (lnY(t, i * t.u) + 4) + '" text-anchor="end">' + i * t.u + '</text>');
+    out += '<path class="ln-axis" d="M ' + LN.L + ' ' + top + ' V ' + LN.B + ' H ' + lnX(8) + '"/>' +
+      '<text class="ln-name" x="4" y="' + (top - 16) + '">' + escHtml(t.yn) + '</text><text class="ln-name" x="' + lnX(8) + '" y="' + (LN.B + 32) + '" text-anchor="end">' + escHtml(t.xn) + '</text>';
+    if (st.pts.length > 1) {
+      var x2 = t.m > 0 ? Math.min(8, (10 * t.u - t.b) / t.m) : Math.min(8, t.b / -t.m);
+      if (st.step >= 1) out += '<line class="ln-target" x1="' + LN.L + '" x2="' + lnX(8) + '" y1="' + lnY(t, t.T) + '" y2="' + lnY(t, t.T) + '"/><text class="ln-tlab" x="' + (lnX(8) - 2) + '" y="' + (lnY(t, t.T) + (t.m > 0 ? -6 : 14)) + '" text-anchor="end">' + escHtml(lnMoney(t, t.T)) + '</text>';
+      out += '<line class="ln-line' + (st.drawn ? ' is-drawn' : '') + '" pathLength="1" x1="' + LN.L + '" y1="' + lnY(t, t.b) + '" x2="' + lnX(x2) + '" y2="' + lnY(t, t.b + t.m * x2) + '"/>';
+    }
+    if (st.done) out += '<line class="ln-drop" x1="' + lnX(t.answer) + '" x2="' + lnX(t.answer) + '" y1="' + lnY(t, t.T) + '" y2="' + LN.B + '"/><circle class="ln-hit" cx="' + lnX(t.answer) + '" cy="' + lnY(t, t.T) + '" r="7"/>';
+    st.pts.forEach(function (p) { out += '<circle class="ln-pt' + (p.given ? ' is-given' : '') + '" cx="' + lnX(p.x) + '" cy="' + lnY(t, p.y) + '" r="6.5"/>'; });
+    if (st.bad) out += '<circle class="ln-pt is-bad" cx="' + lnX(st.bad.x) + '" cy="' + lnY(t, st.bad.y) + '" r="6.5"/>';
+    if (st.cur && st.pts.length < 2) out += '<line class="ln-cross" x1="' + LN.L + '" x2="' + lnX(st.cur.x) + '" y1="' + lnY(t, st.cur.y) + '" y2="' + lnY(t, st.cur.y) + '"/><line class="ln-cross" x1="' + lnX(st.cur.x) + '" x2="' + lnX(st.cur.x) + '" y1="' + lnY(t, st.cur.y) + '" y2="' + LN.B + '"/><circle class="ln-cur" cx="' + lnX(st.cur.x) + '" cy="' + lnY(t, st.cur.y) + '" r="8"/>';
+    return out;
+  }
+  function lnPaint(st) { var g = document.getElementById('ln-svg'); if (g) g.innerHTML = lnSvg(st); if (st.pts.length > 1) st.drawn = true; }
+  function lnSay(st) {
+    var r = document.getElementById('ln-read'), t = st.t;
+    if (r) r.textContent = st.cur ? 'At ' + st.cur.x + ' ' + (st.cur.x === 1 ? t.per + ': ' : t.xn.toLowerCase() + ': ') + lnMoney(t, st.cur.y) : 'Tap a point on the grid.';
+    var b = document.getElementById('ln-place'); if (b) b.disabled = !st.cur;
+  }
+  function renderDraw(q, card) {
+    var t = SFEqReal.model(q);
+    if (!t) return renderBigEquation(q);
+    var st = window._lnState = { q: q, t: t, step: 0, pts: [], cur: null, bad: null, tries: 0, allOk: true, done: false, drawn: false, miss: [] };
+    var body = nfMeta('Draw the line', q) +
+      '<div class="sp-card">' +
+      '<div class="q-text">' + escHtml(t.text) + '</div>' +
+      '<p class="ew-let" id="ln-let" role="status">Show this story on the graph: put two points on it, any two that fit.</p>' +
+      '<div class="art-paper sp-fig ln-fig"><svg class="ln-svg" id="ln-svg" viewBox="0 0 320 302" tabindex="0" role="application" aria-label="' + escHtml('Graph grid, ' + t.xn + ' across from 0 to 8 and ' + t.yn + ' up from 0 to ' + 10 * t.u + '. Arrow keys move a point and Enter places it.') + '" onclick="lnTap(event)" onkeydown="lnKey(event)" data-sf-enter="self">' + lnSvg(st) + '</svg></div>' +
+      '<div id="ln-in"><p class="ln-read" id="ln-read" aria-live="polite">Tap a point on the grid.</p><button type="button" class="btn btn-primary btn-block" id="ln-place" onclick="lnPlace()" disabled>Place point</button></div>' +
+      '<p class="em-note" id="ln-note" role="status"></p>' +
+      '</div>' +
+      '<div class="feedback-box" id="feedback-box"></div>';
+    return nfShell('Equation', body, card);
+  }
+  function lnSet(x, k) {
+    var st = window._lnState;
+    if (!st || st.done || st.pts.length > 1 || currentAnswered) return;
+    st.cur = { x: Math.max(0, Math.min(8, x)), y: Math.max(0, Math.min(10, k)) * st.t.u };
+    st.bad = null; lnPaint(st); lnSay(st);
+  }
+  function lnTap(e) {
+    var st = window._lnState, svg = document.getElementById('ln-svg');
+    if (!st || !svg) return;
+    var m = svg.getScreenCTM(); if (!m) return;
+    var p = svg.createSVGPoint(); p.x = e.clientX; p.y = e.clientY; p = p.matrixTransform(m.inverse());
+    var x = Math.round((p.x - LN.L) / LN.cw), k = Math.round((LN.B - p.y) / LN.ch);
+    if (x < -0.5 || x > 8 || k < 0 || k > 10) return;
+    if (st.cur && st.cur.x === x && st.cur.y === k * st.t.u) { lnPlace(); return; }
+    lnSet(x, k);
+  }
+  function lnKey(e) {
+    var st = window._lnState; if (!st || st.pts.length > 1) return;
+    var d = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, 1], ArrowDown: [0, -1] }[e.key];
+    if (d) { e.preventDefault(); e.stopPropagation(); var c = st.cur || { x: 0, y: 0 }; lnSet(st.cur ? c.x + d[0] : 0, st.cur ? c.y / st.t.u + d[1] : 0); return; }
+    if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); e.stopPropagation(); lnPlace(); }
+  }
+  function lnHint(sl, t, p) {
+    if (sl === 'nostart') return 'That starts from 0. The story already has ' + lnMoney(t, t.b) + ' at 0 ' + t.xn.toLowerCase() + '.';
+    if (sl === 'way') return t.m > 0 ? 'This one goes up, not down.' : 'This one goes down, not up.';
+    if (sl === 'stuck') return p.x === 1 ? lnMoney(t, t.b) + ' is where it starts, at 0 ' + t.xn.toLowerCase() + ', not at 1 ' + t.per + '.' : 'That is the starting amount. It changes every ' + t.per + '.';
+    return 'Not on the line. At ' + p.x + ' ' + (p.x === 1 ? t.per : t.xn.toLowerCase()) + ': start with ' + lnMoney(t, t.b) + ', then ' + (t.m > 0 ? 'add ' : 'take away ') + lnMoney(t, Math.abs(t.m)) + ' for each ' + t.per + '.';
+  }
+  function lnGiven(st) {
+    var t = st.t, x = 0;
+    while (st.pts.some(function (p) { return p.x === x; })) x++;
+    st.pts.push({ x: x, y: t.b + t.m * x, given: true });
+  }
+  function lnPlace() {
+    var st = window._lnState;
+    if (!st || st.done || !st.cur || st.pts.length > 1 || currentAnswered) return;
+    var t = st.t, p = st.cur, note = document.getElementById('ln-note');
+    if (st.pts.some(function (o) { return o.x === p.x; })) { note.textContent = 'You already have a point at ' + p.x + '. Pick a different number of ' + t.xn.toLowerCase() + '.'; return; }
+    if (SFEqReal.judgePoint(p.x, p.y, t)) { st.pts.push({ x: p.x, y: p.y }); st.cur = null; st.tries = 0; note.textContent = ''; }
+    else if (st.tries < 1) { st.tries++; note.textContent = lnHint(SFEqReal.pointSlip(p.x, p.y, t), t, p); st.bad = p; st.cur = null; lnPaint(st); lnSay(st); return; }
+    else {
+      st.allOk = false; st.bad = p; st.cur = null; st.tries = 0; st.miss.push('(' + p.x + ', ' + p.y + ')');
+      lnGiven(st);
+      var g = st.pts[st.pts.length - 1];
+      note.textContent = 'At ' + g.x + ' it is ' + lnMoney(t, g.y) + '. That point is on the graph now.';
+    }
+    if (st.pts.length < 2) { lnPaint(st); lnSay(st); return; }
+    st.bad = null; st.step = 1; lnPaint(st);
+    var let_ = document.getElementById('ln-let'), inn = document.getElementById('ln-in');
+    let_.textContent = 'There is your line. ' + t.ask;
+    inn.innerHTML = '<div class="em-row"><label class="ew-x" for="ln-box">' + escHtml(t.xn) + '</label><input class="em-amt" id="ln-box" type="text" inputmode="decimal" maxlength="4" autocomplete="off" data-sf-enter="self" aria-label="' + escHtml('Number of ' + t.xn.toLowerCase()) + '" onkeydown="if(event.key===\'Enter\'){event.preventDefault();lnGo();}"><button type="button" class="btn btn-primary" id="ln-go" onclick="lnGo()">Check</button></div>';
+    var svg = document.getElementById('ln-svg'); if (svg) svg.removeAttribute('tabindex');
+    var b = document.getElementById('ln-box'); if (b) b.focus({ preventScroll: true });
+    dtReveal('ln-go');
+  }
+  function lnGo() {
+    var st = window._lnState, box = document.getElementById('ln-box');
+    if (!st || st.done || currentAnswered || !box || !box.value.trim() || box.disabled) return;
+    var t = st.t, note = document.getElementById('ln-note');
+    var ok = SFEqReal.judgeNumber(String(SFEqReal.typedNumber(box.value)), t.answer), sl = ok ? '' : SFEqReal.lineSlip(box.value, t);
+    if (!ok && st.tries < 1) {
+      st.tries++;
+      note.textContent = sl === 'nostart' ? 'That forgets the ' + lnMoney(t, t.b) + ' it starts with.' : sl === 'change' ? 'That is how much it changes altogether. Each ' + t.per + ' is ' + lnMoney(t, Math.abs(t.m)) + ': how many of those?' : sl === 'amount' ? 'That is the amount. The question asks how many ' + t.xn.toLowerCase() + '.' : 'Follow the dashed line until it meets your line, then look straight down.';
+      box.select(); return;
+    }
+    if (!ok) st.allOk = false;
+    box.disabled = true; box.classList.add(ok ? 'sel-right' : 'sel-wrong');
+    document.getElementById('ln-go').hidden = true;
+    note.textContent = ok ? '' : 'It is ' + t.answer + '.';
+    st.done = true; lnPaint(st);
+    dtFinish(st.allOk, SFEqReal.whyDraw(t), box.value.trim() + ' ' + t.xn.toLowerCase());
+  }
+
   /* ── FIND THE SIDES (Dec 20) ────────────────────────────────────────────
      Graded from sf-eqreal.js (kind sides). The working builds up line by line
      as on paper: the equation (a tap), one side made 0 (a tap), the pair
@@ -19213,6 +19466,8 @@ window.SF_TRANSLATE_AHEAD = (function () {
       else if (q.realKind === 'twice' && window._upState && window._upState.q === q) sc.question = 'Up, then down: ' + window._upState.t.text + ' First the amount after the first change, then the final amount (the second change comes off the NEW amount), then the overall percent change from the start.';
       else if (q.realKind === 'receipts' && window._rcState && window._rcState.q === q) sc.question = 'Two orders: ' + window._rcState.t.text + ' Write order 1 as an equation, order it enough times that one item matches order 2, take order 2 away to get one price, then use an order to get the other.';
       else if (q.realKind === 'fits' && window._fnState && window._fnState.q === q) sc.question = 'How many fit: ' + window._fnState.t.text + ' Pick the division, lay whole pieces along the strip, then say what part of one more piece the leftover is.';
+      else if (q.realKind === 'shadow' && window._sdState && window._sdState.q === q) sc.question = 'Shadow height: ' + window._sdState.t.text + ' The two triangles are the same shape: match the sides, then find the missing length.';
+      else if (q.realKind === 'draw' && window._lnState && window._lnState.q === q) sc.question = 'Draw the line: ' + window._lnState.t.text + ' Put two points that fit on the graph, then: ' + window._lnState.t.ask;
       else if (q.realKind === 'net' && window._ntState && window._ntState.q === q) sc.question = 'Above and below zero: ' + window._ntState.t.text + ' ' + window._ntState.t.ask + ' Find the reading after each change, then count from the start up to zero and on to the end and add the two pieces.';
       else if (q.realKind === 'prop' && window._prState && window._prState.q === q) sc.question = 'Does it scale? ' + window._prState.t.text + ' Divide every row to get the cost for one; if it is not the same every row, a fixed amount is paid once.';
       else if (q.realKind === 'sides' && window._qsState && window._qsState.q === q) sc.question = 'Find the sides: ' + window._qsState.t.text + ' Write the area as an equation, make one side 0, find two numbers that multiply to the last number and add to the middle one, read a zero off each bracket, then keep the side that is not negative.';
@@ -19855,6 +20110,8 @@ window.SF_TRANSLATE_AHEAD = (function () {
       if (rm && q.realKind === 'even') return SFEqReal.planKey(rm) + ', x = ' + rm.x + '; ' + rm.p[rm.cheaper].name + ' saves $' + rm.save;
       if (rm && q.realKind === 'best') return rm.lab[0] + ' ' + rm.u[0] + '¢, ' + rm.lab[1] + ' ' + rm.u[1] + '¢; ' + rm.lab[rm.better] + ' saves $' + rm.save;
       if (rm && q.realKind === 'box') return rm.l + ' × ' + rm.w + ' = ' + rm.base + (rm.kind === 'fill' ? ', × ' + rm.h + ' = ' + rm.V + ' ' + rm.unit + '³' : ', ' + rm.V + ' ÷ ' + rm.base + ' = ' + rm.h + ' ' + rm.unit);
+      if (rm && q.realKind === 'shadow') return rm.ask === 'height' ? rm.H + ' m tall (' + rm.k + ' × ' + rm.h + ' m)' : rm.S + ' m of shadow (' + rm.k + ' × ' + rm.s + ' m)';
+      if (rm && q.realKind === 'draw') return rm.answer + ' ' + rm.xn.toLowerCase() + ' (' + rm.b + (rm.m > 0 ? ' + ' : ' − ') + Math.abs(rm.m) + ' × ' + rm.answer + ' = ' + rm.T + ')';
       if (rm && q.realKind === 'receipts') return 'a ' + rm.A + ' $' + rm.x + ', a ' + rm.B + ' $' + rm.y;
       if (rm && q.realKind === 'fits') return SFEqReal.mixed(rm.total) + ' ÷ ' + SFEqReal.mixed(rm.size) + ' = ' + SFEqReal.mixed(rm.answer);
       if (rm && q.realKind === 'net') return SFEqReal.netF(rm, rm.r[3]) + ' − (' + SFEqReal.netF(rm, rm.r[0]) + ') = ' + rm.answer + ' ' + rm.unit;

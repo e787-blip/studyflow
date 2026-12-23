@@ -1797,6 +1797,8 @@
     if (q.realKind === 'prop') return prop(q.realSeed);
     if (q.realKind === 'sides') return sides(q.realSeed);
     if (q.realKind === 'cans') return cans(q.realSeed);
+    if (q.realKind === 'shadow') return shadow(q.realSeed);
+    if (q.realKind === 'draw') return draw(q.realSeed);
     if (q.realKind === 'plan') return plan(q.realSeed);
     if (q.realKind === 'sci') return sci(q.realSeed);
     if (q.realKind === 'grow') return grow(q.realSeed);
@@ -1821,6 +1823,104 @@
     if (q.realKind === 'best') return best(q.realSeed);
     if (q.realKind === 'box') return box(q.realSeed);
     return null;
+  }
+
+  /* ── Shadow height (Dec 23) ──────────────────────────────────────────
+     Indirect measurement: at one time of day every upright thing and its
+     shadow make triangles of the same shape. The learner taps the part of
+     the small triangle that matches the unknown, then types it any way they
+     like, so no method is taught and the card stays when a teacher's own
+     method is set. CCSS 7.G.A.1, 8.G.A.4/5 (angle-angle), HSG.SRT.B.5.
+     Named slips: adding the difference (the classic additive mistake) and
+     turning the ratio upside down. */
+  var SHADOW = [
+    { id: 'tree', big: 'tree', small: 'post', hs: [1, 1.5, 2], k: [3, 6] },
+    { id: 'flag', big: 'flagpole', small: 'meter stick', hs: [1], k: [5, 9] },
+    { id: 'lamp', big: 'street lamp', small: 'student', hs: [1.5], k: [3, 5] },
+    { id: 'house', big: 'house', small: 'fence post', hs: [1, 1.5, 2], k: [3, 5] },
+    { id: 'school', big: 'school building', small: 'signpost', hs: [2], k: [4, 7] },
+    { id: 'giraffe', big: 'giraffe', small: 'zookeeper', hs: [1.5, 2], k: [3, 3] },
+    { id: 'tower', big: 'radio tower', small: 'post', hs: [2], k: [8, 15] }
+  ];
+  var SHADOW_LEN = { '1': [0.5, 1.5, 2, 2.5], '1.5': [1, 2, 2.5, 3], '2': [1, 1.5, 2.5, 3, 4] };
+  function shadow(seed) {
+    var h0 = hash('shadow|' + seed), c = SHADOW[h0 % SHADOW.length], askShadow = ((h0 >> 3) % 3) === 0;
+    var rs = h0 * 2654435761 % 4294967296 || 1, g = function (k) { rs = (Math.imul(rs, 1664525) + 1013904223) >>> 0; return (rs >>> 8) % k; };
+    for (var n = 0; n < 200; n++) {
+      var h = c.hs[g(c.hs.length)], L = SHADOW_LEN[String(h)], s = L[g(L.length)], k = c.k[0] + g(c.k[1] - c.k[0] + 1);
+      var H = h * k, S = s * k, want = askShadow ? S : H, given = askShadow ? H : S;
+      if (want === h || want === s || want === given) continue;
+      var t = { id: c.id, big: c.big, small: c.small, unit: 'm', h: h, s: s, H: H, S: S, k: k, ask: askShadow ? 'shadow' : 'height', pick: askShadow ? 's' : 'h', answer: want };
+      var sm = 'At the same time of day, a ' + h + ' m ' + c.small + ' casts a ' + s + ' m shadow';
+      t.text = askShadow ? sm + '. A ' + c.big + ' nearby is ' + H + ' m tall.' : sm + ' and a ' + c.big + ' nearby casts a ' + S + ' m shadow.';
+      t.q2 = askShadow ? 'How long is the ' + c.big + '’s shadow?' : 'How tall is the ' + c.big + '?';
+      t.text += ' ' + t.q2;
+      return t;
+    }
+    return null;
+  }
+  function near(raw, v) { var n = parseFloat(String(raw).replace(/[,\s]|m$|meters?$|metres?$/g, '')); return !isNaN(n) && Math.abs(n - v) < 0.051; }
+  function shadowSlip(raw, t) {
+    if (near(raw, t.answer)) return '';
+    var add = t.ask === 'height' ? t.h + (t.S - t.s) : t.s + (t.H - t.h);
+    var flip = t.ask === 'height' ? t.S * t.s / t.h : t.H * t.h / t.s;
+    if (near(raw, add)) return 'add';
+    return near(raw, flip) ? 'flip' : '';
+  }
+  /* Written the way most classes write it, height over shadow equal for
+     both: the real model's method reader named exactly that for shadow notes,
+     and a card shown beside a teacher's method must not teach another. */
+  function whyShadow(t) {
+    var h = t.ask === 'height';
+    return 'The sun hits both at the same angle, so height ÷ shadow is the same for both: ' + t.h + ' ÷ ' + t.s + ' = ' + (h ? '? ÷ ' + t.S : t.H + ' ÷ ?') + '. The missing ' + (h ? 'height' : 'shadow') + ' is ' + t.answer + ' m, because ' + t.H + ' ÷ ' + t.S + ' matches ' + t.h + ' ÷ ' + t.s + '.';
+  }
+
+  /* ── Draw the line (Dec 23) ───────────────────────────────────────────
+     The learner PLOTS a story: two points on a grid, any two that fit, then
+     reads or works out when it reaches a target. No method is taught, so it
+     stays with a teacher's own. CCSS 8.F.B.4 (model a linear relationship:
+     initial value and rate), HSA.CED.A.2 (graph it). Every key is b + m x. */
+  var DRAW = [
+    { id: 'gym', xn: 'Visits', yn: 'Total ($)', per: 'visit', u: 5, pre: '$', suf: '', say: function (b, m) { return 'A climbing gym charges $' + b + ' to join and then $' + m + ' for each visit.'; }, ask: function (T) { return 'After how many visits has it cost $' + T + ' altogether?'; } },
+    { id: 'save', xn: 'Weeks', yn: 'Saved ($)', per: 'week', u: 10, pre: '$', suf: '', say: function (b, m) { return 'Ana already has $' + b + ' saved. She adds $' + m + ' every week.'; }, ask: function (T) { return 'After how many weeks will she have $' + T + '?'; } },
+    { id: 'taxi', xn: 'Miles', yn: 'Fare ($)', per: 'mile', u: 2, pre: '$', suf: '', say: function (b, m) { return 'A taxi charges $' + b + ' to start and then $' + m + ' for each mile.'; }, ask: function (T) { return 'How many miles can you ride for $' + T + '?'; } },
+    { id: 'pool', xn: 'Minutes', yn: 'Water (L)', per: 'minute', u: 50, pre: '', suf: ' L', say: function (b, m) { return 'A paddling pool already holds ' + b + ' L of water. A hose adds ' + m + ' L every minute.'; }, ask: function (T) { return 'After how many minutes does it hold ' + T + ' L?'; } },
+    { id: 'plant', xn: 'Weeks', yn: 'Height (cm)', per: 'week', u: 2, pre: '', suf: ' cm', say: function (b, m) { return 'A tomato plant is ' + b + ' cm tall and grows ' + m + ' cm each week.'; }, ask: function (T) { return 'After how many weeks is it ' + T + ' cm tall?'; } },
+    { id: 'candle', falls: true, xn: 'Hours', yn: 'Height (cm)', per: 'hour', u: 2, pre: '', suf: ' cm', say: function (b, m) { return 'A candle is ' + b + ' cm tall. It burns down ' + m + ' cm every hour.'; }, ask: function (T) { return 'After how many hours is it ' + T + ' cm tall?'; } },
+    { id: 'battery', falls: true, xn: 'Hours', yn: 'Battery (%)', per: 'hour', u: 10, pre: '', suf: '%', say: function (b, m) { return 'A tablet is charged to ' + b + '%. Watching video uses ' + m + '% every hour.'; }, ask: function (T) { return 'After how many hours is it down to ' + T + '%?'; } },
+    { id: 'barrel', falls: true, xn: 'Days', yn: 'Water (L)', per: 'day', u: 5, pre: '', suf: ' L', say: function (b, m) { return 'A rain barrel holds ' + b + ' L. A garden uses ' + m + ' L of it every day.'; }, ask: function (T) { return 'After how many days are ' + T + ' L left?'; } }
+  ];
+  function draw(seed) {
+    var h = hash('draw|' + seed), c = DRAW[h % DRAW.length];
+    var rs = h * 2654435761 % 4294967296 || 1, g = function (k) { rs = (Math.imul(rs, 1664525) + 1013904223) >>> 0; return (rs >>> 8) % k; };
+    for (var n = 0; n < 200; n++) {
+      var ib = c.falls ? 6 + g(5) : 1 + g(4), im = 1 + g(2), X = 3 + g(6);
+      var iy = c.falls ? ib - im * X : ib + im * X;
+      if (ib === im || iy < 0 || iy > 10) continue;
+      var b = ib * c.u, m = (c.falls ? -1 : 1) * im * c.u, T = iy * c.u;
+      return { id: c.id, xn: c.xn, yn: c.yn, per: c.per, u: c.u, pre: c.pre, suf: c.suf, b: b, m: m, T: T, answer: X,
+        text: c.say(b, Math.abs(m)), ask: c.ask(T) };
+    }
+    return null;
+  }
+  function judgePoint(x, y, t) { return y === t.b + t.m * x; }
+  function pointSlip(x, y, t) {
+    if (judgePoint(x, y, t)) return '';
+    if (t.m > 0 && y === t.m * x) return 'nostart';
+    if (y === t.b - t.m * x) return 'way';
+    if (x > 0 && y === t.b) return 'stuck';
+    return y === t.m + t.b * x ? 'swap' : '';
+  }
+  function lineSlip(raw, t) {
+    var n = typedNumber(raw);
+    n = parseFloat(n);
+    if (isNaN(n) || Math.abs(n - t.answer) < 1e-9) return '';
+    if (t.m > 0 && Math.abs(n - t.T / t.m) < 1e-9) return 'nostart';
+    if (Math.abs(n - Math.abs(t.T - t.b)) < 1e-9) return 'change';
+    return n === t.T ? 'amount' : '';
+  }
+  function whyDraw(t) {
+    return 'It starts at ' + t.pre + t.b + t.suf + ' and ' + (t.m > 0 ? 'goes up ' : 'goes down ') + t.pre + Math.abs(t.m) + t.suf + ' each ' + t.per + '. So after ' + t.answer + ' ' + t.xn.toLowerCase() + ': ' + t.b + (t.m > 0 ? ' + ' : ' − ') + Math.abs(t.m) + ' × ' + t.answer + ' = ' + t.T + '.';
   }
 
   /* Which days get them: the lesson's TITLE must name the skill. A percent
@@ -1922,6 +2022,11 @@
         !/substitut|graph|inequalit|three|quadratic|consisten|number of solutions|no solution|matri|non-?linear/.test(title)) out.unshift('receipts');
     if (/divi(?:de|ding|sion)\b.*\b(?:fractions?|mixed numbers?)|fractions?\b.*\b(?:dividing|division)\b|multiply(?:ing)? and divid\w* (?:fractions|mixed numbers)/.test(title) &&
         !/decimal|algebraic|rational expression|polynomial/.test(title)) out.unshift('fits');
+    /* Dec 23. A similar-triangles day that measures something (not a proof,
+       a dilation or trigonometry) reads shadows; a day that graphs a line
+       plots a story on a grid. */
+    if (/similar triangles?|indirect measurement|shadow reckoning|similar figures.*(?:height|measur)/.test(title) && !/prov|proof|criteri|theorem|dilat|trigonometr|congruen/.test(title)) out.unshift('shadow');
+    if (/graph\w* (?:a |the )?(?:linear (?:equations?|functions?|relationships?)|lines?\b|y\s*=\s*mx)|slope.?intercept|linear graphs?/.test(title) && !/inequalit|system|quadratic|exponential|absolute|standard form|point.?slope|parallel|perpendicular|bar graph|scatter|piecewise/.test(title)) out.unshift('draw');
     return out;
   }
   /* At most two cards a day, only in place of the app's own generated
@@ -1942,7 +2047,7 @@
     var found = kindsFor(opts.title);
     if (!found.length && opts.microTopic) found = kindsFor(String(opts.microTopic).split(/\s*[>›]\s*/).slice(-2).join(' '));
     /* The two that ask only for numbers (or for the plan's own formula) stay. */
-    var kinds = found.filter(function (k) { return !opts.method || k === 'alone' || k === 'rule' || k === 'net'; });
+    var kinds = found.filter(function (k) { return !opts.method || k === 'alone' || k === 'rule' || k === 'net' || k === 'shadow' || k === 'draw'; });
     if (!kinds.length) return 0;
     var n = 0, idx = [], done = 0;
     var special = function (c) { return !!(c && (c.mode || (c.q && c.q.realKind))); };
@@ -1956,7 +2061,21 @@
     idx.forEach(function (i) {
       if (done >= limit || special(cards[i - 1]) || special(cards[i + 1]) || special(cards[i])) return;
       var kind = kinds[done % kinds.length], seed = String(opts.title || '') + '|' + (opts.dayIndex || 0) + '|' + i, q;
-      if (kind === 'receipts') {
+      if (kind === 'shadow') {
+        var sw = shadow(seed);
+        if (!sw) return;
+        q = { type: 'bigequation', question: 'Shadow height', equation: sw.text, answer: String(sw.answer), difficulty: 'Medium',
+          realKind: 'shadow', realSeed: seed, _generated: true,
+          hint: 'Height ÷ shadow is the same for both triangles. Write it for the small one, then for the big one.',
+          explanation: whyShadow(sw) };
+      } else if (kind === 'draw') {
+        var dw = draw(seed);
+        if (!dw) return;
+        q = { type: 'bigequation', question: 'Draw the line', equation: dw.text + ' ' + dw.ask, answer: String(dw.answer), difficulty: 'Medium',
+          realKind: 'draw', realSeed: seed, _generated: true,
+          hint: 'Where does it start, at 0 ' + dw.xn.toLowerCase() + '? Then how much does it change each ' + dw.per + '?',
+          explanation: whyDraw(dw) };
+      } else if (kind === 'receipts') {
         var rc = receipts(seed);
         if (!rc) return;
         q = { type: 'bigequation', question: 'Two orders', equation: rc.text, answer: rc.answer, difficulty: 'Hard',
@@ -2165,7 +2284,8 @@
     return done;
   }
 
-  var api = { receipts: receipts, judgeWhole: judgeWhole, receiptSlip: receiptSlip, whyReceipts: whyReceipts,
+  var api = { shadow: shadow, shadowSlip: shadowSlip, whyShadow: whyShadow, draw: draw, judgePoint: judgePoint, pointSlip: pointSlip, lineSlip: lineSlip, whyDraw: whyDraw,
+    receipts: receipts, judgeWhole: judgeWhole, receiptSlip: receiptSlip, whyReceipts: whyReceipts,
     fits: fits, mixed: mixed, readFrac: readFrac, judgeFrac: judgeFrac, fitAmount: fitAmount, fitSlip: fitSlip, whyFits: whyFits, sides: sides, judgeSides: judgeSides, whySides: whySides, cans: cans, canSlip: canSlip, judgeCanDiff: judgeCanDiff, whyCans: whyCans,
     plan: plan, judgePlanSides: judgePlanSides, planSlip: planSlip, judgePlanDraw: judgePlanDraw, whyPlan: whyPlan,
     net: net, netF: netF, propMoney: propMoney, signedNum: signedNum, judgeNet: judgeNet, netSlip: netSlip, whyNet: whyNet, prop: prop, propSlip: propSlip, whyProp: whyProp,
