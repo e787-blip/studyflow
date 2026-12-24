@@ -2008,7 +2008,7 @@
         if (attempts <= 0) { extractRawPdfText(buf, file.name, s); return; }
         if (!window.pdfjsLib) { setTimeout(function(){ tryPDF(attempts-1); }, 400); return; }
         window.pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
-        window.pdfjsLib.getDocument({ data: new Uint8Array(buf) }).promise
+        window.pdfjsLib.getDocument({ data: new Uint8Array(buf), isEvalSupported: false }).promise
           .then(function(pdf) {
             pdfDoc = pdf;
             srcProgress(s, 'Reading ' + pdf.numPages + ' page' + (pdf.numPages === 1 ? '' : 's') + '…');
