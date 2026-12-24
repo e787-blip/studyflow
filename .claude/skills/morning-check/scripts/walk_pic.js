@@ -38,6 +38,9 @@ const tag = process.argv[3] || 'w';
   console.log(JSON.stringify(info, null, 1));
   /* The lesson-picture step names PARTS, never the drawing's title or a caption. */
   for (const r of info.rows || []) if (/^On the lesson/.test(r) && /Valves let blood go one way|Blood (flows|falls):/.test(r)) errors.push('walkthrough names a title or caption as a part: ' + r);
+  /* Walkthrough labels are sentence case, not spaced-out capitals. */
+  const caps = await page.evaluate(() => Array.from(document.querySelectorAll('.pw-k, #session-card .card-badge')).filter(e => { const c = getComputedStyle(e); return c.textTransform === 'uppercase' || parseFloat(c.letterSpacing) > 0; }).map(e => e.textContent));
+  if (caps.length) errors.push('walkthrough labels are spaced-out capitals: ' + caps.join(', '));
   const n = info.rows ? info.rows.length : 1;
   for (let s = 0; s < n; s++) {
     await page.waitForTimeout(500);
