@@ -36,6 +36,14 @@ Top first. One item per morning. Tick it when done and say which run did it.
 
 ## Runs
 
+### 2026-12-24 - morning run
+Suite: 0 failed, before and after. No bugs to fix. Live site blocked (000).
+Merged `main` in (launch checklist). The routine's `add_repo` tool did not
+exist here; the repo was already attached and the push worked.
+Visual: walkthrough step labels were spaced-out capitals (the Nov 20 cleanup
+asks for sentence case); now "Part 1", "What was asked", and the "Walkthrough"
+tag has no letter spacing. Looked at, 390px light and dark; check in `walk_pic.js`.
+
 ### 2026-12-23 - morning run
 Suite: 0 failed, before and after. No bugs to fix. Live site blocked (000).
 Visual: a corrected labelling card showed five red menus holding the RIGHT
