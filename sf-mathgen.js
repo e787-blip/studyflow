@@ -1010,6 +1010,10 @@
       .replace(/scale factors?/g, 'scale drawing')
       /* Dec 14: graphing "on a number line" is not a day about lines */
       .replace(/(?:graph\w* (?:on |with )?(?:a |the )?)?number[- ]lines?/g, ' ');
+    /* Dec 25: no family here fits these, and a wrong one is worse than none:
+       the plan builder told the model to write twelve order-of-operations
+       problems for "Arithmetic sequences" and twelve slopes for "Transversals". */
+    if (/\bsequences?\b|transversal|transformation/.test(t) && !/slope|linear|equation/.test(t)) return '';
     for (var i = 0; i < TOPICS.length; i++) if (TOPICS[i][1].test(t)) return TOPICS[i][0];
     return '';
   }

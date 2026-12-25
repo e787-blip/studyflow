@@ -1186,3 +1186,34 @@ students, grades 6-8, "$7 to start, $3 a week"): the start plotted at week 1
 14.4%, a wrong intercept 20%, and on a separate item a line from the origin
 33.9%. Both first two are named slips here. No study showing that plotting
 teaches more than reading a graph was found, so the card does not claim it.
+
+## 29. What goes first?, Wrap the box (Dec 25)
+
+Two equation cards (`sf-eqreal.js`, kinds `order`, `wrap`). Notes:
+`docs/daily-question-types/research_notes/Order of operations and nets/`.
+**No controlled study of either card's shape was found** ("choose the next
+operation"; nets for surface area at ages 11-18).
+
+**What goes first?** CCSS 5.OA.A.1 (brackets) and 6.EE.A.2c (evaluate in the
+conventional order). Tabak 2019 (240 students, grades 6-8, Turkey): 19% got
+6 + 5 × 2 right; 93% got 60 ÷ 4 + 23, where left to right happens to work. So
+an item where left to right gives the right answer tests nothing, and here every
+early tap has to change the answer (checked over 2000 stories, on every route).
+Bye et al. 2024 (837 US seventh graders, observational game data): 47% made at
+least one precedence error, about three times as likely when the leftmost
+operation could not go first; only 5.3% erred on both such problems, so it is
+usually a lapse, which is why the first early tap gets a named hint and a retry.
+Harrison et al. 2020 (2152 students, grades 5-12, randomised): misleading
+spacing hurt (d = 0.34), so the line is spaced evenly. No measured rate was
+found for "multiply always before divide" or for a power on the wrong base; both
+are named slips anyway. The From Here to There! game refuses invalid moves; its
+trials (g = 0.16) support this format by analogy only.
+
+**Wrap the box.** CCSS 6.G.A.4 (nets to find surface area) and 7.G.B.6, read in
+the official PDF. Tan Sisman 2010 (445 sixth graders in Ankara, after the unit;
+not to be quoted as typical of the US): a box's surface area worked out right
+6.3%, as a word problem 3.6%; the edges added 30.5% and the volume 27.1% on the
+word problem; one of each face, not doubled, 3%. All three are named slips, and
+the last is documented but rare, so do not call it the common one. Only 27%
+matched a box to its net. Classroom reports of folding and unfolding are
+encouraging but had no control group (Dogruer & Akyuz, one class of 35).

@@ -2849,6 +2849,8 @@
   var LANG_NAMES = 'russian|mandarin|cantonese|hawaiian|hindi|vietnamese|tagalog|filipino|swahili|dutch|turkish|greek|hebrew|polish|urdu|bengali|persian|farsi|thai|indonesian|ʻōlelo hawaiʻi|ukrainian|czech|swedish|norwegian|danish|finnish|hungarian|romanian|samoan|tongan|maori|ilocano|nepali|tamil|telugu|punjabi|malay|serbian|croatian|afrikaans|yiddish|esperanto|irish|welsh|catalan|american sign language|asl';
   var LANG_TITLE = new RegExp('^(?:' + LANG_NAMES + ')(?:\\s+(?:chinese|language))?\\s*(?:[:\\-\u2013\u2014]|$|\\s+(?:language|vocab|vocabulary|words|phrases|greetings|grammar|verbs?|tenses?|conversation|tones|pronunciation|alphabet|characters|script|numbers|for beginners|[0-9]+|i{1,3}|101)\\b)');
   var LANG_LEARN = new RegExp('\\b(?:learn(?:ing)?|speak(?:ing)?|beginner|intro(?:duction)? to|basic)\\s+(?:' + LANG_NAMES + ')\\b(?!\\s+(?:history|culture|art|food|cooking|literature|politics))');
+  var MATH_TITLE = /order of operations|\b(?:pemdas|bodmas|gemdas)\b|surface areas?|area and perimeter|perimeter and area|volumes? of (?:rectangular |triangular )?(?:prisms?|cylinders?|cones?|spheres?|pyramids?|boxes)|\bpercent(?:age)?s? (?:of|change|increase|decrease|discounts?|word problems)|\bunit rates?\b|(?:adding|subtracting|multiplying|dividing|comparing|ordering|rounding) (?:and \w+ )?(?:integers|decimals|fractions|whole numbers|numbers|negative numbers)|\b(?:integers|decimals|inequalities|place value|word problems|box plots?|coordinate plane|scientific notation|scale drawings?|simple interest|similar triangles|scale factor)\b|factors and multiples|greatest common factor|least common multiple|\bnets of (?:3d|three|solids|prisms)|mean,? (?:and )?median/;
+  var NOT_MATH_TITLE = /\bcells?\b|biolog|chemi|physic|diffusion|enzyme|lung|leaf|leaves|organism|histor|social|health|racial|gender|income|wealth|global|economic|programming|python|java|\bcode|coding|binary|computer/;
   function classifySubject(subjectName, notes) {
     /* The typed subject is a deliberate signal, so it counts for more than a
        word that happens to appear in the notes. */
@@ -2864,6 +2866,13 @@
        culture and the kingdom", "The Swahili coast trade cities" and "The
        Dutch East India Company" all went to language. */
     if (LANG_TITLE.test(head) || LANG_LEARN.test(head)) return 'language';
+
+    /* Dec 25: "Math: Order of operations" was filed as business (off the word
+       "operations"), and "Math: Surface area" as general once its notes said
+       "painting" - so neither got a single equation. A title that says Math:
+       is maths, and so is one that names a maths skill outright. Tested on the
+       TITLE only, never the notes. */
+    if (/\bmath(?:s|ematics)?\s*[:\-\u2013\u2014]/.test(head) || (MATH_TITLE.test(head) && !NOT_MATH_TITLE.test(head))) return 'math';
 
     var scores = {}, best = 'general', bestScore = 0, second = 0;
 

@@ -8,6 +8,136 @@
    optionsHtml, wireOptions, shuffle, insertAt, reduced. */
 window.SF_SCHEDULED = [
   {
+    date: '2026-12-25', id: 'order', name: 'What goes first?',
+    what: 'A short story, like friends splitting a pizza bill. Pick the line of maths that says it, then work it out one step at a time: tap the operation to do next and type its value. The line gets shorter until one number is left.',
+    graded: 'On the phone, every number made by the app. Any step that is right to do now counts, even if there are two. Tapping too early gets one named hint (brackets first, × and ÷ before + and −, left to right, square first); the second time shows it.',
+    subjects: 'Maths days on the order of operations and numerical expressions (5.OA.A.1, 5.OA.A.2, 6.EE.A.2c). Everyday use: splitting a bill, coupons, change, pay by the hour. No method is taught, so it stays when your notes show a teacher\'s own.',
+    sample: { chip: 'What goes first?', lesson: 'Order of operations', diff: 'Medium',
+      stem: '3 pizzas cost $12 each, and delivery for the whole order is $6. 6 friends split the bill equally. What does each one pay?',
+      hint: 'Brackets first, then powers, then \u00d7 and \u00f7 from left to right, then + and \u2212 from left to right.',
+      why: '(3 \u00d7 12 + 6) \u00f7 6 says the story: 3 \u00d7 12 = 36, then 36 + 6 = 42, then 42 \u00f7 6 = 7. Each friend pays $7.' },
+    draw: function (card, s, t) {
+      var all = true, step = 0, tries = 0, on = false;
+      var B = 'Not yet. The part in brackets comes first.', X = 'Not yet. \u00d7 and \u00f7 come before + and \u2212.';
+      /* each line: its pieces ([operation, why not yet, or '' when it is time]), the part worked out, its value */
+      var L = [
+        { p: ['(', '3', ['\u00d7', ''], '12', ['+', X], '6', ')', ['\u00f7', B], '6'], part: '3 \u00d7 12', v: 36, past: '(<b>3 \u00d7 12</b> + 6) \u00f7 6' },
+        { p: ['(', '36', ['+', ''], '6', ')', ['\u00f7', B], '6'], part: '36 + 6', v: 42, past: '(<b>36 + 6</b>) \u00f7 6' },
+        { p: ['42', ['\u00f7', ''], '6'], part: '42 \u00f7 6', v: 7, past: '<b>42 \u00f7 6</b>' }
+      ];
+      var opts = [['3 \u00d7 (12 + 6) \u00f7 6', 'That pays for delivery with every pizza.'], ['(3 \u00d7 12 + 6) \u00f7 6', ''], ['3 \u00d7 12 + 6 \u00f7 6', 'Without brackets only the delivery is split.']];
+      card.body.innerHTML = '<p class="sub oo-q">Which line says that story?</p><div class="oo-past" style="color:var(--muted);font-size:1.1rem;line-height:1.7"></div><div class="oo-in"><div class="opts">' +
+        opts.map(function (o, i) { return '<button type="button" class="opt" data-i="' + i + '">' + o[0] + '</button>'; }).join('') + '</div></div><p class="sub oo-n" role="status"></p>';
+      var $ = function (c) { return card.body.querySelector('.oo-' + c); }, q = $('q'), past = $('past'), inn = $('in'), n = $('n');
+      var paint = function () {
+        on = false; tries = 0;
+        var l = L[step];
+        q.textContent = step ? 'What comes next?' : 'Work it out one step at a time. Tap what to do first.';
+        inn.innerHTML = '<div style="display:flex;align-items:center;flex-wrap:wrap;gap:5px;font-size:1.4rem;font-weight:500;min-height:52px">' + l.p.map(function (x, i) {
+          return typeof x === 'string' ? '<span' + (step && x === String(L[step - 1].v) ? ' style="color:var(--blue-ink)"' : '') + '>' + x + '</span>' : '<button type="button" class="tile oo-op" data-i="' + i + '" style="display:inline-flex;align-items:center;justify-content:center;min-width:44px;min-height:44px;font-size:1.3rem;padding:0 8px" aria-label="' + { '\u00d7': 'times', '\u00f7': 'divided by', '+': 'plus' }[x[0]] + '">' + x[0] + '</button>'; }).join('') + '</div><div class="oo-box"></div>';
+        t.$all('.oo-op', inn).forEach(function (b) { b.onclick = function () { tap(l.p[+b.getAttribute('data-i')][1]); }; });
+      };
+      var tap = function (why) {
+        if (on) return;
+        var l = L[step];
+        if (why) { if (tries++ < 1) { n.textContent = why; return; } all = false; n.textContent = why + ' It is ' + l.part + ' now.'; } else n.textContent = '';
+        on = true; tries = 0;
+        t.$all('.oo-op', inn).forEach(function (b) { b.disabled = true; });
+        inn.querySelector('.oo-box').innerHTML = '<label class="label" style="margin-top:8px">' + l.part + ' = <input class="input" inputmode="decimal" style="width:5em"></label> <button type="button" class="tile">Check</button>';
+        var box = inn.querySelector('input'), go = inn.querySelector('.oo-box button');
+        var run = function () {
+          if (!box.value.trim()) return;
+          var good = Number(box.value.replace(/[$\s]/g, '')) === l.v;
+          if (!good && tries++ < 1) { n.textContent = 'Not quite. Work out ' + l.part + ' again.'; box.select(); return; }
+          if (!good) all = false;
+          n.textContent = good ? '' : l.part + ' is ' + l.v + '.';
+          past.innerHTML += '<div>' + l.past.replace('<b>', '<b style="color:var(--ink);text-decoration:underline;text-decoration-color:#3567e0;text-underline-offset:4px">') + '</div>';
+          if (++step < L.length) { paint(); return; }
+          q.textContent = 'One number left, so that is the answer.'; inn.innerHTML = '<p style="font-size:1.4rem;font-weight:600;margin:6px 0">= $7</p>';
+          card.grade(all, '$7', s.why);
+        };
+        go.onclick = run; box.onkeydown = function (e) { if (e.key === 'Enter') { e.preventDefault(); run(); } };
+        box.focus({ preventScroll: true });
+      };
+      t.$all('.opt', inn).forEach(function (b) { b.onclick = function () {
+        var o = opts[+b.getAttribute('data-i')];
+        if (o[1]) { all = false; n.textContent = o[1] + ' It is ' + opts[1][0] + '.'; }
+        paint();
+      }; });
+    }
+  },
+  {
+    date: '2026-12-25', id: 'wrap', name: 'Wrap the box',
+    what: 'A real box opens out flat in front of you. Tap every face the job covers (a present has 6, a fish tank with no lid has 5, four walls are 4), type the area of one face of each size, then the total. Fold it up again whenever you like.',
+    graded: 'On the phone, every number made by the app. One named hint for each step: only the three faces you can see, a lid that is not there, sides added instead of multiplied, one face of each size, the space inside instead of the outside.',
+    subjects: 'Maths days on surface area and nets (6.G.A.4, 7.G.B.6). Everyday use: wrapping paper, cardboard, paint, glass for a tank. It works from the flat shape, so it is off when your notes show a teacher\'s own method.',
+    sample: { chip: 'Wrap the box', lesson: 'Surface area', diff: 'Medium',
+      stem: 'You wrap a present in a box 11 inches long, 6 inches wide and 9 inches high. The paper covers all of it, with no overlap. How much paper is that?',
+      hint: 'Fold the box up and unfold it again. Which faces are covered, and which of those are the same size?',
+      why: 'It covers 6 faces: front and back are 11 \u00d7 9 = 99 each, left and right are 6 \u00d7 9 = 54 each, top and bottom are 11 \u00d7 6 = 66 each. 99 + 99 + 54 + 54 + 66 + 66 = 438 square inches.' },
+    draw: function (card, s, t) {
+      var F = ['front', 'back', 'left', 'right', 'top', 'bottom'], area = { front: 99, back: 99, left: 54, right: 54, top: 66, bottom: 66 }, sides = { front: [11, 9], right: [6, 9], top: [11, 6] };
+      var ask = ['front', 'right', 'top'], at = -1, on = {}, tries = 0, all = true, touched = false;
+      var cap = function (f) { return f.charAt(0).toUpperCase() + f.slice(1); };
+      var face = function (f) { return '<button type="button" class="wbx-face" data-f="' + f + '" aria-pressed="false" aria-label="' + cap(f) + ' face"><span>' + cap(f) + '</span><span class="wbx-a"></span></button>'; };
+      var dim = function (st, x) { return '<span class="wbx-dim" style="' + st + '">' + x + ' in</span>'; };
+      var css = '.wbx-fig{background:var(--raised);border:1px solid var(--line);border-radius:14px;padding:26px 8px 26px 42px;margin:6px 0 10px;overflow:hidden}.wbx-net{container-type:inline-size;max-width:380px;margin:0 auto}' +
+        '.wbx-plane{--u:calc(100cqw / 34);position:relative;height:calc(var(--u)*21);perspective:900px}.wbx-h{position:absolute;transform-style:preserve-3d;transition:transform .7s cubic-bezier(.77,0,.175,1)}' +
+        '.wbx-front{left:calc(var(--u)*6);top:calc(var(--u)*6);width:calc(var(--u)*11);height:calc(var(--u)*9)}.wbx-top,.wbx-bottom{left:0;width:100%;height:calc(var(--u)*6)}.wbx-left,.wbx-right{top:0;height:100%;width:calc(var(--u)*6)}' +
+        '.wbx-top{bottom:100%;transform-origin:50% 100%}.wbx-bottom{top:100%;transform-origin:50% 0}.wbx-left{right:100%;transform-origin:100% 50%}.wbx-right{left:100%;transform-origin:0 50%}.wbx-back{top:0;left:100%;height:100%;width:calc(var(--u)*11);transform-origin:0 50%}' +
+        '.is-folded .wbx-front{transform:translateX(calc(var(--u)*5.5)) rotateX(-24deg) rotateY(-34deg) translateZ(calc(var(--u)*3))}.is-folded .wbx-top{transform:rotateX(90deg)}.is-folded .wbx-bottom{transform:rotateX(-90deg)}.is-folded .wbx-left{transform:rotateY(-90deg)}.is-folded .wbx-right,.is-folded .wbx-back{transform:rotateY(90deg)}' +
+        '.wbx-face{position:absolute;inset:-.75px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;padding:0;border:1.5px solid var(--blue);border-radius:0;background:var(--card);color:var(--ink);font:600 12px/1.1 var(--sans);touch-action:manipulation}' +
+        '.wbx-face.on{background:#3567e0;border-color:var(--raised);color:#fff}.wbx-face.ask{box-shadow:inset 0 0 0 3px var(--ink)}.wbx-face:disabled{cursor:default;opacity:1}.wbx-face:focus-visible{outline:3px solid var(--ink);outline-offset:-4px}.wbx-a{font-weight:500}.wbx-a:empty{display:none}' +
+        '.wbx-dim{position:absolute;font:500 12px/1 var(--sans);color:var(--ink);white-space:nowrap;transition:opacity .2s ease .5s}.is-folded .wbx-dim{opacity:0;transition-delay:0s}@media (prefers-reduced-motion:reduce){.wbx-h,.wbx-dim{transition:none}}';
+      card.body.innerHTML = '<style>' + css + '</style><p class="sub wbx-q">Tap every face that gets covered.</p><div class="wbx-fig"><div class="wbx-net"><div class="wbx-plane is-folded"><div class="wbx-h wbx-front">' + face('front') +
+        '<div class="wbx-h wbx-top">' + face('top') + '</div><div class="wbx-h wbx-bottom">' + face('bottom') + '</div><div class="wbx-h wbx-left">' + face('left') + '</div><div class="wbx-h wbx-right">' + face('right') + '<div class="wbx-h wbx-back">' + face('back') + '</div></div></div>' +
+        dim('left:calc(var(--u)*11.5);top:-6px;transform:translate(-50%,-100%)', 11) + dim('left:calc(var(--u)*6 - 6px);top:calc(var(--u)*3);transform:translate(-100%,-50%)', 6) + dim('left:-6px;top:calc(var(--u)*10.5);transform:translate(-100%,-50%)', 9) +
+        dim('left:calc(var(--u)*3);top:calc(var(--u)*15 + 6px);transform:translateX(-50%)', 6) + dim('left:calc(var(--u)*28.5);top:calc(var(--u)*15 + 6px);transform:translateX(-50%)', 11) +
+        '</div></div></div><div style="display:flex;justify-content:space-between;gap:8px;margin-bottom:8px"><button type="button" class="tile wbx-fold">Unfold it</button><button type="button" class="tile wbx-check" disabled>Check faces</button></div><div class="wbx-in"></div><p class="sub wbx-n" role="status"></p>';
+      var $ = function (c) { return card.body.querySelector('.wbx-' + c); }, el = function (f) { return card.body.querySelector('.wbx-face[data-f="' + f + '"]'); };
+      var plane = $('plane'), q = $('q'), inn = $('in'), n = $('n'), fold = $('fold'), chk = $('check');
+      var set = function (v) { plane.classList.toggle('is-folded', v); fold.textContent = v ? 'Unfold it' : 'Fold it up'; };
+      fold.onclick = function () { touched = true; set(!plane.classList.contains('is-folded')); };
+      setTimeout(function () { if (!touched) set(false); }, 650);
+      F.forEach(function (f) { el(f).onclick = function () {
+        on[f] = !on[f]; el(f).classList.toggle('on', on[f]); el(f).setAttribute('aria-pressed', on[f] ? 'true' : 'false');
+        var c = F.filter(function (x) { return on[x]; }).length; chk.disabled = !c; chk.textContent = c ? 'Check ' + c + (c === 1 ? ' face' : ' faces') : 'Check faces';
+      }; });
+      chk.onclick = function () {
+        if (F.some(function (f) { return !on[f]; })) {
+          if (tries++ < 1) { n.textContent = 'Some are missing. A picture of a box shows three faces, but there are more round the back and underneath.'; return; }
+          all = false; n.textContent = 'It covers all 6 faces.';
+        } else n.textContent = '';
+        F.forEach(function (f) { el(f).classList.add('on'); el(f).disabled = true; });
+        chk.hidden = true; set(false); next();
+      };
+      var next = function () {
+        at++; tries = 0;
+        var f = ask[at];
+        F.forEach(function (x) { el(x).classList.toggle('ask', x === f); });
+        q.textContent = f ? 'Read the sides off the flat shape. What is the area of the ' + f + '?' : 'How much paper is that? Add up every blue face.';
+        inn.innerHTML = '<label class="label">' + (f ? cap(f) : 'Total') + ' <input class="input" inputmode="decimal" style="width:6em"> sq in</label> <button type="button" class="tile">Check</button>';
+        var box = inn.querySelector('input'), go = inn.querySelector('button');
+        var run = function () {
+          if (!box.value.trim()) return;
+          var v = Number(box.value.replace(/[,\s]/g, '')), want = f ? area[f] : 438, good = v === want;
+          if (!good && tries++ < 1) {
+            n.textContent = f ? (v === sides[f][0] + sides[f][1] ? 'That adds the sides. Area is one side times the other.' : 'Its sides are ' + sides[f][0] + ' and ' + sides[f][1] + ' in.')
+              : v === 219 ? 'That counts one face of each size. Which blue faces are still blank?' : v === 594 ? 'That is length \u00d7 width \u00d7 height: the space inside. This needs the flat faces outside.' : v === 26 ? 'That adds three edges. Add the areas of the faces.' : 'Not yet. There are 6 blue faces. Add the area of each one.';
+            box.select(); return;
+          }
+          if (!good) all = false;
+          n.textContent = good ? '' : 'It is ' + want + ' sq in.';
+          if (f) { el(f).querySelector('.wbx-a').textContent = want; next(); return; }
+          F.forEach(function (x) { el(x).querySelector('.wbx-a').textContent = area[x]; });
+          inn.innerHTML = ''; q.textContent = ''; card.grade(all, '438 square inches', s.why);
+        };
+        go.onclick = run; box.onkeydown = function (e) { if (e.key === 'Enter') { e.preventDefault(); run(); } };
+        box.focus({ preventScroll: true });
+      };
+    }
+  },
+  {
     date: '2026-12-23', id: 'shadow', name: 'Shadow height',
     what: 'A post and a tree stand in the sun. First tap the part of the small triangle that matches what you do not know, then work out the missing length any way you like.',
     graded: 'On the phone, every number made by the app. A wrong side is a miss. The typed length gets one retry with a named hint: adding the same number of metres to both, or turning the ratio upside down.',

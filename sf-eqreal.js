@@ -1791,6 +1791,8 @@
 
   function model(q) {
     if (!q || !q.realSeed) return null;
+    if (q.realKind === 'order') return order(q.realSeed);
+    if (q.realKind === 'wrap') return wrap(q.realSeed);
     if (q.realKind === 'receipts') return receipts(q.realSeed);
     if (q.realKind === 'fits') return fits(q.realSeed);
     if (q.realKind === 'net') return net(q.realSeed);
@@ -1927,6 +1929,174 @@
      day gets rearranging. Any other maths day (systems, quadratics,
      fractions...) gets neither, so it never loses an equation of its own
      kind to an off-topic one. */
+  /* ── What goes first? (Dec 25) ─────────────────────────────────────────
+     A story whose brackets matter. Pick the expression that says it, then
+     tap the operation to do next and type its value, line by line, until one
+     number is left. ANY step that is right to do now is taken (3 × 4 + 10 ÷ 2
+     has two), so no one route is taught and the card stays when a teacher's
+     own method is set. CCSS 5.OA.A.1-2, 6.EE.A.2c, 7.EE.B.3. The tree is the
+     key: a node may be worked out once both its sides are plain numbers. */
+  var ORDER = [
+    { id: 'pizza', pre: '$', make: function (g) {
+      var a = g(2, 5), b = g(9, 15), c = g(4, 12), n = g(3, 8);
+      return (a * b + c) % n || a * b % n === 0 && c % n === 0 ? null : { n: n, text: a + ' pizzas cost $' + b + ' each, and delivery for the whole order is $' + c + '. ' + n + ' friends split the bill equally. What does each one pay?',
+        opts: ['(' + a + ' × ' + b + ' + ' + c + ') ÷ ' + n, [a + ' × ' + b + ' + ' + c + ' ÷ ' + n, 'Without brackets only the delivery is split.'], [a + ' × (' + b + ' + ' + c + ') ÷ ' + n, 'That pays for delivery with every pizza.']] }; } },
+    { id: 'show', pre: '$', make: function (g) {
+      var n = g(3, 7), a = g(7, 14), b = g(3, 6), c = g(5, 12);
+      return { text: n + ' people each buy a $' + a + ' ticket and a $' + b + ' snack. One coupon takes $' + c + ' off the whole bill. What do they pay altogether?',
+        opts: [n + ' × (' + a + ' + ' + b + ') − ' + c, [n + ' × ' + a + ' + ' + b + ' − ' + c, 'Without brackets there is only one snack.'], [n + ' × (' + a + ' + ' + b + ' − ' + c + ')', 'That takes the coupon off for every person.']] }; } },
+    { id: 'bake', pre: '$', make: function (g) {
+      var b = g(3, 8), k = g(4, 9), c = g(3, 7), d = g(5, 12);
+      return b === c ? null : { text: 'A bake sale packs ' + b * k + ' cookies, ' + b + ' to a bag. Each bag sells for $' + c + '. The table costs $' + d + ' to rent. How much is left after the rent?',
+        opts: [b * k + ' ÷ ' + b + ' × ' + c + ' − ' + d, [b * k + ' ÷ ' + b + ' + ' + c + ' − ' + d, 'That counts the money for only one bag.'], [b * k + ' ÷ (' + b + ' × ' + c + ') − ' + d, 'Those brackets multiply cookies in a bag by dollars before finding how many bags there are.']] }; } },
+    { id: 'shop', pre: '$', make: function (g) {
+      var b = g(3, 6), c = g(4, 9), d = g(3, 9), a = [40, 50, 60][g(0, 2)];
+      return a - b * c - d < 1 ? null : { text: 'You have $' + a + '. You buy ' + b + ' notebooks at $' + c + ' each, then a friend pays you back $' + d + '. How much do you have now?',
+        opts: [a + ' − ' + b + ' × ' + c + ' + ' + d, ['(' + a + ' − ' + b + ') × ' + c + ' + ' + d, 'That takes away ' + b + ' dollars, not the price of ' + b + ' notebooks.'], [a + ' − (' + b + ' × ' + c + ' + ' + d + ')', 'Those brackets take the $' + d + ' away. You get it back.']] }; } },
+    { id: 'garden', suf: ' m²', make: function (g) {
+      var n = g(2, 5), s = g(3, 7), c = g(5, 20);
+      return { text: 'A school digs ' + n + ' square garden beds, each ' + s + ' m on every side, and one extra strip of ' + c + ' m². How many square metres is that altogether?',
+        opts: [n + ' × ' + s + '² + ' + c, ['(' + n + ' × ' + s + ')² + ' + c, 'That is one giant square, ' + n * s + ' m on every side.'], [n + ' × ' + s + ' + ' + c, 'That uses the length of one side, not the area of a square.']] }; } },
+    { id: 'job', pre: '$', make: function (g) {
+      var a = g(20, 40), d = g(5, 18), b = g(8, 14), c = g(3, 6);
+      return { text: 'Kai has $' + a + ', spends $' + d + ' on lunch, then earns $' + b + ' an hour for ' + c + ' hours. How much does Kai have now?',
+        opts: [a + ' − ' + d + ' + ' + b + ' × ' + c, ['(' + a + ' − ' + d + ' + ' + b + ') × ' + c, 'That multiplies the money Kai already had, too.'], [a + ' − ' + d + ' + ' + b + ' + ' + c, 'That pays Kai for one hour and adds the hours as dollars.']] }; } },
+    { id: 'rolls', pre: '$', make: function (g) {
+      var c = g(4, 8), k = g(4, 9), b = g(3, 11), d = g(3, 7);
+      return b % c === 0 || c === d ? null : { text: 'A baker makes ' + (c * k + b) + ' rolls and keeps ' + b + '. The rest go in boxes of ' + c + ', and each box sells for $' + d + '. How much money is that?',
+        opts: ['(' + (c * k + b) + ' − ' + b + ') ÷ ' + c + ' × ' + d, [(c * k + b) + ' − ' + b + ' ÷ ' + c + ' × ' + d, 'Without brackets only the ' + b + ' rolls that stay home are boxed.'], ['(' + (c * k + b) + ' − ' + b + ') ÷ (' + c + ' × ' + d + ')', 'Those brackets multiply rolls in a box by dollars before finding how many boxes there are.']] }; } }
+  ];
+  var RANK = { '+': 1, '−': 1, '×': 2, '÷': 2, '²': 3 };
+  function orderTree(src) {
+    var tk = String(src).match(/\d+|[+−×÷()²]/g) || [], i = 0, id = 0;
+    function atom() {
+      var n;
+      if (tk[i] === '(') { i++; n = level(1); i++; n.par = true; } else n = { v: +tk[i++] };
+      if (tk[i] === '²') { i++; n = { op: '²', a: n, id: ++id }; }
+      return n;
+    }
+    function level(r) {
+      var n = r > 2 ? atom() : level(r + 1);
+      while (r < 3 && RANK[tk[i]] === r) { var op = tk[i++]; n = { op: op, a: n, b: level(r + 1), id: ++id }; }
+      return n;
+    }
+    return level(1);
+  }
+  function orderIsReady(n) { return !!n.op && !n.a.op && (!n.b || !n.b.op); }
+  function orderFind(n, id) { return !n || !n.op ? null : n.id === id ? n : orderFind(n.a, id) || orderFind(n.b, id); }
+  function orderWorth(n) {
+    if (!n.op) return n.v;
+    var a = orderWorth(n.a), b = n.b ? orderWorth(n.b) : 0;
+    return n.op === '+' ? a + b : n.op === '−' ? a - b : n.op === '×' ? a * b : n.op === '÷' ? a / b : a * a;
+  }
+  /* The line as it is written: numbers, brackets, and operations with an id.
+     A power is one piece with its number ("5²"), so its target is not tiny. */
+  function orderShow(n) {
+    if (!n.op) return [{ t: String(n.v), fresh: !!n.fresh }];
+    var out = n.op === '²' && !n.a.op ? [{ t: n.a.v + '²', op: n.op, id: n.id, ready: true }]
+      : n.op === '²' ? orderShow(n.a).concat({ t: '²', op: n.op, id: n.id, ready: false })
+      : orderShow(n.a).concat({ t: n.op, op: n.op, id: n.id, ready: orderIsReady(n) }, orderShow(n.b));
+    return n.par ? [{ t: '(' }].concat(out, { t: ')' }) : out;
+  }
+  function orderPart(tree, id) {
+    var n = orderFind(tree, id); if (!n) return null;
+    return { op: n.op, txt: n.op === '²' ? n.a.v + '²' : n.a.v + ' ' + n.op + ' ' + n.b.v, value: orderWorth(n) };
+  }
+  function orderDo(n, id) {
+    if (!n || !n.op) return n ? { v: n.v } : n;
+    if (n.id === id) return { v: orderWorth(n), fresh: true };
+    return { op: n.op, id: n.id, par: n.par, a: orderDo(n.a, id), b: n.b ? orderDo(n.b, id) : undefined };
+  }
+  /* Why it is not time for this one yet: what is still inside its two sides. */
+  function orderSlip(tree, id) {
+    var n = orderFind(tree, id); if (!n || orderIsReady(n)) return '';
+    var par = false, top = 0;
+    var look = function (c) { if (!c || !c.op) return; if (c.par) par = true; else top = Math.max(top, RANK[c.op]); look(c.a); look(c.b); };
+    look(n.a); look(n.b);
+    return par ? 'bracket' : top === 3 ? 'power' : top > RANK[n.op] ? 'times' : 'left';
+  }
+  function order(seed) {
+    var h = hash('order|' + seed), s = ORDER[h % ORDER.length];
+    for (var i = 0; i < 400; i++) {
+      var k = 0, m = s.make(function (lo, hi) { return lo + hash(seed + '|' + i + '|' + (k++) + '|r') % (hi - lo + 1); });
+      if (!m) continue;
+      var expr = m.opts[0], ans = orderWorth(orderTree(expr));
+      if (ans < 2 || ans % 1 || new RegExp('(^|\\D)' + ans + '(\\D|$)').test(m.text)) continue;
+      if (m.opts.slice(1).some(function (o) { return Math.abs(orderWorth(orderTree(o[0])) - ans) < 1e-9; })) continue;
+      if (!orderTrapsBite(orderTree(expr), ans)) continue;
+      var opts = [{ txt: expr, ok: true, why: '' }].concat(m.opts.slice(1).map(function (o) { return { txt: o[0], ok: false, why: o[1] }; }));
+      var r = h % 3; opts = opts.slice(r).concat(opts.slice(0, r));
+      return { id: s.id, text: m.text, expr: expr, opts: opts, answer: ans, pre: s.pre || '', suf: s.suf || '' };
+    }
+    return null;
+  }
+  /* Every line on every route: working a not-yet operation with the numbers on
+     either side of it has to change the answer, or a wrong tap would be right. */
+  function orderTrapsBite(tree, ans) {
+    var tk = orderShow(tree);
+    if (!tree.op) return true;
+    return tk.every(function (o, j) {
+      if (!o.op) return true;
+      if (o.ready) return orderTrapsBite(orderDo(tree, o.id), ans);
+      var a = tk[j - 1], b = tk[j + 1];
+      if (!a || !b || !/^\d+²?$/.test(a.t) || !/^\d+²?$/.test(b.t)) return true;
+      var forced = tk.map(function (x, q) { return q === j - 1 ? '(' + x.t : q === j + 1 ? x.t.replace('²', '') + ')' + (/²/.test(x.t) ? '²' : '') : x.t; }).join(' ');
+      return Math.abs(orderWorth(orderTree(forced)) - ans) > 1e-9;
+    });
+  }
+  function whyOrder(t) {
+    var n = orderTree(t.expr), out = [];
+    while (n.op) { var o = orderShow(n).filter(function (x) { return x.op && x.ready; })[0], p = orderPart(n, o.id); out.push(p.txt + ' = ' + p.value); n = orderDo(n, o.id); }
+    return t.expr + ' says the story. One step at a time: ' + out.join(', then ') + '. So the answer is ' + t.pre + t.answer + t.suf + '.';
+  }
+
+  /* ── Wrap the box (Dec 25) ─────────────────────────────────────────────
+     Surface area of a real box. The box unfolds into its net; tap every face
+     the job covers (a present 6, a tank with no lid 5, four walls 4), type
+     the area of one face of each size, then the total. The faces of one size
+     come in twos and nothing says so: leaving out the twins is the slip.
+     CCSS 6.G.A.4, 7.G.B.6. A net is one way of working, so a teacher's own
+     method switches it off. */
+  var FACES = ['front', 'back', 'left', 'right', 'top', 'bottom'];
+  var WRAP = [
+    { id: 'gift', no: [], unit: 'in', l: [8, 16], w: [5, 12], h: [3, 9], of: 'paper', text: 'You wrap a present in a box L in long, W in wide and H in high. The paper covers all of it, with no overlap.' },
+    { id: 'parcel', no: [], unit: 'in', l: [9, 18], w: [6, 14], h: [4, 12], of: 'cardboard', text: 'A closed shipping box is L in long, W in wide and H in high. Leave out the flaps and glue.' },
+    { id: 'tank', no: ['top'], unit: 'in', l: [16, 30], w: [10, 18], h: [10, 20], of: 'glass', text: 'A glass fish tank is L in long, W in wide and H in high. It has a glass bottom and no lid.' },
+    { id: 'planter', no: ['top'], unit: 'ft', l: [4, 8], w: [2, 5], h: [2, 4], of: 'wood', text: 'You build a wooden planter L ft long, W ft wide and H ft high. It has a bottom and is open at the top.' },
+    { id: 'walls', no: ['top', 'bottom'], unit: 'ft', l: [10, 16], w: [8, 13], h: [7, 10], of: 'wall', text: 'You paint the four walls of a room L ft long, W ft wide and H ft high. You leave the floor and the ceiling. (Count the walls as solid.)' },
+    { id: 'shed', no: ['bottom'], unit: 'ft', l: [8, 14], w: [5, 10], h: [6, 9], of: 'shed', text: 'You paint the outside of a flat-roofed shed L ft long, W ft wide and H ft high: the walls and the roof, not the floor it stands on.' }
+  ];
+  function wrap(seed) {
+    var h = hash('wrap|' + seed), s = WRAP[h % WRAP.length];
+    for (var i = 0; i < 600; i++) {
+      var r = function (k, a) { return a[0] + hash(seed + '|' + k + i + '|s') % (a[1] - a[0] + 1); }, l = r('l', s.l), w = r('w', s.w), d = r('h', s.h);
+      if (l <= w || w === d || l === d || Math.min(l, w, d) < .3 * (l + w) || 2 * w + d > 1.7 * (l + w)) continue;
+      var lh = l * d, wh = w * d, lw = l * w, area = { front: lh, back: lh, left: wh, right: wh, top: lw, bottom: lw };
+      var cover = FACES.filter(function (f) { return s.no.indexOf(f) < 0; }), ask = ['front', 'right'];
+      if (s.no.length < 2) ask.push(s.no[0] === 'top' ? 'bottom' : 'top');
+      if (lh === wh || lh === lw || wh === lw) continue;
+      var sum = function (a) { return a.reduce(function (n, f) { return n + area[f]; }, 0); };
+      var ans = sum(cover), once = sum(ask), all = sum(FACES), vol = l * w * d;
+      if (ans === once || ans === vol || (cover.length < 6 && ans === all) || once === vol || [l, w, d].indexOf(ans) > -1 || [lh, wh, lw].some(function (a) { return a === ans || a === once || a === vol; })) continue;
+      return { id: s.id, l: l, w: w, h: d, unit: s.unit, of: s.of, cover: cover, ask: ask, area: area, answer: ans, once: once, all: all, vol: vol,
+        text: s.text.replace('L', l).replace('W ' + s.unit, w + ' ' + s.unit).replace('H ' + s.unit, d + ' ' + s.unit).replace(/(\d) (in|ft) /g, function (m, n, u) { return n + '\u00a0' + (u === 'in' ? 'inches ' : 'feet '); }),
+        q: { paper: 'How much paper is that?', cardboard: 'How much cardboard is that?', glass: 'How much glass is that?', wood: 'How much wood is that?', wall: 'How much wall is that?', shed: 'How much is there to paint?' }[s.of] };
+    }
+    return null;
+  }
+  function wrapSides(f, t) { return f === 'front' || f === 'back' ? [t.l, t.h] : f === 'left' || f === 'right' ? [t.w, t.h] : [t.l, t.w]; }
+  function wrapSlip(raw, t) {
+    var n = typedNumber(raw);
+    if (isNaN(n) || n === t.answer) return '';
+    return n === t.once ? 'once' : n === t.vol ? 'vol' : t.cover.length < 6 && n === t.all ? 'all' : n === t.l + t.w + t.h ? 'edges' :
+      FACES.some(function (f) { return t.area[f] === n; }) ? 'one' : '';
+  }
+  function whyWrap(t) {
+    var each = t.ask.map(function (f) { var s = wrapSides(f, t), twin = { front: 'back', right: 'left', top: 'bottom', bottom: 'top' }[f], two = t.cover.indexOf(twin) > -1;
+      return (two ? 'the ' + f + ' and ' + twin + ' are ' : 'the ' + f + ' is ') + s[0] + ' × ' + s[1] + ' = ' + t.area[f] + (two ? ' each' : ''); });
+    return 'It covers ' + t.cover.length + ' faces: ' + each.join(', ') + '. Added up: ' + t.cover.map(function (f) { return t.area[f]; }).join(' + ') + ' = ' + t.answer + ' square ' + (t.unit === 'in' ? 'inches' : 'feet') + '.';
+  }
+
   function kindsFor(title) {
     title = String(title || '').toLowerCase();
     var topic = (typeof window !== 'undefined' && window.SFMathGen && window.SFMathGen.topicFor) ? window.SFMathGen.topicFor(title) : '';
@@ -1944,7 +2114,7 @@
        measurement converts units; "unit rates" stays with the proportion. */
     if (topic !== 'systems' && topic !== 'quadratics' && /inequalit/.test(title) &&
         !/compound|absolute|system|quadratic|graphing linear inequalities in two|two variables/.test(title)) out.push('shade');
-    if (/convert|conversion|dimensional analysis|units? of measure|measurement units|metric|customary|\bunits\b(?! rates?)/.test(title) &&
+    if (/convert|conversion|dimensional analysis|units? of measure|measurement units|\bmetric\b|customary|\bunits\b(?! rates?)/.test(title) &&
         !/unit rates?/.test(title)) out.push('units');
     /* Dec 12. A day about composite figures (an L-shaped room) splits the
        shape; plain "area" stays with Get it alone. A Pythagoras or right-
@@ -1958,7 +2128,7 @@
     /* Dec 13. A simple-interest, loans or savings day; an average or mean
        day. Compound interest is a different formula, so not here. */
     if (/\binterest\b|\bloans?\b|\bsavings\b|\binvest|banking|financial literacy/.test(title) && !/compound|exponential|growth|decay/.test(title)) out.push('interest');
-    if (/\b(?:mean|average|averages|measures? of (?:center|centre)|central tendency|test scores)\b/.test(title) && !/moving average|rate of change|average speed|weighted|standard deviation|variability/.test(title)) out.push('avg');
+    if (/\b(?:mean|average|averages|measures? of (?:center|centre)|central tendency|test scores)\b/.test(title) && !/moving average|rate of change|average speed|weighted|deviation|variability/.test(title)) out.push('avg');
     /* Dec 14. A plain systems day keeps its two-unknown cards (the owner asked
        for x AND y there, Nov 24), so Same cost needs a title that compares.
        An angle-relationships day writes equations from a figure (not
@@ -2026,6 +2196,20 @@
        plots a story on a grid. */
     if (/similar triangles?|indirect measurement|shadow reckoning|similar figures.*(?:height|measur)/.test(title) && !/prov|proof|criteri|theorem|dilat|trigonometr|congruen/.test(title)) out.unshift('shadow');
     if (/graph\w* (?:a |the )?(?:linear (?:equations?|functions?|relationships?)|lines?\b|y\s*=\s*mx)|slope.?intercept|linear graphs?/.test(title) && !/inequalit|system|quadratic|exponential|absolute|standard form|point.?slope|parallel|perpendicular|bar graph|scatter|piecewise/.test(title)) out.unshift('draw');
+    /* Dec 25. A numbers-only order-of-operations day (not one mixed with
+       fractions, decimals or negatives: the card is whole numbers). A surface-
+       area or nets day unfolds a box, and only a day that also names volume
+       keeps Fill the box. Then titles that merely contain a word: the
+       quadratic formula and arcs are not a rectangle to rearrange; a
+       transversal, a transformation, or a distance or midpoint formula is not
+       a table with a rule. */
+    if (/order of operations|pemdas|bodmas|\bgemdas\b|numerical expressions?/.test(title) && !/fraction|decimal|integer|negative|signed|rational|equation|algebraic|variable/.test(title)) out.unshift('order');
+    if (/surface areas?|\bnets? (?:of|and|for)\b|\b(?:using|with|from|and) nets\b|^\s*nets\s*$/.test(title)) {
+      out = out.filter(function (k) { return k !== 'alone' && (k !== 'box' || /volume/.test(title)); });
+      if (!/cylinder|\bcones?\b|sphere|pyramid|triangular|volume ratio|ratio|composite|\bnets? (?:of|for) (?:force|charge|safety)|force|income|profit/.test(title) && /surface|prism|\bbox|cube|cuboid|solid|3.?d|three.dimensional|shapes?|figures?|^\s*nets\s*$/.test(title)) out.unshift('wrap');
+    }
+    if (/quadratic formula|\barcs?\b|\bsectors?\b/.test(title)) out = out.filter(function (k) { return k !== 'alone'; });
+    if (/transversal|parallel lines|transformation|distance formula|midpoint/.test(title) && !/slope|intercept|linear|y\s*=\s*mx/.test(title)) out = out.filter(function (k) { return k !== 'rule'; });
     return out;
   }
   /* At most two cards a day, only in place of the app's own generated
@@ -2046,7 +2230,7 @@
     var found = kindsFor(opts.title);
     if (!found.length && opts.microTopic) found = kindsFor(String(opts.microTopic).split(/\s*[>›]\s*/).slice(-2).join(' '));
     /* The two that ask only for numbers (or for the plan's own formula) stay. */
-    var kinds = found.filter(function (k) { return !opts.method || k === 'alone' || k === 'rule' || k === 'net' || k === 'shadow' || k === 'draw'; });
+    var kinds = found.filter(function (k) { return !opts.method || k === 'alone' || k === 'rule' || k === 'net' || k === 'shadow' || k === 'draw' || k === 'order'; });
     if (!kinds.length) return 0;
     var n = 0, idx = [], done = 0;
     var special = function (c) { return !!(c && (c.mode || (c.q && c.q.realKind))); };
@@ -2060,7 +2244,21 @@
     idx.forEach(function (i) {
       if (done >= limit || special(cards[i - 1]) || special(cards[i + 1]) || special(cards[i])) return;
       var kind = kinds[done % kinds.length], seed = String(opts.title || '') + '|' + (opts.dayIndex || 0) + '|' + i, q;
-      if (kind === 'shadow') {
+      if (kind === 'order') {
+        var od = order(seed);
+        if (!od) return;
+        q = { type: 'bigequation', question: 'What goes first?', equation: od.text, answer: String(od.answer), difficulty: 'Medium',
+          realKind: 'order', realSeed: seed, _generated: true,
+          hint: 'Brackets first, then powers, then × and ÷ from left to right, then + and − from left to right.',
+          explanation: whyOrder(od) };
+      } else if (kind === 'wrap') {
+        var wp = wrap(seed);
+        if (!wp) return;
+        q = { type: 'bigequation', question: 'Wrap the box', equation: wp.text + ' ' + wp.q, answer: String(wp.answer), difficulty: 'Medium',
+          realKind: 'wrap', realSeed: seed, _generated: true,
+          hint: 'Fold the box up and unfold it again. Which faces are covered, and which of those are the same size?',
+          explanation: whyWrap(wp) };
+      } else if (kind === 'shadow') {
         var sw = shadow(seed);
         if (!sw) return;
         q = { type: 'bigequation', question: 'Shadow height', equation: sw.text, answer: String(sw.answer), difficulty: 'Medium',
@@ -2283,7 +2481,9 @@
     return done;
   }
 
-  var api = { shadow: shadow, shadowSlip: shadowSlip, whyShadow: whyShadow, draw: draw, judgePoint: judgePoint, pointSlip: pointSlip, lineSlip: lineSlip, whyDraw: whyDraw,
+  var api = { order: order, orderTree: orderTree, orderShow: orderShow, orderPart: orderPart, orderDo: orderDo, orderSlip: orderSlip, whyOrder: whyOrder,
+    wrap: wrap, wrapSlip: wrapSlip, wrapSides: wrapSides, whyWrap: whyWrap, FACES: FACES,
+    shadow: shadow, shadowSlip: shadowSlip, whyShadow: whyShadow, draw: draw, judgePoint: judgePoint, pointSlip: pointSlip, lineSlip: lineSlip, whyDraw: whyDraw,
     receipts: receipts, judgeWhole: judgeWhole, receiptSlip: receiptSlip, whyReceipts: whyReceipts,
     fits: fits, mixed: mixed, readFrac: readFrac, judgeFrac: judgeFrac, fitAmount: fitAmount, fitSlip: fitSlip, whyFits: whyFits, sides: sides, judgeSides: judgeSides, whySides: whySides, cans: cans, canSlip: canSlip, judgeCanDiff: judgeCanDiff, whyCans: whyCans,
     plan: plan, judgePlanSides: judgePlanSides, planSlip: planSlip, judgePlanDraw: judgePlanDraw, whyPlan: whyPlan,
