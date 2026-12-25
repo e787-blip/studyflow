@@ -54,7 +54,7 @@ const wrong = page => page.evaluate(() => {
   assert(env.errors.length === 0, 'light walk: no page errors ' + env.errors.join('|'));
   await env.browser.close();
 
-  // 2. Dark: every drawing sits on paper.
+  // 2. Dark: every drawing goes dark with the page.
   env = await h.open({ dark: true, mock: async () => ({ json: { result: JSON.stringify(VALVES) } }) }); page = env.page;
   let artBg = null, ldBg = null;
   for (let i = 0; i < 40 && (artBg === null || ldBg === null); i++) {
@@ -63,8 +63,8 @@ const wrong = page => page.evaluate(() => {
     if (r.l && ldBg === null) ldBg = r.l;
     await page.evaluate(() => showNextCard()); await page.waitForTimeout(150);
   }
-  assert(lum(artBg) > 0.9, 'dark mode: the lesson picture is on paper (' + artBg + ')');
-  assert(lum(ldBg) > 0.9, 'dark mode: the labelling picture is on paper (' + ldBg + ')');
+  assert(lum(artBg) < 0.25, 'dark mode: the lesson picture is dark (' + artBg + ')');
+  assert(lum(ldBg) < 0.25, 'dark mode: the labelling picture is dark (' + ldBg + ')');
   assert(env.errors.length === 0, 'dark walk: no page errors ' + env.errors.join('|'));
   await env.browser.close();
 

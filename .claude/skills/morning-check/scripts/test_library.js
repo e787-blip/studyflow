@@ -3,7 +3,7 @@
 // with its credit, instead of anything the model draws. Checks: the matcher is truth-first; the sanitiser strips hostile SVG; the picture
 // lands on the lesson card with its credit; no model drawing is asked for, with or without a match;
 // a failed file leaves the kit's diagram; the labelling card turns the bold labels into pins; the
-// draw-on animation leaves it alone; dark mode keeps paper under it; the files are within budget.
+// draw-on animation leaves it alone; dark mode darkens it; the files are within budget.
 const h = require('./harness');
 const fs = require('fs');
 const zlib = (() => { try { return require('zlib'); } catch (e) { return null; } })();
@@ -130,7 +130,7 @@ async function toLessonCard(page) {
   assert(env.calls.length === 0 && env.errors.length === 0, 'with no model call and no page error');
   await env.browser.close();
 
-  // 3. Dark mode: the picture keeps a paper ground.
+  // 3. Dark mode: the picture goes dark with the page.
   env = await h.open({ plan: planFor(lessonDay('The heart and blood vessels', 'science'), 'science'), day: 1, dark: true, mock: none, settle: 900, modelArt: false });
   await toLessonCard(env.page);
   r = await env.page.evaluate(() => {
@@ -139,7 +139,7 @@ async function toLessonCard(page) {
     const lum = m ? (0.2126 * m[1] + 0.7152 * m[2] + 0.0722 * m[3]) / 255 : 0;
     return { lib: window.lessonArt.lib && lessonArt.lib.id, dark: document.body.classList.contains('dark'), lum };
   });
-  assert(r.lib === 'heart' && r.dark && r.lum > 0.85, 'in dark mode the heart sits on paper (luminance ' + r.lum.toFixed(2) + ')');
+  assert(r.lib === 'heart' && r.dark && r.lum < 0.25, 'in dark mode the heart sits on a dark ground (luminance ' + r.lum.toFixed(2) + ')');
   await env.browser.close();
 
   // 4. No match: the kit's diagram, still no model call. A missing file: the kit's diagram stays.
