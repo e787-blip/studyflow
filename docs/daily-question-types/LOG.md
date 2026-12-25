@@ -11,7 +11,78 @@
 
 Branch `daily-question-types`. Nothing here is live until the owner says merge.
 
-## Waiting to be merged: Around or inside, How big a change (Dec 16), Up then down, Steepness (Dec 17), Grow or shrink, Cover it, What are the chances? (Dec 18), Read the plan, Slide the point (Dec 19), Find the sides, Two cans (Dec 20), Above and below zero, Does it scale? (Dec 21), Two orders, How many fit? (Dec 22), Shadow height, Draw the line (Dec 23). SEVENTEEN types. All 14 equation cards from Dec 9 to Dec 15 went live on Dec 15 (merged to main through `d6163bd`).
+## Waiting to be merged: Around or inside, How big a change (Dec 16), Up then down, Steepness (Dec 17), Grow or shrink, Cover it, What are the chances? (Dec 18), Read the plan, Slide the point (Dec 19), Find the sides, Two cans (Dec 20), Above and below zero, Does it scale? (Dec 21), Two orders, How many fit? (Dec 22), Shadow height, Draw the line (Dec 23), What goes first?, Wrap the box (Dec 25). NINETEEN types. All 14 equation cards from Dec 9 to Dec 15 went live on Dec 15 (merged to main through `d6163bd`).
+
+## 2026-12-25
+
+(No run on Dec 24.)
+
+**2 new types, both equations students must learn** (kinds `order`, `wrap`):
+
+- `order`, "What goes first?" (5.OA.A.1-2, 6.EE.A.2c; splitting a bill,
+  coupons, change, hourly pay): pick the line that says a story, then tap the
+  operation to do and type its value, line by line, until one number is left.
+  Two right moves both count. Named: outside the brackets first, + before ×,
+  not left to right, × before a power, doubling for squaring. **No route is
+  taught, so it stays with `plan.method`.**
+- `wrap`, "Wrap the box" (6.G.A.4, 7.G.B.6; wrapping paper, cardboard, a tank,
+  a planter, walls, a shed): a 3D box unfolds into its net and folds up again on
+  a tap. Tap the faces the job covers (6, 5 or 4), type one area of each size,
+  then the total. Named: only the three you can see, a lid that is not there,
+  sides added, one face of each size, the volume, three edges, one face. **Off
+  with `plan.method`** (a net is one way of working).
+
+**Picked by measurement:** `kindsFor` run over about 75 lesson titles. Both topics
+got no card of their own. The third idea (tax brackets) was not started:
+nineteen are waiting.
+
+**Improved first, and these bugs are LIVE on main too:**
+
+- "Math: Order of operations" was filed as **business** and a real "Math:
+  Surface area" plan as **general**, so they got no equations at all. Titles
+  that say Math:, or name a maths skill, are maths now (`MATH_TITLE`, app.html).
+- "Geometric sequences" got unit conversion ("metric" is inside "geometric");
+  surface area got the volume card; transversals, transformations, the
+  distance, midpoint and quadratic formulas, arcs and mean absolute deviation
+  got cards about something else.
+- "Arithmetic sequences" told the model to write twelve order-of-operations
+  problems, and "Transversals" twelve slope ones.
+- Space did not press a focused button anywhere in a lesson.
+- Shadow height's results line showed a way of working; it does not now.
+
+**Draw the line:** its check-off in the artifact went on and then off on Dec
+24. Answering a card ticks it by itself, so this may only mean "look again".
+The start screen was looked at and nothing was wrong; ask the owner.
+
+**Research (deep-research skill, two researchers, report-writer step
+skipped):** `question-design.md` 29. No study of either card's shape.
+
+**Real model (12 Haiku calls, 3 whole one-day plans, every key read):** titles
+"Order of Operations" and "Surface Area of Rectangular Prisms" reach the cards.
+All three plans set `plan.method`: What goes first? stayed on (2 cards), Wrap
+the box went off, as the rule says. The first surface-area plan had 0
+equations; after the title fix the same notes gave 12 written by the model.
+Every equation and word-problem key was right. The model's own find-the-mistake
+on the first surface-area plan has a second wrong line after the marked one.
+
+**Artifact:** Scheduled section updated (version 1798224109-dcff,
+`scheduled.js` only, read back and identical); both entries answered right and
+wrong in headless Chrome first, 375 light and 1280 dark.
+
+**Tests:** `test_eq_order_wrap.js` and `test_math_titles.js` (both in
+`run_all.sh`; both failed first). `test_space_key.js` too (Space is
+Next after an answer, and presses a focused button). Full suite on the final
+code, port 8801, `SF_JOBS=4` (9 minutes): 88 passed, 1 failed. `translate` (the
+teach-it-back question on a language lesson) fails the same way on a copy of
+origin/main.
+
+**Still needs work:** neither card is in the teacher builder; not seen on a
+real phone; the fold was looked at in stills, not frame by frame; whole
+numbers only in What goes first?; Wrap the box has no triangular prisms; the
+owner's question from Dec 19 (may a card stay when its method is the
+teacher's?) now also decides whether Wrap the box is ever seen, since ordinary
+notes set a method. Titles still with no card: trigonometry, percent of a
+whole, sequences, compound events, GCF and LCM.
 
 ## 2026-12-23, later (the owner, live: dark mode and spacing)
 

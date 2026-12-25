@@ -14,6 +14,7 @@ for (const [t, no] of [['Geometric sequences', 'units'], ['Trigonometric ratios'
   ['Midpoint formula', 'rule'], ['Mean absolute deviation', 'avg'], ['Surface area of prisms', 'box'], ['Surface area', 'alone']]) ok(!K(t).includes(no), t + ': no ' + no + ' card (' + K(t) + ')');
 for (const [t, yes] of [['The metric system', 'units'], ['Metric units', 'units'], ['Rearranging formulas', 'alone'], ['Mean and average', 'avg'], ['Linear functions', 'rule'], ['Distance, rate and time', 'alone'], ['Area and perimeter formulas', 'alone'], ['Surface area and volume', 'box']]) ok(K(t).includes(yes), t + ': still gets ' + yes + ' (' + K(t) + ')');
 ok(topic('Arithmetic sequences') !== 'arithmetic' && topic('Parallel lines and transversals') !== 'lines' && topic('Transformations on the coordinate plane') !== 'lines', 'sequences, transversals and transformations are not told to be order of operations or slope');
+ok(topic('Transformations of quadratic functions') === 'quadratics' && topic('Exponential functions and geometric sequences') === 'exponents', 'a sequence or transformation title keeps a family that fits');
 ok(topic('Order of operations') === 'arithmetic' && topic('Graphing lines') === 'lines' && topic('Coordinate plane') === 'lines' && topic('Midpoint formula') === 'lines', 'the families that were right stay');
 
 ok(!!(R && R.order && R.wrap), 'sf-eqreal.js has order and wrap');

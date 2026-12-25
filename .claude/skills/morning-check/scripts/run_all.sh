@@ -21,7 +21,7 @@ check() {  # name, pass-pattern, command...
   local log="$OUT/$name.log"
   # SF_JOBS=4 runs four checks at a time (about 7 minutes, not 30): the first
   # pass over the list only writes each command down, the second reads its log.
-  if [ "${QUEUE:-}" = "1" ]; then printf '%q ' timeout 300 "$@" >"$OUT/jobs/$name.sh"; printf '>%q 2>&1\n' "$log" >>"$OUT/jobs/$name.sh"; return; fi
+  if [ "${QUEUE:-}" = "1" ]; then rm -f "$log"; printf '%q ' timeout 300 "$@" >"$OUT/jobs/$name.sh"; printf '>%q 2>&1\n' "$log" >>"$OUT/jobs/$name.sh"; return; fi
   if [ "${QUEUE:-}" != "done" ]; then timeout 300 "$@" >"$log" 2>&1; fi
   if grep -qE "FAIL|pageerror|TypeError|ReferenceError|SyntaxError|ERR_CONNECTION|card not found|no walkthrough" "$log" || ! grep -qE "$pass" "$log"; then
     FAILS=$((FAILS+1)); note "FAIL  $name   (see $log)"; grep -E "FAIL|Error|not found" "$log" | head -5 | sed 's/^/        /'
@@ -126,6 +126,8 @@ check eq_net_prop "EQ NET PROP OK"  node "$HERE/test_eq_net_prop.js"
 check eq_receipts_fits "EQ RECEIPTS FITS OK"  node "$HERE/test_eq_receipts_fits.js"
 check eq_shadow_draw "EQ SHADOW DRAW OK"  node "$HERE/test_eq_shadow_draw.js"
 check eq_order_wrap "EQ ORDER WRAP OK"  node "$HERE/test_eq_order_wrap.js"
+check math_titles "MATH TITLES OK"  node "$HERE/test_math_titles.js"
+check space_key "SPACE KEY OK"  node "$HERE/test_space_key.js"
 check draw_on      "DRAWON OK"             node "$HERE/test_drawon.js"
 check icons        "ICONS OK"              node "$HERE/test_icons.js"
 check render       "RENDER OK"             node "$HERE/test_render.js"

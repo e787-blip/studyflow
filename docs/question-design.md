@@ -1195,7 +1195,8 @@ Two equation cards (`sf-eqreal.js`, kinds `order`, `wrap`). Notes:
 operation"; nets for surface area at ages 11-18).
 
 **What goes first?** CCSS 5.OA.A.1 (brackets) and 6.EE.A.2c (evaluate in the
-conventional order). Tabak 2019 (240 students, grades 6-8, Turkey): 19% got
+conventional order); 5.OA.A.2 (write an expression that records a calculation)
+was confirmed from a search summary of state guides only. Tabak 2019 (240 students, grades 6-8, Turkey): 19% got
 6 + 5 × 2 right; 93% got 60 ÷ 4 + 23, where left to right happens to work. So
 an item where left to right gives the right answer tests nothing, and here every
 early tap has to change the answer (checked over 2000 stories, on every route).
