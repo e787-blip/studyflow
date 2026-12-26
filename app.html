@@ -4155,7 +4155,7 @@
            to MATH_DAY_QUESTIONS with its generators, so 18 of 20 are equations),
            in a rotation of forms - what keeps repetition from being one shape -
            easy first and harder at the end. */
-        questionInstructions = '\n\nMATH: ' + nEq + ' bigequation (real equations: every one with different numbers, mixing solve, simplify, evaluate and expand or factor; start easy and get harder), ' + nEs + ' errorspot (EXACTLY 1 hasError:true), ' + nWp + ' wordproblem. All answers must be real values. Keep every hint to one short line.\n';
+        questionInstructions = '\n\nMATH: ' + nEq + ' bigequation (real equations: every one with different numbers, mixing solve, simplify, evaluate and expand or factor; start easy and get harder), ' + nEs + ' errorspot (EXACTLY 1 hasError:true: work it out right first, then change that ONE line so what it says is really WRONG; "fix" is the same line written right, and it must come to a different result), ' + nWp + ' wordproblem. All answers must be real values. Keep every hint to one short line.\n';
         var mathForms = ['Solve for x','Simplify','Evaluate','Solve for x','Expand or factor','Solve for x','Simplify','Solve for x','Evaluate','Expand or factor','Solve for x','Simplify'];
         /* A lesson ABOUT systems of equations (Nov 2026): every equation card is a
            pair of equations with an answer for each unknown. The four forms above
@@ -4165,7 +4165,7 @@
         var sysDay = false;
         try { sysDay = edits && edits.mathTopic ? edits.mathTopic === 'systems' : /system|simultaneous|elimination|two equations|two unknowns|two variables/i.test((String(subject || '') + ' ' + String(allNotes() || '').substring(0, 3000)).toLowerCase().replace(/\b(?:metric|solar|number|numeral|nervous|digestive|immune|respiratory|circulatory|skeletal|muscular|endocrine|reproductive|excretory|decimal|imperial|customary|binary|base[- ]?\w+|us|english|political|economic|legal|operating|weather)\s+systems?\b|\bsystems? of (?:measure\w*|units|numbers?|numeration|government)\b/g, ' ')); } catch (eSys) { sysDay = false; }
         if (sysDay) {
-          questionInstructions = '\n\nMATH (a lesson on SYSTEMS of equations): ' + nEq + ' bigequation and ' + nEs + ' errorspot and ' + nWp + ' wordproblem. The first 2 bigequation may be one-variable warm-ups (question "Solve for x"); the other ' + (nEq - 2) + ' are SYSTEMS: question "Solve the system", equation = BOTH equations on one line separated by a semicolon (for example "x + y = 5; x - y = 1" or "y = 2x + 1; 3x + y = 11"), answer = EVERY unknown (for example "x = 3, y = 2"; whole numbers or simple fractions). Vary the method: adding or subtracting the equations, substitution, and elimination after multiplying. Different numbers every time; start easy and get harder. The explanation shows the method in two short steps. Keep every hint to one short line.\n';
+          questionInstructions = '\n\nMATH (a lesson on SYSTEMS of equations): ' + nEq + ' bigequation and ' + nEs + ' errorspot (EXACTLY 1 hasError:true: work it out right first, then change that ONE line so what it says is really WRONG; "fix" is the same line written right, and it must come to a different result) and ' + nWp + ' wordproblem. The first 2 bigequation may be one-variable warm-ups (question "Solve for x"); the other ' + (nEq - 2) + ' are SYSTEMS: question "Solve the system", equation = BOTH equations on one line separated by a semicolon (for example "x + y = 5; x - y = 1" or "y = 2x + 1; 3x + y = 11"), answer = EVERY unknown (for example "x = 3, y = 2"; whole numbers or simple fractions). Vary the method: adding or subtracting the equations, substitution, and elimination after multiplying. Different numbers every time; start easy and get harder. The explanation shows the method in two short steps. Keep every hint to one short line.\n';
           mathForms = mathForms.map(function (f, fi) { return fi < 2 ? 'Solve for x' : 'Solve the system'; });
         }
         /* A lesson on another named family (fractions, quadratics, inequalities,
@@ -4175,7 +4175,7 @@
             var famKey = (edits && edits.mathTopic) || (window.SFMathGen ? window.SFMathGen.topicFor(String(subject || '')) : '');
             var famPrompt = famKey && window.SFMathGen.promptFor ? window.SFMathGen.promptFor(famKey) : null;
             if (famPrompt) {
-              questionInstructions = '\n\nMATH (a lesson on ' + famKey + '): ' + nEq + ' bigequation and ' + nEs + ' errorspot and ' + nWp + ' wordproblem. ' + famPrompt.rule +
+              questionInstructions = '\n\nMATH (a lesson on ' + famKey + '): ' + nEq + ' bigequation and ' + nEs + ' errorspot (EXACTLY 1 hasError:true: work it out right first, then change that ONE line so what it says is really WRONG; "fix" is the same line written right, and it must come to a different result) and ' + nWp + ' wordproblem. ' + famPrompt.rule +
                 ' Different numbers every time; start easy and get harder. Keep every hint to one short line.\n';
               mathForms = famPrompt.forms;
             }
@@ -4192,7 +4192,7 @@
           return '{"type":"bigequation","question":"' + f + '","equation":"","answer":' + ansShape + ',"hint":"","explanation":"","difficulty":"' + ed + '"}';
         }).join(',');
         questionSchema = mathEqSchema;
-        var esShape = '{"type":"errorspot","question":"Find the mistake:","steps":[{"text":"","hasError":false},{"text":"","hasError":false},{"text":"","hasError":true}],"hint":"","explanation":"","difficulty":"'+d+'"}';
+        var esShape = '{"type":"errorspot","question":"Find the mistake:","steps":[{"text":"","hasError":false},{"text":"","hasError":false},{"text":"","hasError":true}],"fix":"","hint":"","explanation":"","difficulty":"'+d+'"}';
         for (var xi = 0; xi < nEs; xi++) questionSchema += ',' + esShape;
         var wpShape = '{"type":"wordproblem","scenario":"","question":"What is the answer?","steps":[{"prompt":"","answer":"","unit":"","hint":""},{"prompt":"Now use {1} to find...","answer":"","unit":""}],"answer":"","hint":"","explanation":"","difficulty":"'+d+'"}';
         if (nWp > 1) wpShape = wpShape.replace('"question":"What is the answer?"', '"question":""');

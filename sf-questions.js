@@ -46,7 +46,7 @@
     if (type === 'sequence')  return '{"type":"sequence","question":"Put these in the order they happen:","items":["","","",""],' + tail;
     if (type === 'sentence')  return '{"type":"sentence","question":"","words":["","",""],"translation":"",' + tail;
     if (type === 'passage')   return '{"type":"passage","questionType":"' + (variant || 'main-idea') + '","passage":"","question":"","options":["","","",""],"correctIndex":' + idx + ',' + tail;
-    if (type === 'errorspot') return '{"type":"errorspot","question":"Find the mistake:","steps":[{"text":"","hasError":false},{"text":"","hasError":false},{"text":"","hasError":true},{"text":"","hasError":false}],' + tail;
+    if (type === 'errorspot') return '{"type":"errorspot","question":"Find the mistake:","steps":[{"text":"","hasError":false},{"text":"","hasError":false},{"text":"","hasError":true},{"text":"","hasError":false}],"fix":"the wrong step, written right",' + tail;
     if (type === 'wordproblem') return '{"type":"wordproblem","scenario":"","question":"","steps":[{"prompt":"","answer":"","unit":"","hint":""},{"prompt":"Now use {1} to find...","answer":"","unit":""}],"answer":"",' + tail;
     /* The six research-backed formats. Shapes must match the renderers in
        lesson.html exactly - a field the renderer does not read is dead, and a
@@ -807,8 +807,28 @@
        read the muddle, so the question goes. */
     var SECOND_THOUGHTS = /\bwait,|(?:\.\.\.|…|\bhmm\b,?|\bactually,?)\s*(?:wait|let me)\b|\blet me (?:re-?|double-?)\s?(?:calculate|check|compute|do|consider|examine|think|count|verify)/i;
     function secondThoughts(q) { return SECOND_THOUGHTS.test(String(q.explanation || '')) || SECOND_THOUGHTS.test(String(q.answer || '')); }
+    /* Dec 26: two real maths days, and on both the model marked a line that is
+       RIGHT ("0.6 × 20 = 12, so 20% of 60 is 12"; "3/5 ... Actually, there is no
+       error"). So it now writes the wrong step again, written right, in "fix":
+       a fix that says the same, or comes to the same number, means nothing was
+       wrong and the card would teach a falsehood. A card with no fix is judged by
+       its explanation only. */
+    function endValue(s) {
+      var m = /=\s*([-\u2212]?\s*\$?[\d.,]*\d(?:\s*\/\s*\d+)?\s*%?)(?=\s*(?:$|[,.;)]|(?:so|and|which|to)\b))(?!.*=)/.exec(s);
+      return m ? m[1].replace(/[\s$,]/g, '').replace(/\u2212/g, '-') : null;
+    }
+    function errorIsReal(q) {
+      if (/\bno (?:actual |real )?(?:error|mistake)s?\b|(?:entirely|completely|actually) (?:correct|right)\b/i.test(String(q.explanation || ''))) return false;
+      var bad = (Array.isArray(q.steps) ? q.steps : []).filter(function (s) { return s && s.hasError; })[0], fix = String(q.fix || '').trim();
+      if (!bad || !fix || /^the wrong step/i.test(fix)) return true;
+      var flat = function (s) { return String(s).toLowerCase().replace(/^\s*(?:step\s*)?\d+[.):]\s+/, '').replace(/\u2212/g, '-').replace(/(?:\s|\.(?!\d))+/g, ''); };
+      if (flat(fix) === flat(bad.text)) return false;
+      var a = endValue(String(bad.text)), b = endValue(fix);
+      return !(a !== null && a === b);
+    }
     function lintQuestion(q) {
       if (!q || !q.type || secondThoughts(q)) return false;
+      if (q.type === 'errorspot') return errorIsReal(q);
       if (q.type === 'mcq' || q.type === 'scenario' || q.type === 'passage') {
         if (!lintChoice(q)) return false;
         q._lintPlace = 1;
@@ -848,6 +868,7 @@
         }
         if (q.type === 'sentence') return Array.isArray(q.words) && q.words.length >= 2 && q.words.filter(function(w){ return w && String(w).trim(); }).length >= 2;
         if (q.type === 'errorspot') {
+          if (!edit && !errorIsReal(q)) return false;
           if (!Array.isArray(q.steps) || q.steps.length < 2) return false;
           var validSteps = q.steps.filter(function(s){ return s && s.text && s.text.trim(); });
           if (validSteps.length < 2) return false;
