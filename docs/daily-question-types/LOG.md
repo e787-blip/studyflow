@@ -11,7 +11,78 @@
 
 Branch `daily-question-types`. Nothing here is live until the owner says merge.
 
-## Waiting to be merged: Around or inside, How big a change (Dec 16), Up then down, Steepness (Dec 17), Grow or shrink, Cover it, What are the chances? (Dec 18), Read the plan, Slide the point (Dec 19), Find the sides, Two cans (Dec 20), Above and below zero, Does it scale? (Dec 21), Two orders, How many fit? (Dec 22), Shadow height, Draw the line (Dec 23), What goes first?, Wrap the box (Dec 25). NINETEEN types. All 14 equation cards from Dec 9 to Dec 15 went live on Dec 15 (merged to main through `d6163bd`).
+## Waiting to be merged: Around or inside, How big a change (Dec 16), Up then down, Steepness (Dec 17), Grow or shrink, Cover it, What are the chances? (Dec 18), Read the plan, Slide the point (Dec 19), Find the sides, Two cans (Dec 20), Above and below zero, Does it scale? (Dec 21), Two orders, How many fit? (Dec 22), Shadow height, Draw the line (Dec 23), What goes first?, Wrap the box (Dec 25), Fill the bar, Stand at the angle (Dec 26). TWENTY-ONE types. All 14 equation cards from Dec 9 to Dec 15 went live on Dec 15 (merged to main through `d6163bd`).
+
+## 2026-12-26
+
+**2 new types, both equations students must learn** (kinds `bar`, `trig`):
+
+- `bar`, "Fill the bar" (6.RP.A.3c; battery, downloads, reading, goals, tickets
+  sold): put the two numbers of the story and the "?" on a percent bar (drag, or
+  tap one and tap a place), type the missing one, then the bar moves on and asks
+  a second question. All three unknowns. Named: part and whole swapped, the
+  percent typed as the amount, the amount as the percent, what is left, more
+  than the whole, a whole smaller than its part. **No way of working is taught,
+  so it stays with `plan.method`.**
+- `trig`, "Stand at the angle" (HSG.SRT.C.6, C.8; ladders, ramps, kites, wires,
+  zip lines, cliffs): name two sides from the marked angle, pick the true
+  equation of four, type the length. The angle can be at the top; triangles are
+  mirrored and drawn to their true angle; x is on the bottom in about a third.
+  Values are printed, so no calculator is needed. Named: wrong side name, ratio
+  upside down, wrong ratio, dividing for multiplying and the other way, rounding
+  too much. **Off with `plan.method`** (like Right triangle).
+
+**Picked by measurement:** `kindsFor` over 50 titles. "Trigonometric ratios" got
+a recipe proportion and other trigonometry days nothing; "Percent of a number"
+got only sale prices. A third idea (packs and LCM) was not started: twenty-one
+are waiting.
+
+**Improved first, and these are LIVE on main too:**
+
+- **Find the mistake marked right answers wrong.** On both real maths days the
+  marked line was correct (one explanation: "Actually, there is no error").
+  The model now writes the line again, written right (`fix`), and the card is
+  dropped when nothing was wrong. On the next two real days both had a real
+  mistake.
+- A trigonometry day's own equations were "x + 7 = 15"; it has its own family
+  now (7 shapes, 2 word problems, a rule for the model).
+- "Sine, cosine and tangent", "SOHCAHTOA", "Finding percents" and "GCF and LCM"
+  were filed as general, "Percents" as health and "Compound events" as science.
+  All are maths now.
+- Wrap the box: the fold was stepped through at five moments and holds together.
+  What goes first? and Draw the line were looked at on a phone; no change.
+
+**Research (deep-research skill, two researchers, report-writer step
+skipped):** `question-design.md` 30, including one finding AGAINST a bar when
+the whole is missing.
+
+**Real model (12 Haiku calls, 4 whole one-day plans, every equation key read, all
+48 equations):** titles "Finding Sine, Cosine, and Tangent Ratios in Right
+Triangles", "Right Triangle Trigonometry" and "Percents" reach the cards. One
+question was false ("tan 23° = tan x°", key 67); the rule now forbids tangent
+there (not run again after that change). Both trigonometry plans set
+`plan.method`, so **Stand at the angle would be OFF on both**; both percent
+plans set none, so Fill the bar is on.
+
+**Artifact:** Scheduled section updated (version 1798302378-47bd,
+`scheduled.js` only, checksum read back and identical); both entries answered
+right and wrong in headless Chrome first, 375 light and 1280 dark.
+
+**Tests:** `test_eq_bar_trig.js` (failed first: no such kinds) and
+`test_errorfix.js` (failed first on the two real cards), both in `run_all.sh`.
+Full suite on port 8801, `SF_JOBS=4`: 88 passed, 3 failed. Two were older checks
+that expected no card on these days (`eq_real` asked "Percent of a number" with a
+teacher's method for nothing, `eq_split_pyth` asked trigonometry for nothing);
+updated, both pass. `translate` (the teach-it-back question on a language lesson)
+fails the same way on a clean copy of origin/main.
+
+**Still needs work:** neither card is in the teacher builder; not seen on a real
+phone; motion of the two new cards looked at in stills only; `fix` is not shown
+to the learner (it could be: "It should say ..."); Stand at the angle uses
+metres only and never asks for an angle; the owner's question from Dec 19 (may a
+card stay when its method is the teacher's?) decides whether Stand at the angle
+is ever seen. Titles still with no card: sequences, compound events, GCF and
+LCM, fractions other than dividing.
 
 ## 2026-12-25
 

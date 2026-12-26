@@ -1218,3 +1218,35 @@ word problem; one of each face, not doubled, 3%. All three are named slips, and
 the last is documented but rare, so do not call it the common one. Only 27%
 matched a box to its net. Classroom reports of folding and unfolding are
 encouraging but had no control group (Dogruer & Akyuz, one class of 35).
+
+## 30. Fill the bar, Stand at the angle (Dec 26)
+
+Two equation cards (`sf-eqreal.js`, kinds `bar`, `trig`). Notes:
+`docs/daily-question-types/research_notes/Percent bars and trig ratios/`.
+**No controlled study of either card's shape was found.**
+
+**Fill the bar.** CCSS 6.RP.A.3c names finding a part and finding the whole;
+finding the percent is not named there. The standards page was read through a
+fetch tool, so check it before quoting. Erdem et al. 2018 (218 seventh graders,
+Turkey): 72% had difficulty telling an amount from a percent, 64% finding the
+whole, 35% finding the part. That is why every label carries its unit and an
+amount typed for a percent is named. Baratta et al. 2010 (335 Year 9 students,
+Australia): 39% found 30% of 60. Jitendra et al. 2015 (0.46 SD) tested a six-week
+teaching package whose diagram is not a bar; **do not credit this card with
+it**. **Evidence against a bar:** Pöhler et al. 2017 (308 German seventh graders)
+estimated mastery of finding the whole at 30.5% with a bar and 49.8% as a bare
+calculation, though finding the part went the other way (61.7% and 35.3%); one
+bar item per type. So the card always asks for the whole in words and keeps
+"100%" at the end of the bar. No study read gives a rate for swapping part and
+whole; it is a named slip anyway.
+
+**Stand at the angle.** CCSS HSG.SRT.C.8 (use trigonometric ratios in applied
+right-triangle problems), with C.6 as the idea behind it; C.7 is only in the
+day's plain equations. Kendal & Stacey 1996 (8 randomly allocated Year 10
+classes, 178 students, one school): ratio teaching beat unit-circle teaching at
+finding sides, and the commonest error in both was multiplying instead of
+dividing. Ratio-taught students succeeded on 94% of multiply-only questions and
+77% of those needing division. So about a third of the stories put x on the
+bottom, and that slip is named. The paper gives no effect size and its table
+and F value disagree: do not work one out. Naming the sides first, and turning
+the triangle round, are design choices, not findings.

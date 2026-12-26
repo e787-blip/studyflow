@@ -73,7 +73,7 @@ d = day(); d[9].mode = 'moves';
 R.assign(d, { title: 'Percent of a number' });
 ok(!d[8].q.realKind && !d[10].q.realKind, 'never next to a Same to both sides card');
 d = day();
-ok(R.assign(d, { title: 'Percent of a number', method: true }) === 0, 'the teacher\'s method: no price tag');
+ok(R.assign(d, { title: 'Percent discounts', method: true }) === 0 && !d.some(c => c.q && c.q.realKind === 'price'), 'the teacher\'s method: no price tag');
 d = day(); d.forEach(c => { c.q._generated = false; });
 ok(R.assign(d, { title: 'Percent of a number' }) === 0, 'the model\'s own equations are never replaced');
 d = day(); const again = day(); R.assign(d, { title: 'Formulas', dayIndex: 2 }); R.assign(again, { title: 'Formulas', dayIndex: 2 });

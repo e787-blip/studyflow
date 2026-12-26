@@ -8,6 +8,121 @@
    optionsHtml, wireOptions, shuffle, insertAt, reduced. */
 window.SF_SCHEDULED = [
   {
+    date: '2026-12-26', id: 'bar', name: 'Fill the bar',
+    what: 'A percent story about something that already is a bar: a download, a book, a fund, a fish tank. Drag or tap both numbers and the ? to where they belong, work out the missing one, then the bar moves on and asks you a different kind.',
+    graded: 'On the phone, every number made by the app. Named hints say only what your number is (that is the percent, that is the empty part, that is more than the whole), never how to work it out. While the percent is missing, the bar says it is not to scale.',
+    subjects: 'Maths days on percents: finding the part, the percent or the whole (6.RP.A.3c). Everyday use: battery, downloads, goals, tickets sold. No method is taught, so it stays when your notes show a teacher\'s own.',
+    sample: { chip: 'Fill the bar', lesson: 'Percents', diff: 'Medium',
+      stem: 'Mia has read 84 pages, and her e-reader says 35%. How many pages are in the whole book?',
+      hint: 'What would the bar say at the very end, when it is full? That is the whole.',
+      why: '240 pages is the whole, the 100% end of the bar. 84 pages is the part, and it is 35% of the whole. Later, 180 pages is 75% of the same whole.' },
+    draw: function (card, s, t) {
+      var want = { p: '35%', a: '84 pages', w: '?' }, put = {}, chip = '', tries = 0, all = true, step = 0;
+      var css = '.bfx{background:var(--raised);border:1px solid var(--line);border-radius:14px;padding:10px 16px 12px;margin:6px 0 12px}.bfx-in{--p:50;container-type:inline-size;position:relative}.bfx-r{position:relative;height:46px}.bfx-r.e{height:24px}.bfx-r.w{height:50px}' +
+        '.bfx-t{position:relative;height:36px;border-radius:10px;overflow:hidden;background:var(--line)}.bfx-f{position:absolute;inset:0;background:#3567e0;transform-origin:0 50%;transform:scaleX(calc(var(--p)/100));transition:transform .6s cubic-bezier(.77,0,.175,1)}.bfx-in.open .bfx-f{opacity:.35}' +
+        '.bfx-at{position:absolute;left:0;top:4px;transform:translateX(clamp(0px,calc(var(--p)*1cqw - 50%),calc(100cqw - 100%)));transition:transform .6s cubic-bezier(.77,0,.175,1)}.bfx-r.w .bfx-s{position:absolute;right:0;bottom:0}' +
+        '.bfx-s{min-width:92px;min-height:38px;padding:0 9px;border:1.5px dashed var(--muted);border-radius:10px;background:var(--card);color:var(--ink);font:600 15px/1 var(--sans);white-space:nowrap;cursor:pointer}.bfx-s.want{border-color:var(--blue);border-style:solid}.bfx-s:disabled{border-color:transparent;background:none;min-width:0;opacity:1;cursor:default}' +
+        '.bfx-n{position:absolute;left:0;top:2px;font-size:12px;color:var(--muted)}.bfx-h{position:absolute;right:0;top:0;font:600 15px/1.2 var(--sans);color:var(--ink)}.bfx-c{touch-action:none;user-select:none;-webkit-user-select:none}.bfx-c.on{border-color:var(--blue)!important;box-shadow:inset 0 0 0 1px var(--blue)}@media (prefers-reduced-motion:reduce){.bfx-f,.bfx-at{transition:none}}';
+      var slot = function (k, l) { return '<button type="button" class="bfx-s" data-k="' + k + '" aria-label="' + l + '"></button>'; };
+      card.body.innerHTML = '<style>' + css + '</style><p class="sub bfx-q">Put both numbers and the ? in place.</p><div class="bfx"><div class="bfx-in open"><div class="bfx-r e"><span class="bfx-n">Not to scale yet.</span><span class="bfx-h">100%</span></div>' +
+        '<div class="bfx-r"><span class="bfx-at">' + slot('p', 'Percent, above the bar') + '</span></div><div class="bfx-t"><div class="bfx-f"></div></div><div class="bfx-r"><span class="bfx-at">' + slot('a', 'Pages so far, under the bar') + '</span></div><div class="bfx-r w">' + slot('w', 'Pages at the 100% end') + '</div></div></div>' +
+        '<div class="bfx-w"><div style="display:flex;flex-wrap:wrap;gap:8px;min-height:50px" class="bfx-b">' + ['84 pages', '?', '35%'].map(function (c) { return '<button type="button" class="tile bfx-c" data-c="' + c + '">' + c + '</button>'; }).join('') + '</div><button type="button" class="tile bfx-go" hidden>Check</button></div><p class="sub bfx-m" role="status"></p>';
+      var $ = function (c) { return card.body.querySelector('.bfx-' + c); }, S = function (k) { return card.body.querySelector('.bfx-s[data-k="' + k + '"]'); }, K = ['p', 'a', 'w'], box = $('in'), m = $('m'), q = $('q'), w = $('w');
+      var paint = function () {
+        var n = 0, used = {};
+        K.forEach(function (k) { S(k).textContent = put[k] || ''; if (put[k]) { n++; used[put[k]] = 1; } S(k).classList.toggle('want', !!put[k] || !!chip); });
+        t.$all('.bfx-c', card.body).forEach(function (b) { var c = b.getAttribute('data-c'); b.hidden = !!used[c]; b.style.display = used[c] ? 'none' : ''; b.classList.toggle('on', chip === c); });
+        $('go').hidden = n < 3; $('b').style.display = n < 3 ? 'flex' : 'none';
+      };
+      var place = function (k, c) { K.forEach(function (x) { if (put[x] === c) delete put[x]; }); put[k] = c; chip = ''; paint(); };
+      K.forEach(function (k) { S(k).onclick = function () { if (step) return; if (chip) place(k, chip); else if (put[k]) { delete put[k]; paint(); } }; });
+      t.$all('.bfx-c', card.body).forEach(function (b) {
+        var c = b.getAttribute('data-c'), d = null, moved = false;
+        b.onpointerdown = function (e) { d = [e.clientX, e.clientY]; moved = false; try { b.setPointerCapture(e.pointerId); } catch (x) {} };
+        b.onpointermove = function (e) { if (!d) return; var x = e.clientX - d[0], y = e.clientY - d[1]; if (!moved && x * x + y * y < 64) return; moved = true; b.style.transform = 'translate(' + x + 'px,' + y + 'px)'; b.style.position = 'relative'; b.style.zIndex = 5; };
+        b.onpointerup = function (e) {
+          if (!d) return; d = null; b.style.transform = ''; b.style.zIndex = ''; if (!moved) return;
+          K.forEach(function (k) { var r = S(k).getBoundingClientRect(); if (moved && e.clientX > r.left - 14 && e.clientX < r.right + 14 && e.clientY > r.top - 8 && e.clientY < r.bottom + 8) place(k, c); });
+        };
+        b.onpointercancel = function () { d = null; b.style.transform = ''; };
+        b.onclick = function () { if (moved) { moved = false; return; } chip = chip === c ? '' : c; paint(); };
+      });
+      var show = function (p, a, wh, at) { [['p', p], ['a', a], ['w', wh]].forEach(function (x) { S(x[0]).disabled = true; S(x[0]).textContent = x[1]; }); box.classList.toggle('open', at === null); box.style.setProperty('--p', at === null ? 50 : at); $('n').hidden = at !== null; $('n').style.display = at === null ? '' : 'none'; };
+      $('go').onclick = function () {
+        var bad = K.filter(function (k) { return put[k] !== want[k]; });
+        if (bad.length && tries++ < 1) { m.textContent = put.p !== want.p ? 'The top of the bar is for the percent. Under it go the pages.' : 'The 100% end is the whole thing, all of it. Read the story again: is that number what there is so far, or all there is?'; bad.forEach(function (k) { delete put[k]; }); paint(); return; }
+        if (bad.length) { all = false; m.textContent = 'The whole is what you are looking for, so the ? goes at the 100% end.'; } else m.textContent = '';
+        step = 1; show('35%', '84 pages', '?', 35); q.textContent = 'That is the story on a bar. Now work out the ? any way you like.'; askNow();
+      };
+      var askNow = function () {
+        tries = 0;
+        w.innerHTML = '<label class="label">? = <input class="input" inputmode="decimal" style="width:6em"> pages</label> <button type="button" class="tile">Check</button>';
+        var i = w.querySelector('input'), g = w.querySelector('button');
+        var run = function () {
+          var v = parseFloat(i.value.replace(/[^\d.]/g, '')), ans = step === 1 ? 240 : 180; if (isNaN(v)) return;
+          if (v !== ans && tries++ < 1) { m.textContent = step === 1 ? (v <= 84 ? 'The whole has to be bigger than the part, 84 pages.' : 'Not yet. 84 pages only reaches 35%. How much is there at 100%?') : v === 75 ? '75 is the percent. The question asks how many pages.' : v === 60 ? 'That is the empty part of the bar. The question asks for the filled part.' : v > 240 ? 'That is more than the whole, 240 pages. The bar is not full.' : 'Not yet. Is 75% more or less than half of the bar?'; i.select(); return; }
+          if (v !== ans) all = false; m.textContent = v === ans ? '' : 'It is ' + ans + ' pages.';
+          if (step === 1) { step = 2; show('75%', '?', '240 pages', 75); q.textContent = 'Right: the whole book is 240 pages. The next day it says 75%. How many pages has she read by then?'; if (v !== ans) q.textContent = q.textContent.replace('Right: the', 'The'); askNow(); return; }
+          show('75%', '180 pages', '240 pages', 75); w.innerHTML = ''; card.grade(all, '240 pages, then 180 pages', s.why);
+        };
+        g.onclick = run; i.onkeydown = function (e) { if (e.key === 'Enter') { e.preventDefault(); run(); } }; i.focus({ preventScroll: true });
+      };
+      paint();
+    }
+  },
+  {
+    date: '2026-12-26', id: 'trig', name: 'Stand at the angle',
+    what: 'A ladder, a ramp, a kite string or a zip line, drawn to its real angle. Stand at the marked angle and name two sides from there, pick the equation that is true (sin, cos or tan), then find the length. The angle can be at the top, so the same side changes its name.',
+    graded: 'On the phone, every number made by the app. The three values are printed, so no calculator is needed, and a calculator answer counts too. Named: a side called by the wrong name, the ratio upside down, dividing instead of multiplying, the wrong ratio, rounding too much.',
+    subjects: 'Geometry days on sine, cosine and tangent (HSG.SRT.C.6, HSG.SRT.C.8). Everyday use: how high a ladder reaches, how long a ramp or wire is. It teaches one way of working, so it is off when your notes show a teacher\'s own method.',
+    sample: { chip: 'Stand at the angle', lesson: 'Sine, cosine and tangent', diff: 'Hard',
+      stem: 'A ladder 6 m long leans on a wall. The angle between the ladder and the wall is 24\u00b0. How far is its foot from the wall?',
+      hint: 'Stand at the marked angle. The hypotenuse is across from the square corner, the opposite side is across from you, and the adjacent side is the other one you touch.',
+      why: 'From the 24\u00b0 angle, the 6 m side is the hypotenuse and x is the opposite. Sine is opposite over hypotenuse, so sin 24\u00b0 = x/6. That gives x = 6 \u00d7 0.407 = 2.4 m, to the nearest tenth.' },
+    draw: function (card, s, t) {
+      var at = 0, all = true, tries = 0, named = [0, 0], done = false, busy = false, N = ['Opposite', 'Adjacent', 'Hypotenuse'];
+      var css = '.tgx-fig{background:var(--raised);border:1px solid var(--line);border-radius:14px;padding:6px;margin:6px 0 10px}.tgx-fig svg{display:block;width:100%;max-width:380px;margin:0 auto}.tgx-l{stroke:var(--ink);stroke-width:2.5;stroke-linecap:round}.tgx-l.on{stroke:var(--blue);stroke-width:5}.tgx-w{fill:var(--line);stroke:var(--muted);stroke-width:1;stroke-opacity:.5}.tgx-b{fill:none;stroke:var(--muted);stroke-width:1;stroke-opacity:.5}' +
+        '.tgx-fig text{font:600 16px var(--sans);fill:var(--ink)}.tgx-fig text.r{font-weight:500;font-size:13px;fill:var(--blue-ink)}.tgx-fig text.b{fill:var(--blue-ink)}.tgx-g{display:grid;grid-template-columns:repeat(auto-fit,minmax(96px,1fr));gap:7px}.tgx-g .tile{padding-left:4px;padding-right:4px;justify-content:center;text-align:center}.tgx-e{grid-template-columns:1fr 1fr}.tgx-fr{display:inline-grid;text-align:center;vertical-align:middle;line-height:1.2;margin-left:5px}.tgx-fr span:first-child{border-bottom:1.5px solid currentColor;padding:0 5px}';
+      var fig = function () {
+        var br = '', y; for (y = 25; y < 176; y += 15) br += 'M190 ' + y + 'h22M' + (((y - 25) / 15) % 2 ? 197 : 205) + ' ' + y + 'v' + Math.min(15, 176 - y);
+        return '<svg viewBox="0 0 320 218" role="img" aria-label="A ladder leaning on a wall. The 24 degree angle is at the top, between the ladder and the wall. The ladder is 6 metres, the ground is x."><path class="tgx-b" d="M8 176H312"/><path class="tgx-w" d="M190 20h22v156h-22z"/><path class="tgx-b" d="' + br + '"/>' +
+          '<path d="M190 44v28a28 28 0 0 1 -11.4 -2.4z" fill="var(--blue)" fill-opacity=".22" stroke="var(--blue)" stroke-width="2"/><path class="tgx-b" d="M179 165v11h0M179 165h11"/><path class="tgx-l" d="M190 176V44"/><path class="tgx-l' + (at === 0 ? ' on' : '') + '" d="M131.2 176L190 44"/><path class="tgx-l' + (at === 1 ? ' on' : '') + '" d="M131.2 176H190"/><circle cx="190" cy="44" r="5.5" fill="var(--blue)"/>' +
+          '<path d="M164 46L184 62" stroke="var(--blue)" stroke-width="1.25"/><text class="b" x="147" y="48" text-anchor="middle">24\u00b0</text><text x="148" y="108" text-anchor="end">6 m</text>' + (named[0] ? '<text class="r" x="148" y="124" text-anchor="end">hypotenuse</text>' : '') + '<text class="b" x="160" y="195" text-anchor="middle">' + (done ? '2.4 m' : 'x') + '</text>' + (named[1] ? '<text class="r" x="160" y="211" text-anchor="middle">opposite</text>' : '') + '</svg>';
+      };
+      card.body.innerHTML = '<style>' + css + '</style><div class="tgx-fig"></div><p class="sub tgx-q">Stand at the 24\u00b0 angle. What is the 6 m side from there?</p><div class="tgx-in"></div><p class="sub tgx-m" role="status"></p>';
+      var $ = function (c) { return card.body.querySelector('.tgx-' + c); }, F = $('fig'), q = $('q'), inn = $('in'), m = $('m');
+      var eq = function (o) { return o[0] + ' 24\u00b0 = <span class="tgx-fr"><span>' + o[1] + '</span><span>' + o[2] + '</span></span>'; };
+      var names = function () {
+        F.innerHTML = fig();
+        inn.innerHTML = '<div class="tgx-g">' + N.map(function (n) { return '<button type="button" class="tile">' + n + '</button>'; }).join('') + '</div>';
+        t.$all('.tile', inn).forEach(function (b, i) { b.onclick = function () {
+          if (busy) return; var right = at ? 0 : 2, ok = i === right; if (!ok) all = false;
+          m.textContent = ok ? '' : at ? 'It is the opposite: across the triangle, and it does not touch the marked angle.' : 'It is the hypotenuse: straight across from the square corner, and always the longest.';
+          named[at] = 1; busy = true; F.innerHTML = fig();
+          setTimeout(function () { busy = false; if (!at) { at = 1; q.textContent = 'And what is the side marked x?'; names(); } else { at = 2; F.innerHTML = fig(); eqs(); } }, ok ? 350 : 1400);
+        }; });
+      };
+      var eqs = function () {
+        var O = [['cos', '<i>x</i>', '6'], ['sin', '6', '<i>x</i>'], ['sin', '<i>x</i>', '6'], ['tan', '<i>x</i>', '6']];
+        q.textContent = 'Which equation is true for this triangle?';
+        inn.innerHTML = '<div class="tgx-g tgx-e">' + O.map(function (o) { return '<button type="button" class="tile" style="display:block">' + eq(o) + '</button>'; }).join('') + '</div>';
+        t.$all('.tile', inn).forEach(function (b, i) { b.onclick = function () {
+          if (i !== 2) all = false; m.textContent = i === 2 ? '' : (i === 1 ? 'Right ratio, upside down. ' : 'You have the hypotenuse and the opposite. ') + 'Sine is opposite over hypotenuse.';
+          q.textContent = 'Now find x, to the nearest tenth.';
+          inn.innerHTML = '<p style="font-size:1.2rem;font-weight:600;margin:4px 0">' + eq(O[2]) + '</p><p class="sub">sin 24\u00b0 = 0.407 &nbsp; cos 24\u00b0 = 0.914 &nbsp; tan 24\u00b0 = 0.445</p><label class="label"><i>x</i> = <input class="input" inputmode="decimal" style="width:6em"> m</label> <button type="button" class="tile">Check</button>';
+          var x = inn.querySelector('input'), g = inn.querySelector('button');
+          var run = function () {
+            var v = parseFloat(x.value.replace(/[^\d.]/g, '')), good = Math.abs(v - 2.44) < .0601; if (isNaN(v)) return;
+            if (!good && tries++ < 1) { m.textContent = Math.abs(v - 14.74) < .07 ? 'That divides. Check: does your x over 6 give 0.407?' : v === 2 ? 'So close. Keep one decimal place: the nearest tenth.' : Math.abs(v - 5.48) < .07 || Math.abs(v - 2.67) < .07 ? 'That uses a different value. Your equation says sin.' : 'Not yet. Put your x back into the equation: does it make 0.407?'; x.select(); return; }
+            if (!good) all = false; m.textContent = ''; done = true; at = 1; F.innerHTML = fig(); inn.innerHTML = ''; q.textContent = ''; card.grade(all, '2.4 m', s.why);
+          };
+          g.onclick = run; x.onkeydown = function (e) { if (e.key === 'Enter') { e.preventDefault(); run(); } }; x.focus({ preventScroll: true });
+        }; });
+      };
+      names();
+    }
+  },
+  {
     date: '2026-12-25', id: 'order', name: 'What goes first?',
     what: 'A short story, like friends splitting a pizza bill. Pick the line of maths that says it, then work it out one step at a time: tap the operation to do next and type its value. The line gets shorter until one number is left.',
     graded: 'On the phone, every number made by the app. Any step that is right to do now counts, even if there are two. Tapping too early gets one named hint (brackets first, × and ÷ before + and −, left to right, square first); the second time shows it.',
