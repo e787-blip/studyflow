@@ -77,7 +77,10 @@ Full suite on port 8801, `SF_JOBS=4`: 88 passed, 3 failed. Two were older checks
 that expected no card on these days (`eq_real` asked "Percent of a number" with a
 teacher's method for nothing, `eq_split_pyth` asked trigonometry for nothing);
 updated, both pass. `translate` (the teach-it-back question on a language lesson)
-fails the same way on a clean copy of origin/main.
+fails the same way on a clean copy of origin/main. The whole suite was run
+again on the final code: 89 passed, 2 failed: `translate`
+again, and `edges` once (the sequence chip, the same one-off as Dec 23). `edges`
+then passed 6 times out of 6 alone, on the branch and on main.
 
 **Still needs work:** neither card is in the teacher builder; not seen on a real
 phone; motion of the two new cards looked at in stills only; `fix` is not shown
