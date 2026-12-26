@@ -43,7 +43,10 @@ are waiting.
   marked line was correct (one explanation: "Actually, there is no error").
   The model now writes the line again, written right (`fix`), and the card is
   dropped when nothing was wrong. On the next two real days both had a real
-  mistake.
+  mistake, and both were kept. A review caught the first draft dropping real
+  algebra mistakes too (`2x + 3 = 10` for `2x + 6 = 10`); fixed, with seven
+  cases that failed first. An older card with no `fix` and a wrong mark that its
+  explanation never admits still gets through.
 - A trigonometry day's own equations were "x + 7 = 15"; it has its own family
   now (7 shapes, 2 word problems, a rule for the model).
 - "Sine, cosine and tangent", "SOHCAHTOA", "Finding percents" and "GCF and LCM"

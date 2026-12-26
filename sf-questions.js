@@ -813,12 +813,14 @@
        a fix that says the same, or comes to the same number, means nothing was
        wrong and the card would teach a falsehood. A card with no fix is judged by
        its explanation only. */
+    /* Only for plain sums ("0.6 × 20 = 12"). In "2x + 3 = 10" against "2x + 6 = 10"
+       the right side is the same and the mistake is real. */
     function endValue(s) {
-      var m = /=\s*([-\u2212]?\s*\$?[\d.,]*\d(?:\s*\/\s*\d+)?\s*%?)(?=\s*(?:$|[,.;)]|(?:so|and|which|to)\b))(?!.*=)/.exec(s);
-      return m ? m[1].replace(/[\s$,]/g, '').replace(/\u2212/g, '-') : null;
+      var m = /(?:^|[=:;,]|\b(?:so|then|and)\b)([^=:;,a-z]*\d[^=:;,a-z]*)=\s*([-\u2212]?\s*\$?[\d.,]*\d(?:\s*\/\s*\d+)?\s*%?)(?=\s*(?:$|[,.;)]|(?:so|and|which|to)\b))(?!.*=)/i.exec(s);
+      return m ? m[2].replace(/[\s$,]/g, '').replace(/\u2212/g, '-') : null;
     }
     function errorIsReal(q) {
-      if (/\bno (?:actual |real )?(?:error|mistake)s?\b|(?:entirely|completely|actually) (?:correct|right)\b/i.test(String(q.explanation || ''))) return false;
+      if (/\bthere (?:is|are|was) (?:actually |really )?no (?:actual |real )?(?:error|mistake)s?\b(?!\s*(?:in|on|at|with|until|before)\b)|\b(?:solution|working|whole thing|everything|answer) (?:is|was) (?:entirely|completely|actually|all) (?:correct|right)\b/i.test(String(q.explanation || ''))) return false;
       var bad = (Array.isArray(q.steps) ? q.steps : []).filter(function (s) { return s && s.hasError; })[0], fix = String(q.fix || '').trim();
       if (!bad || !fix || /^the wrong step/i.test(fix)) return true;
       var flat = function (s) { return String(s).toLowerCase().replace(/^\s*(?:step\s*)?\d+[.):]\s+/, '').replace(/\u2212/g, '-').replace(/(?:\s|\.(?!\d))+/g, ''); };
