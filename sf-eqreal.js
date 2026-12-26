@@ -1791,6 +1791,8 @@
 
   function model(q) {
     if (!q || !q.realSeed) return null;
+    if (q.realKind === 'bar') return bar(q.realSeed);
+    if (q.realKind === 'trig') return trig(q.realSeed);
     if (q.realKind === 'order') return order(q.realSeed);
     if (q.realKind === 'wrap') return wrap(q.realSeed);
     if (q.realKind === 'receipts') return receipts(q.realSeed);
@@ -2097,6 +2099,150 @@
     return 'It covers ' + t.cover.length + ' faces: ' + each.join(', ') + '. Added up: ' + t.cover.map(function (f) { return t.area[f]; }).join(' + ') + ' = ' + t.answer + ' square ' + (t.unit === 'in' ? 'inches' : 'feet') + '.';
   }
 
+  /* ── Fill the bar (Dec 26) ─────────────────────────────────────────────
+     Part, percent and whole on a thing that already IS a percent bar: a
+     download, a book, a fund. The learner puts the two numbers of the story
+     and the "?" where they belong, types the missing one any way they like,
+     then the bar moves on and asks a different one of the three. No way of
+     working is taught (hint, notes and explanation say only what the numbers
+     mean), so it stays beside a teacher's own method. CCSS 6.RP.A.3c. */
+  var BARS = [
+    { id: 'game', u: 'GB', W: [40, 60, 80, 120], part: function (p, W) { return 'A game is ' + W + ' GB. The download bar says ' + p + '%. How many GB have arrived?'; },
+      percent: function (A, W) { return A + ' GB of a ' + W + ' GB game have arrived. What percent is that?'; },
+      whole: function (A, p) { return 'The download bar for a game says ' + p + '%, and ' + A + ' GB have arrived. How many GB is the whole game?'; },
+      later: function (x, pct) { return pct ? 'The download goes on. At ' + x + '%, how many GB have arrived?' : 'The download goes on, and now ' + x + ' GB have arrived. What percent is that?'; } },
+    { id: 'book', u: 'pages', W: [120, 140, 160, 180, 220, 240, 260, 320], part: function (p, W) { return 'Mia’s e-reader says she is ' + p + '% of the way through a ' + W + '-page book. How many pages has she read?'; },
+      percent: function (A, W) { return 'Mia has read ' + A + ' pages of a ' + W + '-page book. What percent does her e-reader show?'; },
+      whole: function (A, p) { return 'Mia has read ' + A + ' pages, and her e-reader says ' + p + '%. How many pages are in the whole book?'; },
+      later: function (x, pct) { return pct ? 'The next day it says ' + x + '%. How many pages has she read by then?' : 'The next day she has read ' + x + ' pages. What percent does it show?'; } },
+    { id: 'fund', u: 'dollars', pre: '$', W: [240, 300, 360, 400, 600, 800, 900], part: function (p, W) { return 'A class wants to raise $' + W + ' for a trip and is ' + p + '% of the way there. How much money does it have?'; },
+      percent: function (A, W) { return 'A class wants to raise $' + W + ' for a trip and has $' + A + ' so far. What percent of the goal is that?'; },
+      whole: function (A, p) { return 'A class has raised $' + A + ' for a trip. That is ' + p + '% of the goal. How much is the goal?'; },
+      later: function (x, pct) { return pct ? 'A bake sale takes it to ' + x + '%. How much money does it have now?' : 'After a bake sale it has $' + x + '. What percent of the goal is that?'; } },
+    { id: 'seats', u: 'seats', W: [80, 120, 140, 180, 240, 260, 300, 360], part: function (p, W) { return 'A theater has ' + W + ' seats, and ' + p + '% of them are sold. How many seats are sold?'; },
+      percent: function (A, W) { return 'A theater has ' + W + ' seats, and ' + A + ' of them are sold. What percent are sold?'; },
+      whole: function (A, p) { return 'A theater has sold ' + A + ' seats. That is ' + p + '% of them all. How many seats does it have?'; },
+      later: function (x, pct) { return pct ? 'By Friday ' + x + '% are sold. How many seats is that?' : 'By Friday ' + x + ' seats are sold. What percent is that?'; } },
+    { id: 'tank', u: 'liters', W: [40, 60, 80, 120, 160, 240], part: function (p, W) { return 'A fish tank holds ' + W + ' liters. It is ' + p + '% full. How many liters are in it?'; },
+      percent: function (A, W) { return 'A fish tank holds ' + W + ' liters, and there are ' + A + ' liters in it. What percent full is it?'; },
+      whole: function (A, p) { return 'There are ' + A + ' liters in a fish tank, and it is ' + p + '% full. How many liters does it hold?'; },
+      later: function (x, pct) { return pct ? 'You pour in more, up to ' + x + '%. How many liters are in it now?' : 'You pour in more, up to ' + x + ' liters. What percent full is it now?'; } },
+    { id: 'steps', u: 'steps', W: [4000, 5000, 6000, 8000, 9000], part: function (p, W) { return 'Your goal is ' + commas4(W) + ' steps today, and your watch says ' + p + '%. How many steps have you taken?'; },
+      percent: function (A, W) { return 'Your goal is ' + commas4(W) + ' steps today, and you have taken ' + commas4(A) + '. What percent does your watch show?'; },
+      whole: function (A, p) { return 'You have taken ' + commas4(A) + ' steps, and your watch says that is ' + p + '% of your goal. How many steps is the goal?'; },
+      later: function (x, pct) { return pct ? 'After a walk it says ' + x + '%. How many steps is that?' : 'After a walk you have taken ' + commas4(x) + ' steps. What percent does it show?'; } },
+    { id: 'ride', u: 'km', W: [20, 40, 60, 80], part: function (p, W) { return 'A bike ride is ' + W + ' km long. You have done ' + p + '% of it. How many km is that?'; },
+      percent: function (A, W) { return 'You have done ' + A + ' km of a ' + W + ' km bike ride. What percent of it is that?'; },
+      whole: function (A, p) { return 'You have ridden ' + A + ' km, and that is ' + p + '% of the whole ride. How many km is the whole ride?'; },
+      later: function (x, pct) { return pct ? 'After a rest you reach ' + x + '%. How many km have you done?' : 'After a rest you reach ' + x + ' km. What percent have you done?'; } }
+  ];
+  function commas4(n) { return String(n).replace(/\B(?=(\d{3})+$)/g, ','); }
+  /* The Nth special card of a day carries "|bN": two on one day must not ask
+     for the same thing. */
+  function nthCard(seed) { var m = /\|b(\d)$/.exec(seed); return m ? { base: String(seed).replace(/\|b\d$/, ''), n: Number(m[1]) } : { base: String(seed), n: 0 }; }
+  function rng(h) { var rs = h * 2654435761 % 4294967296 || 1; return function (k) { rs = (Math.imul(rs, 1664525) + 1013904223) >>> 0; return (rs >>> 8) % k; }; }
+  function bar(seed) {
+    var at = nthCard(seed), g0 = rng(hash('bar|' + at.base)), ask = ['part', 'whole', 'percent'][(g0(3) + at.n) % 3], c = BARS[(g0(BARS.length) + at.n * 3) % BARS.length];
+    var g = rng(hash('bar|' + seed));
+    for (var i = 0; i < 400; i++) {
+      var W = c.W[g(c.W.length)], p = 5 * (1 + g(17)), p2 = 5 * (2 + g(18)), A = W * p / 100, A2 = W * p2 / 100;
+      if (p2 < p + 10 || p === 50 || A !== Math.round(A) || A2 !== Math.round(A2)) continue;
+      var given = ask === 'part' ? [p, W] : ask === 'percent' ? [A, W] : [A, p];
+      var ans = ask === 'part' ? A : ask === 'percent' ? p : W, pct2 = ask !== 'part', ans2 = pct2 ? A2 : p2, given2 = pct2 ? p2 : A2;
+      /* every number on the card is a different number, and no named slip is
+         the answer to either question */
+      var all = [p, A, W, p2, A2]; if (new Set(all).size !== 5) continue;
+      if (all.indexOf(W - A) > -1 || all.indexOf(100 - p) > -1 || all.indexOf(W - A2) > -1 || all.indexOf(100 - p2) > -1) continue;
+      if (given.indexOf(ans) > -1 || given2 === ans2) continue;
+      return { id: c.id, unit: c.u, pre: c.pre || '', ask: ask, p: p, A: A, W: W, p2: p2, A2: A2, answer: ans, answer2: ans2, pct2: pct2,
+        text: ask === 'part' ? c.part(p, W) : ask === 'percent' ? c.percent(A, W) : c.whole(A, p), later: c.later(given2, pct2) };
+    }
+    return null;
+  }
+  function barAmt(t, n) { return t.pre ? t.pre + commas4(n) : commas4(n) + ' ' + t.unit; }
+  function barSlots(t) { return { p: t.ask === 'percent' ? '?' : 'P', a: t.ask === 'part' ? '?' : 'A', w: t.ask === 'whole' ? '?' : 'W' }; }
+  function judgeBar(stage, raw, t) { return Math.abs(typedNumber(raw) - (stage === 2 ? t.answer2 : t.answer)) < 1e-9; }
+  /* What the number they typed IS, never how to get the right one. */
+  function barSlip(stage, raw, t) {
+    var n = typedNumber(raw), same = function (v) { return Math.abs(n - v) < 1e-6; };
+    if (isNaN(n) || judgeBar(stage, raw, t)) return '';
+    var kind = stage === 2 ? (t.pct2 ? 'part' : 'percent') : t.ask, p = stage === 2 ? t.p2 : t.p, A = stage === 2 ? t.A2 : t.A;
+    if (kind === 'part') return same(p) ? 'pct' : same(t.W - A) ? 'rest' : n > t.W ? 'over' : stage === 2 && same(t.A) ? 'old' : '';
+    if (kind === 'percent') return same(A) ? 'amount' : same(A / t.W) ? 'dec' : same(100 - p) ? 'rest' : same(t.W - A) ? 'left' : n > 100 ? 'over' : stage === 2 && same(t.p) ? 'old' : '';
+    return n <= t.A ? 'small' : '';
+  }
+  function whyBar(t) {
+    return barAmt(t, t.W) + ' is the whole, the 100% end of the bar. ' + barAmt(t, t.A) + ' is the part, and it is ' + t.p + '% of the whole. Later, ' + barAmt(t, t.A2) + ' is ' + t.p2 + '% of the same whole.';
+  }
+
+  /* ── Stand at the angle (Dec 26) ───────────────────────────────────────
+     Right-triangle trigonometry on real things. V is the upright side, G the
+     ground, S the slope; the marked angle is at the ground or at the top, so
+     the same side changes its name. Name two sides, pick the equation that is
+     true, type the length. The three values are printed, so no calculator is
+     needed, and all three so that they give nothing away. The ratio equation is
+     one way of working, so a teacher's own method switches it off.
+     CCSS HSG.SRT.C.6, C.8. */
+  var TRIG = [
+    { id: 'ladder', at: 'ground', known: 'S', ask: 'V', d: [58, 74], n: [3, 9], text: 'A ladder N m long leans on a wall. It makes a D° angle with the ground. How far up the wall does it reach?', x: 'height up the wall' },
+    { id: 'ladder', at: 'ground', known: 'S', ask: 'G', d: [58, 74], n: [4, 9], text: 'A ladder N m long leans on a wall. It makes a D° angle with the ground. How far is its foot from the wall?', x: 'distance from the wall' },
+    { id: 'ladder', at: 'top', known: 'S', ask: 'G', d: [16, 32], n: [4, 9], text: 'A ladder N m long leans on a wall. The angle between the ladder and the wall is D°. How far is its foot from the wall?', x: 'distance from the wall' },
+    { id: 'tree', at: 'ground', known: 'G', ask: 'V', d: [26, 58], n: [8, 30], text: 'You lie on flat ground N m from a tree. You look up at D° to see its top. How tall is the tree?', x: 'height of the tree' },
+    { id: 'kite', at: 'ground', known: 'S', ask: 'V', d: [30, 62], n: [20, 60], text: 'A kite is on a straight string N m long, pegged to the ground. The string makes a D° angle with the ground. How high is the kite?', x: 'height of the kite' },
+    { id: 'kite', at: 'ground', known: 'V', ask: 'S', d: [30, 62], n: [12, 40], text: 'A kite is N m above the ground. Its straight string is pegged down and makes a D° angle with the ground. How long is the string?', x: 'length of the string' },
+    { id: 'mast', at: 'ground', known: 'V', ask: 'S', d: [38, 64], n: [6, 20], text: 'A wire runs straight from the top of a mast N m tall to the ground. It makes a D° angle with the ground. How long is the wire?', x: 'length of the wire' },
+    { id: 'mast', at: 'top', known: 'V', ask: 'G', d: [26, 52], n: [6, 20], text: 'A wire runs straight from the top of a mast N m tall to the ground. The angle between the wire and the mast is D°. How far from the mast does it meet the ground?', x: 'distance from the mast' },
+    { id: 'zip', at: 'top', known: 'V', ask: 'S', d: [50, 66], n: [8, 20], text: 'A straight zip line starts at the top of a tower N m tall. The angle between the line and the tower is D°. How long is the zip line?', x: 'length of the zip line' },
+    { id: 'zip', at: 'top', known: 'S', ask: 'V', d: [50, 66], n: [20, 50], text: 'A straight zip line N m long starts at the top of a tower. The angle between the line and the tower is D°. How tall is the tower?', x: 'height of the tower' },
+    { id: 'ramp', at: 'ground', known: 'S', ask: 'V', d: [20, 34], n: [3, 9], text: 'A skate ramp has a slope N m long that makes a D° angle with the ground. How high is the top of the ramp?', x: 'height of the ramp' },
+    { id: 'ramp', at: 'ground', known: 'V', ask: 'G', d: [22, 36], n: [2, 5], text: 'A skate ramp is N m high. Its slope makes a D° angle with the ground. How far does the ramp stretch along the ground?', x: 'length along the ground' },
+    { id: 'cliff', at: 'ground', known: 'G', ask: 'V', d: [24, 56], n: [30, 90], text: 'A boat is N m from the foot of a cliff. From the boat, the angle up to the top of the cliff is D°. How high is the cliff?', x: 'height of the cliff' }
+  ];
+  var FNS = { sin: ['opp', 'hyp'], cos: ['adj', 'hyp'], tan: ['opp', 'adj'] }, ROLE = { opp: 'opposite', adj: 'adjacent', hyp: 'hypotenuse' };
+  function trigRole(side, at) { return side === 'S' ? 'hyp' : (side === 'V') === (at === 'ground') ? 'opp' : 'adj'; }
+  function trigVal(fn, deg) { return Math.round(Math[fn](deg * Math.PI / 180) * 1000) / 1000; }
+  function trig(seed) {
+    var at = nthCard(seed), g0 = rng(hash('trig|' + at.base)), c = TRIG[(g0(TRIG.length) + at.n * 5) % TRIG.length], g = rng(hash('trig|' + seed));
+    for (var i = 0; i < 400; i++) {
+      var deg = c.d[0] + g(c.d[1] - c.d[0] + 1), n = c.n[0] + g(c.n[1] - c.n[0] + 1), role = { V: trigRole('V', c.at), G: trigRole('G', c.at), S: 'hyp' };
+      var a = role[c.known], b = role[c.ask], fn = Object.keys(FNS).filter(function (f) { return FNS[f].indexOf(a) > -1 && FNS[f].indexOf(b) > -1; })[0];
+      var den = FNS[fn][1] === b, v = Math[fn](deg * Math.PI / 180), exact = den ? n / v : n * v;
+      if (Math.abs(deg - 45) < 5) continue;
+      var ways = [];
+      Object.keys(FNS).forEach(function (f) { [0, 1].forEach(function (up) { if (f !== fn || !!up !== den) ways.push(up ? n / trigVal(f, deg) : n * trigVal(f, deg)); }); });
+      if (ways.some(function (w) { return Math.abs(w - exact) < .35 + exact * .01; })) continue;
+      if (Math.abs(Math.round(exact) - exact) < .12) continue;  /* rounding to a whole number must be a visible slip */
+      if (Math.abs(exact - deg) < 1 || Math.abs(exact - n) < .35) continue;
+      return { id: c.id, at: c.at, known: c.known, ask: c.ask, deg: deg, n: n, unit: 'm', x: c.x, role: role, fn: fn, den: den, exact: exact, answer: Math.round(exact * 10) / 10,
+        vals: { sin: trigVal('sin', deg), cos: trigVal('cos', deg), tan: trigVal('tan', deg) }, mirror: hash('m|' + seed) % 2 === 1, ord: g(1000),
+        text: c.text.replace('N', n).replace('D', deg) };
+    }
+    return null;
+  }
+  /* The printed values and a calculator both count, to the nearest tenth. */
+  function judgeTrig(raw, t) {
+    var n = typedNumber(raw), byTable = t.den ? t.n / t.vals[t.fn] : t.n * t.vals[t.fn];
+    return Math.abs(n - t.exact) < .0601 || Math.abs(n - byTable) < .0601;
+  }
+  function trigOpts(t) {
+    var top = t.den ? t.n : 'x', bot = t.den ? 'x' : t.n, o = [{ id: 'ok', fn: t.fn, top: top, bot: bot }, { id: 'flip', fn: t.fn, top: bot, bot: top }];
+    Object.keys(FNS).forEach(function (f) { if (f !== t.fn) o.push({ id: 'fn', fn: f, top: top, bot: bot }); });
+    return o.map(function (x, i) { return { x: x, k: hash(t.ord + '#' + i * 7919 + x.fn + x.top) }; }).sort(function (a, b) { return a.k - b.k; }).map(function (o) { return o.x; });
+  }
+  function trigSlip(raw, t) {
+    var n = typedNumber(raw), v = t.vals;
+    if (isNaN(n) || judgeTrig(raw, t)) return '';
+    if (n === Math.round(t.exact)) return 'round';
+    if (Math.abs(n - (t.den ? t.n * v[t.fn] : t.n / v[t.fn])) < .0601) return 'op';
+    for (var f in v) if (f !== t.fn && (Math.abs(n - t.n * v[f]) < .0601 || Math.abs(n - t.n / v[f]) < .0601)) return 'fn';
+    return Math.abs(n - t.exact) < .3 ? 'near' : '';
+  }
+  function whyTrig(t) {
+    var T = FNS[t.fn], say = function (r) { return t.role[t.ask] === r ? 'x' : String(t.n); };
+    return 'From the ' + t.deg + '° angle, the ' + t.n + ' m side is the ' + ROLE[t.role[t.known]] + ' and x is the ' + ROLE[t.role[t.ask]] + '. ' + { sin: 'Sine', cos: 'Cosine', tan: 'Tangent' }[t.fn] + ' is ' + ROLE[T[0]] + ' over ' + ROLE[T[1]] + ', so ' +
+      t.fn + ' ' + t.deg + '° = ' + say(T[0]) + '/' + say(T[1]) + '. That gives x = ' + t.n + (t.den ? ' ÷ ' : ' × ') + t.vals[t.fn] + ' = ' + t.answer + ' m, to the nearest tenth.';
+  }
+
   function kindsFor(title) {
     title = String(title || '').toLowerCase();
     var topic = (typeof window !== 'undefined' && window.SFMathGen && window.SFMathGen.topicFor) ? window.SFMathGen.topicFor(title) : '';
@@ -2210,6 +2356,16 @@
     }
     if (/quadratic formula|\barcs?\b|\bsectors?\b/.test(title)) out = out.filter(function (k) { return k !== 'alone'; });
     if (/transversal|parallel lines|transformation|distance formula|midpoint/.test(title) && !/slope|intercept|linear|y\s*=\s*mx/.test(title)) out = out.filter(function (k) { return k !== 'rule'; });
+    /* Dec 26. A percent day about part, percent and whole fills a bar. A sale,
+       tax, tip or percent-change day is about a price that moves, and keeps its
+       own cards. "Trigonometric ratios" got a recipe proportion; a right-triangle
+       trigonometry day gets its own card and nothing else (a day about finding
+       ANGLES needs the inverse, which the card does not do). */
+    if (/\bpercent(?:age)?s?\b/.test(title) && !/change|increas|decreas|discount|\bsales?\b|\btax|\btips?\b|gratuit|mark-?(?:up|down)|interest|commission|compound|growth|decay|error|yield|mass|probab|successive/.test(title)) {
+      out = out.filter(function (k) { return k !== 'twice' && !(k === 'price' && !/word problem|equation|application|real.?(?:world|life)/.test(title)); });
+      out.unshift('bar');
+    }
+    if (topic === 'trig') out = /(?:find|solv|miss|unknown)\w*(?: \w+)? angles?(?! of)|inverse|\barc/.test(title) ? [] : ['trig'];
     return out;
   }
   /* At most two cards a day, only in place of the app's own generated
@@ -2230,7 +2386,7 @@
     var found = kindsFor(opts.title);
     if (!found.length && opts.microTopic) found = kindsFor(String(opts.microTopic).split(/\s*[>›]\s*/).slice(-2).join(' '));
     /* The two that ask only for numbers (or for the plan's own formula) stay. */
-    var kinds = found.filter(function (k) { return !opts.method || k === 'alone' || k === 'rule' || k === 'net' || k === 'shadow' || k === 'draw' || k === 'order'; });
+    var kinds = found.filter(function (k) { return !opts.method || k === 'alone' || k === 'rule' || k === 'net' || k === 'shadow' || k === 'draw' || k === 'order' || k === 'bar'; });
     if (!kinds.length) return 0;
     var n = 0, idx = [], done = 0;
     var special = function (c) { return !!(c && (c.mode || (c.q && c.q.realKind))); };
@@ -2244,7 +2400,23 @@
     idx.forEach(function (i) {
       if (done >= limit || special(cards[i - 1]) || special(cards[i + 1]) || special(cards[i])) return;
       var kind = kinds[done % kinds.length], seed = String(opts.title || '') + '|' + (opts.dayIndex || 0) + '|' + i, q;
-      if (kind === 'order') {
+      if (kind === 'bar') {
+        seed = String(opts.title || '') + '|' + (opts.dayIndex || 0) + '|b' + done;
+        var br = bar(seed);
+        if (!br) return;
+        q = { type: 'bigequation', question: 'Fill the bar', equation: br.text, answer: String(br.answer), difficulty: 'Medium',
+          realKind: 'bar', realSeed: seed, _generated: true,
+          hint: 'What would the bar say at the very end, when it is full? That is the whole.',
+          explanation: whyBar(br) };
+      } else if (kind === 'trig') {
+        seed = String(opts.title || '') + '|' + (opts.dayIndex || 0) + '|b' + done;
+        var tg = trig(seed);
+        if (!tg) return;
+        q = { type: 'bigequation', question: 'Stand at the angle', equation: tg.text, answer: String(tg.answer), difficulty: 'Hard',
+          realKind: 'trig', realSeed: seed, _generated: true,
+          hint: 'Stand at the marked angle. The hypotenuse is across from the square corner, the opposite side is across from you, and the adjacent side is the other one you touch.',
+          explanation: whyTrig(tg) };
+      } else if (kind === 'order') {
         var od = order(seed);
         if (!od) return;
         q = { type: 'bigequation', question: 'What goes first?', equation: od.text, answer: String(od.answer), difficulty: 'Medium',
@@ -2481,7 +2653,9 @@
     return done;
   }
 
-  var api = { order: order, orderTree: orderTree, orderShow: orderShow, orderPart: orderPart, orderDo: orderDo, orderSlip: orderSlip, whyOrder: whyOrder,
+  var api = { bar: bar, barAmt: barAmt, barSlots: barSlots, judgeBar: judgeBar, barSlip: barSlip, whyBar: whyBar, commas4: commas4,
+    trig: trig, trigOpts: trigOpts, judgeTrig: judgeTrig, trigSlip: trigSlip, whyTrig: whyTrig, ROLE: ROLE,
+    order: order, orderTree: orderTree, orderShow: orderShow, orderPart: orderPart, orderDo: orderDo, orderSlip: orderSlip, whyOrder: whyOrder,
     wrap: wrap, wrapSlip: wrapSlip, wrapSides: wrapSides, whyWrap: whyWrap, FACES: FACES,
     shadow: shadow, shadowSlip: shadowSlip, whyShadow: whyShadow, draw: draw, judgePoint: judgePoint, pointSlip: pointSlip, lineSlip: lineSlip, whyDraw: whyDraw,
     receipts: receipts, judgeWhole: judgeWhole, receiptSlip: receiptSlip, whyReceipts: whyReceipts,

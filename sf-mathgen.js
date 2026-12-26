@@ -568,6 +568,36 @@
       hint: 'Sum of angles = (sides − 2) × 180°.', why: '(' + n + ' ' + M + ' 2) × 180 = ' + (n - 2) + ' × 180 = ' + ((n - 2) * 180) + '°.' };
   }
 
+  /* ── TRIGONOMETRY (Dec 26) ──────────────────────────────────────────────
+     HSG.SRT.C.6-7. Whole-number triangles, so no calculator is needed: a
+     trigonometry day used to be filled with "x + 7 = 15". */
+  var TRIPLES = [[3, 4, 5], [4, 3, 5], [5, 12, 13], [12, 5, 13], [8, 15, 17], [15, 8, 17], [7, 24, 25], [24, 7, 25]];
+  function tgRatio(fn) {
+    var t = pick(TRIPLES), k = ri(1, 3), top = fn === 'cos' ? t[1] : t[0], bot = fn === 'tan' ? t[1] : t[2];
+    var names = { sin: 'opposite ÷ hypotenuse', cos: 'adjacent ÷ hypotenuse', tan: 'opposite ÷ adjacent' };
+    return { q: 'Find the ratio', eq: 'Right triangle, seen from angle A: opposite ' + t[0] * k + ', adjacent ' + t[1] * k + ', hypotenuse ' + t[2] * k + '. ' + fn + ' A = ?', ans: frac(top * k, bot * k),
+      hint: 'Write it as a fraction in lowest terms: ' + names[fn] + '.', why: fn + ' A = ' + names[fn] + ' = ' + top * k + '/' + bot * k + (k > 1 ? ' = ' + frac(top, bot) : '') + '.' };
+  }
+  function tgSin() { return tgRatio('sin'); }
+  function tgCos() { return tgRatio('cos'); }
+  function tgTan() { return tgRatio('tan'); }
+  function tgSide(fn) {
+    var t = pick(TRIPLES), k = ri(2, 6), L = { sin: ['opposite side', 'hypotenuse'], cos: ['adjacent side', 'hypotenuse'], tan: ['opposite side', 'adjacent side'] }[fn];
+    var a = fn === 'cos' ? t[1] : t[0], b = fn === 'tan' ? t[1] : t[2], down = Math.random() < .5;
+    var known = down ? L[0] : L[1], want = down ? L[1] : L[0], n = down ? a : b, m = down ? b : a;
+    return { q: 'Find the side', eq: fn + ' A = ' + a + '/' + b + '. The ' + known + ' is ' + n * k + '. Find the ' + want + '.', ans: String(m * k),
+      hint: fn + ' A is the ' + L[0] + ' over the ' + L[1] + '.', why: fn + ' A = ' + a + '/' + b + ', and ' + n + ' became ' + n * k + ' (times ' + k + '), so the ' + want + ' is ' + m + ' × ' + k + ' = ' + m * k + '.' };
+  }
+  function tgSideSin() { return tgSide('sin'); }
+  function tgSideCos() { return tgSide('cos'); }
+  function tgSideTan() { return tgSide('tan'); }
+  function tgCo() {
+    var a = ri(10, 80); if (a === 45) a = 40;
+    var s = Math.random() < .5;
+    return { q: 'Solve for x', eq: (s ? 'sin ' : 'cos ') + a + '° = ' + (s ? 'cos ' : 'sin ') + 'x°', ans: String(90 - a),
+      hint: 'The two sharp angles of a right triangle add up to 90°. The side opposite one is adjacent to the other.', why: '90 ' + M + ' ' + a + ' = ' + (90 - a) + '. The side opposite one sharp angle is adjacent to the other, so the sine of one is the cosine of the other.' };
+  }
+
   /* ── DATA AND PROBABILITY ─────────────────────────────────────────────── */
   function list(n, lo, hi) { var a = []; for (var i = 0; i < n; i++) a.push(ri(lo, hi)); return a; }
   function statMean() {
@@ -787,6 +817,26 @@
       answer: String(base * f), hint: 'Find how many times bigger the batch is, then scale the amount.',
       explanation: want + ' ÷ ' + cookies + ' = ' + f + ', so she needs ' + base + ' × ' + f + ' = ' + (base * f) + ' ' + item + '.' };
   }
+  /* Dec 26: the ratio is given, so no calculator is needed. */
+  function wpHill() {
+    var tn = pick([2, 3, 4, 5, 6, 8]) / 10, d = 10 * ri(2, 9), who = pick(['A straight ski run', 'A straight hill path', 'A cable car line']);
+    var h = Math.round(tn * d), base = 10 * ri(2, 9);
+    return { scenario: who + ' rises at an angle whose tangent is ' + tn + '. It starts ' + base + ' m above the sea and goes ' + d + ' m across, measured flat.',
+      question: 'How high above the sea is the top?',
+      steps: [st('Multiply ' + d + ' by ' + tn + '.', h, 'm', 'The tangent is the height gained over the distance across.'),
+              st('Add {1} and ' + base + '.', h + base, 'm', 'It did not start at the sea.')],
+      answer: String(h + base), hint: 'Tangent = height gained ÷ distance across.',
+      explanation: 'It climbs ' + d + ' × ' + tn + ' = ' + h + ' m. It started at ' + base + ' m, so the top is ' + (h + base) + ' m above the sea.' };
+  }
+  function wpKite() {
+    var sn = pick([5, 6, 7, 8, 9]) / 10, L = 10 * ri(2, 9), hand = pick([1, 2]), h = Math.round(sn * L);
+    return { scenario: 'A kite string ' + L + ' m long is pulled straight. It makes an angle with the ground whose sine is ' + sn + '. The hand holding it is ' + hand + ' m above the ground.',
+      question: 'How high above the ground is the kite?',
+      steps: [st('Multiply ' + L + ' by ' + sn + '.', h, 'm', 'The sine is the height over the length of the string.'),
+              st('Add {1} and ' + hand + '.', h + hand, 'm', 'The string starts at the hand, not at the ground.')],
+      answer: String(h + hand), hint: 'Sine = height ÷ length of the string.',
+      explanation: 'The kite is ' + L + ' × ' + sn + ' = ' + h + ' m above the hand, and the hand is ' + hand + ' m up, so the kite is ' + (h + hand) + ' m above the ground.' };
+  }
   function wpConsecutive() {
     var n = ri(5, 40);
     return { scenario: 'Three whole numbers in a row (consecutive numbers) add up to ' + (3 * n) + '.',
@@ -953,6 +1003,7 @@
     lines:       [lnSlope, lnReadSlope, lnYAt, lnXAt, lnMidpoint, lnDistance],
     quadratics:  [quSquare, quFactor, quDiffSq, quSolve, quExpand, quDisc, quLead],
     geometry:    [geoRectArea, geoRectPerim, geoTriArea, geoCircle, geoPythHyp, geoPythLeg, geoVolume, geoTriAngle, geoSupp, geoPolygon],
+    trig:        [tgSin, tgSideSin, tgCos, tgSideCos, tgTan, tgSideTan, tgCo],
     data:        [statMean, statMedian, statMedianEven, statMode, statRange, statMissing, statProb],
     numbers:     [ntGcf, ntLcm, ntFactors, ntRound, ntRoundWhole],
     multistep:   [msDist, msBoth, msNeg, msDivStep, msTwoDist, evalTwo],
@@ -970,6 +1021,7 @@
     fractions:   [wpFractionOf, wpRecipe],
     decimals:    [wpChange, wpBulk, wpDiscountCoupon],
     geometry:    [wpGarden, wpSquarePark],
+    trig:        [wpHill, wpHill, wpKite],
     lines:       [wpTrip, wpTwoLegs, wpSavings],
     inequalities:[wpSavings, wpAverage],
     data:        [wpAverage, wpConsecutive],
@@ -1002,6 +1054,12 @@
   ];
 
   var NOT_SYSTEMS = /\b(?:metric|solar|number|numeral|nervous|digestive|immune|respiratory|circulatory|skeletal|muscular|endocrine|reproductive|excretory|decimal|imperial|customary|binary|base[- ]?\w+|us|english|political|economic|legal|operating|weather)\s+systems?\b|\bsystems? of (?:measure\w*|units|numbers?|numeration|government)\b/g;
+  /* Dec 26. Right-triangle trigonometry. The law of sines, the unit circle,
+     identities, graphs and trigonometric equations are other lessons. */
+  function isTrig(t) {
+    return /trigonometr|soh.?cah.?toa|\bsines?\b|\bcosines?\b|tangent ratio|angles? of (?:elevation|depression)/.test(t) &&
+      !/\blaws? of\b|(?:sine|cosine) (?:rule|law)|unit circle|radian|identit|graph|wave|amplitude|period|function|trigonometric equation|double.angle|half.angle|derivative|integral|special|polar|complex/.test(t);
+  }
   function topicFor(title) {
     /* Dec 12: "The metric system" is not a system of equations. Other
        systems (solar, nervous, number...) are dropped before the test. */
@@ -1013,6 +1071,7 @@
     /* Dec 25: no family here fits these, and a wrong one is worse than none:
        the plan builder told the model to write twelve order-of-operations
        problems for "Arithmetic sequences" and twelve slopes for "Transversals". */
+    if (isTrig(t)) return 'trig';
     var odd = /\bsequences?\b|transversal|transformation/.test(t) && !/slope|linear|equation|order of operations/.test(t);
     for (var i = 0; i < TOPICS.length; i++) if (TOPICS[i][1].test(t)) return odd && /^(?:arithmetic|lines)$/.test(TOPICS[i][0]) ? '' : TOPICS[i][0];
     return '';
@@ -1047,6 +1106,8 @@
       rule: 'question "Evaluate the function", equation "f(x) = 3x + 2. Find f(4).", answer a number.' },
     geometry: { forms: rep12(['Find the area', 'Find the perimeter', 'Find the hypotenuse', 'Find the volume', 'Find the missing angle']),
       rule: 'the equation field describes the shape in words with its numbers ("Rectangle: length 9 cm, width 4 cm", "Right triangle: legs 6 and 8"); answer a plain number, or "25π" when asked in terms of π.' },
+    trig: { forms: rep12(['Find the ratio', 'Find the side', 'Find the side', 'Solve for x']),
+      rule: 'right triangles only, and the learner has NO calculator. "Find the ratio": equation "Right triangle, seen from angle A: opposite 3, adjacent 4, hypotenuse 5. sin A = ?", answer a fraction in LOWEST TERMS, "3/5". "Find the side": equation "sin A = 3/5. The hypotenuse is 20. Find the opposite side.", answer a whole number, "12". "Solve for x": equation "sin 35° = cos x°", answer "55". The three sides must really make a right triangle (3-4-5, 5-12-13, 8-15-17, 7-24-25 or a multiple). Never ask for the sine of an angle in degrees without giving its value.' },
     data: { forms: rep12(['Find the mean', 'Find the median', 'Find the mode', 'Find the range']),
       rule: 'equation is the list "4, 8, 6, 10, 12"; answer a number. Make the mean a whole number and the mode unique.' },
     numbers: { forms: rep12(['Greatest common factor', 'Least common multiple', 'Round the number']),
