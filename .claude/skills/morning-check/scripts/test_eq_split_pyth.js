@@ -109,7 +109,7 @@ ok(R.assign(day(), { title: 'Area of composite figures', method: true }) === 0 &
       const m = await page.evaluate(() => SFEqReal.model(currentCard.q));
       const txt = await page.evaluate(() => document.querySelector('#session-card').textContent + ' ' + Array.from(document.querySelectorAll('#session-card [aria-label]')).map(e => e.getAttribute('aria-label')).join(' '));
       const fig = await page.evaluate(() => { const f = document.querySelector('.sp-fig'); return f ? getComputedStyle(f).backgroundColor : ''; });
-      ok(/247|248|249/.test(fig), tag + ': the figure keeps a paper ground (' + fig + ')');
+      ok(dark ? fig === 'rgb(20, 26, 42)' : /247|248|249/.test(fig), tag + ': the figure matches the page, light or dark (' + fig + ')');
       const small = await page.evaluate(() => Math.min(...Array.from(document.querySelectorAll('.sp-svg text')).map(t => t.getBoundingClientRect().height)));
       ok(small >= 9, tag + ': figure labels at least 9px tall on screen (' + small.toFixed(1) + ')');
       if (shots) await page.screenshot({ path: shots + '/' + kind + '-' + width + (dark ? '-dark' : '') + '-before.png', fullPage: true });

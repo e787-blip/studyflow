@@ -1791,6 +1791,12 @@
   .fr-drow th, .fr-drow td { border-bottom:0; }
   .fr-delta { display:inline-block; font-size:.88rem; font-weight:600; color:var(--blue); transition:opacity .2s cubic-bezier(.23,1,.32,1) calc(var(--i) * 60ms), transform .2s cubic-bezier(.23,1,.32,1) calc(var(--i) * 60ms); }
   @starting-style { .fr-delta { opacity:0; transform:translateX(-8px); } }
+  /* Dec 23: on a phone the last columns were cut off behind a sideways
+     scroll; the row names wrap and the cells tighten instead. A long unit
+     sum wraps its box and Check onto a new line rather than leaving the
+     screen. */
+  @media (max-width:430px) { .fr-table th { white-space:normal; line-height:1.25; } .fr-table th, .fr-table td { padding:.45rem .25rem; } .fr-table td { font-size:.98rem; } }
+  .cu-card .em-row { flex-wrap:wrap; }
   .fr-rule { flex-wrap:wrap; align-items:center; gap:.5rem; }
   .fr-rule .fr-in { flex:0 0 84px; text-align:center; }
   @media (prefers-reduced-motion: reduce) { #rp-solve, #fr-use, .rp-slot.is-full span, .fr-delta { transition:opacity .15s ease !important; transform:none !important; } }
@@ -1859,6 +1865,12 @@
     .cu-u.is-new::after, .cu-slot.cu-turn .cu-fr { animation:none !important; }
     #sh-line, #sh-ans, #cu-solve { transition:opacity .15s ease !important; transform:none !important; }
   }
+  /* Dec 23. On a very small phone a story in the card's large type ran to
+     seven lines and pushed the working under the footer. And a keyboard
+     focus ring on these cards' choices is the app's blue, not the system's
+     accent colour (orange on some Macs). */
+  @media (max-width: 360px) { body .sp-card > .q-text, body .sp-card > .q-text.fx-long { font-size:1.08rem; line-height:1.38; } }
+  .sp-card .em-op:focus-visible, .sp-card .btn:focus-visible { outline:2px solid #3567e0; outline-offset:2px; }
   /* Split the shape and Right triangle (Dec 12): a figure on paper, then the working. */
   .sp-fig { margin:.2rem 0 .7rem; padding:.4rem .2rem; display:flex; justify-content:center; }
   .sp-svg { display:block; width:100%; max-width:380px; height:auto; overflow:visible; }
@@ -2821,6 +2833,24 @@
     .lsn-lead { font-size: 1.18rem; }
     .lsn-p, .lsn-def { font-size: 1rem; }
   }
+
+  /* ── DARK PICTURES (Dec 23). The owner wants every panel dark in dark mode;
+     pictures used to sit on white paper. The panel takes the dark ground and
+     the drawing is inverted with its hues turned back, so ink turns light,
+     white turns dark and blue stays blue - one rule for every drawing, the
+     library illustrations included. HTML inside a panel is coloured by hand
+     (it must never be inverted), and nothing may be inverted twice. */
+  body.dark .art-paper, body.dark .ld-fig, body.dark .pw-fig, body.dark .sf-moment-art, body.dark .sf-recall, body.dark .rc-slip { background:#141a2a; border-color:#2a3248; color:var(--ink); }
+  body.dark .art-paper svg:not(svg svg):not(button svg), body.dark .ld-fig svg:not(svg svg):not(button svg),
+  body.dark .pw-fig svg:not(svg svg):not(button svg), body.dark .sf-moment-art svg:not(svg svg):not(button svg),
+  body.dark .sf-recall svg:not(svg svg):not(button svg) { filter:invert(.92) hue-rotate(180deg) saturate(1.25); }
+  body.dark .art-paper .art-paper svg { filter:none; }
+  body.dark .sfd-replay { background:#1e2436; color:#e9edf8; border-color:#2a3248; }
+  body.dark .pr-tab th, body.dark .pr-tab td { border-bottom-color:#2a3248; }
+  body.dark .pr-tab th, body.dark .pr-cap, body.dark .rc-head { color:#aab3cc; }
+  body.dark .pr-tab input.em-amt { background:var(--fx-tile); color:var(--ink); border-color:var(--fx-line); }
+  body.dark .pr-tab input.em-amt.sel-right { background:var(--fx-ok-bg); color:var(--fx-right-ink); border-color:var(--fx-ok-line); }
+  body.dark .pr-tab input.em-amt.sel-wrong { background:var(--fx-no-bg); color:var(--fx-wrong-ink); border-color:var(--fx-no-line); }
 </style>
 </head>
 <body>

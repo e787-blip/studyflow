@@ -317,7 +317,7 @@ async function toCard(page, type) {
     await env.browser.close();
   }
 
-  // 9. Dark mode: the drawn cards keep a paper ground, the bubbles stay readable.
+  // 9. Dark mode: the drawn cards are dark, the bubbles stay readable.
   {
     const env = await h.open({ plan: planWith(NEW), mock: async () => ({ json: { result: '{"type":"none"}' } }), dark: true });
     const page = env.page;
@@ -326,7 +326,7 @@ async function toCard(page, type) {
     const fig = await page.evaluate(() => getComputedStyle(document.querySelector('.cm-fig')).backgroundColor);
     await toCard(page, 'whosright');
     const who = await page.evaluate(() => { const b = document.querySelector('.who-bub'); return [getComputedStyle(b).backgroundColor, getComputedStyle(b.querySelector('.who-txt')).color]; });
-    assert(lum(fig) > 0.9, 'dark mode: the concept map sits on paper (' + lum(fig).toFixed(2) + ')');
+    assert(lum(fig) < 0.25, 'dark mode: the concept map is dark (' + lum(fig).toFixed(2) + ')');
     assert(lum(who[0]) < 0.25 && lum(who[1]) > 0.75, 'dark mode: a bubble is a dark surface with light type (' + lum(who[0]).toFixed(2) + ' / ' + lum(who[1]).toFixed(2) + ')');
     assert(env.errors.length === 0, 'dark: no page errors ' + env.errors.join('|'));
     await env.browser.close();
