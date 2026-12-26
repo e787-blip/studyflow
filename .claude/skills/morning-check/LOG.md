@@ -36,6 +36,18 @@ Top first. One item per morning. Tick it when done and say which run did it.
 
 ## Runs
 
+### 2026-12-26 - morning run
+Suite: 0 failed, before and after. No bugs to fix. Live site blocked (000).
+Merged `main` in (dark mode on every page). No `add_repo` tool; repo was
+already attached and the push worked.
+Visual (picked over the backlog: its two open items need model drawings the
+owner switched off): in dark mode the "StudyFlow" link back on Terms and
+Privacy, the + marks on Help and the ticks on the Free and Classroom cards
+kept their daytime colour (3.1-3.7:1); now light blue (8.7:1 or more). Looked at,
+390px dark; light unchanged. New `test_dark_pages.js`, fails without it.
+Runner: `run_all.sh` had grown to over an hour one test at a time; it now runs
+three at once, same tests, limits and pass rules (9m43s).
+
 ### 2026-12-24 - morning run
 Suite: 0 failed, before and after. No bugs to fix. Live site blocked (000).
 Merged `main` in (launch checklist). The routine's `add_repo` tool did not

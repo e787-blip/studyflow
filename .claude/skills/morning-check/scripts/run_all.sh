@@ -16,13 +16,26 @@ export SF_BASE="http://localhost:$PORT/"
 FAILS=0; SUMMARY=""
 note() { SUMMARY="$SUMMARY
 $1"; echo "$1"; }
+# Three checks at a time (SF_JOBS to change it): one after another the suite took
+# over an hour. Each writes its verdict to $name.verdict; collect prints them.
+JOBS="${SF_JOBS:-3}"; NAMES=""
 check() {  # name, pass-pattern, command...
+  local name="$1"
+  while [ "$(jobs -rp | wc -l)" -ge "$JOBS" ]; do wait -n; done
+  NAMES="$NAMES $name"; rm -f "$OUT/$name.verdict"
+  run_one "$@" &
+}
+run_one() {
   local name="$1" pass="$2"; shift 2
   local log="$OUT/$name.log"
   timeout 300 "$@" >"$log" 2>&1
   if grep -qE "FAIL|pageerror|TypeError|ReferenceError|SyntaxError|ERR_CONNECTION|card not found|no walkthrough" "$log" || ! grep -qE "$pass" "$log"; then
-    FAILS=$((FAILS+1)); note "FAIL  $name   (see $log)"; grep -E "FAIL|Error|not found" "$log" | head -5 | sed 's/^/        /'
-  else note "ok    $name"; fi
+    echo FAIL >"$OUT/$name.verdict"; echo "FAIL  $name   (see $log)"; grep -E "FAIL|Error|not found" "$log" | head -5 | sed 's/^/        /'
+  else echo ok >"$OUT/$name.verdict"; echo "ok    $name"; fi
+}
+collect() {  # wait for every check; one with no verdict counts as failed
+  local n; wait
+  for n in $NAMES; do [ "$(cat "$OUT/$n.verdict" 2>/dev/null)" = ok ] || { FAILS=$((FAILS+1)); echo "FAIL  $n (listed again)"; }; done
 }
 # 1. Every script block parses (login.html's module script is checked as a module).
 node "$HERE/parsecheck.js" "$REPO/lesson.html" "$REPO/app.html" "$REPO/dashboard.html" "$REPO/index.html" >"$OUT/parse.log" 2>&1
@@ -78,6 +91,7 @@ check teacher_way "TEACHER WAY OK"      node "$HERE/test_teacher_way.js"
 check focus_understanding "FOCUS UNDERSTANDING OK" node "$HERE/test_focus_understanding.js"
 check teacher_way_page "TEACHER WAY PAGE OK" node "$HERE/test_teacher_way_page.js"
 check shapes "SHAPES OK"                 node "$HERE/test_shapes.js"
+check dark_pages "DARK PAGES OK"         node "$HERE/test_dark_pages.js"
 check dark_graded "DARK GRADED OK"       node "$HERE/test_dark_graded.js"
 check errorspot "ERRORSPOT OK"           node "$HERE/test_errorspot.js"
 check focus_edits "FOCUS EDITS OK" node "$HERE/test_focus_edits.js"
@@ -126,6 +140,7 @@ check topics_page  "TOPICS PAGE OK"        node "$HERE/test_topics.js"
 # map composes, the map names a premade shape, the map fails) and the lesson
 # page runs every day - the history and language cards must reach a session.
 check e2e_cards    "E2E CARDS OK"          node "$HERE/test_e2e_cards.js"
+collect
 # 3. The picture budget: at most 30% of question cards, never the same picture twice.
 FX="$HERE/bigday" timeout 300 node "$HERE/census.js" 0 >"$OUT/census.log" 2>&1
 PCT=$(grep -oE "\(([0-9]+)%\)" "$OUT/census.log" | tr -dc 0-9); REP=$(grep -oE "repeated pictures: [0-9]+" "$OUT/census.log" | tr -dc 0-9)
