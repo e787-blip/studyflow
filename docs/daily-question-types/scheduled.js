@@ -8,6 +8,98 @@
    optionsHtml, wireOptions, shuffle, insertAt, reduced. */
 window.SF_SCHEDULED = [
   {
+    date: '2026-12-27', id: 'root', name: 'Square it up',
+    what: 'A square patio or a cube box with only its area or volume. Pick the true equation, then hunt for the side on a number line: the two whole numbers it lies between, then the line zooms in to tenths, then which end comes closer. Squares and cubes that are whole numbers are found straight on the line.',
+    graded: 'On the phone, every number made by the app. A wrong tap is multiplied out so you see if it is too big or too small. Picking 4 × s is named as the distance around.',
+    subjects: 'Maths days on square roots, cube roots and irrational numbers (8.EE.A.2, 8.NS.A.2). Everyday use: the side of a room, a garden or a box from its size. No study has tested this exact card.',
+    sample: { chip: 'Square it up', lesson: 'Square roots', diff: 'Hard',
+      stem: 'A square dog pen must cover 30 m². How long is one side, to the nearest tenth?',
+      hint: 'A square\'s area is side × side. Which number times itself gets there?',
+      why: '5.4² = 29.16 and 5.5² = 30.25. 30.25 is nearer to 30, so the side is about 5.5 m.' },
+    draw: function (card, s, t) {
+      var all = true, miss = 0;
+      var css = '.rtx-l{display:flex;margin:6px 0 2px}.rtx-l button{flex:1 1 0;min-width:0;height:52px;padding:0;border:1.5px solid var(--line);border-left-width:0;background:var(--card);color:var(--ink);font:600 15px var(--sans);cursor:pointer;position:relative}.rtx-l button:first-child{border-left-width:1.5px;border-radius:12px 0 0 12px}.rtx-l button:last-child{border-radius:0 12px 12px 0}.rtx-l button:empty::before{content:"";position:absolute;left:0;right:0;bottom:11px;height:2px;background:var(--blue);opacity:.45}.rtx-l button:disabled{cursor:default;opacity:.45}.rtx-l button.no{background:rgba(239,68,68,.16)}.rtx-m{position:relative;height:18px;font-size:11px;color:var(--muted)}.rtx-m span{position:absolute;transform:translateX(-50%)}.rtx-m span:first-child{transform:none}.rtx-m span:last-child{transform:translateX(-100%)}.rtx-o{display:flex;gap:8px;flex-wrap:wrap}.rtx-o button{flex:1 1 90px;min-height:50px}';
+      card.body.innerHTML = '<style>' + css + '</style><p class="sub rtx-q">Which equation says that?</p><div class="rtx-in"></div><p class="sub rtx-n" role="status"></p>';
+      var q = card.body.querySelector('.rtx-q'), box = card.body.querySelector('.rtx-in'), n = card.body.querySelector('.rtx-n');
+      var row = function (list, fn) {
+        box.innerHTML = '<div class="rtx-o">' + list.map(function (x, i) { return '<button type="button" class="tile" data-i="' + i + '">' + t.esc(x) + '</button>'; }).join('') + '</div>';
+        t.$all('button', box).forEach(function (b) { b.onclick = function () { fn(+b.getAttribute('data-i')); }; });
+      };
+      var line = function (count, lab, right, say, next) {
+        miss = 0;
+        var h = '', m = '', i;
+        for (i = 0; i < count; i++) h += '<button type="button" data-i="' + i + '" aria-label="between ' + lab(i) + ' and ' + lab(i + 1) + '"></button>';
+        for (i = 0; i <= count; i++) m += '<span style="left:' + (i / count * 100) + '%">' + (count < 8 || i % 2 === 0 ? lab(i) : '') + '</span>';
+        box.innerHTML = '<div class="rtx-l">' + h + '</div><div class="rtx-m" aria-hidden="true">' + m + '</div>';
+        t.$all('.rtx-l button', box).forEach(function (b) {
+          b.onclick = function () {
+            var j = +b.getAttribute('data-i');
+            if (j !== right) { all = false; b.disabled = true; b.classList.add('no'); n.textContent = say(j); if (++miss < 2) return; }
+            next();
+          };
+        });
+      };
+      var sq = function (v) { return Math.round(v * v * 100) / 100; };
+      var ends = function () {
+        q.textContent = 'Which one comes closer to 30?'; n.textContent = '';
+        row(['5.4  (5.4² = 29.16)', '5.5  (5.5² = 30.25)'], function (i) { card.grade(all && i === 1, i ? '5.5 m' : '5.4 m', s.why); });
+      };
+      var tenths = function () {
+        q.textContent = 'Zoomed in: 5 to 6. Which tenth holds it?'; n.textContent = '5² = 25 and 6² = 36, so it is in between.';
+        line(10, function (i) { return (50 + i) / 10; }, 4, function (j) { return j > 4 ? (50 + j) / 10 + '² = ' + sq((50 + j) / 10) + ', already past 30. Go lower.' : (51 + j) / 10 + '² = ' + sq((51 + j) / 10) + ', still short of 30. Go higher.'; }, ends);
+      };
+      row(['s² = 30', '4 × s = 30', '2 × s = 30'], function (i) {
+        if (i) { all = false; n.textContent = i === 1 ? 'That is the distance around the square. The area is side × side.' : 'That is double the side, not side × side.'; }
+        q.textContent = 'Between which two whole numbers is the side?';
+        line(7, function (k) { return 2 + k; }, 3, function (j) { return j > 3 ? (2 + j) + '² = ' + sq(2 + j) + ', already past 30. Go lower.' : (3 + j) + '² = ' + sq(3 + j) + ', still short of 30. Go higher.'; }, tenths);
+      });
+    }
+  },
+  {
+    date: '2026-12-27', id: 'packs', name: 'Make them match',
+    what: 'Packs that have to come out even: add packs to two rows until the totals first meet, then work out the cost. Other days it is the other way round: share two kinds of things into equal bags, find the most bags with nothing left over, then fill in 48 + 36 = 12 × (__ + __).',
+    graded: 'On the phone, every number made by the app. A match that is not the first one is told there is a sooner one; leftovers are shown.',
+    subjects: 'Maths days on greatest common factor and least common multiple (6.NS.B.4). Everyday use: party packs, buses that leave together, making equal teams. No study has tested this exact card.',
+    sample: { chip: 'Make them match', lesson: 'Least common multiple', diff: 'Medium',
+      stem: 'Plates come in packs of 8 and cups in packs of 12. You need the same number of each, buying as few as you can.',
+      hint: 'Watch the two totals. Add to whichever one is behind.',
+      why: 'The counts first meet at 24: 3 packs of plates and 2 packs of cups. At $3 and $2 a pack that is 3 × 3 + 2 × 2 = $13.' },
+    draw: function (card, s, t) {
+      var size = [8, 12], n = [0, 0], all = true, tries = 0;
+      var css = '.pkx-r{display:flex;align-items:center;gap:8px;margin:0 0 10px}.pkx-r b{font-variant-numeric:tabular-nums;min-width:2.4ch;text-align:right}.pkx-t{flex:1;min-width:0;display:flex;height:30px;border:1.5px dashed var(--line);border-radius:9px;overflow:hidden}.pkx-t span{flex:none;background:#3567e0;border-right:2px solid var(--card);color:#fff;font:600 11px/27px var(--sans);text-align:center;transition:width .2s cubic-bezier(.23,1,.32,1)}.pkx-r.c .pkx-t span{background:#6b7280}.pkx-r .tile{width:44px;min-width:44px;min-height:44px;padding:0;display:grid;place-items:center;font-size:20px}@media (prefers-reduced-motion:reduce){.pkx-t span{transition:none}}';
+      var row = function (i, name) { return '<p class="sub" style="margin:0 0 4px">' + name + ', packs of ' + size[i] + '</p><div class="pkx-r' + (i ? ' c' : '') + '"><span class="pkx-t" id="pkx-k' + i + '"></span><b class="pkx-n' + i + '">0</b><button type="button" class="tile pkx-less" data-r="' + i + '" aria-label="Take away a pack of ' + name + '">−</button><button type="button" class="tile pkx-add" data-r="' + i + '" aria-label="Add a pack of ' + name + '">+</button></div>'; };
+      card.body.innerHTML = '<style>' + css + '</style>' + row(0, 'Plates') + row(1, 'Cups') + '<button type="button" class="tile pkx-go">They match</button><div class="pkx-next"></div><p class="sub pkx-m" role="status"></p>';
+      var m = card.body.querySelector('.pkx-m'), go = card.body.querySelector('.pkx-go'), nx = card.body.querySelector('.pkx-next'), K = t.$all('.pkx-t', card.body);
+      var paint = function () {
+        var scale = Math.max(n[0] * 8, n[1] * 12, 36);
+        [0, 1].forEach(function (i) {
+          while (K[i].children.length > n[i]) K[i].removeChild(K[i].lastChild);
+          while (K[i].children.length < n[i]) K[i].appendChild(document.createElement('span'));
+          Array.prototype.forEach.call(K[i].children, function (e) { e.style.width = size[i] / scale * 100 + '%'; e.textContent = size[i]; });
+          card.body.querySelector('.pkx-n' + i).textContent = n[i] * size[i];
+        });
+        go.disabled = !(n[0] && n[1]);
+      };
+      t.$all('.pkx-add, .pkx-less', card.body).forEach(function (b) { b.onclick = function () { var i = +b.getAttribute('data-r'), v = n[i] + (b.classList.contains('pkx-add') ? 1 : -1); if (v < 0 || v > 9) return; n[i] = v; m.textContent = ''; paint(); }; });
+      go.onclick = function () {
+        var a = n[0] * 8, b = n[1] * 12;
+        if (a !== b) { m.textContent = 'Not level yet: ' + a + ' and ' + b + '. Add to the shorter row.'; return; }
+        if (a !== 24) { all = false; m.textContent = a + ' works, but they line up sooner. Find the first time.'; return; }
+        go.hidden = true; go.style.display = 'none'; m.textContent = '';
+        t.$all('.pkx-add, .pkx-less', card.body).forEach(function (x) { x.disabled = true; });
+        nx.innerHTML = '<p class="sub">First match at 24. A pack of plates costs $3 and a pack of cups costs $2. What do you pay?</p><label class="label">$ <input class="input" inputmode="numeric" style="width:6em"></label> <button type="button" class="tile">Check</button>';
+        var inp = nx.querySelector('input'), ck = nx.querySelector('button');
+        var run = function () {
+          var v = parseFloat(inp.value.replace(/[^\d.]/g, '')); if (isNaN(v)) return;
+          if (v !== 13 && tries++ < 1) { m.textContent = 'Count the packs in each row, then pay for each pack.'; inp.select(); return; }
+          card.grade(all && v === 13, '$' + inp.value, s.why);
+        };
+        ck.onclick = run; inp.onkeydown = function (e) { if (e.key === 'Enter') run(); }; inp.focus();
+      };
+      paint();
+    }
+  },
+  {
     date: '2026-12-26', id: 'bar', name: 'Fill the bar',
     what: 'A percent story about something that already is a bar: a download, a book, a fund, a fish tank. Drag or tap both numbers and the ? to where they belong, work out the missing one, then the bar moves on and asks you a different kind.',
     graded: 'On the phone, every number made by the app. Named hints say only what your number is (that is the percent, that is the empty part, that is more than the whole), never how to work it out. While the percent is missing, the bar says it is not to scale.',

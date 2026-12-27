@@ -1038,7 +1038,7 @@
     ['inequalities', /inequalit/],
     ['numbers',      /\bgcf\b|\blcm\b|greatest common|least common|\bprime|multiples|factors and|rounding|round(?:ing)? numbers|place value/],
     ['quadratics',   /quadratic|polynomial|trinomial|factor(?:i[sz])?ing|\bfactor\b|parabola|zero.product|completing the square/],
-    ['radicals',     /radical|square root|\bsurd/],
+    ['radicals',     /radical|square root|cube root|perfect (?:square|cube)s?\b|irrational|\bsurd/],
     ['exponents',    /exponent|\bpowers?\b|indices|index law|scientific notation/],
     ['lines',        /\bslope\b|linear function|\blines?\b|y-intercept|coordinate|midpoint|distance formula|graphing/],
     ['functions',    /function|f\(x\)/],

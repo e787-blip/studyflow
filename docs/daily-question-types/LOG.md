@@ -11,7 +11,46 @@
 
 Branch `daily-question-types`. Nothing here is live until the owner says merge.
 
-## Waiting to be merged: Around or inside, How big a change (Dec 16), Up then down, Steepness (Dec 17), Grow or shrink, Cover it, What are the chances? (Dec 18), Read the plan, Slide the point (Dec 19), Find the sides, Two cans (Dec 20), Above and below zero, Does it scale? (Dec 21), Two orders, How many fit? (Dec 22), Shadow height, Draw the line (Dec 23), What goes first?, Wrap the box (Dec 25), Fill the bar, Stand at the angle (Dec 26). TWENTY-ONE types. All 14 equation cards from Dec 9 to Dec 15 went live on Dec 15 (merged to main through `d6163bd`).
+## Waiting to be merged: Around or inside, How big a change (Dec 16), Up then down, Steepness (Dec 17), Grow or shrink, Cover it, What are the chances? (Dec 18), Read the plan, Slide the point (Dec 19), Find the sides, Two cans (Dec 20), Above and below zero, Does it scale? (Dec 21), Two orders, How many fit? (Dec 22), Shadow height, Draw the line (Dec 23), What goes first?, Wrap the box (Dec 25), Fill the bar, Stand at the angle (Dec 26), Square it up, Make them match (Dec 27). TWENTY-THREE types. All 14 equation cards from Dec 9 to Dec 15 went live on Dec 15 (merged to main through `d6163bd`).
+
+## 2026-12-27
+
+**2 new types, both equations students must learn** (kinds `root`, `packs`):
+
+- `root`, "Square it up" (8.EE.A.2, 8.NS.A.2): pick the equation (s² = A, not
+  4 × s), then tap the side on a number line; a square that is not perfect is
+  squeezed to tenths on a line that zooms in. Cubes too.
+- `packs`, "Make them match" (6.NS.B.4): build two rows of packs until the
+  totals first match, then the cost or count; or share into equal bags, keep
+  the most, then fill `48 + 36 = 12 x (_ + _)`.
+
+Both stay with a teacher's method (they ask for numbers, teach no shortcut).
+
+**Improved first:** seven titles got a card about something else (irrational
+numbers, percent error, compound probability, work rate, midpoint and
+distance, scatter plots, perpendicular lines). Fixed with tests; these bugs
+are LIVE on main too, except the ones whose card is only on this branch.
+
+**Research:** `question-design.md` 31. One researcher. No study of either shape.
+
+**Real model (6 Haiku calls, 2 one-day plans):** both titles reached the new
+cards, both plans set `plan.method`, both cards stayed. The model's own
+questions had two errors: a find-the-mistake with a false "fix" (72 is closer
+to 64, not 81), and a word problem asking a side and answering the perimeter.
+
+**Artifact:** `scheduled.js` updated (version 1798388402-ec8d), read back,
+checksum identical; both entries answered right and wrong in headless Chrome,
+375 light and 1280 dark.
+
+**Tests:** `test_eq_root_packs.js`, in `run_all.sh`. Full suite on port 8801, `SF_JOBS=4`: 3 failed. `translate` fails the
+same way on a clean copy of origin/main. `eq_split_pyth` expected no card on
+"Square roots and radicals"; updated, passes. `eq_bar_trig` failed one drag at
+320px under load; it passes alone.
+
+**Still needs work:** neither card is in the teacher builder; not seen on a
+real phone; motion checked in stills only; the two model errors above;
+sequences, fractions other than dividing and box plots still get no card.
+The owner's `plan.method` question from Dec 19 is still open.
 
 ## 2026-12-26
 

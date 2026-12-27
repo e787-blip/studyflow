@@ -1250,3 +1250,28 @@ dividing. Ratio-taught students succeeded on 94% of multiply-only questions and
 bottom, and that slip is named. The paper gives no effect size and its table
 and F value disagree: do not work one out. Naming the sides first, and turning
 the triangle round, are design choices, not findings.
+
+## 31. Square it up, Make them match (Dec 27)
+
+Two equation cards (`sf-eqreal.js`, kinds `root`, `packs`). Notes:
+`docs/daily-question-types/research_notes/Roots and common multiples/`.
+**No controlled study of either card's shape was found.** Do not call either
+one proven.
+
+**Square it up.** CCSS 8.EE.A.2 (use square and cube root symbols for x² = p
+and x³ = p) and 8.NS.A.2, whose own example squeezes √2 between 1 and 2, then
+1.4 and 1.5. İşleyen & Mercan 2013 (53 Turkish 8th graders): 26.4% placed four
+roots on a line correctly, and some used half the area, or the area, as a
+square's side. So the card starts by picking the equation (4 × s is offered
+and named) and squeezes with each tapped number squared in front of the
+learner. No source was found for "side = area ÷ 4" as a student error.
+The stories ask for a length, so only the positive root applies.
+
+**Make them match.** CCSS 6.NS.B.4, including a + b = g(m + n), which the card
+asks for. The standard does not mention story problems and limits LCM inputs
+to 12; the card uses pairs up to 18, past that limit on purpose for a few
+harder ones. Lestari & Nahdataeni 2022 (59 Indonesian 7th graders) report
+students using the GCF method on LCM stories and the other way, with no count
+of swaps and a table that disagrees with its own text. The card never says
+"GCF" or "LCM" in the story: the learner builds the rows or the bags.
+

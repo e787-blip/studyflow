@@ -1793,6 +1793,8 @@
     if (!q || !q.realSeed) return null;
     if (q.realKind === 'bar') return bar(q.realSeed);
     if (q.realKind === 'trig') return trig(q.realSeed);
+    if (q.realKind === 'root') return root(q.realSeed);
+    if (q.realKind === 'packs') return packs(q.realSeed);
     if (q.realKind === 'order') return order(q.realSeed);
     if (q.realKind === 'wrap') return wrap(q.realSeed);
     if (q.realKind === 'receipts') return receipts(q.realSeed);
@@ -2243,6 +2245,116 @@
       t.fn + ' ' + t.deg + '° = ' + say(T[0]) + '/' + say(T[1]) + '. That gives x = ' + t.n + (t.den ? ' ÷ ' : ' × ') + t.vals[t.fn] + ' = ' + t.answer + ' m, to the nearest tenth.';
   }
 
+  /* ── Square it up (Dec 27) ─────────────────────────────────────────────
+     A square's side or a cube's edge from its area or volume: pick the true
+     equation (4 × the side is the usual slip), then find the number on a
+     line. A square that is not perfect is squeezed: the whole numbers it
+     lies between, then the tenths, then the nearer end. The learner does the
+     choosing; the card only multiplies what was tapped. CCSS 8.EE.A.2,
+     8.NS.A.2. */
+  var ROOTS = {
+    sq: [
+      { id: 'patio', u: 'm', say: function (A) { return 'A square patio covers ' + A + ' m². How long is one side?'; } },
+      { id: 'screen', u: 'cm', say: function (A) { return 'A square screen has an area of ' + A + ' cm². How wide is it?'; } },
+      { id: 'garden', u: 'm', say: function (A) { return 'A square garden has ' + A + ' m² of soil. How long is each side?'; } },
+      { id: 'rug', u: 'ft', say: function (A) { return 'A square rug covers ' + A + ' square feet. How long is one edge of it?'; } }
+    ],
+    est: [
+      { id: 'pen', u: 'm', say: function (A) { return 'A square dog pen must cover ' + A + ' m². How long is one side, to the nearest tenth?'; } },
+      { id: 'table', u: 'ft', say: function (A) { return 'A square tabletop has an area of ' + A + ' square feet. How long is one side, to the nearest tenth?'; } },
+      { id: 'mural', u: 'm', say: function (A) { return 'There is paint for ' + A + ' m² and the mural must be square. How long can one side be, to the nearest tenth?'; } }
+    ],
+    cube: [
+      { id: 'box', u: 'cm', say: function (V) { return 'A cube-shaped box holds ' + V + ' cm³. How long is one edge?'; } },
+      { id: 'tank', u: 'ft', say: function (V) { return 'A cube-shaped water tank holds ' + V + ' cubic feet. How long is one edge?'; } },
+      { id: 'block', u: 'cm', say: function (V) { return 'A cube of ice has a volume of ' + V + ' cm³. How long is one edge?'; } }
+    ]
+  };
+  function root(seed) {
+    var fixed = /\|(sq|est|cube)$/.exec(seed), at = nthCard(seed), g0 = rng(hash('root|' + at.base)), g = rng(hash('root|' + seed));
+    var v = fixed ? fixed[1] : ['sq', 'est', 'cube'][(g0(3) + at.n) % 3], c = ROOTS[v][g(ROOTS[v].length)], A, x, i;
+    if (v === 'sq') { x = 4 + g(12); A = x * x; }
+    else if (v === 'cube') { x = 2 + g(8); A = x * x * x; }
+    else {
+      /* never a whole tenth, and the nearer end must also give the nearer square */
+      for (i = 0; i < 400; i++) {
+        A = 11 + ((g(120) + i) % 120);
+        var r = Math.sqrt(A), lo = Math.floor(r * 10) / 10, hi = (Math.floor(r * 10) + 1) / 10;
+        if (Math.abs(r * 10 - Math.round(r * 10)) < 1e-9) continue;
+        if ((A - lo * lo < hi * hi - A) === (r - lo < hi - r)) break;
+      }
+      x = Math.sqrt(A);
+    }
+    var answer = v === 'est' ? Math.round(x * 10) / 10 : x, whole = Math.floor(x);
+    var start = Math.max(1, whole - g(v === 'est' ? 6 : 7)), ticks = [];
+    for (i = 0; i < 8; i++) ticks.push(start + i);
+    var letter = v === 'cube' ? 'e' : 's';
+    var list = v === 'cube' ? [['ok', 'e³ = ' + A], ['per', '3 × e = ' + A], ['face', '6 × e² = ' + A]]
+      : [['ok', 's² = ' + A], ['per', '4 × s = ' + A], ['two', '2 × s = ' + A]];
+    var opts = list.map(function (o, j) { return { id: o[0], txt: o[1], k: hash(seed + '#' + j) }; }).sort(function (a, b) { return a.k - b.k; });
+    return { v: v, id: c.id, A: A, unit: c.u, letter: letter, answer: answer, text: c.say(A), opts: opts, ticks: ticks,
+      gap: whole, tenth: Math.floor(x * 10 - whole * 10) };
+  }
+  function rootPow(n, v) { return Math.round(Math.pow(n, v === 'cube' ? 3 : 2) * 100) / 100; }
+  function rootShow(n, v) { return (v === 'cube' ? n + ' × ' + n + ' × ' + n : n + ' × ' + n) + ' = ' + rootPow(n, v); }
+  function whyRoot(t) {
+    if (t.v === 'cube') return 'A cube\'s volume is edge × edge × edge, so e³ = ' + t.A + '. ' + rootShow(t.answer, t.v) + ', so e = ' + t.answer + ' ' + t.unit + '.';
+    if (t.v === 'sq') return 'A square\'s area is side × side, so s² = ' + t.A + '. ' + rootShow(t.answer, t.v) + ', so s = ' + t.answer + ' ' + t.unit + '.';
+    var a = (t.gap * 10 + t.tenth) / 10, b = (t.gap * 10 + t.tenth + 1) / 10;
+    return 's² = ' + t.A + ', and no whole number fits: ' + t.gap + '² = ' + rootPow(t.gap, 'sq') + ' and ' + (t.gap + 1) + '² = ' + rootPow(t.gap + 1, 'sq') + '. In tenths, ' + a + '² = ' + rootPow(a, 'sq') + ' and ' + b + '² = ' + rootPow(b, 'sq') + '. ' + t.answer + '² is nearer, so s is about ' + t.answer + ' ' + t.unit + '.';
+  }
+
+  /* ── Make them match (Dec 27) ──────────────────────────────────────────
+     Least common multiple: buy packs, row by row, until the two counts are
+     level for the first time. Greatest common factor: try a number of equal
+     bags, keep the biggest that leaves nothing over, then write what went in
+     each as a(b + c). The story decides which; no card says "LCM" first.
+     CCSS 6.NS.B.4. */
+  var PACKS = [
+    { id: 'dogs', A: 'hot dogs', B: 'buns', one: 'pack', price: true, say: function (a, b) { return 'Hot dogs come in packs of ' + a + ' and buns in packs of ' + b + '. You want one bun for every hot dog, none left over, buying as few as you can.'; } },
+    { id: 'juice', A: 'juice boxes', B: 'snack bars', one: 'pack', price: true, say: function (a, b) { return 'Juice boxes come ' + a + ' to a pack and snack bars ' + b + ' to a pack. Each child gets one of each, none left over, with as few packs as you can.'; } },
+    { id: 'plates', A: 'plates', B: 'cups', one: 'pack', price: true, say: function (a, b) { return 'Plates are sold in packs of ' + a + ' and cups in packs of ' + b + '. You need the same number of each, buying as few as you can.'; } },
+    { id: 'pencils', A: 'pencils', B: 'erasers', one: 'pack', price: true, say: function (a, b) { return 'Pencils come in packs of ' + a + ' and erasers in packs of ' + b + '. Every pencil needs one eraser, none left over, with as few packs as you can.'; } },
+    { id: 'bus', A: 'Bus A', B: 'Bus B', one: 'trip', price: false, say: function (a, b) { return 'Bus A comes back every ' + a + ' minutes and Bus B every ' + b + ' minutes. Both leave the station now. When do they next leave together?'; } },
+    { id: 'lights', A: 'the red light', B: 'the blue light', one: 'flash', price: false, say: function (a, b) { return 'A red light flashes every ' + a + ' seconds and a blue light every ' + b + ' seconds. They just flashed together. When do they next flash together?'; } }
+  ];
+  var BAGS = [
+    { id: 'lunch', A: 'apples', B: 'granola bars', what: 'bags', say: function (a, b) { return 'A coach packs ' + a + ' apples and ' + b + ' granola bars into bags that are all the same, with nothing left over. What is the most bags?'; } },
+    { id: 'flowers', A: 'roses', B: 'daisies', what: 'bunches', say: function (a, b) { return 'A florist has ' + a + ' roses and ' + b + ' daisies. Every bunch is the same and every flower is used. What is the most bunches?'; } },
+    { id: 'kits', A: 'markers', B: 'glue sticks', what: 'kits', say: function (a, b) { return 'A teacher splits ' + a + ' markers and ' + b + ' glue sticks into matching art kits with none left over. What is the most kits?'; } },
+    { id: 'teams', A: 'sixth graders', B: 'seventh graders', what: 'teams', say: function (a, b) { return 'A field day has ' + a + ' sixth graders and ' + b + ' seventh graders. Every team has the same mix and everyone plays. What is the most teams?'; } }
+  ];
+  var LCM_PAIRS = [[4, 6], [6, 8], [8, 10], [6, 10], [8, 12], [9, 12], [10, 12], [12, 18], [10, 15], [6, 9], [12, 16], [4, 10], [5, 8], [6, 7]];
+  function packs(seed) {
+    var fixed = /\|(lcm|gcf)$/.exec(seed), at = nthCard(seed), g0 = rng(hash('packs|' + at.base)), g = rng(hash('packs|' + seed));
+    var v = fixed ? fixed[1] : ['lcm', 'gcf'][(g0(2) + at.n) % 2];
+    if (v === 'lcm') {
+      var c = PACKS[g(PACKS.length)], p = LCM_PAIRS[g(LCM_PAIRS.length)].slice();
+      if (g(2)) p.reverse();
+      var a = p[0], b = p[1], l = a * b / gcd(a, b), pa = 0, pb = 0, answer, ask;
+      if (c.price) {
+        pa = 2 + g(4); pb = 2 + g(4);
+        answer = l / a * pa + l / b * pb;
+        ask = 'A pack of ' + c.A + ' costs $' + pa + ' and a pack of ' + c.B + ' costs $' + pb + '. What do you pay in all, in dollars?';
+      } else {
+        answer = l / a + l / b;
+        ask = 'Counting that moment but not the start, how many ' + (c.id === 'bus' ? 'trips have the two buses finished, both together' : 'flashes have the two lights made, both together') + '?';
+      }
+      return { v: v, id: c.id, A: c.A, B: c.B, one: c.one, a: a, b: b, match: l, pa: pa, pb: pb, text: c.say(a, b), ask: ask, answer: answer };
+    }
+    var k = BAGS[g(BAGS.length)], M = [[2, 3], [3, 4], [3, 5], [4, 5], [2, 5], [5, 6], [3, 7], [4, 7]][g(8)].slice(), h = [4, 6, 8, 9, 12][g(5)];
+    if (g(2)) M.reverse();
+    return { v: v, id: k.id, A: k.A, B: k.B, what: k.what, a: h * M[0], b: h * M[1], match: h, each: M, text: k.say(h * M[0], h * M[1]), ask: 'Fill in the brackets: how many of each go in one of the ' + h + ' ' + k.what + '?', answer: h };
+  }
+  function bagTry(n, t) { return { per: [Math.floor(t.a / n), Math.floor(t.b / n)], left: [t.a % n, t.b % n] }; }
+  function judgeBags(x, y, t) { return Number(String(x).trim()) === t.each[0] && Number(String(y).trim()) === t.each[1]; }
+  function whyPacks(t) {
+    if (t.v === 'gcf') return t.match + ' is the biggest number that divides both ' + t.a + ' and ' + t.b + ': ' + t.a + ' + ' + t.b + ' = ' + t.match + ' × (' + t.each[0] + ' + ' + t.each[1] + '). So there are ' + t.match + ' ' + t.what + ', each with ' + t.each[0] + ' ' + t.A + ' and ' + t.each[1] + ' ' + t.B + '.';
+    var m = 'The counts first meet at ' + t.match + ': that is ' + (t.match / t.a) + ' × ' + t.a + ' and ' + (t.match / t.b) + ' × ' + t.b + '. ';
+    return m + (t.pa ? 'The cost is ' + (t.match / t.a) + ' × ' + t.pa + ' + ' + (t.match / t.b) + ' × ' + t.pb + ' = ' + t.answer + ' dollars.'
+      : 'That is ' + (t.match / t.a) + ' + ' + (t.match / t.b) + ' = ' + t.answer + '.');
+  }
+
   function kindsFor(title) {
     title = String(title || '').toLowerCase();
     var topic = (typeof window !== 'undefined' && window.SFMathGen && window.SFMathGen.topicFor) ? window.SFMathGen.topicFor(title) : '';
@@ -2365,6 +2477,19 @@
       out = out.filter(function (k) { return k !== 'twice' && !(k === 'price' && !/word problem|equation|application|real.?(?:world|life)/.test(title)); });
       out.unshift('bar');
     }
+    /* Dec 27. Cards that came up on a lesson about something else. */
+    var drop = function (re, kinds) { if (re.test(title)) out = out.filter(function (k) { return kinds.indexOf(k) < 0; }); };
+    drop(/irrational/, ['net']);
+    drop(/percent(?:age)? error/, ['price', 'twice']);
+    drop(/compound probab/, ['chance']);
+    drop(/work[- ]rate|combined work|working together/, ['ratio']);
+    drop(/midpoint|distance formula/, ['alone']);
+    drop(/scatter|best fit|perpendicular/, ['rule']);
+    /* A roots day and a factors-and-multiples day get their own card. */
+    if (/square roots?|cube roots?|perfect (?:squares?|cubes?)|irrational|x(?:²|\^2| squared) ?= ?p\b/.test(title) &&
+        !/simplif|radical equation|add|subtract|multipl|divid|quadratic|formula|trinomial|complet|polynomial|rationali[sz]|exponent|regression|factor/.test(title)) out = ['root'];
+    if (/\bgcf\b|\blcm\b|greatest common|least common|common (?:factors?|multiples?)\b|factors and multiples/.test(title) &&
+        !/factoring|factor(?:i[sz]e)?(?: out)? (?:the )?(?:gcf|greatest)|by (?:the )?greatest|polynomial|denominator|expression|monomial|algebra|prime factori[sz]ation$/.test(title)) out = ['packs'];
     if (topic === 'trig') out = /(?:find|solv|miss|unknown)\w*(?: \w+)? angles?(?! of)|inverse|\barc/.test(title) ? [] : ['trig'];
     return out;
   }
@@ -2386,7 +2511,7 @@
     var found = kindsFor(opts.title);
     if (!found.length && opts.microTopic) found = kindsFor(String(opts.microTopic).split(/\s*[>›]\s*/).slice(-2).join(' '));
     /* The two that ask only for numbers (or for the plan's own formula) stay. */
-    var kinds = found.filter(function (k) { return !opts.method || k === 'alone' || k === 'rule' || k === 'net' || k === 'shadow' || k === 'draw' || k === 'order' || k === 'bar'; });
+    var kinds = found.filter(function (k) { return !opts.method || k === 'alone' || k === 'rule' || k === 'net' || k === 'shadow' || k === 'draw' || k === 'order' || k === 'bar' || k === 'root' || k === 'packs'; });
     if (!kinds.length) return 0;
     var n = 0, idx = [], done = 0;
     var special = function (c) { return !!(c && (c.mode || (c.q && c.q.realKind))); };
@@ -2416,6 +2541,29 @@
           realKind: 'trig', realSeed: seed, _generated: true,
           hint: 'Stand at the marked angle. The hypotenuse is across from the square corner, the opposite side is across from you, and the adjacent side is the other one you touch.',
           explanation: whyTrig(tg) };
+      } else if (kind === 'root' || kind === 'packs') {
+        /* A day on cube roots only, or on LCM only, gets that one. */
+        var said2 = String(kindsFor(opts.title).length ? opts.title : opts.microTopic || '').toLowerCase(), pin = '';
+        if (kind === 'root') pin = /cube/.test(said2) && !/square/.test(said2) ? 'cube' : /estimat|approximat|irrational/.test(said2) ? 'est' : /cube/.test(said2) ? '' : done % 2 ? 'est' : 'sq';
+        else {
+          var lc = /\blcm\b|multiple/.test(said2), gc = /\bgcf\b|factor/.test(said2);
+          pin = lc && !gc ? 'lcm' : gc && !lc ? 'gcf' : '';
+        }
+        seed = String(opts.title || '') + '|' + (opts.dayIndex || 0) + '|b' + done;
+        if (pin) seed = String(opts.title || '') + '|' + (opts.dayIndex || 0) + '|' + i + '|' + pin;
+        if (kind === 'root') {
+          var rt = root(seed);
+          q = { type: 'bigequation', question: 'Square it up', equation: rt.text, answer: String(rt.answer), difficulty: rt.v === 'est' ? 'Hard' : 'Medium',
+            realKind: 'root', realSeed: seed, _generated: true,
+            hint: rt.v === 'cube' ? 'A cube\'s volume is edge × edge × edge. Which number works three times over?' : 'A square\'s area is side × side. Which number times itself gets there?',
+            explanation: whyRoot(rt) };
+        } else {
+          var pk = packs(seed);
+          q = { type: 'bigequation', question: 'Make them match', equation: pk.text, answer: String(pk.answer), difficulty: 'Medium',
+            realKind: 'packs', realSeed: seed, _generated: true,
+            hint: pk.v === 'gcf' ? 'A number of ' + pk.what + ' works only if it divides both ' + pk.a + ' and ' + pk.b + ' exactly.' : 'Watch the two totals. Add to whichever one is behind.',
+            explanation: whyPacks(pk) };
+        }
       } else if (kind === 'order') {
         var od = order(seed);
         if (!od) return;
@@ -2653,7 +2801,7 @@
     return done;
   }
 
-  var api = { bar: bar, barAmt: barAmt, barSlots: barSlots, judgeBar: judgeBar, barSlip: barSlip, whyBar: whyBar, commas4: commas4,
+  var api = { root: root, rootPow: rootPow, rootShow: rootShow, whyRoot: whyRoot, packs: packs, bagTry: bagTry, judgeBags: judgeBags, whyPacks: whyPacks, bar: bar, barAmt: barAmt, barSlots: barSlots, judgeBar: judgeBar, barSlip: barSlip, whyBar: whyBar, commas4: commas4,
     trig: trig, trigOpts: trigOpts, judgeTrig: judgeTrig, trigSlip: trigSlip, whyTrig: whyTrig, ROLE: ROLE,
     order: order, orderTree: orderTree, orderShow: orderShow, orderPart: orderPart, orderDo: orderDo, orderSlip: orderSlip, whyOrder: whyOrder,
     wrap: wrap, wrapSlip: wrapSlip, wrapSides: wrapSides, whyWrap: whyWrap, FACES: FACES,
