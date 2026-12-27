@@ -92,6 +92,7 @@ check focus_understanding "FOCUS UNDERSTANDING OK" node "$HERE/test_focus_unders
 check teacher_way_page "TEACHER WAY PAGE OK" node "$HERE/test_teacher_way_page.js"
 check shapes "SHAPES OK"                 node "$HERE/test_shapes.js"
 check dark_pages "DARK PAGES OK"         node "$HERE/test_dark_pages.js"
+check walk_links "WALK LINKS OK"         node "$HERE/test_walk_links.js"
 check dark_graded "DARK GRADED OK"       node "$HERE/test_dark_graded.js"
 check errorspot "ERRORSPOT OK"           node "$HERE/test_errorspot.js"
 check focus_edits "FOCUS EDITS OK" node "$HERE/test_focus_edits.js"
