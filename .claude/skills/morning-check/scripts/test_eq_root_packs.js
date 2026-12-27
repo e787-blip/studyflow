@@ -6,6 +6,7 @@ const root = path.join(__dirname, '../../../..');
 let fails = 0;
 const ok = (c, m) => { console.log((c ? 'PASS ' : 'FAIL ') + m); if (!c) { fails++; process.exitCode = 1; } };
 global.window = global.window || {};
+const gcd = (a, b) => b ? gcd(b, a % b) : a;
 require(path.join(root, 'sf-mathgen.js'));
 require(path.join(root, 'sf-eqreal.js'));
 const R = global.window.SFEqReal, G = global.window.SFMathGen, K = R.kindsFor;
@@ -48,7 +49,6 @@ ok(['sq', 'est', 'cube'].every(v => vs[v] > 700) && Object.keys(ids).length >= 8
 ok([...Array(300)].every((_, i) => R.root('q' + i + '|b0').v !== R.root('q' + i + '|b1').v), 'two on one day are never the same kind');
 ok([...Array(400)].every((_, i) => R.root('e' + i + '|est').v === 'est' && R.root('c' + i + '|cube').v === 'cube'), 'a seed can ask for its kind');
 
-const gcd = (a, b) => b ? gcd(b, a % b) : a;
 bad = []; vs = {}; ids = {};
 for (let i = 0; i < 4000; i++) {
   const t = R.packs('p' + i + '|b' + (i % 2)); if (!t) { bad.push('null ' + i); continue; }
@@ -89,7 +89,17 @@ const day = () => Array.from({ length: 20 }, (_, i) => ({ type: 'bigequation', q
 for (const [title, kind, v] of [['Square roots', 'root', ['sq', 'est']], ['Cube roots', 'root', ['cube']], ['Estimating square roots', 'root', ['est']], ['Least common multiple', 'packs', ['lcm']], ['Greatest common factor', 'packs', ['gcf']], ['GCF and LCM', 'packs', ['lcm', 'gcf']]]) for (const method of [false, true]) {
   const d = day(); R.assign(d, { title, dayIndex: 1, method });
   const got = d.filter(x => x.q.realKind === kind).map(x => R.model(x.q).v);
-  ok(got.length >= 1 && got.length <= 2 && got.every(g => v.includes(g)) && (v.length < 2 || got.length < 2 || got[0] !== got[1]), title + (method ? ' with a method' : '') + ': ' + got);
+  /* A teacher's method: packs and the tenths squeeze teach their own way, so they stay off. */
+  const want = !method ? v : kind === 'packs' ? [] : v.filter(x => x !== 'est');
+  ok(want.length ? got.length >= 1 && got.length <= 2 && got.every(g => want.includes(g)) && (method || v.length < 2 || got.length < 2 || got[0] !== got[1]) : got.length === 0, title + (method ? ' with a method' : '') + ': ' + (got.join() || 'none'));
+  /* The saved card must make sense alone: its answer worked out from its own question. */
+  for (const c of d.filter(x => x.q.realKind === 'packs')) {
+    const t = R.model(c.q), e = c.q.equation, n = (e.replace(/,/g, '').match(/\d+/g) || []).map(Number), [a, b] = n;
+    const g = gcd(a, b), l = a * b / g;
+    const want = t.v === 'gcf' ? g : t.pa ? l / a * n[2] + l / b * n[3] : l / a + l / b;
+    ok(String(want) === c.q.answer, title + ': the saved question gives its own answer (' + want + ' / ' + c.q.answer + ') ' + e);
+    ok(t.v !== 'lcm' || !/when do they/i.test(e), title + ': does not ask "when" and answer with a count: ' + e);
+  }
 }
 if (process.env.SF_RULES) { console.log(fails ? 'EQ ROOT PACKS FAILED' : 'rules ok'); process.exit(fails ? 1 : 0); }
 
@@ -130,7 +140,7 @@ const seedFor = (kind, pred) => { for (let i = 0; i < 1500; i++) { const s = 'ts
         ok(await page.locator('.rt-eqs .em-op').count() === 3 && await clear('.rt-eqs'), tag + ': three equations above the footer'); await shot('1start');
         ok(!new RegExp('(^|\\D)' + t.answer + '(\\D|$)').test(await page.evaluate(() => document.querySelector('.sp-card').innerText)), tag + ': the side length is nowhere on the card');
         await eq('per'); ok(/distance around/.test(await text('rt-note')) && !(await score())[0], tag + ': four times the side is named');
-        await page.waitForTimeout(1400);
+        await page.waitForTimeout(2000); ok(/distance around/.test(await text('rt-note')), tag + ': and the reason is still there to read');
         ok((await fit('.rt-line .rt-b')).length === 0 && await clear('.rt-line'), tag + ': the numbers fit, above the footer ' + await fit('.rt-line .rt-b'));
         const miss = t.ticks.find(n => n !== t.answer && n > t.answer) || t.ticks.find(n => n !== t.answer);
         await tick(miss); ok(new RegExp(miss + ' × ' + miss + ' = ' + miss * miss).test(await text('rt-note')), tag + ': a wrong number is squared and shown'); await shot('2miss');
@@ -140,6 +150,7 @@ const seedFor = (kind, pred) => { for (let i = 0; i < 1500; i++) { const s = 'ts
         await eq('ok'); await page.waitForTimeout(500);
         ok(await page.locator('.rt-line .rt-b').count() === 7 && (await fit('.rt-line .rt-b')).length === 0, tag + ': seven gaps between whole numbers ' + await fit('.rt-line .rt-b')); await shot('4gaps');
         await tick(t.gap, 700);
+        await page.waitForTimeout(1500); ok(/in between/.test(await text('rt-note')), tag + ': why that gap stays on screen');
         ok(await page.locator('.rt-line .rt-b').count() === 10 && (await fit('.rt-line .rt-b')).length === 0 && await clear('.rt-line'), tag + ': it zooms to ten tenths ' + await fit('.rt-line .rt-b')); await shot('5tenths');
         const a = +(t.gap + t.tenth / 10).toFixed(1);
         await tick(+(t.gap + (t.tenth ? 0 : 9) / 10).toFixed(1)); ok(/² = /.test(await text('rt-note')), tag + ': a wrong tenth is squared and shown');

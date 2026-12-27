@@ -17837,7 +17837,7 @@ window.SF_TRANSLATE_AHEAD = (function () {
       marks = '<div class="rt-marks' + (mode === 'tenth' ? ' is-fine' : '') + '" aria-hidden="true">' + marks + '</div>';
     }
     document.getElementById('rt-let').textContent = mode === 'tick' ? 'Which number works? Tap it.' : mode === 'gap' ? 'Between which two whole numbers is the side?' : 'Zoomed in: ' + t.gap + ' to ' + (t.gap + 1) + '. Which tenth holds it?';
-    document.getElementById('rt-note').textContent = '';
+    /* The reason for the last tap stays until the next one. */
     var box = document.getElementById('rt-in');
     box.innerHTML = '<div class="rt-line" role="group" aria-label="Number line">' + b + '</div>' + marks;
     var line = box.firstChild;
@@ -17894,7 +17894,6 @@ window.SF_TRANSLATE_AHEAD = (function () {
     var st = window._rtState, t = st.t, a = (t.gap * 10 + t.tenth) / 10, b = (t.gap * 10 + t.tenth + 1) / 10;
     st.mode = 'ends';
     document.getElementById('rt-let').textContent = 'Which one comes closer to ' + t.A + '?';
-    document.getElementById('rt-note').textContent = '';
     document.getElementById('rt-in').innerHTML = '<div class="rt-ends" role="group" aria-label="Which is closer">' + [a, b].map(function (v) {
       return '<button type="button" class="em-op" data-n="' + v + '" onclick="rtEnd(' + v + ')">' + v + '<small>' + v + '² = ' + SFEqReal.rootPow(v, 'sq') + '</small></button>'; }).join('') + '</div>';
     document.querySelector('#rt-in .em-op').focus({ preventScroll: true });

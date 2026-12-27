@@ -24,7 +24,10 @@ Branch `daily-question-types`. Nothing here is live until the owner says merge.
   totals first match, then the cost or count; or share into equal bags, keep
   the most, then fill `48 + 36 = 12 x (_ + _)`.
 
-Both stay with a teacher's method (they ask for numbers, teach no shortcut).
+With a teacher's method (`plan.method`) Make them match is OFF and Square it
+up gives only perfect squares and cubes. Both real plans set a method, so as
+built Make them match would not show on them. This waits on the owner's Dec 19
+question too.
 
 **Improved first:** seven titles got a card about something else (irrational
 numbers, percent error, compound probability, work rate, midpoint and
@@ -34,7 +37,8 @@ are LIVE on main too, except the ones whose card is only on this branch.
 **Research:** `question-design.md` 31. One researcher. No study of either shape.
 
 **Real model (6 Haiku calls, 2 one-day plans):** both titles reached the new
-cards, both plans set `plan.method`, both cards stayed. The model's own
+cards and both plans set `plan.method` (run before the method rule above was
+tightened). The model's own
 questions had two errors: a find-the-mistake with a false "fix" (72 is closer
 to 64, not 81), and a word problem asking a side and answering the perimeter.
 

@@ -2315,8 +2315,8 @@
     { id: 'juice', A: 'juice boxes', B: 'snack bars', one: 'pack', price: true, say: function (a, b) { return 'Juice boxes come ' + a + ' to a pack and snack bars ' + b + ' to a pack. Each child gets one of each, none left over, with as few packs as you can.'; } },
     { id: 'plates', A: 'plates', B: 'cups', one: 'pack', price: true, say: function (a, b) { return 'Plates are sold in packs of ' + a + ' and cups in packs of ' + b + '. You need the same number of each, buying as few as you can.'; } },
     { id: 'pencils', A: 'pencils', B: 'erasers', one: 'pack', price: true, say: function (a, b) { return 'Pencils come in packs of ' + a + ' and erasers in packs of ' + b + '. Every pencil needs one eraser, none left over, with as few packs as you can.'; } },
-    { id: 'bus', A: 'Bus A', B: 'Bus B', one: 'trip', price: false, say: function (a, b) { return 'Bus A comes back every ' + a + ' minutes and Bus B every ' + b + ' minutes. Both leave the station now. When do they next leave together?'; } },
-    { id: 'lights', A: 'the red light', B: 'the blue light', one: 'flash', price: false, say: function (a, b) { return 'A red light flashes every ' + a + ' seconds and a blue light every ' + b + ' seconds. They just flashed together. When do they next flash together?'; } }
+    { id: 'bus', A: 'Bus A', B: 'Bus B', one: 'trip', price: false, say: function (a, b) { return 'Bus A comes back every ' + a + ' minutes and Bus B every ' + b + ' minutes. Both leave the station now.'; } },
+    { id: 'lights', A: 'the red light', B: 'the blue light', one: 'flash', price: false, say: function (a, b) { return 'A red light flashes every ' + a + ' seconds and a blue light every ' + b + ' seconds. They just flashed together.'; } }
   ];
   var BAGS = [
     { id: 'lunch', A: 'apples', B: 'granola bars', what: 'bags', say: function (a, b) { return 'A coach packs ' + a + ' apples and ' + b + ' granola bars into bags that are all the same, with nothing left over. What is the most bags?'; } },
@@ -2324,7 +2324,7 @@
     { id: 'kits', A: 'markers', B: 'glue sticks', what: 'kits', say: function (a, b) { return 'A teacher splits ' + a + ' markers and ' + b + ' glue sticks into matching art kits with none left over. What is the most kits?'; } },
     { id: 'teams', A: 'sixth graders', B: 'seventh graders', what: 'teams', say: function (a, b) { return 'A field day has ' + a + ' sixth graders and ' + b + ' seventh graders. Every team has the same mix and everyone plays. What is the most teams?'; } }
   ];
-  var LCM_PAIRS = [[4, 6], [6, 8], [8, 10], [6, 10], [8, 12], [9, 12], [10, 12], [12, 18], [10, 15], [6, 9], [12, 16], [4, 10], [5, 8], [6, 7]];
+  var LCM_PAIRS = [[4, 6], [6, 8], [8, 10], [6, 10], [8, 12], [9, 12], [10, 12], [6, 9], [4, 10], [5, 8], [6, 7]];
   function packs(seed) {
     var fixed = /\|(lcm|gcf)$/.exec(seed), at = nthCard(seed), g0 = rng(hash('packs|' + at.base)), g = rng(hash('packs|' + seed));
     var v = fixed ? fixed[1] : ['lcm', 'gcf'][(g0(2) + at.n) % 2];
@@ -2338,7 +2338,7 @@
         ask = 'A pack of ' + c.A + ' costs $' + pa + ' and a pack of ' + c.B + ' costs $' + pb + '. What do you pay in all, in dollars?';
       } else {
         answer = l / a + l / b;
-        ask = 'Counting that moment but not the start, how many ' + (c.id === 'bus' ? 'trips have the two buses finished, both together' : 'flashes have the two lights made, both together') + '?';
+        ask = c.id === 'bus' ? 'How many trips does each bus make before they are next back together? Add the two.' : 'How many times does each light flash after now, up to the next time they flash together? Add the two.';
       }
       return { v: v, id: c.id, A: c.A, B: c.B, one: c.one, a: a, b: b, match: l, pa: pa, pb: pb, text: c.say(a, b), ask: ask, answer: answer };
     }
@@ -2352,7 +2352,7 @@
     if (t.v === 'gcf') return t.match + ' is the biggest number that divides both ' + t.a + ' and ' + t.b + ': ' + t.a + ' + ' + t.b + ' = ' + t.match + ' × (' + t.each[0] + ' + ' + t.each[1] + '). So there are ' + t.match + ' ' + t.what + ', each with ' + t.each[0] + ' ' + t.A + ' and ' + t.each[1] + ' ' + t.B + '.';
     var m = 'The counts first meet at ' + t.match + ': that is ' + (t.match / t.a) + ' × ' + t.a + ' and ' + (t.match / t.b) + ' × ' + t.b + '. ';
     return m + (t.pa ? 'The cost is ' + (t.match / t.a) + ' × ' + t.pa + ' + ' + (t.match / t.b) + ' × ' + t.pb + ' = ' + t.answer + ' dollars.'
-      : 'That is ' + (t.match / t.a) + ' + ' + (t.match / t.b) + ' = ' + t.answer + '.');
+      : 'That is ' + (t.match / t.a) + (t.id === 'bus' ? ' trips by ' : ' flashes by ') + t.A + ' and ' + (t.match / t.b) + ' by ' + t.B + ', ' + t.answer + ' in all.');
   }
 
   function kindsFor(title) {
@@ -2511,7 +2511,9 @@
     var found = kindsFor(opts.title);
     if (!found.length && opts.microTopic) found = kindsFor(String(opts.microTopic).split(/\s*[>›]\s*/).slice(-2).join(' '));
     /* The two that ask only for numbers (or for the plan's own formula) stay. */
-    var kinds = found.filter(function (k) { return !opts.method || k === 'alone' || k === 'rule' || k === 'net' || k === 'shadow' || k === 'draw' || k === 'order' || k === 'bar' || k === 'root' || k === 'packs'; });
+    var kinds = found.filter(function (k) { return !opts.method || k === 'alone' || k === 'rule' || k === 'net' || k === 'shadow' || k === 'draw' || k === 'order' || k === 'bar' || k === 'root'; });
+    /* With a method: no tenths squeeze either, it is one way of estimating. */
+    if (opts.method && /estimat|approximat|irrational/i.test(String(opts.title || '') + ' ' + String(opts.microTopic || '')) && !/cube/i.test(String(opts.title || ''))) kinds = kinds.filter(function (k) { return k !== 'root'; });
     if (!kinds.length) return 0;
     var n = 0, idx = [], done = 0;
     var special = function (c) { return !!(c && (c.mode || (c.q && c.q.realKind))); };
@@ -2544,7 +2546,8 @@
       } else if (kind === 'root' || kind === 'packs') {
         /* A day on cube roots only, or on LCM only, gets that one. */
         var said2 = String(kindsFor(opts.title).length ? opts.title : opts.microTopic || '').toLowerCase(), pin = '';
-        if (kind === 'root') pin = /cube/.test(said2) && !/square/.test(said2) ? 'cube' : /estimat|approximat|irrational/.test(said2) ? 'est' : /cube/.test(said2) ? '' : done % 2 ? 'est' : 'sq';
+        if (kind === 'root' && opts.method) pin = /cube/.test(said2) && (!/square/.test(said2) || done % 2) ? 'cube' : 'sq';
+        else if (kind === 'root') pin = /cube/.test(said2) && !/square/.test(said2) ? 'cube' : /estimat|approximat|irrational/.test(said2) ? 'est' : /cube/.test(said2) ? '' : done % 2 ? 'est' : 'sq';
         else {
           var lc = /\blcm\b|multiple/.test(said2), gc = /\bgcf\b|factor/.test(said2);
           pin = lc && !gc ? 'lcm' : gc && !lc ? 'gcf' : '';
@@ -2559,7 +2562,7 @@
             explanation: whyRoot(rt) };
         } else {
           var pk = packs(seed);
-          q = { type: 'bigequation', question: 'Make them match', equation: pk.text, answer: String(pk.answer), difficulty: 'Medium',
+          q = { type: 'bigequation', question: 'Make them match', equation: pk.v === 'lcm' ? pk.text + ' ' + pk.ask : pk.text, answer: String(pk.answer), difficulty: 'Medium',
             realKind: 'packs', realSeed: seed, _generated: true,
             hint: pk.v === 'gcf' ? 'A number of ' + pk.what + ' works only if it divides both ' + pk.a + ' and ' + pk.b + ' exactly.' : 'Watch the two totals. Add to whichever one is behind.',
             explanation: whyPacks(pk) };

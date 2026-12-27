@@ -1268,9 +1268,10 @@ learner. No source was found for "side = area ÷ 4" as a student error.
 The stories ask for a length, so only the positive root applies.
 
 **Make them match.** CCSS 6.NS.B.4, including a + b = g(m + n), which the card
-asks for. The standard does not mention story problems and limits LCM inputs
-to 12; the card uses pairs up to 18, past that limit on purpose for a few
-harder ones. Lestari & Nahdataeni 2022 (59 Indonesian 7th graders) report
+asks for. The standard does not mention story problems; it limits LCM inputs
+to 12, and so does the card. It is off when the notes show a teacher's method
+(a teacher may use prime factorization or a ladder), and so is the tenths
+squeeze of Square it up. Lestari & Nahdataeni 2022 (59 Indonesian 7th graders) report
 students using the GCF method on LCM stories and the other way, with no count
 of swaps and a table that disagrees with its own text. The card never says
 "GCF" or "LCM" in the story: the learner builds the rows or the bags.
