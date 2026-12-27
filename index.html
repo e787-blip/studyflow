@@ -2494,7 +2494,7 @@ body.paused *, body.paused *::before, body.paused *::after { animation-play-stat
   Scrub.add({ el: fan, shown: .5, measure: function (vh) { var r = fan.getBoundingClientRect(); return clamp((vh - r.top) / (vh + r.height), 0, 1); },
     apply: function (v) { setVar(fan, '--p', v, '_p'); } });
 
-  /* ── Why it works (a wall of findings), and the sheet of features that covers it ──
+  /* ── Why it works (the research scene), and the sheet of features that covers it ──
      (Oct 2026; see the CSS block "WHY IT WORKS + FEATURES".) Three Scrub items:
        scene    the pinned stage: one page of notes acts out the research
        curtain  the light sheet rising over the stage: its corners flatten, the
@@ -2520,7 +2520,7 @@ body.paused *, body.paused *::before, body.paused *::after { animation-play-stat
     var W = TEXT.split(/\s+/).slice(0, 100);
     var TINT = [['#4a7cf6', '#ffffff'], ['#c9d8ff', '#1a2a5c'], ['#26346b', '#dfe7ff']], SIGN = ['+', '\u00d7', '\u00f7'];
     var WEEK = [['Mon', 'Lesson and flashcards'], ['Tue', 'Practice questions'], ['Wed', 'Teach it back'], ['Thu', 'Mixed review'], ['Fri', 'Quick recap, then the test']];
-    var CUTS = [0, .09, .345, .585, .828, 1.01];          /* where each act's words take over */
+    var CUTS = [0, .09, .345, .60, .835, 1.01];          /* where each act's words take over */
     var INK = '#1a2350', PALE = '#c9d8ff', WHITE = '#eef2ff';
 
     var cv = document.getElementById('rs-cv'), copy = document.getElementById('rs-copy');
@@ -2680,9 +2680,9 @@ body.paused *, body.paused *::before, body.paused *::after { animation-play-stat
 
     function draw(c, G, p) {
       var split = span(p, .08, .17), forget = span(p, .18, .27),
-          cram = span(p, .35, .41), spread = span(p, .46, .545),
-          group = span(p, .60, .665), shuffle = span(p, .72, .79),
-          week = span(p, .838, .91), narrow = G.narrow;
+          cram = span(p, .35, .40), spread = span(p, .445, .52),
+          group = span(p, .605, .665), shuffle = span(p, .69, .76),
+          week = span(p, .845, .915), narrow = G.narrow;
       c.clearRect(0, 0, G.cw, G.ch);
 
       /* the paper */
@@ -2701,9 +2701,15 @@ body.paused *, body.paused *::before, body.paused *::after { animation-play-stat
         });
       }
 
-      /* each day's page arrives just before its words land */
+      /* Each day's page arrives just before its words land. Words still waiting
+         in the pile are drawn first, so an arriving page covers them; only words
+         on their way, or landed, are drawn over the pages. */
       var colOut = 1 - ease(span(group, 0, .25));
       var colA = range(0, 5).map(function (k) { return ease(span(spread, k * .16, k * .16 + .14)) * colOut; });
+      function leaving(i) { return unit((spread - Math.floor(i / 20) * .16 - (i % 20) / 20 * .08) / .28); }
+      if (spread > 0 && group === 0) {
+        for (var w = 0; w < 100; w++) if (!leaving(w)) text(c, W[w], G.cram[w].x, G.cram[w].y, G.cram[w].s, 500, PALE, .9);
+      }
       G.cols.forEach(function (r, k) { sheet(c, r, colA[k], null, 22, 12); });
 
       /* headings over the pictures. No score is shown until the fading is done:
@@ -2746,19 +2752,12 @@ body.paused *, body.paused *::before, body.paused *::after { animation-play-stat
           }
           if (spread > 0) {
             /* Monday's twenty leave the pile together and land, then Tuesday's;
-               each word turns to ink only as it reaches its own page. */
-            var tp = ease(unit((spread - day * .16 - (i % 20) / 20 * .08) / .28));
+               each word turns to ink as it reaches its own page. */
+            var raw = leaving(i), tp = ease(raw);
+            if (!raw && group === 0) continue;              /* drawn under the pages above */
             q = G.days[i];
             x = mix(x, q.x, tp); y = mix(y, q.y, tp); s = mix(s, q.s, tp); a = mix(a, 1, tp);
-            /* A word still in flight turns to ink while it is over a page that
-               has arrived, or it would be pale writing on white. */
-            var over = 0;
-            for (var k = 0; k < 5; k++) {
-              var R = G.cols[k];
-              if (x + P.w / 2 > R.x && x + P.w / 2 < R.x + R.w && y > R.y && y < R.y + R.h) { over = colA[k]; break; }
-            }
-            color = mixColor(PALE, INK, Math.max(over, unit((tp - .7) / .3)));
-            if (tp < .7) a *= 1 - .45 * over;
+            color = mixColor(PALE, INK, unit((tp - .45) / .4));
           }
           var T = G.grid[i], chip = 0;
           if (group > 0) {
@@ -2817,9 +2816,12 @@ body.paused *, body.paused *::before, body.paused *::after { animation-play-stat
        the stylesheet shows them or hides them. */
     function drawStills() {
       if (!stills) {
-        stills = [0, .31, .565, .82, 1].map(function (p, k) {
+        stills = [0, .31, .57, .80, 1].map(function (p, k) {
           var box = document.createElement('div'), c = document.createElement('canvas');
-          box.className = 'rs-still'; box.setAttribute('aria-hidden', 'true'); box.appendChild(c);
+          box.className = 'rs-still'; box.appendChild(c);
+          /* The last picture is the only place the week is written, so it is named. */
+          if (k === 4) { box.setAttribute('role', 'img'); box.setAttribute('aria-label', 'A study week: ' + WEEK.map(function (d) { return d[0] + ' ' + d[1]; }).join(', ') + '.'); }
+          else box.setAttribute('aria-hidden', 'true');
           acts[k].appendChild(box);
           return { p: p, cv: c };
         });
@@ -2838,10 +2840,11 @@ body.paused *, body.paused *::before, body.paused *::after { animation-play-stat
     }
     function apply(p) {
       at = p;
-      if (staticMode() || !ready) return;
+      if (staticMode()) return;
+      words(p);
+      if (!ready) return;
       if (!L || L.cw !== cv.clientWidth || L.ch !== cv.clientHeight) size();
       if (L) draw(ctx, L, p);
-      words(p);
     }
     function reset() {
       acts.forEach(function (el) { el.style.opacity = ''; el.style.translate = ''; el._k = undefined; });
@@ -3222,7 +3225,7 @@ body.paused *, body.paused *::before, body.paused *::after { animation-play-stat
   function navTone() {
     if (!navEl || !heroEl || !woEl || !sheetEl) return;
     var h = heroEl.getBoundingClientRect().bottom, w = woEl.getBoundingClientRect(), sh = sheetEl.getBoundingClientRect().top;
-    /* Dark over the hero, and over the findings stage until the sheet reaches the bar. */
+    /* Dark over the hero, and over the research stage until the sheet reaches the bar. */
     var dark = (h > 72 && !(Hero && Hero.day() > .5 && !reduced)) || (w.top < 52 && w.bottom > 52 && sh > 52);
     if (dark !== navEl.classList.contains('on-dark')) navEl.classList.toggle('on-dark', dark);
   }

@@ -3924,9 +3924,8 @@ are scoring higher") are gone.
   directly, so a scene first seen part-way through (a reload, a link, a jump)
   starts there instead of sweeping in from 0.
 - **Below 1000px both scenes stay pinned (Nov 2026, the owner)**, sized for a
-  phone (CSS "Phones and narrow tablets"): cards ~85vw with the lead card's
-  figure under its words, `CARD_GAP` 1.05 instead of .8 so stacked cards stay
-  clear (0 overlaps at 375x812, sampled 31 positions), and the features one
+  phone: below 860px the research words sit above the canvas (on a narrow
+  canvas the two pages and the five days stack), and the features are one
   column with the step buttons as a sideways row that follows the current one.
   **A step button jumps, it does not glide**: the stage dips out for 140ms, the
   page moves with `scroll-behavior` forced to `auto` (the page's CSS `smooth`
