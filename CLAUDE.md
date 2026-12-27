@@ -3898,7 +3898,7 @@ are scoring higher") are gone.
   each study found (Roediger and Karpicke 2006, Cepeda 2006, Taylor and
   Rohrer 2010, Kornell 2009, Fiorella and Mayer 2013, Gais 2006).
 - **The curtain** (`#rows-sheet`, `margin-top: -100vh`, so it overlaps the last
-  screen of the wall): a light sheet rises over the pinned stage; its top
+  screen of the research scene): a light sheet rises over the pinned stage; its top
   corners flatten from 72px to 0 as it arrives (`--rt`, **unitless: the CSS
   does `calc(var(--rt) * 1px)`** - writing "71px" into a `setVar` made the radius
   invalid and the corners never showed), and the stage dims and sinks back
@@ -3918,7 +3918,7 @@ are scoring higher") are gone.
   per unit so they part as they swap. A row of six step buttons under the
   heading shows where you are (`aria-current`) and jumps to a feature. The CTA
   is the seventh face (it still says the tutor and insights come with VIP).
-  Total scroll for wall + curtain + features is about 720vh (it was ~1180vh).
+  The research scene is 520vh and the features 400vh.
   The stage's `padding-top` clears the nav (86px).
 - **`Scrub` items can opt in to `snap: true`**: their first measure sets `shown`
   directly, so a scene first seen part-way through (a reload, a link, a jump)
