@@ -3883,38 +3883,20 @@ findings), and the sheet of features that covers it". The old rail / odometer /
 night sheet / card stack / fan and the whole Testimonials section ("Students
 are scoring higher") are gone.
 
-- **The wall** (`#wo`, 420vh, sticky `#cw-stage`; was 660vh, "too long"): the six
-  research findings as cards that come ONE AT A TIME along a diagonal, **in from
-  the bottom-right and out to the top-left** (the owner's call; it was the
-  mirror image first). Every card sits at the middle of the stage
-  (`translate: -50% -50%`); `applyWall` moves each along the path by its
-  position `g = sign(s) * |s|^HANG` (`s = (U - i) * CARD_GAP`, `x = -g * rx`,
-  `y = -g * ry`). The power (`HANG` 1.45) makes a card hang near the middle,
-  where it is read, and rush through the ends.
-  **Timing** (`U = (p - .16) * (n - 1) / .54`): the headline is alone on the
-  stage until 6% of the pin, the first card is at the middle at 16%, the last
-  at 70%, and the sheet starts to rise at about 69%.
-  **Nothing may overlap** (the owner saw the headline covered by the first
-  card): the headline fades by 6% while card 0 is still below the middle, and
-  `CARD_GAP` .8 keeps neighbours apart. Two cards are closest when they
-  straddle the middle equally, `2 * (CARD_GAP/2)^HANG * ry` between centres,
-  which must beat their heights halved and added (~360px on an 800px screen).
-  Checked by sampling 41 scroll positions at 1280x800, 1440x900 and 1100x680 and
-  intersecting the on-screen boxes of the heading and every card: 0 overlaps
-  (cards parked off-screen share a spot, so count only what is in the viewport).
-  Cards lean with `g`, shrink to .86 and fade at the ends, and the one nearest
-  the middle is on top. Two big "lead" cards carry one huge figure on a panel
-  cut on a slant (`.cw-stat`, `clip-path`), the others are serif quote cards
-  (paper, pale blue, night). One radius (32) for every card, 8 for chips. The
-  cards say only what each study found (Nov 2026, the slop pass): Roediger and
-  Karpicke 2006 (61% vs 40% a week later), Kornell, Hays and Bjork 2009,
-  Cepeda et al. 2006 (317 experiments), Taylor and Rohrer 2010 (mixed
-  practice), Gais, Lucas and Born 2006 (sleep after learning), Fiorella and
-  Mayer 2013 (learning by teaching; it was "Walker, Why We Sleep" - a popular
-  book - and "named after Richard Feynman", which cites nothing). The old "4x", "50%", "200%", "85%", "40%"
-  and "30%" were in none of those papers; never put a figure on a card that
-  its source does not state. The cards are in `.cw-wall` in
-  reading order (no columns; `--o` orders them on a phone).
+- **The research scene** (Dec 27, replaces the six-card diagonal wall; the
+  owner: make "What the research says" better) - `#wo` 520vh, sticky
+  `#rs-stage`, script `Research`, classes `rs-`. ONE page of 100 words about
+  the heart, drawn on a canvas, acts it out: it splits into "Reread" and
+  "Tested" and words fade to exactly 40 and 61 (no score is shown before the
+  fade ends; the study never measured a 100%), piles up as "One night", sorts
+  Monday to Friday (each day's words land together), becomes 100 problem tiles
+  that flip from one kind at a time to mixed, and ends as a study week beside
+  the three findings that have no honest picture. The words are real HTML
+  (`.rs-act`); every canvas position comes from the scroll progress, which is
+  `-top / (height - 2 * vh)` because the last screen is the sheet rising.
+  Reduced motion: each act's words, then a still picture. Claims: only what
+  each study found (Roediger and Karpicke 2006, Cepeda 2006, Taylor and
+  Rohrer 2010, Kornell 2009, Fiorella and Mayer 2013, Gais 2006).
 - **The curtain** (`#rows-sheet`, `margin-top: -100vh`, so it overlaps the last
   screen of the wall): a light sheet rises over the pinned stage; its top
   corners flatten from 72px to 0 as it arrives (`--rt`, **unitless: the CSS

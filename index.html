@@ -540,65 +540,45 @@ nav.site-nav.on-dark { background: #181f3d; border-color: rgba(255, 255, 255, .1
 }
 
 /* ══════════════════════════════════════════
-   WHY IT WORKS + FEATURES (Oct 2026, copied from Wispr Flow's scroll):
-   1. A pinned stage of findings, one card at a time: each card slides in from
-      the bottom-left along a diagonal, settles at the middle of the screen
-      while it is read, and leaves toward the top-right as the next one arrives.
-   2. The wall is then COVERED: a light sheet rises over the dark stage like a
-      curtain (its top corners flatten as it arrives), and the stage dims and
-      sinks back under it.
-   3. On the sheet, one feature per row: a picture of the app on the left, the
-      words on the right. The row at the middle of the screen is full strength;
-      the rest are dimmed, so the eye is led down the list.
-   All of it is scroll-scrubbed (Scrub), and everything below 860px, or with
-   reduced motion, is plain stacked cards.
+   WHY IT WORKS + FEATURES:
+   1. A pinned stage where ONE page of 100 words acts out the research as you
+      scroll: it splits into "reread" and "tested" and words fade to 40 and 61,
+      piles up as one night, sorts into five days, turns into problem tiles
+      that mix, and ends as a study week.
+   2. The stage is then COVERED: a light sheet rises over it like a curtain.
+   3. On the sheet, one pinned stage of features that swaps as you scroll.
+   Everything on the canvas is worked out from the scroll position, so it runs
+   backwards and survives a reload. With reduced motion: five still pictures.
+   The words are in the markup; the canvas is only the picture.
 ══════════════════════════════════════════ */
 .why { position: relative; }
-.cw-outer { position: relative; height: 420vh; }
-.cw-stage {
+.rs-outer { position: relative; height: 520vh; }
+.rs-stage {
   position: sticky; top: 0; height: 100vh; height: 100svh; overflow: hidden; isolation: isolate;
-  background: var(--night); color: #e6ecff; --cv: 0;
-}
-.cw-stage::before {
-  content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none;
-  background: radial-gradient(60% 55% at 50% 50%, rgba(74, 124, 246, .24), transparent 70%), radial-gradient(40% 40% at 92% 0%, rgba(120, 150, 255, .10), transparent 70%);
+  background: var(--night); color: #eef2ff; --cv: 0;
 }
 /* The rising sheet's shadow: the stage goes darker as it is covered. */
-.cw-stage::after { content: ""; position: absolute; inset: 0; z-index: 5; pointer-events: none; background: #050816; opacity: calc(var(--cv) * .6); }
-.cw-head { position: absolute; left: 0; right: 0; top: 40%; z-index: 1; transform: translate3d(0, -50%, 0); text-align: center; padding-inline: max(16px, 5vw); }
-.cw-head .eyebrow { color: #9db8ff; }
-.cw-head .h2 { color: #fff; font-size: clamp(2.4rem, 4.4vw, 3.6rem); line-height: 1.02; }
-.cw-head .h2 em { color: #9db8ff; }
-.cw-wall { position: absolute; inset: 0; z-index: 2; transform: scale(calc(1 - var(--cv) * .05)); transform-origin: 50% 40%; }
-/* Cards: one radius (32) for every card, 8 for the chips on them. They all sit
-   at the middle of the stage; the script moves each along the diagonal. */
-.cw-card { position: absolute; left: 50%; top: 50%; translate: -50% -50%; width: min(32vw, 500px); border-radius: 32px; overflow: hidden; display: flex; flex-direction: column; justify-content: space-between; gap: 1.8rem; padding: clamp(1.4rem, 2.4vw, 2.4rem); min-height: clamp(300px, 46vh, 430px); will-change: transform, opacity; }
-.cw-paper { background: #fdfdff; color: var(--ink); }
-.cw-soft { background: #dfe8ff; color: var(--ink); }
-.cw-night { background: #172046; color: #fff; box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .12); }
-.cw-quote { font-family:var(--serif); font-weight:550;  font-size: clamp(1.9rem, 3.1vw, 3.3rem); line-height: 1.14; letter-spacing: -.012em; text-wrap: balance; }
-.cw-quote em { font-style: italic; color: var(--blue-deep); padding-right: .04em; }
-.cw-night .cw-quote em, .cw-lead .cw-quote em { color: #b9ccff; }
-.cw-src { display: flex; align-items: center; flex-wrap: wrap; gap: .5rem .7rem; font-size: .84rem; line-height: 1.3; color: var(--muted); }
-.cw-night .cw-src, .cw-lead .cw-src { color: rgba(226, 233, 255, .75); }
-.cw-chip { display: inline-flex; align-items: center; height: 28px; padding: 0 .7rem; border-radius: 8px; font-size: .8rem; font-weight: 600; background: var(--blue-soft); color: var(--blue-deep); }
-.cw-soft .cw-chip { background: #fff; }
-.cw-night .cw-chip, .cw-lead .cw-chip { background: rgba(255, 255, 255, .14); color: #fff; }
-/* The big cards: words on the left, one huge figure on the right, set on a
-   panel whose left edge is cut on a slant (Wispr's photo cards, minus the photo). */
-.cw-lead { flex-direction: row; gap: 0; padding: 0; width: min(54vw, 860px); min-height: clamp(280px, 44vh, 400px); background: linear-gradient(135deg, #4a7cf6, #2851c8); color: #fff; }
-.cw-lead.cw-night { background: #172046; }
-.cw-lead-copy { flex: 1.15 1 0; min-width: 0; display: flex; flex-direction: column; justify-content: space-between; gap: 1.2rem; padding: clamp(1.3rem, 2.2vw, 2.1rem); }
-.cw-lead .cw-quote { font-size: clamp(1.6rem, 2.5vw, 2.7rem); }
-.cw-stat {
-  flex: .85 1 0; min-width: 0; position: relative; display: flex; flex-direction: column; justify-content: flex-end; gap: .2rem;
-  padding: clamp(1.3rem, 2.2vw, 2.1rem) clamp(1.1rem, 1.8vw, 1.8rem) clamp(1.3rem, 2.2vw, 2.1rem) clamp(2.2rem, 3.6vw, 3.4rem);
-  background: radial-gradient(90% 80% at 100% 0%, rgba(74, 124, 246, .55), transparent 70%), #0e142a;
-  clip-path: polygon(18% 0, 100% 0, 100% 100%, 0 100%);
+.rs-stage::after { content: ""; position: absolute; inset: 0; z-index: 5; pointer-events: none; background: #050816; opacity: calc(var(--cv) * .6); }
+.rs-pin {
+  display: grid; grid-template-columns: minmax(290px, 400px) minmax(0, 1fr); gap: clamp(24px, 3.4vw, 48px);
+  height: 100%; max-width: 1240px; margin: 0 auto; padding: 90px 32px 36px;
+  transform: scale(calc(1 - var(--cv) * .05)); transform-origin: 50% 40%;
 }
-.cw-num { font-family:var(--serif); font-weight:650; font-size: clamp(4.6rem, 8.4vw, 8.4rem); line-height: .9; letter-spacing: -.03em; color: #fff; }
-.cw-num small { font-size: .48em; letter-spacing: 0; }
-.cw-stat-l { font-size: .92rem; font-weight: 600; color: #fff; }
+.rs-copy { position: relative; min-height: 0; }
+.rs-act { position: absolute; left: 0; right: 0; top: 50%; transform: translateY(-50%); opacity: 0; }
+.rs-act:first-child { opacity: 1; }
+.rs-act h2, .rs-act h3 { font-family: var(--sans); font-weight: 650; color: #fff; letter-spacing: -.028em; text-wrap: balance; }
+.rs-act h2 { font-size: clamp(2.6rem, 4.6vw, 3.9rem); line-height: 1.02; }
+.rs-act h3 { font-size: clamp(1.7rem, 3vw, 2.45rem); line-height: 1.1; }
+.rs-act p { color: #b9c4e4; font-size: 1.05rem; line-height: 1.6; margin-top: 1rem; max-width: 40ch; text-wrap: pretty; }
+.rs-act .rs-lede { font-size: 1.22rem; line-height: 1.5; color: #d3dcf7; }
+.rs-act .rs-src { font-size: .86rem; margin-top: 1.2rem; color: #8e9cc4; }
+.rs-act ul { list-style: none; margin-top: 1.3rem; display: grid; gap: 1.05rem; }
+.rs-act li { line-height: 1.45; color: #eef2ff; font-size: 1.05rem; text-wrap: pretty; }
+.rs-act li span { display: block; font-size: .84rem; color: #8e9cc4; margin-top: .15rem; }
+.rs-art { position: relative; min-height: 0; min-width: 0; }
+.rs-art canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+.rs-still { display: none; }
 
 /* The sheet. It is the page's paper, so once it has docked it turns
    transparent and the notebook lines come back (a fade, not a pop). */
@@ -609,7 +589,7 @@ nav.site-nav.on-dark { background: #181f3d; border-color: rgba(255, 255, 255, .1
   box-shadow: 0 -30px 80px -30px rgba(0, 0, 0, .6);
 }
 .rows-sheet.is-docked { background-color: rgba(245, 247, 252, 0); box-shadow: none; transition: background-color .5s ease; }
-.cw-stage.is-covered { visibility: hidden; }
+.rs-stage.is-covered { visibility: hidden; }
 /* The features: ONE pinned stage that swaps as you scroll (the owner: the long
    list of rows felt too long). A short scroll per feature; the picture of the
    app on the left and the words on the right change together. */
@@ -671,24 +651,9 @@ nav.site-nav.on-dark { background: #181f3d; border-color: rgba(255, 255, 255, .1
 
 /* Phones and narrow tablets (Nov 2026, the owner: "make the scrolling
    animations work on the phone"): the same two pinned scenes, sized for a
-   narrow screen. Cards are nearly full width and the lead cards stack their
-   figure under the words; the features are one column, picture above words,
-   with the step buttons as one sideways row. The script spaces the cards
-   further apart along the diagonal here (CARD_GAP), because a stacked card is
-   taller relative to the screen. */
+   narrow screen. The research words sit above the pictures; the features are
+   one column, picture above words, with the step buttons as one sideways row. */
 @media (max-width: 1000px) {
-  .cw-head .h2 { font-size: clamp(2.4rem, 11vw, 4rem); }
-  .cw-card { width: min(84vw, 440px); min-height: 0; gap: 1.1rem; border-radius: 20px; padding: 1.3rem 1.35rem; }
-  .cw-quote { font-size: clamp(1.35rem, 5.6vw, 1.9rem); }
-  .cw-lead { width: min(86vw, 460px); flex-direction: column; min-height: 0; padding: 0; gap: 0; }
-  .cw-lead-copy { padding: 1.3rem 1.35rem .9rem; gap: .8rem; }
-  .cw-lead .cw-quote { font-size: clamp(1.25rem, 5.2vw, 1.75rem); }
-  .cw-stat { clip-path: none; flex-direction: row; align-items: baseline; justify-content: flex-start; gap: .8rem; padding: .9rem 1.35rem 1.1rem; }
-  .cw-num { font-size: clamp(2.6rem, 12vw, 3.6rem); }
-  /* The dark figure panel now runs to the card's bottom edge, where it met the
-     night stage with nothing between them; a hairline keeps the card's shape. */
-  .cw-lead.cw-night { outline: 1px solid rgba(255, 255, 255, .14); outline-offset: -1px; }
-  .cw-src { font-size: .8rem; }
 
   .fx-stage { padding: 72px 16px 18px; }
   .fx-head .h2 { font-size: clamp(1.7rem, 7.4vw, 2.4rem); }
@@ -722,12 +687,6 @@ nav.site-nav.on-dark { background: #181f3d; border-color: rgba(255, 255, 255, .1
    could hold neither. Here the features stay side by side and everything is
    sized from the height. Last, so it wins over the width rules. */
 @media (min-width: 560px) and (max-height: 640px) {
-  .cw-head .h2 { font-size: clamp(2.2rem, 9vh, 3.4rem); }
-  .cw-card { width: min(46vw, 440px); min-height: 0; padding: 1.1rem 1.25rem; gap: .8rem; }
-  .cw-quote, .cw-lead .cw-quote { font-size: clamp(1.1rem, 4.4vh, 1.5rem); }
-  .cw-lead { width: min(58vw, 540px); flex-direction: row; padding: 0; gap: 0; }
-  .cw-lead-copy { padding: 1.1rem 1.25rem; gap: .7rem; }
-  .cw-num { font-size: clamp(2.2rem, 9vh, 3.2rem); }
 
   .fx-stage { padding: 62px max(16px, 4vw) 10px; }
   .fx-head .h2 { font-size: clamp(1.5rem, 6vh, 2.2rem); }
@@ -749,18 +708,52 @@ nav.site-nav.on-dark { background: #181f3d; border-color: rgba(255, 255, 255, .1
   .fx-text p { font-size: .82rem; line-height: 1.45; }
 }
 
+@media (max-width: 860px) {
+  .rs-pin { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr); gap: 8px; padding: 74px 16px 20px; }
+  .rs-copy { height: min(232px, 34svh); }
+  .rs-act { top: 4px; transform: none; }
+  .rs-act h2 { font-size: clamp(2rem, 9.4vw, 3rem); }
+  .rs-act h3 { font-size: clamp(1.45rem, 6.4vw, 2rem); }
+  .rs-act p { font-size: .94rem; line-height: 1.5; margin-top: .65rem; max-width: 52ch; }
+  .rs-act .rs-lede { font-size: 1.05rem; }
+  .rs-act .rs-src { font-size: .78rem; margin-top: .5rem; }
+  .rs-act ul { margin-top: .6rem; gap: .45rem; }
+  .rs-act li { font-size: .9rem; line-height: 1.35; }
+  .rs-act li span { font-size: .76rem; margin-top: 0; }
+}
+@media (max-width: 360px) {
+  .rs-act h3 { font-size: 1.3rem; }
+  .rs-act ul { gap: .3rem; }
+  .rs-act li { font-size: .82rem; }
+  .rs-act li span { font-size: .7rem; }
+}
+/* Short and wide (a phone on its side, or a zoomed laptop): side by side,
+   sized from the height. */
+@media (min-width: 560px) and (max-height: 560px) {
+  .rs-pin { grid-template-columns: minmax(200px, .8fr) minmax(0, 1.2fr); grid-template-rows: minmax(0, 1fr); gap: 18px; padding: 64px 18px 10px; }
+  .rs-copy { height: auto; }
+  .rs-act { top: 50%; transform: translateY(-50%); }
+  .rs-act h2 { font-size: clamp(1.6rem, 9vh, 2.6rem); }
+  .rs-act h3 { font-size: clamp(1.15rem, 6.4vh, 1.8rem); }
+  .rs-act p, .rs-act .rs-lede { font-size: .86rem; line-height: 1.45; margin-top: .5rem; }
+  .rs-act .rs-src { font-size: .72rem; margin-top: .4rem; }
+  .rs-act ul { margin-top: .45rem; gap: .35rem; }
+  .rs-act li { font-size: .8rem; line-height: 1.3; }
+  .rs-act li span { font-size: .7rem; margin-top: 0; }
+}
+
 @media (prefers-reduced-motion: reduce) {
-  /* No pin, no parallax: the findings are cards in a column on night, and the
-     light sheet simply overlaps them with round corners. */
-  .cw-outer { height: auto; }
-  .cw-stage { position: relative; height: auto; overflow: visible; padding: clamp(4.5rem, 14vw, 6rem) max(16px, 5vw) 5.5rem; }
-  .cw-stage::after { display: none; }
-  .cw-head { position: static; transform: none !important; opacity: 1 !important; padding: 0; margin-bottom: 2rem; }
-  .cw-wall { position: static; transform: none; display: flex; flex-direction: column; gap: 14px; }
-  .cw-card { position: relative; left: auto; top: auto; translate: none; width: auto !important; transform: none !important; opacity: 1 !important; min-height: 0; border-radius: 20px; order: var(--o, 5); }
-  .cw-lead { flex-direction: column; }
-  .cw-stat { clip-path: none; padding: 1.2rem 1.4rem; flex-direction: row; align-items: baseline; justify-content: flex-start; gap: .8rem; }
-  .cw-num { font-size: 3.4rem; }
+  /* No pin, no motion: each finding is its words and then a still picture, on
+     night, and the light sheet simply overlaps them with round corners. */
+  .rs-outer { height: auto; }
+  .rs-stage { position: relative; height: auto; overflow: visible; }
+  .rs-stage::after, .rs-art { display: none; }
+  .rs-pin { display: block; height: auto; max-width: 720px; transform: none; padding: clamp(5rem, 14vw, 7rem) max(16px, 5vw) 6rem; }
+  .rs-copy { height: auto; }
+  .rs-act, .rs-act:first-child { position: static; transform: none; opacity: 1 !important; translate: none !important; margin-top: 4rem; }
+  .rs-act:first-child { margin-top: 0; }
+  .rs-still { display: block; position: relative; height: 420px; margin-top: 1.5rem; }
+  .rs-still canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
   .rows { margin-top: -32px; }
   .rows-sheet { --rt: 32; padding: 4rem max(16px, 5vw) 3rem; transition: none; box-shadow: none; }
   .fx-outer { height: auto; }
@@ -953,8 +946,8 @@ body.paused *, body.paused *::before, body.paused *::after { animation-play-stat
    the same word-by-word reveal on every h2, a pulsing dot, a running light
    round a card, dot-grid texture on the closing band, hairline + wide shadow
    on pricing cards, tracked-caps plan names. The hero keeps its one italic. ── */
-.h2 em, .fx-text h3 em, .cta h2 em, .band-h em, .cw-head .h2 em, .band-3 .band-h em { color: inherit; }
-.env-glow, .cw-stage::before, .cta::before, .pcard.pro::before { display: none; }
+.h2 em, .fx-text h3 em, .cta h2 em, .band-h em, .band-3 .band-h em { color: inherit; }
+.env-glow, .cta::before, .pcard.pro::before { display: none; }
 .js [data-reveal="words"] .word, .js [data-reveal="words"]:not(.in) .word { opacity: 1; transform: none; transition: none; }
 .example.in-view .hold-btn:not(.is-done) .dot::after { display: none; animation: none; }
 .pcard, .pcard.pro { box-shadow: none; }
@@ -1150,42 +1143,41 @@ body.paused *, body.paused *::before, body.paused *::after { animation-play-stat
   </div>
 </section>
 
-<!-- WHY IT WORKS: a pinned wall of findings. The light sheet below rises over it. -->
+<!-- WHY IT WORKS: one page of notes acts out the research. The light sheet below rises over it. -->
 <section id="benefits" class="why" aria-labelledby="why-h">
-  <div id="wo" class="cw-outer">
-    <div id="cw-stage" class="cw-stage">
-      <div id="cw-head" class="cw-head">
-        <h2 class="h2" id="why-h">What the research <em>says</em></h2>
-      </div>
-      <div id="cw-wall" class="cw-wall">
-        <article class="cw-card cw-lead " style="--o:1">
-          <div class="cw-lead-copy">
-            <p class="cw-src"><span class="cw-chip">Active recall</span></p>
-            <p class="cw-quote">Students who tested themselves remembered <em>61%</em> a week later. Students who reread remembered 40%.</p>
-            <p class="cw-src"><span>Roediger and Karpicke, 2006</span></p>
+  <div id="wo" class="rs-outer">
+    <div id="rs-stage" class="rs-stage">
+      <div class="rs-pin">
+        <div id="rs-copy" class="rs-copy">
+          <div class="rs-act">
+            <h2 id="why-h">What the research says</h2>
+            <p class="rs-lede">Take one page of notes. How you study it changes what stays.</p>
           </div>
-          <div class="cw-stat" aria-hidden="true"><span class="cw-num">61<small>%</small></span><span class="cw-stat-l">vs 40% for rereading</span></div>
-        </article>
-        <article class="cw-card cw-paper" style="--o:2">
-          <p class="cw-quote">Trying to answer before you have learned it, <em>even getting it wrong,</em> helps you learn it afterwards.</p>
-          <p class="cw-src"><span class="cw-chip">Pre-test effect</span><span>Kornell, Hays and Bjork, 2009</span></p>
-        </article>
-        <article class="cw-card cw-night" style="--o:3">
-          <p class="cw-quote">Study spread over several days <em>beats the same study crammed</em> into one. A review of 317 experiments found it again and again.</p>
-          <p class="cw-src"><span class="cw-chip">Spaced repetition</span><span>Cepeda et al., 2006</span></p>
-        </article>
-        <article class="cw-card cw-paper" style="--o:4">
-          <p class="cw-quote">Students who taught a lesson out loud after studying it <em>did better a week later</em> than students who only got ready to teach it.</p>
-          <p class="cw-src"><span class="cw-chip">Learning by teaching</span><span>Fiorella and Mayer, 2013</span></p>
-        </article>
-        <article class="cw-card cw-soft" style="--o:5">
-          <p class="cw-quote">Mixing different kinds of problems in one session, instead of one kind at a time, <em>more than doubled</em> students&rsquo; scores on a test the next day.</p>
-          <p class="cw-src"><span class="cw-chip">Mixed practice</span><span>Taylor and Rohrer, 2010</span></p>
-        </article>
-        <article class="cw-card cw-night" style="--o:6">
-          <p class="cw-quote">Sleep after studying helps your brain <em>hold on to what you learned.</em> A week of short sessions gets you a week of nights.</p>
-          <p class="cw-src"><span class="cw-chip">Sleep</span><span>Gais, Lucas and Born, 2006</span></p>
-        </article>
+          <div class="rs-act">
+            <h3>Testing yourself beats rereading.</h3>
+            <p>A week later, students who tested themselves remembered 61%. Students who reread remembered 40%.</p>
+            <p class="rs-src">Roediger and Karpicke, 2006. The pages are our drawing of their result.</p>
+          </div>
+          <div class="rs-act">
+            <h3>Spread it out. Don&rsquo;t cram it.</h3>
+            <p>Study split over several days is remembered better than the same study packed into one. A review of 317 experiments found it again and again.</p>
+            <p class="rs-src">Cepeda et al., 2006</p>
+          </div>
+          <div class="rs-act">
+            <h3>Mix the kinds of problems.</h3>
+            <p>Practicing different kinds in one session, instead of one kind at a time, more than doubled students&rsquo; scores on a test the next day.</p>
+            <p class="rs-src">Taylor and Rohrer, 2010. Each sign is one kind of problem.</p>
+          </div>
+          <div class="rs-act">
+            <h3>And three more things that help.</h3>
+            <ul>
+              <li>Guess before you learn it, even if you guess wrong.<span>Kornell, Hays and Bjork, 2009</span></li>
+              <li>Teach it out loud after you study it.<span>Fiorella and Mayer, 2013</span></li>
+              <li>Sleep on it.<span>Gais, Lucas and Born, 2006</span></li>
+            </ul>
+          </div>
+        </div>
+        <div class="rs-art"><canvas id="rs-cv" role="img" aria-label="A page of 100 words that rearranges to show each finding, ending as a study week: Monday lesson and flashcards, Tuesday practice questions, Wednesday teach it back, Thursday mixed review, Friday quick recap, then the test."></canvas></div>
       </div>
     </div>
   </div>
@@ -2504,7 +2496,7 @@ body.paused *, body.paused *::before, body.paused *::after { animation-play-stat
 
   /* ── Why it works (a wall of findings), and the sheet of features that covers it ──
      (Oct 2026; see the CSS block "WHY IT WORKS + FEATURES".) Three Scrub items:
-       wall     the pinned stage: the findings come one at a time on a diagonal
+       scene    the pinned stage: one page of notes acts out the research
        curtain  the light sheet rising over the stage: its corners flatten, the
                 stage dims, and once it has docked it turns to see-through paper
        fx       the features: one pinned stage whose picture and words swap as
@@ -2512,9 +2504,7 @@ body.paused *, body.paused *::before, body.paused *::after { animation-play-stat
   var mobileShow = window.matchMedia('(max-width: 1000px)');
   function staticMode() { return reduced; }
 
-  var cwOuter = document.getElementById('wo'), cwStage = document.getElementById('cw-stage'), cwHead = document.getElementById('cw-head');
-  var cwWall = document.getElementById('cw-wall'), rowsSheet = document.getElementById('rows-sheet');
-  var cwCards = [].slice.call(cwWall.querySelectorAll('.cw-card'));
+  var rsOuter = document.getElementById('wo'), rsStage = document.getElementById('rs-stage'), rowsSheet = document.getElementById('rows-sheet');
   var fxOuter = document.getElementById('fx-outer');
   var fxFaces = [].slice.call(document.querySelectorAll('#fx-body .fx-face')).map(function (el) {
     return { el: el, vis: el.querySelector('.fx-vis'), text: el.querySelector('.fx-text'), k: '', v: '' };
@@ -2522,62 +2512,362 @@ body.paused *, body.paused *::before, body.paused *::after { animation-play-stat
   var fxSteps = [].slice.call(document.querySelectorAll('#fx-steps button'));
   var FX_UNITS = 6.8;                          /* scroll length of the stage, in features (the last one holds the end) */
 
-  /* One card at a time. Each card travels a diagonal from the bottom-right to
-     the top-left of the stage (the owner's call: in from the bottom-right, then
-     up to the top-left as you scroll down). Its position along it is `g`, which
-     is eased so the card hangs about the middle (where it is read) and rushes
-     through the ends, so the next card is already coming in at a corner while
-     this one is still being read, and the last one is leaving at the opposite
-     corner. CARD_GAP is how far apart (in position along the path) neighbouring
-     cards sit, and it is chosen so that two neighbours never touch. They are
-     closest when they straddle the middle equally, where the centres are
-     `2 * (CARD_GAP / 2)^HANG * ry` apart (415px on an 800px screen at .8); that
-     has to beat the two cards' heights halved and added (about 360px, with a
-     little for the lean). Measured: 41 scroll positions, no overlap. */
-  var CARD_GAP = .8, HANG = 1.45;
-  var SIDE = [0, 1, 0, 1, 0, 1];             /* which way a card leans */
-  var DRIFT = [0, -5, 4, -4, 5, -3];         /* a little drift off the diagonal, in vh */
-  function measureWall() {}
-  function applyWall(p) {
-    if (staticMode()) return;
-    var vw = window.innerWidth, vh = window.innerHeight, n = cwCards.length;
-    var rx = vw * .62, ry = vh * .98;                       /* how far along the diagonal a card goes */
-    /* On a narrow screen a card is a bigger share of the screen's height, so
-       neighbours sit further apart along the path to stay clear of each other. */
-    var gap = mobileShow.matches ? 1.05 : CARD_GAP;
-    /* Which card is at the middle (0 = the first). The headline is alone on the
-       stage until 6% of the pin; the first card is at the middle at 16% (so it
-       is still below the headline's zone while the headline is leaving), the
-       last at 70%, and the sheet starts to rise at about 69%. */
-    var U = (p - .16) * ((n - 1) / .54);
-    for (var i = 0; i < n; i++) {
-      var c = cwCards[i], s = clamp((U - i) * gap, -1.25, 1.25), a = Math.abs(s);
-      var g = (s < 0 ? -1 : 1) * Math.pow(a, HANG);
-      var x = -g * rx, y = -g * ry + DRIFT[i] * vh * .01 * (1 - Math.min(1, a));
-      var rot = (SIDE[i] ? 1 : -1) * 2.6 * g;
-      var sc = 1 - .14 * Math.min(1, a);
-      var op = 1 - .55 * smooth(a, .8, 1.2);
-      var tf = 'translate3d(' + x.toFixed(1) + 'px,' + y.toFixed(1) + 'px,0) rotate(' + rot.toFixed(2) + 'deg) scale(' + sc.toFixed(4) + ')';
-      if (c._tf !== tf) { c._tf = tf; c.style.transform = tf; }
-      var o = op.toFixed(3);
-      if (c._o !== o) { c._o = o; c.style.opacity = o; }
-      var z = String(100 - Math.round(a * 60));
-      if (c._z !== z) { c._z = z; c.style.zIndex = z; }
+  /* The research scene: ONE page of 100 words, drawn on a canvas, that the
+     scroll rearranges. Every position comes from p (0..1), never from time, so
+     scrolling back runs it backwards and a reload starts in the right place. */
+  var Research = (function () {
+    var TEXT = 'The heart is a pump with four chambers. Blood from the body comes back through the veins into the right atrium, then drops into the right ventricle, which pushes it to the lungs. In the lungs it picks up oxygen and lets go of carbon dioxide. It returns to the left atrium, moves into the left ventricle, and is pumped out through the aorta to the whole body. Valves between the chambers stop blood flowing backwards. The left side has thicker walls because it must push harder. A resting heart beats about seventy times every single minute, all day long.';
+    var W = TEXT.split(/\s+/).slice(0, 100);
+    var TINT = [['#4a7cf6', '#ffffff'], ['#c9d8ff', '#1a2a5c'], ['#26346b', '#dfe7ff']], SIGN = ['+', '\u00d7', '\u00f7'];
+    var WEEK = [['Mon', 'Lesson and flashcards'], ['Tue', 'Practice questions'], ['Wed', 'Teach it back'], ['Thu', 'Mixed review'], ['Fri', 'Quick recap, then the test']];
+    var CUTS = [0, .09, .345, .585, .828, 1.01];          /* where each act's words take over */
+    var INK = '#1a2350', PALE = '#c9d8ff', WHITE = '#eef2ff';
+
+    var cv = document.getElementById('rs-cv'), copy = document.getElementById('rs-copy');
+    var acts = [].slice.call(copy.querySelectorAll('.rs-act'));
+    var ctx = null, L = null, at = 0, ready = false, stills = null;
+
+    /* Which words are still there a week later: fixed, and exactly 40 and 61. */
+    function survivors(seed, k) {
+      var order = W.map(function (_, i) { return i; }), s = seed;
+      for (var i = order.length - 1; i > 0; i--) { s = (s * 16807) % 2147483647; var j = s % (i + 1), t = order[i]; order[i] = order[j]; order[j] = t; }
+      var keep = [], rank = [];
+      order.forEach(function (idx, pos) { keep[idx] = pos < k; rank[idx] = pos < k ? 0 : (pos - k) / (100 - k); });
+      return { keep: keep, rank: rank };
     }
-    /* The headline is the first thing on the stage and the first to give way. */
-    var ho = 1 - smooth(p, 0, .06);
-    var hv = ho.toFixed(3), ht = 'translate3d(0,' + (-50 - p * 10).toFixed(2) + '%,0)';
-    if (cwHead._o !== hv) { cwHead._o = hv; cwHead.style.opacity = hv; }
-    if (cwHead._t !== ht) { cwHead._t = ht; cwHead.style.transform = ht; }
-  }
+    var REREAD = survivors(7, 40), TESTED = survivors(91, 61);
+
+    function unit(x) { return x < 0 ? 0 : x > 1 ? 1 : x; }
+    function ease(x) { return x < .5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2; }
+    function span(p, a, b) { return unit((p - a) / (b - a)); }
+    function mix(a, b, t) { return a + (b - a) * t; }
+    function mixColor(a, b, t) {
+      var x = parseInt(a.slice(1), 16), y = parseInt(b.slice(1), 16);
+      function c(sh) { return Math.round(mix((x >> sh) & 255, (y >> sh) & 255, t)); }
+      return '#' + ((1 << 24) + (c(16) << 16) + (c(8) << 8) + c(0)).toString(16).slice(1);
+    }
+    function font(weight, size) { return weight + ' ' + size + 'px "DM Sans", system-ui, sans-serif'; }
+    function range(a, n) { var o = []; for (var i = a; i < a + n; i++) o.push(i); return o; }
+    function inset(r, p) { return { x: r.x + p, y: r.y + p, w: r.w - p * 2, h: r.h - p * 2 }; }
+
+    /* words flowing like a paragraph inside a box; shrinks until it fits */
+    function flow(c, box, maxSize, list, lead) {
+      var out = [], y = 0, lh = 0, size;
+      list = list || range(0, 100); lead = lead || 1.7;
+      for (size = maxSize; size > 5; size -= .5) {
+        c.font = font(500, size);
+        var space = c.measureText(' ').width, x = 0;
+        lh = size * lead; out = []; y = 0;
+        list.forEach(function (i) {
+          var w = c.measureText(W[i]).width;
+          if (x + w > box.w && x > 0) { x = 0; y += lh; }
+          out[i] = { x: box.x + x, y: box.y + y, w: w, s: size };
+          x += w + space;
+        });
+        if (y + lh <= box.h) break;
+      }
+      var off = Math.max(0, (box.h - y - lh) / 2);
+      list.forEach(function (i) { out[i].y += off + size * .95; });
+      out.lines = Math.round(y / lh) + 1; out.lh = lh; out.top = box.y + off + size * .95; out.box = box;
+      return out;
+    }
+
+    /* where every word sits in each picture */
+    function build(c, cw, ch) {
+      var narrow = cw < 560, stack = narrow && ch > cw * .78, short = ch < 380;
+      var G = { narrow: narrow, stack: stack, cw: cw, ch: ch }, pad = narrow ? 12 : 26;
+      var head = short ? 30 : 56;
+
+      var pw = Math.min(cw, 520), ph = Math.min(ch - 8, 580);
+      G.one = { x: (cw - pw) / 2, y: (ch - ph) / 2, w: pw, h: ph };
+      G.a = flow(c, inset(G.one, pad), narrow ? 15 : 19);
+
+      if (stack) {
+        var hh = (ch - 56) / 2;
+        G.two = [{ x: 0, y: 26, w: cw, h: hh }, { x: 0, y: 52 + hh, w: cw, h: hh }];
+      } else {
+        var gap = narrow ? 10 : 24, tw = Math.min((cw - gap) / 2, 390), th = Math.min(ch - head - 4, 500);
+        var tx = (cw - tw * 2 - gap) / 2, ty = head + (ch - head - th) / 2;
+        G.two = [{ x: tx, y: ty, w: tw, h: th }, { x: tx + tw + gap, y: ty, w: tw, h: th }];
+      }
+      var inner = stack || short ? 8 : pad, lead = narrow || short ? 1.45 : 1.7, sz = narrow || short ? 12 : 15;
+      G.r = flow(c, inset(G.two[0], inner), sz, null, lead);
+      G.t = flow(c, inset(G.two[1], inner), sz, null, lead);
+      /* Side by side, each page is cut to its writing, so there is no big
+         blank band above and below it. */
+      if (!stack) {
+        var tall = Math.min(G.two[0].h, G.r.lines * G.r.lh + inner * 2 + 20);
+        [G.r, G.t].forEach(function (f, n) {
+          var box = G.two[n], ny = head + (ch - head - tall) / 2, dy = ny + 10 + inner + f[0].s * .95 - f.top;
+          box.y = ny; box.h = tall; f.top += dy;
+          f.forEach(function (o) { o.y += dy; });
+        });
+      }
+
+      /* crammed: a loose pile */
+      var cwid = Math.min(cw * (narrow ? .7 : .46), 300), cs = narrow ? 11 : 13;
+      c.font = font(500, cs);
+      G.cram = W.map(function (word, i) {
+        return { x: (cw - cwid) / 2 + ((i * 37) % 100) / 100 * (cwid - 70), y: ch * .3 + ((i * 61) % 100) / 100 * ch * .48, s: cs, w: c.measureText(word).width };
+      });
+
+      /* five days of twenty words */
+      var aw = Math.min(cw, 860);
+      if (stack) {
+        var rh = (ch - 4 * 8) / 5;
+        G.cols = range(0, 5).map(function (k) { return { x: 0, y: k * (rh + 8), w: cw, h: rh }; });
+      } else {
+        var g2 = narrow ? 6 : 12, col = (aw - g2 * 4) / 5, colH = Math.min(ch - head, 440);
+        G.cols = range(0, 5).map(function (k) { return { x: (cw - aw) / 2 + k * (col + g2), y: head + (ch - head - colH) / 2, w: col, h: colH }; });
+      }
+      G.days = [];
+      var inCol = narrow ? 6 : 12;
+      var flows = G.cols.map(function (r, k) {
+        var box = stack ? { x: r.x + 44, y: r.y + 4, w: r.w - 52, h: r.h - 8 } : inset(r, inCol);
+        return flow(c, box, narrow ? 11.5 : 15, range(k * 20, 20), narrow || short ? 1.3 : 1.8);
+      });
+      /* Five pages of one height, cut to the longest, all starting on the same
+         line. (Stacked rows on a phone keep their writing centred.) */
+      var colTall = Math.min(G.cols[0].h, Math.max.apply(null, flows.map(function (f) { return f.lines * f.lh; })) + inCol * 2 + 16);
+      flows.forEach(function (f, k) {
+        var r = G.cols[k], dy = 0;
+        if (!stack) {
+          r.y = head + (ch - head - colTall) / 2; r.h = colTall;
+          dy = r.y + inCol + 6 + f[k * 20].s * .95 - f.top;
+        }
+        f.forEach(function (o, i) { o.y += dy; G.days[i] = o; });
+      });
+
+      /* a grid of problems */
+      var gw = Math.min(cw, 640), gh = Math.min(ch - head, 440), gx = (cw - gw) / 2, gy = head + (ch - head - gh) / 2;
+      var cellW = gw / 10, cellH = gh / 10;
+      G.gridTop = gy;
+      G.grid = W.map(function (word, i) {
+        var cx = gx + (i % 10) * cellW + 2, cy = gy + Math.floor(i / 10) * cellH + 2;
+        return { cx: cx, cy: cy, cwd: cellW - 4, chg: cellH - 4, row: Math.floor(i / 10) };
+      });
+
+      /* the week a plan makes: one planner sheet */
+      var ww = Math.min(cw, 540), rowH = Math.min(74, (ch - 24) / 5);
+      G.week = { x: (cw - ww) / 2, y: (ch - rowH * 5) / 2, w: ww, h: rowH * 5, row: rowH };
+      return G;
+    }
+
+    /* drawing */
+    function sheet(c, r, a, color, lift, radius) {
+      if (a <= .01) return;
+      c.globalAlpha = a; c.fillStyle = color || '#fdfdff';
+      if (lift) { c.shadowColor = 'rgba(2,5,18,.45)'; c.shadowBlur = lift; c.shadowOffsetY = lift / 3; }
+      c.beginPath(); c.roundRect(r.x, r.y, r.w, r.h, Math.min(radius == null ? 14 : radius, r.h / 2)); c.fill();
+      c.globalAlpha = 1; c.shadowBlur = 0; c.shadowOffsetY = 0;
+    }
+    /* the ruled lines of a page of notes, under each line of writing */
+    function rules(c, r, f, a) {
+      if (a <= .01) return;
+      c.globalAlpha = a; c.fillStyle = '#e3e9f6';
+      var y = f.top + f[0].s * .42;
+      while (y - f.lh > r.y + 10) y -= f.lh;
+      for (; y < r.y + r.h - 8; y += f.lh) c.fillRect(r.x + 10, Math.round(y), r.w - 20, 1);
+      c.globalAlpha = 1;
+    }
+    function lerpBox(a, b, t) { return { x: mix(a.x, b.x, t), y: mix(a.y, b.y, t), w: mix(a.w, b.w, t), h: mix(a.h, b.h, t) }; }
+    function text(c, str, x, y, size, weight, color, a, align) {
+      if (a <= .01) return;
+      c.globalAlpha = a; c.fillStyle = color; c.textAlign = align || 'left';
+      c.font = font(weight, size); c.fillText(str, x, y);
+      c.textAlign = 'left'; c.globalAlpha = 1;
+    }
+
+    function draw(c, G, p) {
+      var split = span(p, .08, .17), forget = span(p, .18, .27),
+          cram = span(p, .35, .41), spread = span(p, .46, .545),
+          group = span(p, .60, .665), shuffle = span(p, .72, .79),
+          week = span(p, .838, .91), narrow = G.narrow;
+      c.clearRect(0, 0, G.cw, G.ch);
+
+      /* the paper */
+      var gone = ease(span(cram, 0, .45)), parted = split >= .8;
+      if (split === 0) { sheet(c, G.one, 1, null, 34); rules(c, G.one, G.a, 1); }
+      else if (parted) {
+        [G.r, G.t].forEach(function (f, n) { sheet(c, G.two[n], 1 - gone, null, 28); rules(c, G.two[n], f, (1 - gone) * span(split, .8, 1)); });
+      } else {
+        var st = ease(split / .8);
+        [0, 1].forEach(function (n) {
+          var box = lerpBox(G.one, G.two[n], st), k = Math.min(box.w / G.one.w, box.h / G.one.h);
+          sheet(c, box, 1, null, 28);
+          c.save(); c.translate(box.x + (box.w - G.one.w * k) / 2, box.y + (box.h - G.one.h * k) / 2); c.scale(k, k);
+          for (var i = 0; i < 100; i++) text(c, W[i], G.a[i].x - G.one.x, G.a[i].y - G.one.y, G.a[i].s, 500, INK, 1 - unit((split - .6) / .2));
+          c.restore();
+        });
+      }
+
+      /* each day's page arrives just before its words land */
+      var colOut = 1 - ease(span(group, 0, .25));
+      var colA = range(0, 5).map(function (k) { return ease(span(spread, k * .16, k * .16 + .14)) * colOut; });
+      G.cols.forEach(function (r, k) { sheet(c, r, colA[k], null, 22, 12); });
+
+      /* headings over the pictures. No score is shown until the fading is done:
+         the study never measured a "100%" to count down from. */
+      var la = ease(span(split, .8, 1)) * (1 - ease(span(cram, 0, .3))), done = ease(span(forget, .82, 1));
+      [['Reread', 'Reread: 40% a week later', 'Reread: 40%'], ['Tested', 'Tested: 61% a week later', 'Tested: 61%']].forEach(function (h, n) {
+        var r = G.two[n], x = r.x + r.w / 2, y = r.y - 11, size = narrow ? 14 : 18;
+        text(c, h[0], x, y, size, 650, WHITE, la * (1 - done), 'center');
+        text(c, G.stack || !narrow ? h[1] : h[2], x, y, size, 650, WHITE, la * done, 'center');
+      });
+      text(c, 'One night', G.cw / 2, G.ch * .24, narrow ? 16 : 22, 650, WHITE, ease(span(cram, .7, 1)) * (1 - ease(span(spread, 0, .25))), 'center');
+      ['Mon', 'Tue', 'Wed', 'Thu', 'Fri'].forEach(function (d, k) {
+        var r = G.cols[k];
+        if (G.stack) text(c, d, r.x + 10, r.y + r.h / 2 + 5, 13, 700, '#2851c8', colA[k]);
+        else text(c, d, r.x + r.w / 2, r.y - 10, narrow ? 14 : 18, 650, WHITE, colA[k], 'center');
+      });
+      var title = ease(span(group, .8, 1)) * (1 - ease(span(week, 0, .3)));
+      text(c, shuffle > .5 ? 'Mixed together' : 'One kind at a time', G.cw / 2, G.gridTop - 12, narrow ? 14 : 19, 650, WHITE,
+           title * (shuffle > 0 && shuffle < 1 ? Math.abs(shuffle * 2 - 1) : 1), 'center');
+
+      /* the words, and then the tiles they turn into */
+      var twins = parted && cram < 1;
+      var oneA = split === 0 ? 1 : 0, twoA = unit((split - .8) / .2);
+      var out = 1 - ease(span(week, 0, .35));
+      for (var copyN = twins ? 1 : 0; copyN >= 0; copyN--) {
+        var set = copyN ? G.t : G.r, keep = copyN ? TESTED : REREAD;
+        for (var i = 0; i < 100; i++) {
+          var day = Math.floor(i / 20);
+          var d = (i % 20) / 20 * .3 + day * .02;              /* a short wave, never all at once */
+          var t = ease(unit((cram - d) / .62));
+          var P = parted ? set[i] : G.a[i], x = P.x, y = P.y, s = P.s, q, color = INK;
+          var fade = keep.keep[i] ? 0 : unit((forget - keep.rank[i] * .85) / .15);
+          var a = (1 - .9 * fade) * (parted ? twoA : oneA);
+          if (copyN) a *= 1 - t;
+          if (cram > 0) {
+            q = G.cram[i];
+            x = mix(x, q.x, t); y = mix(y, q.y, t); s = mix(s, q.s, t);
+            if (!copyN) a = mix(a, .9, t);
+            color = mixColor(INK, PALE, t);
+          }
+          if (spread > 0) {
+            /* Monday's twenty leave the pile together and land, then Tuesday's;
+               each word turns to ink only as it reaches its own page. */
+            var tp = ease(unit((spread - day * .16 - (i % 20) / 20 * .08) / .28));
+            q = G.days[i];
+            x = mix(x, q.x, tp); y = mix(y, q.y, tp); s = mix(s, q.s, tp); a = mix(a, 1, tp);
+            /* A word still in flight turns to ink while it is over a page that
+               has arrived, or it would be pale writing on white. */
+            var over = 0;
+            for (var k = 0; k < 5; k++) {
+              var R = G.cols[k];
+              if (x + P.w / 2 > R.x && x + P.w / 2 < R.x + R.w && y > R.y && y < R.y + R.h) { over = colA[k]; break; }
+            }
+            color = mixColor(PALE, INK, Math.max(over, unit((tp - .7) / .3)));
+            if (tp < .7) a *= 1 - .45 * over;
+          }
+          var T = G.grid[i], chip = 0;
+          if (group > 0) {
+            a *= 1 - unit(group / .3);
+            chip = ease(unit((group - .25 - T.row * .05) / .3));
+          }
+          a *= week > 0 ? out : 1;
+          if (a > .01) text(c, W[i], x, y, s, 500, color, a);
+
+          if (chip > .01 && out > .01) {
+            /* each row of tiles turns over in order: same place, new kind */
+            var f = unit((shuffle - T.row * .06) / .4), kind = f < .5 ? (i < 34 ? 0 : i < 67 ? 1 : 2) : i % 3;
+            var h = T.chg * Math.max(.06, Math.abs(1 - 2 * f));
+            sheet(c, { x: T.cx, y: T.cy + (T.chg - h) / 2, w: T.cwd, h: h }, chip * out, TINT[kind][0], 0, 8);
+            if (h > T.chg * .6) text(c, SIGN[kind], T.cx + T.cwd / 2, T.cy + T.chg / 2 + (narrow ? 5 : 6), narrow || T.chg < 24 ? 13 : 18, 600, TINT[kind][1], chip * out, 'center');
+          }
+        }
+      }
+
+      /* the week a plan makes */
+      var K = G.week, wa = ease(span(week, .1, .45));
+      if (wa > .01) {
+        var top = K.y + (1 - wa) * 18;
+        sheet(c, { x: K.x, y: top, w: K.w, h: K.h }, wa, null, 34, 16);
+        WEEK.forEach(function (row, k) {
+          var ra = ease(unit((week - .3 - k * .08) / .36)) * wa;
+          var y = top + k * K.row, mid = y + K.row / 2 + 6, dx = (1 - ease(unit((week - .3 - k * .08) / .36))) * 14;
+          if (k === 4) sheet(c, { x: K.x + 6, y: y + 4, w: K.w - 12, h: K.row - 10 }, ra, '#e3ecff', 0, 10);
+          if (k) sheet(c, { x: K.x + 18, y: y, w: K.w - 36, h: 1 }, wa, '#e3e9f6', 0, 0);
+          text(c, row[0], K.x + 22 + dx, mid, narrow ? 15 : 17, 700, '#2851c8', ra);
+          text(c, row[1], K.x + (narrow ? 72 : 92) + dx, mid, narrow ? 14 : 17, 600, '#1a1d2e', ra);
+        });
+      }
+      c.globalAlpha = 1;
+    }
+
+    function words(p) {
+      acts.forEach(function (el, k) {
+        /* one out before the next comes in, so two headlines never overlap */
+        var a = unit((p - CUTS[k]) / .025), b = unit((CUTS[k + 1] - p) / .025);
+        var o = (k === 0 ? 1 : a) * (k === acts.length - 1 ? 1 : b);
+        var y = (1 - o) * (p < CUTS[k] + .03 ? 14 : -14);
+        var key = o.toFixed(3) + '|' + y.toFixed(1);
+        if (el._k !== key) { el._k = key; el.style.opacity = o.toFixed(3); el.style.translate = '0 ' + y.toFixed(1) + 'px'; }
+      });
+    }
+
+    function fit(canvas) {
+      var w = canvas.clientWidth, h = canvas.clientHeight, dpr = Math.min(2, window.devicePixelRatio || 1);
+      canvas.width = Math.round(w * dpr); canvas.height = Math.round(h * dpr);
+      var c = canvas.getContext('2d'); c.setTransform(dpr, 0, 0, dpr, 0, 0);
+      return { c: c, w: w, h: h };
+    }
+
+    /* Reduced motion: one finished picture under each act's words. Made once;
+       the stylesheet shows them or hides them. */
+    function drawStills() {
+      if (!stills) {
+        stills = [0, .31, .565, .82, 1].map(function (p, k) {
+          var box = document.createElement('div'), c = document.createElement('canvas');
+          box.className = 'rs-still'; box.setAttribute('aria-hidden', 'true'); box.appendChild(c);
+          acts[k].appendChild(box);
+          return { p: p, cv: c };
+        });
+      }
+      stills.forEach(function (s) {
+        if (!s.cv.clientWidth) return;
+        var f = fit(s.cv); draw(f.c, build(f.c, f.w, f.h), s.p);
+      });
+    }
+
+    function size() {
+      if (!ready) return;
+      if (staticMode()) { drawStills(); return; }
+      if (!cv.clientWidth || !cv.clientHeight) return;
+      var f = fit(cv); ctx = f.c; L = build(ctx, f.w, f.h); draw(ctx, L, at);
+    }
+    function apply(p) {
+      at = p;
+      if (staticMode() || !ready) return;
+      if (!L || L.cw !== cv.clientWidth || L.ch !== cv.clientHeight) size();
+      if (L) draw(ctx, L, p);
+      words(p);
+    }
+    function reset() {
+      acts.forEach(function (el) { el.style.opacity = ''; el.style.translate = ''; el._k = undefined; });
+      L = null;
+    }
+
+    /* Canvas text needs the font in hand, or it is measured in a fallback. */
+    function start() { ready = true; size(); if (!staticMode()) words(at); }
+    if (cv.getContext && CanvasRenderingContext2D.prototype.roundRect) {
+      if (document.fonts && document.fonts.load) {
+        Promise.all([document.fonts.load('500 16px "DM Sans"'), document.fonts.load('650 16px "DM Sans"')]).then(start, start);
+      } else start();
+      if (window.ResizeObserver) new ResizeObserver(size).observe(cv);
+    }
+
+    return { apply: apply, size: size, reset: reset };
+  })();
+
   var SHEET_R = 72;
   function applyCurtain(t) {
     if (staticMode()) return;
     /* t: 1 while the sheet is still below the screen, 0 once its top is at the top. */
     setVar(rowsSheet, '--rt', SHEET_R * smooth(t, 0, .85), '_rt', .05);
-    setVar(cwStage, '--cv', 1 - t, '_cv', .004);
+    setVar(rsStage, '--cv', 1 - t, '_cv', .004);
     var docked = t <= .004;
-    if (docked !== rowsSheet.classList.contains('is-docked')) { rowsSheet.classList.toggle('is-docked', docked); cwStage.classList.toggle('is-covered', docked); }
+    if (docked !== rowsSheet.classList.contains('is-docked')) { rowsSheet.classList.toggle('is-docked', docked); rsStage.classList.toggle('is-covered', docked); }
   }
   /* Each feature holds still for most of its share of the scroll and changes
      quickly around the boundary, so one is always readable at rest. */
@@ -2644,10 +2934,12 @@ body.paused *, body.paused *::before, body.paused *::after { animation-play-stat
       }, 140);
     });
   });
-  Scrub.add({ el: cwOuter, k: .14, snap: true, measure: function (vh) {
-    var range = cwOuter.offsetHeight - vh;
-    return range <= 0 ? 0 : clamp(-cwOuter.getBoundingClientRect().top / range, 0, 1);
-  }, apply: applyWall });
+  /* The last screen of the section is the sheet rising over it, so the scene's
+     own run ends one screen early. */
+  Scrub.add({ el: rsOuter, k: .09, snap: true, measure: function (vh) {
+    var range = rsOuter.offsetHeight - 2 * vh;
+    return range <= 0 ? 0 : clamp(-rsOuter.getBoundingClientRect().top / range, 0, 1);
+  }, apply: Research.apply });
   Scrub.add({ el: rowsSheet, k: .2, snap: true, measure: function (vh) { return clamp(rowsSheet.getBoundingClientRect().top / vh, 0, 1); }, apply: applyCurtain });
   var fxItem = Scrub.add({ el: fxOuter, k: .14, snap: true, measure: function (vh) {
     var range = fxOuter.offsetHeight - vh;
@@ -2658,17 +2950,16 @@ body.paused *, body.paused *::before, body.paused *::after { animation-play-stat
      phone, reduced motion switched on or off): every inline value the scroll
      wrote is removed, and the next frame writes them again if they are wanted. */
   function resetShows() {
-    cwCards.forEach(function (c) { c.style.transform = ''; c.style.opacity = ''; c.style.zIndex = ''; c._tf = c._o = c._z = undefined; });
-    cwHead.style.opacity = ''; cwHead.style.transform = ''; cwHead._o = cwHead._t = undefined;
+    Research.reset();
     fxFaces.forEach(function (f) {
       f.el.style.opacity = ''; f.el.style.visibility = ''; f.text.style.transform = ''; if (f.vis) f.vis.style.transform = ''; f.k = f.v = '';
     });
     fxSteps.cur = undefined;
     rowsSheet.style.removeProperty('--rt'); rowsSheet._rt = undefined;
-    cwStage.style.removeProperty('--cv'); cwStage._cv = undefined;
-    rowsSheet.classList.remove('is-docked'); cwStage.classList.remove('is-covered');
+    rsStage.style.removeProperty('--cv'); rsStage._cv = undefined;
+    rowsSheet.classList.remove('is-docked'); rsStage.classList.remove('is-covered');
   }
-  function remeasureShows() { if (staticMode()) return; measureWall(); }
+  function remeasureShows() { Research.size(); }
   var showsTimer = null;
   window.addEventListener('resize', function () { clearTimeout(showsTimer); showsTimer = setTimeout(function () { remeasureShows(); Scrub.kick(); }, 120); });
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(function () { remeasureShows(); Scrub.kick(); });
