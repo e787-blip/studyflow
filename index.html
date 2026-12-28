@@ -2438,6 +2438,9 @@ body.paused *, body.paused *::before, body.paused *::after { animation-play-stat
        something on a rope. So the follow is quicker, and what is left of it
        is a softness, not a lag. */
     function soft(k) { return window.SFSmooth && SFSmooth.active ? Math.min(.5, k * 2.6) : k; }
+    /* An item with `glide` asks for that follow as it stands: the research
+       scene takes a little of the double easing on purpose, so that the steps
+       of a wheel run together. */
     function add(it) { it.shown = it.shown === undefined ? 0 : it.shown; it.target = it.shown; it.active = false; items.push(it); return it; }
     function kick() { if (raf === null) raf = requestAnimationFrame(tick); }
     function tick(now) {
@@ -2523,7 +2526,7 @@ body.paused *, body.paused *::before, body.paused *::after { animation-play-stat
     var W = TEXT.split(/\s+/).slice(0, 100);
     var TINT = [['#4a7cf6', '#ffffff'], ['#c9d8ff', '#1a2a5c'], ['#26346b', '#dfe7ff']], SIGN = ['+', '\u00d7', '\u00f7'];
     var WEEK = [['Mon', 'Lesson and flashcards'], ['Tue', 'Practice questions'], ['Wed', 'Teach it back'], ['Thu', 'Mixed review'], ['Fri', 'Quick recap, then the test']];
-    var CUTS = [0, .055, .305, .575, .825, 1.01];          /* where each act's words take over */
+    var CUTS = [0, .05, .275, .555, .825, 1.01];          /* where each act's words take over */
     var INK = '#1a2350', PALE = '#c9d8ff', WHITE = '#eef2ff';
 
     var cv = document.getElementById('rs-cv'), copy = document.getElementById('rs-copy');
@@ -2652,7 +2655,8 @@ body.paused *, body.paused *::before, body.paused *::after { animation-play-stat
       /* the week a plan makes: one planner sheet */
       var ww = Math.min(cw, 540), rowH = Math.min(74, (ch - 24) / 5);
       G.week = { x: (cw - ww) / 2, y: (ch - rowH * 5) / 2, w: ww, h: rowH * 5, row: rowH };
-      G.ink = atlas(G.a[0].s, INK); G.pale = atlas(G.a[0].s, PALE);
+      var big = Math.max(G.a[0].s, G.cram[0].s, G.days[0].s, G.r[0].s);
+      G.ink = atlas(big, INK); G.pale = atlas(big, PALE);
       return G;
     }
 
@@ -2731,10 +2735,10 @@ body.paused *, body.paused *::before, body.paused *::after { animation-play-stat
     }
 
     function draw(c, G, p) {
-      var split = span(p, .04, .13), forget = span(p, .14, .245),
-          cram = span(p, .31, .41), spread = span(p, .43, .555),
-          group = span(p, .58, .68), shuffle = span(p, .69, .79),
-          week = span(p, .83, .945), narrow = G.narrow;
+      var split = span(p, .035, .12), forget = span(p, .13, .23),
+          cram = span(p, .285, .38), spread = span(p, .42, .545),
+          group = span(p, .565, .66), shuffle = span(p, .70, .795),
+          week = span(p, .835, .945), narrow = G.narrow;
       c.clearRect(0, 0, G.cw, G.ch);
       c.imageSmoothingQuality = 'high';
 
@@ -2770,13 +2774,13 @@ body.paused *, body.paused *::before, body.paused *::after { animation-play-stat
         text(c, h[0], x, y, size, 650, WHITE, la * (1 - unit(done * 2)), 'center');
         text(c, G.stack || !narrow ? h[1] : h[2], x, y, size, 650, WHITE, la * unit(done * 2 - 1), 'center');
       });
-      text(c, 'One night', G.cw / 2, G.ch * .24, narrow ? 16 : 22, 650, WHITE, ease(span(cram, .7, 1)) * (1 - ease(span(spread, 0, .25))), 'center');
+      text(c, 'One night', G.cw / 2, G.ch * .24, narrow ? 16 : 22, 650, WHITE, ease(span(cram, .55, .9)) * (1 - ease(span(spread, 0, .25))), 'center');
       ['Mon', 'Tue', 'Wed', 'Thu', 'Fri'].forEach(function (d, k) {
         var r = G.cols[k];
         if (G.stack) text(c, d, r.x + 10, r.y + r.h / 2 + 5, 13, 700, '#2851c8', colA[k]);
         else text(c, d, r.x + r.w / 2, r.y - 10, narrow ? 14 : 18, 650, WHITE, colA[k], 'center');
       });
-      var title = ease(span(group, .8, 1)) * (1 - ease(span(week, 0, .3)));
+      var title = ease(span(group, .6, .9)) * (1 - ease(span(week, 0, .3)));
       text(c, shuffle > .5 ? 'Mixed together' : 'One kind at a time', G.cw / 2, G.gridTop - 12, narrow ? 14 : 19, 650, WHITE,
            title * (shuffle > 0 && shuffle < 1 ? Math.abs(shuffle * 2 - 1) : 1), 'center');
 
@@ -2868,7 +2872,7 @@ body.paused *, body.paused *::before, body.paused *::after { animation-play-stat
        the stylesheet shows them or hides them. */
     function drawStills() {
       if (!stills) {
-        stills = [0, .28, .565, .81, 1].map(function (p, k) {
+        stills = [0, .255, .55, .815, 1].map(function (p, k) {
           var box = document.createElement('div'), c = document.createElement('canvas');
           box.className = 'rs-still'; box.appendChild(c);
           /* The last picture is the only place the week is written, so it is named. */
@@ -2990,7 +2994,7 @@ body.paused *, body.paused *::before, body.paused *::after { animation-play-stat
   });
   /* The last screen of the section is the sheet rising over it, so the scene's
      own run ends one screen early. */
-  Scrub.add({ el: rsOuter, glide: .075, eps: .00002, snap: true, measure: function (vh) {
+  Scrub.add({ el: rsOuter, glide: .14, eps: .0001, snap: true, measure: function (vh) {
     var range = rsOuter.offsetHeight - 2 * vh;
     return range <= 0 ? 0 : clamp(-rsOuter.getBoundingClientRect().top / range, 0, 1);
   }, apply: Research.apply });

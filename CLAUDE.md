@@ -3898,12 +3898,13 @@ are scoring higher") are gone.
   **Smoothness (the owner: "much, much smoother"), keep these:** each phase
   gets 10-12% of the run (about 40vh) with a gentle smoothstep, and each word
   most of its phase; the scene has its own longer follow (`Scrub` item
-  `glide: .075`, `eps: .00002` - the default epsilon snapped words 20px at the
-  end of a scroll); words are painted once into an ink and a pale picture and
+  `glide: .14`, `eps: .0001` - lower than .14 trailed the scroll by up to
+  1.5s); words are painted once into an ink and a pale picture and
   only moved (never `fillText` at a changing size: it shimmers); sheet shadows
   are made once; the two pages are the first page moved and shrunk, so nothing
   rewraps; headlines change with CSS transitions, not with the wheel. A wheel
-  notch moves a word about 5px a frame (p95 17px; it was 346px). Claims: only what
+  notch moves a word about 18px a frame (p95 35px; it was 112 and 226),
+  measured by tracking each of the 100 words itself. Claims: only what
   each study found (Roediger and Karpicke 2006, Cepeda 2006, Taylor and
   Rohrer 2010, Kornell 2009, Fiorella and Mayer 2013, Gais 2006).
 - **The curtain** (`#rows-sheet`, `margin-top: -100vh`, so it overlaps the last
