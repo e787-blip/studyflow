@@ -1276,3 +1276,28 @@ students using the GCF method on LCM stories and the other way, with no count
 of swaps and a table that disagrees with its own text. The card never says
 "GCF" or "LCM" in the story: the learner builds the rows or the bags.
 
+## 32. Leap ahead, Same-size pieces (Dec 28)
+
+Two equation cards (`sf-eqreal.js`, kinds `leap`, `cut`). Notes:
+`docs/daily-question-types/research_notes/Sequences and unlike fractions/`.
+**No study of either card's shape was found.** Standards wording came through a
+fetch tool in pieces: check it before quoting.
+
+**Leap ahead.** CCSS HSF.BF.A.2, HSF.LE.A.2; 8.F.B.4 behind them. "Which term has
+this value" is not named in any of them: it is our step. El Mouhayar & Jurdak 2015
+(1232 students, grades 4-11, Lebanon; shares of coded answers, linear and
+non-linear tasks together, NOT error rates): asked for step 9, 67% went on adding
+one at a time; asked for step 100, 26% did, 32% went from the start by jumps and
+26% scaled up an earlier term. So the card asks for a far term, and the start is
+never the change or twice it, or scaling and "one change for every term" would
+come out right. No measured rate was found for the one-step-too-many slip; it is
+named because the arithmetic makes it easy to spot.
+
+**Same-size pieces.** CCSS 5.NF.A.1 and A.2, whose own example of an answer to
+doubt is 2/5 + 1/2 = 3/7, because 3/7 is less than 1/2: that is why the guess
+comes first. In US grades 6 and 8, adding and subtracting was right 80% of the
+time with like denominators and 55% with unlike ones (cited second hand; see the
+notes). Any common denominator is allowed by the standard, so the card takes any.
+Bars: the IES guide recommends pictures (moderate evidence); one grade 3 study
+found circles added nothing over symbols for LIKE denominators; no direct test of
+bars for unlike denominators was found. Do not call the card proven.

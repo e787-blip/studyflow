@@ -45,6 +45,10 @@
   var DAY_CAP = { readingset: 3, write: 4 };
   var MATH_CAP = { bigequation: MATH_DAY, wordproblem: 10, errorspot: 3 };
 
+  /* Family keys that are not words a learner would read. */
+  var TOPIC_NAMES = { arithseq: 'arithmetic sequences', geoseq: 'geometric sequences', fracadd: 'adding and subtracting fractions', trig: 'trigonometry', numbers: 'factors and multiples', data: 'averages and data' };
+  function topicName(k) { return TOPIC_NAMES[k] || k; }
+
   function flat(v, n) {
     if (typeof v !== 'string') return '';
     return v.replace(/<[^>]*>/g, ' ').replace(/[<>{}]/g, ' ').replace(/["“”]/g, '\'')
@@ -96,7 +100,7 @@
       '     (leave it out when type, direction or difficulty already say it all, and for "impossible").\n' +
       'difficulty: "easier", "harder", or "same" unless they asked.\n' +
       (f.maths && f.mathTopics && f.mathTopics.length
-        ? 'mathTopic: "none", or the one of these they asked to practise: ' + f.mathTopics.join(', ') + '.\n' : '') +
+        ? 'mathTopic: "none", or the one of these they asked to practise: ' + f.mathTopics.map(function (k) { return TOPIC_NAMES[k] ? k + ' (' + TOPIC_NAMES[k] + ')' : k; }).join(', ') + '.\n' : '') +
       'If they asked for nothing in particular, asks is empty. Return ONLY JSON with these fields:\n' +
       '{"asks":[],"difficulty":"same"' + (f.maths ? ',"mathTopic":"none"' : '') + '}';
   }
@@ -117,7 +121,7 @@
       if (Object.prototype.hasOwnProperty.call(e.counts, k)) counts.push((e.counts[k] || 'no') + ' ' + (SHORT[k] || k));
     }
     if (counts.length) out.push('Each day: ' + counts.join(', ') + '.');
-    if (e.mathTopic) out.push('Practising ' + e.mathTopic + '.');
+    if (e.mathTopic) out.push('Practising ' + topicName(e.mathTopic) + '.');
     if (e.difficulty) out.push(e.difficulty.charAt(0).toUpperCase() + e.difficulty.slice(1) + ' than usual.');
     if (e.method.length) out.push('Your lesson will show the work your way.');
     if (e.instructions.length) {
@@ -283,7 +287,7 @@
     if (none.length) out.push('Write none of these: ' + none.join('; ') + '.');
     if (some.length) out.push('The quota below was changed for them: ' + some.join('; ') + '.');
     if (edits.difficulty) out.push('Make the lesson and every question noticeably ' + edits.difficulty.toUpperCase() + ' than usual.');
-    if (edits.mathTopic) out.push('Practise this kind of maths: ' + edits.mathTopic + '.');
+    if (edits.mathTopic) out.push('Practise this kind of maths: ' + topicName(edits.mathTopic) + '.');
     if ((edits.method || []).length) out.push('They told you how they do the work. Show every step that way, in their words: ' +
       edits.method.map(function (w) { return '"' + flat(w, 200) + '"'; }).join('; ') + '.');
     if (!out.length) return '';

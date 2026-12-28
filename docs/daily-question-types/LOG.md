@@ -11,7 +11,75 @@
 
 Branch `daily-question-types`. Nothing here is live until the owner says merge.
 
-## Waiting to be merged: Around or inside, How big a change (Dec 16), Up then down, Steepness (Dec 17), Grow or shrink, Cover it, What are the chances? (Dec 18), Read the plan, Slide the point (Dec 19), Find the sides, Two cans (Dec 20), Above and below zero, Does it scale? (Dec 21), Two orders, How many fit? (Dec 22), Shadow height, Draw the line (Dec 23), What goes first?, Wrap the box (Dec 25), Fill the bar, Stand at the angle (Dec 26), Square it up, Make them match (Dec 27). TWENTY-THREE types. All 14 equation cards from Dec 9 to Dec 15 went live on Dec 15 (merged to main through `d6163bd`).
+## Waiting to be merged: Around or inside, How big a change (Dec 16), Up then down, Steepness (Dec 17), Grow or shrink, Cover it, What are the chances? (Dec 18), Read the plan, Slide the point (Dec 19), Find the sides, Two cans (Dec 20), Above and below zero, Does it scale? (Dec 21), Two orders, How many fit? (Dec 22), Shadow height, Draw the line (Dec 23), What goes first?, Wrap the box (Dec 25), Fill the bar, Stand at the angle (Dec 26), Square it up, Make them match (Dec 27), Leap ahead, Same-size pieces (Dec 28). TWENTY-FIVE types. All 14 equation cards from Dec 9 to Dec 15 went live on Dec 15 (merged to main through `d6163bd`).
+
+## 2026-12-28
+
+**2 new types, both equations students must learn** (kinds `leap`, `cut`):
+
+- `leap`, "Leap ahead" (HSF.BF.A.2, HSF.LE.A.2, 8.F.B.4; theatre rows, savings,
+  bricks, a bus card, doubling): slide a handle along a line to a far term, in one
+  go or in stops, and type what is there; pick the rule for n; then go backwards
+  (which row has 131 seats?). Named: one step too many or too few, starting from
+  nothing, going the wrong way, one short on the way back. A wrong rule is tried on
+  a term that is on screen. **Stays with `plan.method`**, without the rule step
+  and with no way of working in its hint, notes or explanation.
+- `cut`, "Same-size pieces" (5.NF.A.1-2, 7.NS.A.1d; cups, miles, hours, paint): a
+  guess that is not marked, then cut the pieces of two bars until all are one
+  size, count them, write the sum or difference. Any common size and any equal
+  answer count. Named: a top that did not change, bottoms added. **Off with
+  `plan.method`** (cutting is one way of working).
+
+**Improved first:**
+
+- Square it up had seeds where a WRONG equation gave the right length (area 16:
+  4 × s = 16; volume 216: 6 × e² = 216). Gone, with a test that solves every
+  wrong equation.
+- Wrong cards: "Arithmetic sequences: explicit formulas", "Recursive formulas" and
+  "Distance between points" got Get it alone; "Converting fractions to decimals"
+  got unit conversion; "Probability of two events" got a one-event card. (All five
+  are cards that are LIVE on main.)
+- A sequences day was filled with "x + 7 = 15", and an adding-fractions day with
+  "6/10 ÷ 5/6". New families `arithseq`, `geoseq`, `sequences`, `fracadd` in
+  `sf-mathgen.js`, and those titles are filed as maths.
+- **The model's sequence questions are worked out again (`sequenceOk`,
+  `sf-questions.js`).** A real day asked "Which term is it? 4, 7, 10, 13, ..."
+  without naming a number, twice, and left two blanks where one was wanted.
+  Those, and any wrong key, are dropped.
+- **A lesson is no longer thrown away for one quote.** Two of three real tries at a
+  fractions lesson had a key written `{step":` or `{\"step\":`; `repairJSON` mends
+  both (the real replies now give a whole lesson).
+- "5, 9, 13, ..." lost a dot on the card, and `a(n)` was headed "Solve for n".
+
+**Picked by measurement:** `kindsFor` over 80 titles: sequences and adding
+fractions got nothing.
+
+**Research (deep-research skill, two researchers, report-writer step skipped):**
+`question-design.md` 32. No study of either card's shape.
+
+**Real model (19 Haiku calls, 5 one-day plans, 3 note sets, every key read):** all
+five titles reach the cards. Leap ahead was on in all three sequence plans (one
+had set a method, and got the plain version). Same-size pieces was on in one
+fractions plan and OFF in the other: the SAME notes set a method the second time.
+Wrong on the first runs, then fixed: the questions above, and a word problem that
+said "after 5 months" and answered for month 5 (the prompt now asks for a numbered
+one; the rerun was right, one arithmetic day only). The geometric prompt was not
+run again after that change.
+
+**Artifact:** `scheduled.js` updated (version 1798475276-db13), checksum
+identical; both entries answered right and wrong in headless Chrome first, 375
+light and 1280 dark.
+
+**Tests:** `test_eq_leap_cut.js`, in `run_all.sh` (failed first; `SF_ONLY=leap|cut|day`
+and `SF_SIZE` run the parts side by side, about 25 seconds in all). SUITE_RESULT
+
+**Still needs work:** neither card is in the teacher builder; not seen on a real
+phone (the slider was driven by script and keys, not a finger); motion checked in
+stills only; no mixed numbers in Same-size pieces; the owner's `plan.method`
+question from Dec 19 now also decides how often Same-size pieces is seen. Titles
+still with no card: compound events, box plots, multiplying fractions, volume of
+cones and spheres, substitution, polygon angles. `sequenceOk` reads only
+lists of numbers, not sentences.
 
 ## 2026-12-27
 

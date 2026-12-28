@@ -17,6 +17,10 @@ ok(keeps(card('2x = 14', undefined)) && keeps(card('2x = 14', '')) && keeps(card
 ok(keeps(card('2x = 14', '2x = 8', 'Step 1 is correct. Step 2 adds 3 when it should subtract.')), '"step 1 is correct" is not a confession');
 for (const e of ['Steps 1 and 2 are completely correct. Step 3 forgets the 6.', 'There is no error in step 1. The mistake is in step 2: subtract, do not add.', 'There are no mistakes in the first two lines, but the third is wrong.']) ok(keeps(card('2x = 14', '2x = 8', e)), 'an ordinary explanation is not a confession: ' + e);
 for (const e of ['Actually, there is no error here.', 'This solution is entirely correct.', 'On checking, there is no mistake.']) ok(!keeps(card('2x = 14', '2x = 8', e)), 'a confession is: ' + e);
+/* Dec 28: one key with a lost or escaped quote threw a whole real lesson away. */
+for (const [w, bad] of [['every quote in its object escaped', '{"title":"Adding fractions","steps":[{"step":"A","why":"one, two: three"},{\\"step\\":\\"B\\",\\"why\\":\\"c\\"}]}'], ['a lost quote', '{"title":"Adding fractions","steps":[{"step":"A","why":"one, two: three"},{step":"B","why":"c"}]}'], ['escaped quotes', '```json\n{"title":"Adding fractions","steps":[{"step":"A","why":"one, two: three"},{\\"step\\":"B","why":"c"}]}\n```']]) {
+  const r = Q.repairJSON(bad); ok(r && r.steps && r.steps.length === 2 && r.steps[1].step === 'B' && r.steps[0].why === 'one, two: three', 'a key with ' + w + ' is mended, and the text around it is untouched');
+}
 ok(Q.sanitizeDayQuestions({ title: 't', questions: [card('x = 4', 'x = 4')] }, { edit: true }).questions.length === 1, "a teacher's own edit is left alone");
 ok(/"fix":/.test(Q.qtpl('errorspot', 'Easy', 0)), 'the shape asks for the line written right');
 console.log(fails ? 'ERROR FIX FAILED' : 'ERROR FIX OK');

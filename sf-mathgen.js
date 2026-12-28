@@ -167,6 +167,12 @@
       hint: 'Common bottom first, then subtract the tops.',
       why: 'A common bottom is ' + L + ': ' + (p.a * (L / p.b)) + '/' + L + ' ' + M + ' ' + (p.c * (L / p.d)) + '/' + L + ' = ' + n + '/' + L + (frac(n, L) !== n + '/' + L ? ', which simplifies to ' + frac(n, L) : '') + '.' };
   }
+  /* Dec 28. A day about adding and taking away was padded with "6/10 ÷ 5/6". */
+  function fracWhole() {
+    var b = pick([3, 4, 5, 6, 8]), a = ri(1, b - 1); while (gcd(a, b) > 1) a = ri(1, b - 1);
+    return { q: 'Subtract the fractions', eq: '1 ' + M + ' ' + a + '/' + b, ans: (b - a) + '/' + b,
+      hint: 'How many pieces of that size make 1 whole?', why: '1 whole is ' + b + '/' + b + ', and ' + b + '/' + b + ' ' + M + ' ' + a + '/' + b + ' = ' + (b - a) + '/' + b + '.' };
+  }
   function fracMul() {
     var p = fracPair(false), n = p.a * p.c, d = p.b * p.d;
     return { q: 'Multiply the fractions', eq: p.a + '/' + p.b + ' × ' + p.c + '/' + p.d, ans: frac(n, d),
@@ -598,6 +604,43 @@
       hint: 'The two sharp angles of a right triangle add up to 90°. The side opposite one is adjacent to the other.', why: '90 ' + M + ' ' + a + ' = ' + (90 - a) + '. The side opposite one sharp angle is adjacent to the other, so the sine of one is the cosine of the other.' };
   }
 
+  /* ── SEQUENCES (Dec 28) ─────────────────────────────────────────────────
+     HSF.BF.A.2, HSF.LE.A.2. A sequences day was filled with "x + 7 = 15". The
+     start is never the change or twice it, or "one change for every term" and
+     "term 20 is twice term 10" would come out right. */
+  function sqA() { var a, d; do { a = ri(2, 30); d = pick([2, 3, 4, 5, 6, 7, 8, 9, -2, -3, -4, -5]); if (d < 0) a += 40; } while (a === d || a === 2 * d); return { a: a, d: d, at: function (n) { return a + d * (n - 1); } }; }
+  function sqG() { var a, r; do { a = ri(1, 7); r = pick([2, 3, 4, 5]); } while (a === r); return { a: a, r: r, at: function (n) { return a * Math.pow(r, n - 1); } }; }
+  function sqList(s, n) { var o = []; for (var i = 1; i <= n; i++) o.push(s.at(i)); return o.join(', '); }
+  function sqBy(d) { return d < 0 ? 'goes down by ' + (-d) : 'goes up by ' + d; }
+  function sqNext() { var s = sqA(); return { q: 'Find the next number', eq: sqList(s, 4) + ', ...', ans: String(s.at(5)), hint: 'How far is it from one number to the next?', why: 'Each number ' + sqBy(s.d) + ', so after ' + s.at(4) + ' comes ' + s.at(5) + '.' }; }
+  function sqGap() { var s = sqA(), k = ri(2, 4), o = []; for (var i = 1; i <= 5; i++) o.push(i === k ? '__' : s.at(i)); return { q: 'Find the missing number', eq: o.join(', '), ans: String(s.at(k)), hint: 'Look at two numbers that are side by side.', why: 'Each number ' + sqBy(s.d) + ', so the missing one is ' + s.at(k) + '.' }; }
+  function sqDiff() { var s = sqA(); return { q: 'Find the common difference', eq: sqList(s, 4) + ', ...', ans: String(s.d), hint: 'Take one number away from the number after it. It can be negative.', why: s.at(2) + ' ' + M + ' ' + s.at(1) + ' = ' + sg(s.d) + '.' }; }
+  function sqNth() { var s = sqA(), n = ri(8, 20); return { q: 'Find term ' + n, eq: sqList(s, 4) + ', ...', ans: String(s.at(n)), hint: 'Term 1 is ' + s.a + '. The change happens ' + (n - 1) + ' times after that.', why: 'From term 1 to term ' + n + ' is ' + (n - 1) + ' steps: ' + s.a + (s.d < 0 ? ' ' + M + ' ' : ' + ') + Math.abs(s.d) + ' × ' + (n - 1) + ' = ' + sg(s.at(n)) + '.' }; }
+  function sqWhich() { var s = sqA(), n = ri(9, 25), v = s.at(n); if (v < 1) { n = 7; v = s.at(n); } return { q: 'Which term is it?', eq: sqList(s, 4) + ', ... Which term is ' + v + '?', ans: String(n), hint: 'How many steps is it from ' + s.a + ' to ' + v + '? Then remember that ' + s.a + ' is term 1.', why: 'From ' + s.a + ' to ' + v + ' is ' + Math.abs(v - s.a) + ', which is ' + (n - 1) + ' steps of ' + Math.abs(s.d) + '. Term 1 comes before any step, so it is term ' + n + '.' }; }
+  function sqRule() { var a = ri(3, 20), d = ri(2, 9), n = ri(5, 20), def = 'a(n) = ' + a + ' + ' + d + '(n ' + M + ' 1). Find a(' + n + ').'; return { same: true, q: def, eq: def, ans: String(a + d * (n - 1)), hint: 'Put the number in place of n. Brackets first.', why: a + ' + ' + d + ' × ' + (n - 1) + ' = ' + (a + d * (n - 1)) + '.' }; }
+  function sgNext() { var s = sqG(); return { q: 'Find the next number', eq: sqList(s, 4) + ', ...', ans: String(s.at(5)), hint: 'What is each number multiplied by to get the next?', why: 'Each number is ' + s.r + ' times the one before: ' + s.at(4) + ' × ' + s.r + ' = ' + s.at(5) + '.' }; }
+  function sgGap() { var s = sqG(), k = ri(2, 4), o = []; for (var i = 1; i <= 5; i++) o.push(i === k ? '__' : s.at(i)); return { q: 'Find the missing number', eq: o.join(', '), ans: String(s.at(k)), hint: 'Look at two numbers side by side. What is the first multiplied by?', why: 'Each number is ' + s.r + ' times the one before, so the missing one is ' + s.at(k) + '.' }; }
+  function sgRatio() { var s = sqG(); return { q: 'Find the common ratio', eq: sqList(s, 4) + ', ...', ans: String(s.r), hint: 'Divide one number by the number before it.', why: s.at(2) + ' ÷ ' + s.at(1) + ' = ' + s.r + '.' }; }
+  function sgNth() { var s = sqG(), n = s.r === 2 ? ri(6, 8) : s.r === 3 ? 6 : 5; return { q: 'Find term ' + n, eq: sqList(s, 3) + ', ...', ans: String(s.at(n)), hint: 'Keep multiplying by the same number until you reach term ' + n + '.', why: s.a + ' × ' + s.r + '^' + (n - 1) + ' = ' + s.at(n) + '.' }; }
+  function sgWhich() { var s = sqG(), n = s.r === 2 ? ri(6, 9) : ri(5, 6); return { q: 'Which term is it?', eq: sqList(s, 3) + ', ... Which term is ' + s.at(n) + '?', ans: String(n), hint: 'Keep going until you reach it, counting the terms.', why: 'Multiplying by ' + s.r + ' again and again from ' + s.a + ' reaches ' + s.at(n) + ' at term ' + n + '.' }; }
+  function sgRule() { var a = ri(2, 6), r = ri(2, 4), n = r === 2 ? ri(4, 7) : ri(3, 5), def = 'a(n) = ' + a + ' * ' + r + '^(n ' + M + ' 1). Find a(' + n + ').'; return { same: true, q: def, eq: def, ans: String(a * Math.pow(r, n - 1)), hint: 'Put the number in place of n. Work out the power before you multiply.', why: r + '^' + (n - 1) + ' = ' + Math.pow(r, n - 1) + ', and ' + a + ' × ' + Math.pow(r, n - 1) + ' = ' + (a * Math.pow(r, n - 1)) + '.' }; }
+  function wpRows() {
+    var a = ri(11, 24), d = ri(2, 5), n = ri(8, 20), t = a + d * (n - 1);
+    return { scenario: 'The front row of a hall has ' + a + ' seats. Each row behind it has ' + d + ' more than the row in front.',
+      question: 'How many seats are in row ' + n + '?',
+      steps: [st('Multiply ' + d + ' by ' + (n - 1) + ', the rows after row 1.', d * (n - 1), 'seats', 'Row 1 has no extra seats yet.'),
+              st('Add {1} and ' + a + '.', t, 'seats', 'Row 1 already had ' + a + '.')],
+      answer: String(t), hint: 'Row 1 has ' + a + '. The extra seats start in row 2.',
+      explanation: 'Row ' + n + ' is ' + (n - 1) + ' rows after row 1: ' + d + ' × ' + (n - 1) + ' = ' + (d * (n - 1)) + ' extra seats, and ' + a + ' + ' + (d * (n - 1)) + ' = ' + t + '.' };
+  }
+  function wpDoubling() {
+    var a = ri(3, 9), t = a * 8;
+    return { scenario: a + ' people hear some news on Monday. Each day after that, twice as many people hear it as the day before.',
+      question: 'How many hear it on Thursday?',
+      steps: [st('Multiply ' + a + ' by 2 for Tuesday.', a * 2, 'people', 'Twice as many as Monday.'), st('Multiply {1} by 2 for Wednesday.', a * 4, 'people', 'Twice as many as Tuesday.'), st('Multiply {2} by 2 for Thursday.', t, 'people', 'Twice as many as Wednesday.')],
+      answer: String(t), hint: 'Go one day at a time.', explanation: 'Monday ' + a + ', Tuesday ' + a * 2 + ', Wednesday ' + a * 4 + ', Thursday ' + t + '.' };
+  }
+
   /* ── DATA AND PROBABILITY ─────────────────────────────────────────────── */
   function list(n, lo, hi) { var a = []; for (var i = 0; i < n; i++) a.push(ri(lo, hi)); return a; }
   function statMean() {
@@ -993,6 +1036,7 @@
   var EQ = {
     integers:    [intAdd, intSub, intMul, intDiv, intMix],
     arithmetic:  [opsA, opsB, opsC, opsD, opsE],
+    fracadd:     [fracAddUnlike, fracSub, fracAddSame, fracWhole, fracAddUnlike, fracSub],
     fractions:   [fracAddSame, fracAddUnlike, fracSub, fracMul, fracDiv, fracSimplify, fracOf],
     decimals:    [decAdd, decSub, decMul, decDiv],
     percent:     [pctOf, pctWhat, pctChange, pctWhole, pctRate],
@@ -1003,6 +1047,9 @@
     lines:       [lnSlope, lnReadSlope, lnYAt, lnXAt, lnMidpoint, lnDistance],
     quadratics:  [quSquare, quFactor, quDiffSq, quSolve, quExpand, quDisc, quLead],
     geometry:    [geoRectArea, geoRectPerim, geoTriArea, geoCircle, geoPythHyp, geoPythLeg, geoVolume, geoTriAngle, geoSupp, geoPolygon],
+    arithseq:    [sqNext, sqGap, sqDiff, sqNth, sqWhich, sqRule],
+    geoseq:      [sgNext, sgGap, sgRatio, sgNth, sgWhich, sgRule],
+    sequences:   [sqNext, sgNext, sqNth, sgGap, sqWhich, sgNth, sqRule, sgRatio],
     trig:        [tgSin, tgSideSin, tgCos, tgSideCos, tgTan, tgSideTan, tgCo],
     data:        [statMean, statMedian, statMedianEven, statMode, statRange, statMissing, statProb],
     numbers:     [ntGcf, ntLcm, ntFactors, ntRound, ntRoundWhole],
@@ -1018,9 +1065,13 @@
     systems:     [wpTickets, wpAge, wpCoins, wpConsecutive, wpChange],
     percent:     [wpTax, wpInterest, wpGrowth, wpReverse, wpDiscountCoupon],
     ratios:      [wpRecipe, wpFractionOf, wpBulk, wpUnits],
+    fracadd:     [wpFractionOf, wpRecipe],
     fractions:   [wpFractionOf, wpRecipe],
     decimals:    [wpChange, wpBulk, wpDiscountCoupon],
     geometry:    [wpGarden, wpSquarePark],
+    arithseq:    [wpRows, wpSavings],
+    geoseq:      [wpDoubling, wpDoubling],
+    sequences:   [wpRows, wpDoubling],
     trig:        [wpHill, wpHill, wpKite],
     lines:       [wpTrip, wpTwoLegs, wpSavings],
     inequalities:[wpSavings, wpAverage],
@@ -1060,6 +1111,12 @@
     return /trigonometr|soh.?cah.?toa|\bsines?\b|\bcosines?\b|tangent ratio|angles? of (?:elevation|depression)/.test(t) &&
       !/\blaws? of\b|(?:sine|cosine) (?:rule|law)|unit circle|radian|identit|graph|wave|amplitude|period|function|trigonometric equation|double.angle|half.angle|derivative|integral|special|polar|complex/.test(t);
   }
+  /* Dec 28. Sequences: not DNA, events or transformations, and a title that
+     also names functions or slope keeps the family it had. */
+  function isSeq(t) {
+    return /\bsequences?\b|(?:number|growing|shape|numerical) patterns?\b|\bnth term\b|common (?:difference|ratio)/.test(t) &&
+      !/\bdna\b|\brna\b|\bgen(?:e|es|etic|ome)\b|protein|amino|event|transform|fibonacci|quadratic|cubic|triangular|converg|infinite|limit|\bseries\b|time|story|plot|code|algorithm|sequences? of|sum of|function|linear|exponential|slope|equation|order of operations/.test(t);
+  }
   function topicFor(title) {
     /* Dec 12: "The metric system" is not a system of equations. Other
        systems (solar, nervous, number...) are dropped before the test. */
@@ -1072,6 +1129,8 @@
        the plan builder told the model to write twelve order-of-operations
        problems for "Arithmetic sequences" and twelve slopes for "Transversals". */
     if (isTrig(t)) return 'trig';
+    if (isSeq(t)) { var gq = /geometric|common ratio/.test(t), aq = /arithmetic|common difference|patterns?\b/.test(t); return gq && !aq ? 'geoseq' : aq && !gq ? 'arithseq' : 'sequences'; }
+    if (/fraction|denominator/.test(t) && /\badd|subtract|\bunlike|different denominators?/.test(t) && !/multipl|divid|mixed|algebraic|rational|equation|decimal|percent/.test(t)) return 'fracadd';
     var odd = /\bsequences?\b|transversal|transformation/.test(t) && !/slope|linear|equation|order of operations/.test(t);
     for (var i = 0; i < TOPICS.length; i++) if (TOPICS[i][1].test(t)) return odd && /^(?:arithmetic|lines)$/.test(TOPICS[i][0]) ? '' : TOPICS[i][0];
     return '';
@@ -1089,6 +1148,8 @@
       rule: 'every bigequation is an INEQUALITY to solve: question "Solve the inequality", equation like "3x - 5 > 10", answer written like "x > 5" (use ≤ ≥ or <= >=). Include some that divide by a negative number so the sign flips. Whole numbers only.' },
     quadratics: { forms: rep12(['Factor', 'Expand', 'Solve for x', 'Factor', 'Solve for x', 'Find the discriminant']),
       rule: 'question "Factor": equation "x^2 + 5x + 6", answer "(x + 2)(x + 3)". Question "Expand": equation "(x + 3)(x + 2)", answer "x^2 + 5x + 6". Question "Solve for x": equation "x^2 - 5x + 6 = 0", answer EVERY root, "x = 2 or x = 3". Question "Find the discriminant": equation "x^2 + 3x - 4", answer a number. Whole-number roots.' },
+    fracadd: { forms: rep12(['Add the fractions', 'Subtract the fractions']),
+      rule: 'equation like "2/3 + 1/6" or "3/4 - 1/6": only adding and taking away, mostly with DIFFERENT denominators, every denominator 12 or less; answer a fraction in LOWEST TERMS written "5/6" (or a whole number).' },
     fractions: { forms: rep12(['Add the fractions', 'Subtract the fractions', 'Multiply the fractions', 'Divide the fractions', 'Simplify the fraction', 'Find the amount']),
       rule: 'equation like "2/3 + 1/6", "3/4 × 2/5" or "12/18"; answer a fraction in LOWEST TERMS written "5/6" (or a whole number).' },
     decimals: { forms: rep12(['Evaluate']), rule: 'equation like "3.4 + 2.75" or "4.5 × 0.6"; answer a decimal without trailing zeros.' },
@@ -1106,6 +1167,12 @@
       rule: 'question "Evaluate the function", equation "f(x) = 3x + 2. Find f(4).", answer a number.' },
     geometry: { forms: rep12(['Find the area', 'Find the perimeter', 'Find the hypotenuse', 'Find the volume', 'Find the missing angle']),
       rule: 'the equation field describes the shape in words with its numbers ("Rectangle: length 9 cm, width 4 cm", "Right triangle: legs 6 and 8"); answer a plain number, or "25π" when asked in terms of π.' },
+    arithseq: { forms: rep12(['Find the next number', 'Find the common difference', 'Find term 10', 'Which term is it?', 'Find the missing number', 'Find term 20']),
+      rule: 'every bigequation is about an ARITHMETIC SEQUENCE (the same number added or taken away each time); the equation field lists the first terms: "5, 9, 13, 17, ...". "Find term 20": same list, answer the 20th number (term 1 is the first one listed). "Which term is it?": equation "4, 7, 10, ... Which term is 61?", answer the position, a whole number; the equation MUST say the number asked about. "Find the missing number": equation "6, __, 16, 21", exactly ONE blank. A word problem says what is there at number 1 ("row 1 has 8 seats") and asks about a numbered one ("row 7"), never "after 5 weeks". Work every answer out by counting steps from term 1; whole numbers only.' },
+    geoseq: { forms: rep12(['Find the next number', 'Find the common ratio', 'Find term 6', 'Which term is it?', 'Find the missing number', 'Find term 5']),
+      rule: 'every bigequation is about a GEOMETRIC SEQUENCE (multiplied by the same whole number each time); the equation field lists the first terms: "3, 6, 12, 24, ...". "Find term 6": same list, answer the 6th number (term 1 is the first one listed). "Which term is it?": equation "2, 6, 18, ... Which term is 486?", answer the position; the equation MUST say the number asked about. "Find the missing number": equation "5, __, 20, 40", exactly ONE blank. A word problem says what is there at number 1 ("day 1 has 5 cells") and asks about a numbered one ("day 5"), never "after 5 days". Keep every answer under 5000; whole numbers only.' },
+    sequences: { forms: rep12(['Find the next number', 'Find the common difference', 'Find the common ratio', 'Find term 10', 'Which term is it?', 'Find the missing number']),
+      rule: 'every bigequation is about a SEQUENCE; the equation field lists the first terms: "5, 9, 13, 17, ..." (adds the same number) or "3, 6, 12, 24, ..." (multiplies by the same number). Mix both kinds; use "Find term 10" only for the adding kind. Term 1 is the first one listed. "Which term is it?": equation "4, 7, 10, ... Which term is 61?", answer the position; the equation MUST say the number asked about. "Find the missing number" has exactly ONE blank. A word problem says what is there at number 1 ("row 1 has 8 seats") and asks about a numbered one ("row 7"), never "after 5 weeks". Whole numbers only.' },
     trig: { forms: rep12(['Find the ratio', 'Find the side', 'Find the side', 'Solve for x']),
       rule: 'right triangles only, and the learner has NO calculator. "Find the ratio": equation "Right triangle, seen from angle A: opposite 3, adjacent 4, hypotenuse 5. sin A = ?", answer a fraction in LOWEST TERMS, "3/5". "Find the side": equation "sin A = 3/5. The hypotenuse is 20. Find the opposite side.", answer a whole number, "12". "Solve for x": equation "sin 35° = cos x°", answer "55". Only sine with cosine there, never tangent. The three sides must really make a right triangle (3-4-5, 5-12-13, 8-15-17, 7-24-25 or a multiple). Never ask for the sine of an angle in degrees without giving its value.' },
     data: { forms: rep12(['Find the mean', 'Find the median', 'Find the mode', 'Find the range']),

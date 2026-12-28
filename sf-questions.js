@@ -828,8 +828,45 @@
       var a = endValue(String(bad.text)), b = endValue(fix);
       return !(a !== null && a === b);
     }
+    /* Dec 28. A sequence question is worked out again from its own list. Real
+       Haiku days asked "Which term is it? 4, 7, 10, 13, ..." and never said
+       which number, and left two blanks where one answer was wanted. Anything
+       that is not clearly a sequence question is left alone (true). */
+    function sequenceOk(q) {
+      if (!q || q.type !== 'bigequation') return true;
+      var ask = String(q.question || ''), eq = String(q.equation || ''), all = ask + ' ' + eq;
+      var kind = /which term|what term number/i.test(all) ? 'which' : /missing (?:number|term)/i.test(ask) ? 'gap' : /common difference/i.test(ask) ? 'diff' : /common ratio/i.test(ask) ? 'ratio'
+        : /\bnext (?:number|term)/i.test(ask) ? 'next' : /\b(?:find|what is) (?:the )?(?:term \d+|\d+(?:st|nd|rd|th) term)/i.test(ask) ? 'nth' : '';
+      if (!kind) return true;
+      var m = /^\D*?((?:-?\d+(?:\.\d+)?|_+)(?:\s*,\s*(?:-?\d+(?:\.\d+)?|_+))+)/.exec(eq.replace(/\u2212/g, '-'));
+      if (!m) return true;
+      var L = m[1].split(',').map(function (x) { x = x.trim(); return x.charAt(0) === '_' ? null : Number(x); }), blanks = L.filter(function (x) { return x === null; }).length;
+      if (L.length < 3 || blanks > (kind === 'gap' ? 1 : 0) || (kind === 'gap' && !blanks)) return L.length < 3;
+      var near = function (a, b) { return Math.abs(a - b) < 1e-6 * Math.max(1, Math.abs(b)); };
+      var raw = String(q.answer == null ? '' : q.answer).replace(/\u2212/g, '-').replace(/[,\s]/g, ''), key = /^-?\d+\/\d+$/.test(raw) ? raw.split('/')[0] / raw.split('/')[1] : parseFloat(raw.replace(/^[^\d-]+/, ''));
+      if (!isFinite(key)) return true;
+      /* every rule that fits all the numbers shown: adds the same, multiplies by the same */
+      var at = [], i = L[0] === null ? 1 : 0, j = i + 1; while (L[j] === null) j++;
+      var d = (L[j] - L[i]) / (j - i), rs = L[i] ? (j - i === 1 ? [L[j] / L[i]] : [Math.sqrt(L[j] / L[i])]) : [];
+      if (L.every(function (x, k) { return x === null || near(L[i] + d * (k - i), x); })) at.push({ d: d, f: function (k) { return L[i] + d * (k - 1 - i); } });
+      rs.forEach(function (r) { if (isFinite(r) && r && L.every(function (x, k) { return x === null || near(L[i] * Math.pow(r, k - i), x); })) at.push({ r: r, f: function (k) { return L[i] * Math.pow(r, k - 1 - i); } }); });
+      if (!at.length) {
+        /* squares, triangular numbers and Fibonacci are fair; a list with no rule is a slip */
+        var D = L.slice(1).map(function (x, k) { return x - L[k]; }), DD = D.slice(1).map(function (x, k) { return x - D[k]; });
+        return kind === 'gap' || DD.every(function (x) { return near(x, DD[0]); }) || L.slice(2).every(function (x, k) { return near(x, L[k] + L[k + 1]); });
+      }
+      var n = kind === 'which' ? /which term(?: number)? (?:is|has(?: the)? value|equals|gives) (?:the number |equal to )?(-?\d+(?:\.\d+)?)/i.exec(all.replace(/\u2212/g, '-')) : kind === 'nth' ? /(\d+)/.exec(ask) : null;
+      if ((kind === 'which' || kind === 'nth') && !n) return false;
+      return at.some(function (p) {
+        if (kind === 'diff') return p.d !== undefined && near(key, p.d);
+        if (kind === 'ratio') return p.r !== undefined && near(key, p.r);
+        if (kind === 'which') return key >= 1 && key === Math.floor(key) && near(p.f(key), Number(n[1]));
+        return near(key, p.f(kind === 'nth' ? Number(n[1]) : kind === 'gap' ? L.indexOf(null) + 1 : L.length + 1));
+      });
+    }
     function lintQuestion(q) {
       if (!q || !q.type || secondThoughts(q)) return false;
+      if (!sequenceOk(q)) return false;
       if (q.type === 'errorspot') return errorIsReal(q);
       if (q.type === 'mcq' || q.type === 'scenario' || q.type === 'passage') {
         if (!lintChoice(q)) return false;
@@ -852,7 +889,7 @@
       if (!Array.isArray(day.questions)) { day.questions = []; return day; }
       var PH = /^\[.*\]$|^real |^exact |^specific |^numerical answer|^your answer|^formula here/i;
       day.questions = day.questions.filter(function(q) {
-        if (!q || !q.type || (!edit && secondThoughts(q))) return false;
+        if (!q || !q.type || (!edit && (secondThoughts(q) || !sequenceOk(q)))) return false;
         // Must have some question text
         var qText = (q.question || q.scenario || '').trim();
 
@@ -1180,6 +1217,16 @@
         .replace(/\\'/g, "'").replace(/\t/g, ' ')
         .replace(/"([^"\\]*(\\.[^"\\]*)*)"/g, function(x){ return x.replace(/\n/g,' ').replace(/\r/g,' '); });
       try { return JSON.parse(s); } catch(e) {}
+      /* Dec 28, two of four real fraction lessons: one key lost or escaped a
+         quote ({step": or {\"step\":), and the whole lesson was asked for
+         again. Kept only when it makes the reply parse. */
+      var k = s.replace(/([{\[,]\s*)\\?"?([A-Za-z_]\w*)\\?"\s*:/g, '$1"$2":');
+      if (k !== s) {
+        try { return JSON.parse(k); } catch(e) {}
+        /* the other real one had every quote in that object escaped */
+        try { return JSON.parse(k.replace(/(:\s*)\\"/g, '$1"').replace(/\\"(\s*[,}\]])/g, '"$1')); } catch(e) {}
+        s = k;
+      }
       var r = s.replace(/,\s*([}\]])/g, '$1');
       var ob=(r.match(/\{/g)||[]).length, cb=(r.match(/\}/g)||[]).length;
       var oa=(r.match(/\[/g)||[]).length, ca=(r.match(/\]/g)||[]).length;

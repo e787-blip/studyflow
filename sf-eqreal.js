@@ -1795,6 +1795,8 @@
     if (q.realKind === 'trig') return trig(q.realSeed);
     if (q.realKind === 'root') return root(q.realSeed);
     if (q.realKind === 'packs') return packs(q.realSeed);
+    if (q.realKind === 'leap') return leap(q.realSeed);
+    if (q.realKind === 'cut') return cut(q.realSeed);
     if (q.realKind === 'order') return order(q.realSeed);
     if (q.realKind === 'wrap') return wrap(q.realSeed);
     if (q.realKind === 'receipts') return receipts(q.realSeed);
@@ -2273,8 +2275,10 @@
   function root(seed) {
     var fixed = /\|(sq|est|cube)$/.exec(seed), at = nthCard(seed), g0 = rng(hash('root|' + at.base)), g = rng(hash('root|' + seed));
     var v = fixed ? fixed[1] : ['sq', 'est', 'cube'][(g0(3) + at.n) % 3], c = ROOTS[v][g(ROOTS[v].length)], A, x, i;
-    if (v === 'sq') { x = 4 + g(12); A = x * x; }
-    else if (v === 'cube') { x = 2 + g(8); A = x * x * x; }
+    /* never 4 (4 × 4 = 16 = 4²) and never an edge of 6 (6 × 6² = 6³): there a wrong
+       equation leads to the right length */
+    if (v === 'sq') { x = 5 + g(11); A = x * x; }
+    else if (v === 'cube') { x = [2, 3, 4, 5, 7, 8, 9, 10][g(8)]; A = x * x * x; }
     else {
       /* never a whole tenth, and the nearer end must also give the nearer square */
       for (i = 0; i < 400; i++) {
@@ -2353,6 +2357,164 @@
     var m = 'The counts first meet at ' + t.match + ': that is ' + (t.match / t.a) + ' × ' + t.a + ' and ' + (t.match / t.b) + ' × ' + t.b + '. ';
     return m + (t.pa ? 'The cost is ' + (t.match / t.a) + ' × ' + t.pa + ' + ' + (t.match / t.b) + ' × ' + t.pb + ' = ' + t.answer + ' dollars.'
       : 'That is ' + (t.match / t.a) + (t.id === 'bus' ? ' trips by ' : ' flashes by ') + t.A + ' and ' + (t.match / t.b) + ' by ' + t.B + ', ' + t.answer + ' in all.');
+  }
+
+  /* ── Leap ahead (Dec 28) ───────────────────────────────────────────────
+     A pattern with its first three terms shown. The learner leaps along the
+     line to a far term, in one jump or several, and says what is there; then
+     picks the rule for term n; then goes backwards: which term has this many?
+     CCSS HSF.BF.A.2, HSF.LE.A.2, 8.F.B.4. With a teacher's method (q.realPlain)
+     the rule step is skipped and no line names a way of working: a teacher may
+     teach a + d(n - 1), dn + c, or a table.
+     The start is never the change or twice it: then "term 20 is twice term 10"
+     and "one change for every term" would come out right. */
+  var LEAPS = {
+    up: [
+      { id: 'seats', item: 'Row', unit: 'seats', a: [11, 14], d: [2, 5], N: [16, 14], say: function (a, d) { return 'Row 1 of a theatre has ' + a + ' seats. Every row has ' + d + ' more than the row in front of it.'; } },
+      { id: 'saving', item: 'Week', pre: '$', unit: '', a: [15, 40], d: [3, 10], N: [12, 14], say: function (a, d) { return 'Kai has $' + a + ' at the end of week 1 and saves $' + d + ' more every week.'; } },
+      { id: 'tiles', item: 'Figure', unit: 'tiles', a: [4, 9], d: [2, 6], N: [15, 16], say: function (a, d) { return 'Figure 1 of a tile pattern uses ' + a + ' tiles. Each new figure uses ' + d + ' more than the last.'; } },
+      { id: 'steps', item: 'Step', unit: 'cm', a: [20, 12], d: [14, 5], N: [12, 9], say: function (a, d) { return 'The top of step 1 is ' + a + ' cm off the ground. Every step after it is ' + d + ' cm higher.'; } }
+    ],
+    down: [
+      { id: 'wall', item: 'Row', unit: 'bricks', a: [70, 40], d: [2, 2], N: [14, 8], say: function (a, d) { return 'The bottom row of a wall, row 1, has ' + a + ' bricks. Every row above has ' + d + ' fewer than the one under it.'; } },
+      { id: 'card', item: 'Trip', pre: '$', unit: '', a: [70, 50], d: [2, 2], N: [12, 10], say: function (a, d) { return 'A bus card has $' + a + ' left after trip 1. Every trip after that costs $' + d + '.'; } },
+      { id: 'book', item: 'Day', unit: 'pages', a: [250, 150], d: [8, 7], N: [11, 7], say: function (a, d) { return 'After day 1, Lena has ' + a + ' pages left to read. She reads ' + d + ' pages every day after that.'; } }
+    ],
+    geo: [
+      { id: 'video', item: 'Round', unit: 'people', a: [2, 7], say: function (a, r) { return 'In round 1, ' + a + ' people share a video. Every round after that, ' + (r === 2 ? 'twice' : 'three times') + ' as many share it as the round before.'; } },
+      { id: 'cells', item: 'Hour', unit: 'cells', a: [3, 7], say: function (a, r) { return 'A dish has ' + a + ' cells at hour 1. The number ' + (r === 2 ? 'doubles' : 'triples') + ' every hour.'; } },
+      { id: 'quiz', item: 'Question', pre: '$', unit: '', a: [5, 8], say: function (a, r) { return 'Question 1 of a quiz show is worth $' + a + '. Each question is worth ' + (r === 2 ? 'double' : 'triple') + ' the one before.'; } }
+    ]
+  };
+  function leapAt(t, k) { return t.v === 'geo' ? t.a * Math.pow(t.d, k - 1) : t.a + (t.v === 'down' ? -1 : 1) * t.d * (k - 1); }
+  function leap(seed) {
+    var fixed = /\|(up|down|geo)$/.exec(seed), at = nthCard(seed), g0 = rng(hash('leap|' + at.base)), g = rng(hash('leap|' + seed));
+    var v = fixed ? fixed[1] : ['up', 'down', 'geo'][(g0(3) + at.n) % 3], c = LEAPS[v][g(LEAPS[v].length)];
+    for (var i = 0; i < 400; i++) {
+      var t = { v: v, id: c.id, item: c.item, pre: c.pre || '', unit: c.unit, a: c.a[0] + g(c.a[1]) };
+      if (v === 'geo') { t.d = 2 + g(2); t.N = t.d === 2 ? 6 + g(2) : 5; t.R = t.N + 1 + g(t.d === 2 ? 2 : 1); }
+      else {
+        t.d = c.d[0] + g(c.d[1]); t.N = c.N[0] + g(c.N[1]);
+        t.R = v === 'up' ? t.N + 3 + g(12) : 5 + g(t.N + 3);
+        if (t.a === 2 * t.d) continue;
+      }
+      if (t.a === t.d || t.R === t.N) continue;
+      t.far = leapAt(t, t.N); t.back = leapAt(t, t.R);
+      if (t.far < 1 || t.back < 1 || t.far === t.d * t.N) continue;
+      var shown = [t.a, t.d, 1, 2, 3];
+      if ([t.far, t.back, t.N, t.R].some(function (x) { return shown.indexOf(x) >= 0; }) || t.far === t.R || t.back === t.N) continue;
+      t.text = c.say(t.a, t.d);
+      t.ask = c.item + ' ' + t.N;
+      t.known = [1, 2, 3].map(function (k) { return leapAt(t, k); });
+      t.opts = ['ok', 'late', v === 'up' ? 'swap' : v === 'down' ? 'grow' : 'add'].map(function (id, j) { return { id: id, txt: leapRuleText(t, id), k: hash(seed + '#' + j) }; }).sort(function (x, y) { return x.k - y.k; });
+      return t;
+    }
+    return null;
+  }
+  function leapRuleText(t, id) {
+    var s = t.v === 'down' ? ' − ' : ' + ';
+    if (t.v === 'geo') return id === 'ok' ? t.a + ' × ' + t.d + '^(n − 1)' : id === 'late' ? t.a + ' × ' + t.d + '^(n)' : t.a + ' × ' + t.d + ' × (n − 1)';
+    if (id === 'ok') return t.a + s + t.d + ' × (n − 1)';
+    if (id === 'late') return t.a + s + t.d + ' × n';
+    return id === 'swap' ? t.d + ' + ' + t.a + ' × (n − 1)' : t.a + ' + ' + t.d + ' × (n − 1)';
+  }
+  function leapRule(t, id, n) {
+    var s = t.v === 'down' ? -1 : 1;
+    if (t.v === 'geo') return id === 'ok' ? leapAt(t, n) : id === 'late' ? t.a * Math.pow(t.d, n) : t.a * t.d * (n - 1);
+    if (id === 'ok') return leapAt(t, n);
+    if (id === 'late') return t.a + s * t.d * n;
+    return id === 'swap' ? t.d + t.a * (n - 1) : t.a + t.d * (n - 1);
+  }
+  /* The first shown term a wrong rule gets wrong. */
+  function leapRuleMiss(t, id) { for (var k = 1; k <= 3; k++) if (leapRule(t, id, k) !== leapAt(t, k)) return { k: k, gives: leapRule(t, id, k), has: leapAt(t, k) }; return null; }
+  function leapNum(raw) { var s = String(raw == null ? '' : raw).replace(/[$,\s]/g, '').replace(/[a-z]+$/i, ''); return /^-?\d+(\.\d+)?$/.test(s) ? Number(s) : NaN; }
+  function judgeLeap(raw, t, m) { return leapNum(raw) === leapAt(t, m); }
+  function leapAmt(t, x) { return t.pre + String(x).replace(/\B(?=(\d{3})+$)/g, ',') + (t.unit ? ' ' + t.unit : ''); }
+  /* What a wrong landing means, said about the pattern, never as a way to work. */
+  function leapSlip(x, t, k, m) {
+    var s = t.v === 'down' ? -1 : 1, from = leapAt(t, k), it = t.item.toLowerCase(), right = leapAt(t, m), gap = m - k;
+    if (x === right) return '';
+    var span = 'From ' + it + ' ' + k + ' to ' + it + ' ' + m + ' is ' + gap + (gap === 1 ? ' step' : ' steps');
+    if (t.v === 'geo') {
+      if (x === from * t.d * gap || x === from + t.d * gap) return 'Each ' + it + ' grows from the one just before it, so the steps get bigger and bigger.';
+      if (x === right * t.d || x * t.d === right) return span + '. Count them again.';
+      return '';
+    }
+    if (x === from + s * t.d * m || x === from + s * t.d * (gap + 1) || x === from + s * t.d * (gap - 1)) return span + ', not ' + (x === from + s * t.d * m ? m : x === from + s * t.d * (gap + 1) ? gap + 1 : gap - 1) + '.';
+    if (x === t.d * m || x === t.d * gap) return t.item + ' ' + (x === t.d * m ? 1 : k) + ' did not start from nothing: it already has ' + leapAmt(t, x === t.d * m ? t.a : from) + '.';
+    if (x === from - s * t.d * gap) return 'Look at which way it goes: ' + (s < 0 ? 'every ' + it + ' has less.' : 'every ' + it + ' has more.');
+    if (x * k === from * m) return t.item + ' ' + m + ' is not ' + t.pre + from + ' again and again: only ' + t.pre + t.d + ' is ' + (s < 0 ? 'lost' : 'added') + ' each time.';
+    return '';
+  }
+  function whyLeap(t, plain) {
+    var it = t.item.toLowerCase(), end = t.item + ' ' + t.N + ' has ' + leapAmt(t, t.far) + ', and ' + it + ' ' + t.R + ' is the one with ' + leapAmt(t, t.back) + '.';
+    if (t.pre) end = t.item + ' ' + t.N + ' is at ' + leapAmt(t, t.far) + ', and ' + it + ' ' + t.R + ' is the one at ' + leapAmt(t, t.back) + '.';
+    var how = t.v === 'geo' ? 'every ' + it + ' after it is ' + (t.d === 2 ? 'double' : 'triple') + ' the one before' : 'every ' + it + ' after it has ' + t.pre + t.d + (t.v === 'down' ? ' less' : ' more');
+    var start = t.item + ' 1 has ' + leapAmt(t, t.a) + ' and ' + how + '. ';
+    if (plain) return start + end;
+    var pow = t.v === 'geo' ? t.a + ' × ' + t.d + String(t.N - 1).replace(/\d/g, function (x) { return '⁰¹²³⁴⁵⁶⁷⁸⁹'.charAt(x); }) : t.a + (t.v === 'down' ? ' − ' : ' + ') + t.d + ' × ' + (t.N - 1);
+    return start + 'From ' + it + ' 1 to ' + it + ' ' + t.N + ' is ' + (t.N - 1) + ' steps, so ' + pow + ' = ' + t.far + '. ' + t.item + ' ' + t.R + ' is ' + (t.R - 1) + ' steps along: that is where you reach ' + leapAmt(t, t.back) + '.';
+  }
+
+  /* ── Same-size pieces (Dec 28) ─────────────────────────────────────────
+     Two fractions with different bottoms, as two bars of one whole each. Cut
+     the pieces of each bar smaller until the pieces of both are the same size:
+     the shaded amount never changes, only how many pieces it is. Then count
+     them. Any size that matches will do, not only the biggest. The three-way
+     guess comes first because the usual mistake (add the tops, add the
+     bottoms) gives an answer that is obviously too small.
+     CCSS 5.NF.A.1-2, 7.NS.A.1d. Off with a teacher's method: cutting is one
+     way of working. */
+  var CUTS = {
+    add: [
+      { id: 'smoothie', unit: 'cup', say: function (x, y) { return 'A smoothie takes ' + x + ' cup of milk and ' + y + ' cup of yogurt. How much is that in all?'; } },
+      { id: 'walk', unit: 'mile', say: function (x, y) { return 'Mia walks ' + x + ' mile to the park, then ' + y + ' mile to the library. How far does she walk?'; } },
+      { id: 'homework', unit: 'hour', say: function (x, y) { return 'Maths takes ' + x + ' hour and reading takes ' + y + ' hour. How long is that in all?'; } },
+      { id: 'paint', unit: 'can', say: function (x, y) { return 'One wall uses ' + x + ' can of paint and another uses ' + y + ' can. How much paint is that?'; } }
+    ],
+    sub: [
+      { id: 'ribbon', unit: 'yard', say: function (x, y) { return 'A ribbon is ' + x + ' yard long. You cut off ' + y + ' yard. How much is left?'; } },
+      { id: 'tank', unit: 'tank', say: function (x, y) { return 'A fuel tank is ' + x + ' full. A trip uses ' + y + ' of a tank. How much is left?'; } },
+      { id: 'pizza', unit: 'pizza', say: function (x, y) { return 'There is ' + x + ' of a pizza in the box. You eat ' + y + ' of a pizza. How much is left?'; } },
+      { id: 'flour', unit: 'cup', say: function (x, y) { return 'You have ' + x + ' cup of flour and use ' + y + ' cup. How much is left?'; } }
+    ]
+  };
+  var CUT_PAIRS = [[2, 3], [2, 5], [3, 4], [3, 5], [4, 5], [4, 6], [2, 7], [3, 8], [6, 8], [2, 8], [3, 6], [4, 8], [5, 10], [3, 7]];
+  var CUT_MAX = 24;
+  function cut(seed) {
+    var fixed = /\|(add|sub)$/.exec(seed), at = nthCard(seed), g0 = rng(hash('cut|' + at.base)), g = rng(hash('cut|' + seed));
+    var v = fixed ? fixed[1] : ['add', 'sub'][(g0(2) + at.n) % 2], c = CUTS[v][g(CUTS[v].length)];
+    for (var i = 0; i < 600; i++) {
+      var p = CUT_PAIRS[g(CUT_PAIRS.length)].slice(); if (g(2)) p.reverse();
+      var b = p[0], d = p[1], a = 1 + g(b - 1), e = 1 + g(d - 1), L = b * d / gcd(b, d);
+      if (gcd(a, b) !== 1 || gcd(e, d) !== 1 || L > CUT_MAX || L / b > 8 || L / d > 8) continue;
+      var top = (a * L / b) + (v === 'add' ? 1 : -1) * (e * L / d);
+      if (top <= 0 || top * 2 === L || top === L) continue;
+      if (v === 'sub' && (a - e) * L === top * (b - d)) continue;
+      return { v: v, id: c.id, unit: c.unit, A: [a, b], B: [e, d], L: L, top: top, ans: frac(top, L),
+        guess: top * 2 < L ? 'low' : top < L ? 'mid' : 'high',
+        guesses: [{ id: 'low', txt: 'Less than ½' }, { id: 'mid', txt: '½ to 1' }].concat(v === 'add' ? [{ id: 'high', txt: 'More than 1' }] : []),
+        text: c.say(a + '/' + b, e + '/' + d) };
+    }
+    return null;
+  }
+  function cutSame(t, k, m) { return t.A[1] * k === t.B[1] * m; }
+  /* raw = [top 1, top 2, answer top, answer bottom], D = the size both were cut to */
+  function judgeCut(raw, t, D) {
+    var n = raw.map(function (s) { s = String(s == null ? '' : s).trim(); return /^\d+$/.test(s) ? Number(s) : NaN; });
+    var okAns = n[3] > 0 && n[2] * t.ans[1] === t.ans[0] * n[3];
+    return [n[0] === t.A[0] * D / t.A[1], n[1] === t.B[0] * D / t.B[1], okAns, okAns];
+  }
+  function cutSlip(raw, t, D) {
+    var n = raw.map(Number), j = judgeCut(raw, t, D);
+    if ((!j[0] && n[0] === t.A[0]) || (!j[1] && n[1] === t.B[0])) return 'Every piece was cut, so the shaded part is more pieces now. Count the shaded ones on the bar.';
+    if (!j[0] || !j[1]) return 'Count the shaded pieces on each bar again.';
+    if (n[3] === 2 * D || (n[3] === t.A[1] + t.B[1] && n[3] !== D)) return 'Putting pieces together does not make them smaller. They are still ' + D + ' to a whole.';
+    return t.v === 'add' ? 'The pieces are the same size now: how many are shaded in all?' : 'The pieces are the same size now: how many are left after you take the second lot away?';
+  }
+  function whyCut(t) {
+    var x = t.A[0] * t.L / t.A[1], y = t.B[0] * t.L / t.B[1], same = t.ans[1] === t.L;
+    return 'Pieces have to be the same size before you can count them together. ' + t.A.join('/') + ' = ' + x + '/' + t.L + ' and ' + t.B.join('/') + ' = ' + y + '/' + t.L + ', so ' + x + '/' + t.L + (t.v === 'add' ? ' + ' : ' − ') + y + '/' + t.L + ' = ' + t.top + '/' + t.L + (same ? '' : ' = ' + t.ans.join('/')) + ' ' + t.unit + (t.ans[0] > t.ans[1] ? ', which is 1 whole and ' + (t.ans[0] - t.ans[1]) + '/' + t.ans[1] + ' more' : '') + '.';
   }
 
   function kindsFor(title) {
@@ -2490,6 +2652,19 @@
         !/simplif|radical equation|add|subtract|multipl|divid|quadratic|formula|trinomial|complet|polynomial|rationali[sz]|exponent|regression|factor/.test(title)) out = ['root'];
     if (/\bgcf\b|\blcm\b|greatest common|least common|common (?:factors?|multiples?)\b|factors and multiples/.test(title) &&
         !/factoring|factor(?:i[sz]e)?(?: out)? (?:the )?(?:gcf|greatest)|by (?:the )?greatest|polynomial|denominator|expression|monomial|algebra|prime factori[sz]ation$/.test(title)) out = ['packs'];
+    /* Dec 28. More of the same, then the two new cards. */
+    drop(/distance between|recursive|explicit|\bsequences?\b/, ['alone']);
+    if (!/\bunits?\b|metric|measure|customary/.test(title)) drop(/fraction|decimal|percent|radian|\bform\b|mixed number|improper/, ['units']);
+    drop(/(?:two|multiple|several|combined|dependent) events|\band\b.*\bdependent/, ['chance']);
+    /* A sequences or number-patterns day leaps along the pattern; sequences of
+       other things (DNA, events, transformations) and other kinds do not. */
+    if (/\b(?:arithmetic|geometric|recursive|explicit|number) sequences?\b|\bsequences?\b|(?:number|growing|shape|numerical) patterns?\b|\bnth term\b|common (?:difference|ratio)|(?:recursive|explicit) (?:formula|rule)/.test(title) &&
+        !/\bdna\b|\brna\b|\bgen(?:e|es|etic|ome)\b|protein|amino|event|transform|fibonacci|quadratic|cubic|triangular|converg|infinite|limit|\bseries\b|time|story|plot|code|algorithm|sequences? of|sum of/.test(title)) {
+      if (/function|linear|exponential|slope/.test(title)) out.unshift('leap'); else out = ['leap'];
+    }
+    /* Adding or taking away fractions with different bottoms. */
+    if ((/(?:add|subtract|sum|differen)\w*\b.*\bfractions?\b|\bfractions? (?:addition|subtraction)|fractions?\b.*\b(?:adding|subtracting)\b/.test(title) || /(?:unlike|different|unequal|common) denominators?/.test(title)) &&
+        !/(?:\blike|same|equal) denominators?(?!.*unlike)|algebraic|rational expression|polynomial|equation|partial|compar|order|decimal/.test(title)) out = ['cut'].concat(out.filter(function (k) { return k === 'fits'; }));
     if (topic === 'trig') out = /(?:find|solv|miss|unknown)\w*(?: \w+)? angles?(?! of)|inverse|\barc/.test(title) ? [] : ['trig'];
     return out;
   }
@@ -2511,7 +2686,7 @@
     var found = kindsFor(opts.title);
     if (!found.length && opts.microTopic) found = kindsFor(String(opts.microTopic).split(/\s*[>›]\s*/).slice(-2).join(' '));
     /* The two that ask only for numbers (or for the plan's own formula) stay. */
-    var kinds = found.filter(function (k) { return !opts.method || k === 'alone' || k === 'rule' || k === 'net' || k === 'shadow' || k === 'draw' || k === 'order' || k === 'bar' || k === 'root'; });
+    var kinds = found.filter(function (k) { return !opts.method || k === 'alone' || k === 'rule' || k === 'net' || k === 'shadow' || k === 'draw' || k === 'order' || k === 'bar' || k === 'root' || k === 'leap'; });
     /* With a method: no tenths squeeze either, it is one way of estimating. */
     if (opts.method && /estimat|approximat|irrational/i.test(String(opts.title || '') + ' ' + String(opts.microTopic || '')) && !/cube/i.test(String(opts.title || ''))) kinds = kinds.filter(function (k) { return k !== 'root'; });
     if (!kinds.length) return 0;
@@ -2543,6 +2718,26 @@
           realKind: 'trig', realSeed: seed, _generated: true,
           hint: 'Stand at the marked angle. The hypotenuse is across from the square corner, the opposite side is across from you, and the adjacent side is the other one you touch.',
           explanation: whyTrig(tg) };
+      } else if (kind === 'leap' || kind === 'cut') {
+        var said3 = String(kindsFor(opts.title).length ? opts.title : opts.microTopic || '').toLowerCase(), base3 = String(opts.title || '') + '|' + (opts.dayIndex || 0) + '|' + i + '|';
+        if (kind === 'leap') {
+          var gm = /geometric|common ratio/.test(said3), ar = /arithmetic|common difference/.test(said3), pt = /patterns?\b/.test(said3) && !/sequence/.test(said3);
+          seed = base3 + (gm && !ar ? 'geo' : pt ? 'up' : ar && !gm ? (done % 2 ? 'down' : 'up') : done % 2 ? 'geo' : 'up');
+          var lp = leap(seed); if (!lp) return;
+          q = { type: 'bigequation', question: 'Leap ahead', equation: lp.text + ' How many ' + (lp.unit || 'dollars') + ' at ' + lp.ask.toLowerCase() + '?', answer: String(lp.far), difficulty: lp.v === 'geo' ? 'Hard' : 'Medium',
+            realKind: 'leap', realSeed: seed, _generated: true,
+            hint: lp.item + ' 1 already has ' + leapAmt(lp, lp.a) + '. The change starts with ' + lp.item.toLowerCase() + ' 2.',
+            explanation: whyLeap(lp, !!opts.method) };
+          if (opts.method) q.realPlain = true;
+        } else {
+          var ad = /add|sum/.test(said3), su = /subtract|differen(?!t)/.test(said3);
+          seed = ad === su ? base3 + (done % 2 ? 'sub' : 'add') : base3 + (ad ? 'add' : 'sub');
+          var ct = cut(seed); if (!ct) return;
+          q = { type: 'bigequation', question: 'Same-size pieces', equation: ct.text, answer: ct.ans.join('/'), difficulty: 'Medium',
+            realKind: 'cut', realSeed: seed, _generated: true,
+            hint: 'Cut each bar into smaller pieces. Stop when a piece of one is as wide as a piece of the other.',
+            explanation: whyCut(ct) };
+        }
       } else if (kind === 'root' || kind === 'packs') {
         /* A day on cube roots only, or on LCM only, gets that one. */
         var said2 = String(kindsFor(opts.title).length ? opts.title : opts.microTopic || '').toLowerCase(), pin = '';
@@ -2804,7 +2999,8 @@
     return done;
   }
 
-  var api = { root: root, rootPow: rootPow, rootShow: rootShow, whyRoot: whyRoot, packs: packs, bagTry: bagTry, judgeBags: judgeBags, whyPacks: whyPacks, bar: bar, barAmt: barAmt, barSlots: barSlots, judgeBar: judgeBar, barSlip: barSlip, whyBar: whyBar, commas4: commas4,
+  var api = { leap: leap, leapAt: leapAt, leapRule: leapRule, leapRuleMiss: leapRuleMiss, judgeLeap: judgeLeap, leapNum: leapNum, leapAmt: leapAmt, leapSlip: leapSlip, whyLeap: whyLeap,
+    cut: cut, cutSame: cutSame, judgeCut: judgeCut, cutSlip: cutSlip, whyCut: whyCut, CUT_MAX: CUT_MAX, root: root, rootPow: rootPow, rootShow: rootShow, whyRoot: whyRoot, packs: packs, bagTry: bagTry, judgeBags: judgeBags, whyPacks: whyPacks, bar: bar, barAmt: barAmt, barSlots: barSlots, judgeBar: judgeBar, barSlip: barSlip, whyBar: whyBar, commas4: commas4,
     trig: trig, trigOpts: trigOpts, judgeTrig: judgeTrig, trigSlip: trigSlip, whyTrig: whyTrig, ROLE: ROLE,
     order: order, orderTree: orderTree, orderShow: orderShow, orderPart: orderPart, orderDo: orderDo, orderSlip: orderSlip, whyOrder: whyOrder,
     wrap: wrap, wrapSlip: wrapSlip, wrapSides: wrapSides, whyWrap: whyWrap, FACES: FACES,
