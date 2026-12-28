@@ -1287,8 +1287,8 @@ fetch tool in pieces: check it before quoting.
 this value" is not named in any of them: it is our step. El Mouhayar & Jurdak 2015
 (1232 students, grades 4-11, Lebanon; shares of coded answers, linear and
 non-linear tasks together, NOT error rates): asked for step 9, 67% went on adding
-one at a time; asked for step 100, 26% did, 32% went from the start by jumps and
-26% scaled up an earlier term. So the card asks for a far term, and the start is
+one at a time; asked for step 100 (grades 4-8 only, 892 answers), 26% did, 32% went from the
+start by jumps and 26% scaled up an earlier term. So the card asks for a far term, and the start is
 never the change or twice it, or scaling and "one change for every term" would
 come out right. No measured rate was found for the one-step-too-many slip; it is
 named because the arithmetic makes it easy to spot.

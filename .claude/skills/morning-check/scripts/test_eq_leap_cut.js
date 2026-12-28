@@ -128,6 +128,7 @@ for (const fam of ['arithseq', 'geoseq', 'sequences']) {
   }
   for (const w of G.wordFor(fam)) for (let i = 0; i < 300; i++) { const p = w(); if (/undefined|NaN/.test(JSON.stringify(p)) || String(p.steps[p.steps.length - 1].answer) !== p.answer) bad.push('word ' + JSON.stringify(p).slice(0, 80)); }
 }
+for (const w of G.wordFor('fracadd')) for (let i = 0; i < 300; i++) { const p = w(), f = [...p.scenario.matchAll(/(\d+)\/(\d+)/g)].map(m => m[1] / m[2]), D = { halves: 2, sixths: 6, tenths: 10, twelfths: 12, fifteenths: 15, twentieths: 20, 'eighths': 8 }[(/How many (\w+) of/.exec(p.question) || [])[1]]; if (f.length !== 2 || !D || Math.abs((/left/.test(p.question) ? f[0] - f[1] : f[0] + f[1]) * D - p.answer) > 1e-9 || p.steps[2].answer !== p.answer && String(p.steps[2].answer) !== p.answer) bad.push('fraction story ' + p.scenario + ' ' + p.question + ' ' + p.answer); }
 ok(!bad.length, 'every sequence question answered again from its own words ' + bad.slice(0, 4));
 
 /* ── The model's own sequence questions: worked out again, or dropped (three real ones first) ── */
@@ -138,13 +139,17 @@ ok(!bad.length, 'every sequence question answered again from its own words ' + b
     ['Find term 10', '2, 5, 8, 11, ...', '32', 'one step too many'], ['Find the next number', '3, 7, 11, 15, ...', '18', 'wrong'], ['Find the common difference', '12, 9, 6, 3, ...', '3', 'the sign is lost'], ['Find the next number', '3, 7, 12, 15, ...', '19', 'not one pattern'], ['Which term is it?', '4, 7, 10, ... Which term is 61?', '19', 'one short'], ['Find term 6', '3, 6, 12, 24, ...', '18', 'added, not multiplied']])
     ok(!keep(q, e, a), 'dropped: ' + q + ' ' + e + ' => ' + a + ' (' + why + ')');
   for (const [q, e, a] of [['Find the next number', '3, 7, 11, 15, ...', '19'], ['Find the common difference', '12, 9, 6, 3, ...', '-3'], ['Find term 20', '1, 4, 7, 10, ...', '58'], ['Which term is it?', '2, 6, 18, ... Which term is 486?', '6'], ['Which term is 486?', '2, 6, 18, ...', '6'], ['Find the missing number', '2, __, 8, ...', '4'], ['Find the missing number', '5, __, 20, 40, ...', '10'], ['Find the missing number', '6, __, 16, 21', '11'], ['Find the common ratio', '10, 20, 40, 80, ...', '2'], ['Find term 6', '2, 6, 18, 54, ...', '486'], ['Find the 5th term', '1, 2, 4, 8, ...', '16'], ['Find term 4', '2.5, 5, 7.5, ...', '10'], ['Find the next number', '80, 40, 20, 10, ...', '5'], ['Find the next number', '1, 1, 2, 3, 5, 8, ...', '13'], ['Find the next number', '1, 4, 9, 16, ...', '25'],
+    /* the same questions in other words */
+    ['Which term of the sequence is 61?', '4, 7, 10, ...', '20'], ['What term number is 61?', '4, 7, 10, 13, ...', '20'], ['Which term has a value of 61?', '4, 7, 10, ...', '20'], ['Which term is it?', '4, 7, 10, ... 61', '20'], ['Which term is equal to 1,024?', '2, 4, 8, ...', '10'],
+    ['In the sequence 5, 9, 13, ..., what is the 10th term?', '5, 9, 13, ...', '41'], ['What is the 10th term?', '5, 9, 13, ...', '41'], ['Find the 12th term of 5, 9, 13, ...', '5, 9, 13, ...', '49'],
+    ['Find the next number', '1,000, 500, 250, ...', '125'], ['Find the next number', '1,000, 2,000, 3,000, ...', '4,000'],
     /* not sequences at all */
     ['Find the mean', '4, 8, 6, 10, 12', '8'], ['Find the median', '3, 5, 7', '5'], ['Solve for x', '2x + 3 = 11', '4'], ['Find the slope', '(1, 2) and (3, 8)', '3'], ['Evaluate', '1,200 + 3,400', '4600'], ['Find the range', '2, 5, 8, 11', '9']])
     ok(keep(q, e, a), 'kept: ' + q + ' ' + e + ' => ' + a);
 }
 for (const t of ['Adding fractions', 'Adding fractions with unlike denominators', 'Subtracting fractions', 'Adding and subtracting fractions']) ok(G.topicFor(t) === 'fracadd', t + ' is not padded with division (' + G.topicFor(t) + ')');
 for (const t of ['Fractions', 'Multiplying fractions', 'Adding, subtracting, multiplying and dividing fractions']) ok(G.topicFor(t) === 'fractions', t + ' keeps every kind');
-ok((G.equations('fracadd') || []).length >= 4 && !!G.promptFor('fracadd') && G.equations('fracadd').every(g => [...Array(200)].every(() => /[+−-]/.test(g().eq))), 'the adding-fractions family only adds and takes away');
+ok((G.equations('fracadd') || []).length >= 4 && !!G.promptFor('fracadd') && G.equations('fracadd').every(g => [...Array(200)].every(() => /[+−-]/.test(g().eq))) && [...Array(300)].every((_, i) => { const m = /\/(\d+) [+−] \d+\/(\d+)/.exec(G.equations('fracadd')[i % G.equations('fracadd').length]().eq); return !m || m[1] !== m[2]; }), 'the adding-fractions family only adds and takes away');
 /* Every addition answered again. */
 bad = []; for (const g of G.equations('fracadd') || []) for (let i = 0; i < 400; i++) { const e = g(), f = [...e.eq.matchAll(/(\d+)(?:\/(\d+))?/g)].map(m => +m[1] / (+m[2] || 1)), s = /[−-]/.test(e.eq) ? -1 : 1, v = f.slice(1).reduce((x, y) => x + s * y, f[0]), a = e.ans.split('/').map(Number); if (Math.abs(v - a[0] / (a[1] || 1)) > 1e-9) bad.push(e.eq + ' ' + e.ans); }
 ok(!bad.length, 'and every one is right ' + bad.slice(0, 3));
@@ -189,6 +194,8 @@ const seedFor = (kind, pred) => { for (let i = 0; i < 3000; i++) { const s = 'ts
       }
       return bad;
     });
+    const lost = await page.evaluate(() => { const bad = []; ['arithseq', 'geoseq', 'fracadd'].forEach(f => SFMathGen.wordFor(f).forEach(w => { for (let i = 0; i < 40; i++) { const p = w(), n = swpValidate(JSON.parse(JSON.stringify(p.steps))).length; if (n !== p.steps.length) bad.push(f + ' ' + n + '/' + p.steps.length + ' ' + p.scenario); } })); return bad; });
+    ok(!lost.length, 'every word problem keeps all its steps on the page ' + lost.slice(0, 3));
     ok(!wrong.length, 'every sequence shape reads well and its answer is marked right ' + wrong.slice(0, 4));
     ok(!errors.length, 'no page errors ' + errors.join('|')); await browser.close();
   }

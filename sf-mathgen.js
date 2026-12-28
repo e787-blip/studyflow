@@ -142,7 +142,8 @@
   /* ── FRACTIONS ────────────────────────────────────────────────────────── */
   function fracPair(sameDen) {
     var dens = [2, 3, 4, 5, 6, 8, 10, 12];
-    var b = pick(dens), d = sameDen ? b : pick(dens);
+    var b = pick(dens), d = b;
+    while (!sameDen && d === b) d = pick(dens);
     var a = ri(1, b - 1), c = ri(1, d - 1);
     return { a: a, b: b, c: c, d: d };
   }
@@ -641,6 +642,20 @@
       answer: String(t), hint: 'Go one day at a time.', explanation: 'Monday ' + a + ', Tuesday ' + a * 2 + ', Wednesday ' + a * 4 + ', Thursday ' + t + '.' };
   }
 
+  /* Adding or taking away unlike fractions, counted in same-size pieces, so
+     every step has a whole-number answer the step boxes can grade. */
+  function wpPieces() {
+    var p = pick([[1, 2, 1, 3, 6, 'sixths'], [3, 4, 2, 3, 12, 'twelfths'], [4, 5, 1, 2, 10, 'tenths'], [2, 3, 3, 5, 15, 'fifteenths'], [3, 4, 2, 5, 20, 'twentieths'], [3, 4, 1, 6, 12, 'twelfths'], [5, 6, 1, 4, 12, 'twelfths'], [3, 4, 5, 8, 8, 'eighths']]);
+    var x = p[0] + '/' + p[1], y = p[2] + '/' + p[3], a = p[0] * p[4] / p[1], b = p[2] * p[4] / p[3], add = Math.random() < .5, t = add ? a + b : a - b, one = p[5];
+    return { scenario: add ? 'A recipe takes ' + x + ' cup of oats and ' + y + ' cup of raisins.' : 'A jar holds ' + x + ' cup of honey. A recipe uses ' + y + ' cup of it.',
+      question: add ? 'How many ' + one + ' of a cup is that in all?' : 'How many ' + one + ' of a cup are left?',
+      steps: [st('Write ' + x + ' as ' + one + '. How many ' + one + ' is it?', a, one, 'One whole cup is ' + p[4] + ' ' + one + '.'),
+              st('Write ' + y + ' as ' + one + '. How many ' + one + ' is it?', b, one, 'One whole cup is ' + p[4] + ' ' + one + '.'),
+              st(add ? 'Add {1} and {2}.' : 'Subtract {2} from {1}.', t, one, 'The pieces are the same size now, so count them.')],
+      answer: String(t), hint: 'You can only count pieces together when they are the same size.',
+      explanation: x + ' = ' + a + '/' + p[4] + ' and ' + y + ' = ' + b + '/' + p[4] + ', so ' + (add ? 'together that is ' : 'what is left is ') + t + '/' + p[4] + ' of a cup.' };
+  }
+
   /* ── DATA AND PROBABILITY ─────────────────────────────────────────────── */
   function list(n, lo, hi) { var a = []; for (var i = 0; i < n; i++) a.push(ri(lo, hi)); return a; }
   function statMean() {
@@ -1036,7 +1051,7 @@
   var EQ = {
     integers:    [intAdd, intSub, intMul, intDiv, intMix],
     arithmetic:  [opsA, opsB, opsC, opsD, opsE],
-    fracadd:     [fracAddUnlike, fracSub, fracAddSame, fracWhole, fracAddUnlike, fracSub],
+    fracadd:     [fracAddUnlike, fracSub, fracWhole, fracAddUnlike, fracSub],
     fractions:   [fracAddSame, fracAddUnlike, fracSub, fracMul, fracDiv, fracSimplify, fracOf],
     decimals:    [decAdd, decSub, decMul, decDiv],
     percent:     [pctOf, pctWhat, pctChange, pctWhole, pctRate],
@@ -1065,7 +1080,7 @@
     systems:     [wpTickets, wpAge, wpCoins, wpConsecutive, wpChange],
     percent:     [wpTax, wpInterest, wpGrowth, wpReverse, wpDiscountCoupon],
     ratios:      [wpRecipe, wpFractionOf, wpBulk, wpUnits],
-    fracadd:     [wpFractionOf, wpRecipe],
+    fracadd:     [wpPieces, wpPieces],
     fractions:   [wpFractionOf, wpRecipe],
     decimals:    [wpChange, wpBulk, wpDiscountCoupon],
     geometry:    [wpGarden, wpSquarePark],

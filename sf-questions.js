@@ -838,6 +838,9 @@
       var kind = /which term|what term number/i.test(all) ? 'which' : /missing (?:number|term)/i.test(ask) ? 'gap' : /common difference/i.test(ask) ? 'diff' : /common ratio/i.test(ask) ? 'ratio'
         : /\bnext (?:number|term)/i.test(ask) ? 'next' : /\b(?:find|what is) (?:the )?(?:term \d+|\d+(?:st|nd|rd|th) term)/i.test(ask) ? 'nth' : '';
       if (!kind) return true;
+      /* 1,000 is one number; 1,000,500 could be either, so leave it alone */
+      eq = eq.replace(/\b(\d{1,3}),(\d{3})(?=\s*(?:,\s|\.\.\.|[.?]?\s*$))/g, '$1$2');
+      if (/\d,\d/.test(eq)) return true;
       var m = /^\D*?((?:-?\d+(?:\.\d+)?|_+)(?:\s*,\s*(?:-?\d+(?:\.\d+)?|_+))+)/.exec(eq.replace(/\u2212/g, '-'));
       if (!m) return true;
       var L = m[1].split(',').map(function (x) { x = x.trim(); return x.charAt(0) === '_' ? null : Number(x); }), blanks = L.filter(function (x) { return x === null; }).length;
@@ -855,8 +858,15 @@
         var D = L.slice(1).map(function (x, k) { return x - L[k]; }), DD = D.slice(1).map(function (x, k) { return x - D[k]; });
         return kind === 'gap' || DD.every(function (x) { return near(x, DD[0]); }) || L.slice(2).every(function (x, k) { return near(x, L[k] + L[k + 1]); });
       }
-      var n = kind === 'which' ? /which term(?: number)? (?:is|has(?: the)? value|equals|gives) (?:the number |equal to )?(-?\d+(?:\.\d+)?)/i.exec(all.replace(/\u2212/g, '-')) : kind === 'nth' ? /(\d+)/.exec(ask) : null;
-      if ((kind === 'which' || kind === 'nth') && !n) return false;
+      /* The number asked about: whatever number is left once the list is taken
+         out. None named is the real slip; more than one, leave it alone. */
+      var n = null;
+      if (kind === 'which') {
+        var left = (ask + ' ; ' + eq.replace(m[1], ' ')).replace(/\u2212/g, '-').replace(/(\d),(\d{3})\b/g, '$1$2').replace(/(?:-?\d+(?:\.\d+)?\s*,\s*)+(?:-?\d+(?:\.\d+)?|\.\.\.)/g, ' ').match(/-?\d+(?:\.\d+)?/g) || [];
+        if (!left.length) return false;
+        if (left.some(function (x) { return x !== left[0]; })) return true;
+        n = [0, left[0]];
+      } else if (kind === 'nth') { n = /\bterm (\d+)|(\d+)(?:st|nd|rd|th) term/i.exec(ask); n = [0, n[1] || n[2]]; }
       return at.some(function (p) {
         if (kind === 'diff') return p.d !== undefined && near(key, p.d);
         if (kind === 'ratio') return p.r !== undefined && near(key, p.r);
