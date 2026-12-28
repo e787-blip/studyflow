@@ -37,6 +37,18 @@ const FX = require('./bigday');
       if (Math.abs(a.l - b.l) > 1) fails.push(tag + ': the links do not share a left edge');
     } else if (b.l - a.r < 16 || Math.abs(a.t - b.t) > 1) fails.push(tag + ': side by side links are not level and spaced');
   }
+  // Readable words: 4.5:1 against every ground behind them, blended down.
+  const ratio = await page.evaluate(() => {
+    const px = c => { const m = c.match(/[\d.]+/g).map(Number); return m.length < 4 ? m.slice(0, 3).concat(1) : m; };
+    const lum = c => { const f = c.slice(0, 3).map(v => { v /= 255; return v <= .03928 ? v / 12.92 : Math.pow((v + .055) / 1.055, 2.4); }); return .2126 * f[0] + .7152 * f[1] + .0722 * f[2]; };
+    return Array.from(document.querySelectorAll('#feedback-box .sfwb-explain')).map(b => {
+      const stack = []; for (let e = b; e; e = e.parentElement) stack.push(px(getComputedStyle(e).backgroundColor));
+      let bg = [255, 255, 255]; stack.reverse().forEach(c => { bg = bg.map((v, i) => v * (1 - c[3]) + c[i] * c[3]); });
+      const x = lum(px(getComputedStyle(b).color)), y = lum(bg); return +((Math.max(x, y) + .05) / (Math.min(x, y) + .05)).toFixed(2);
+    });
+  });
+  console.log(tag, 'contrast', ratio.join(' '));
+  ratio.forEach(v => { if (v < 4.5) fails.push(tag + ': a walkthrough link is only ' + v + ':1'); });
   await page.locator('#feedback-box').screenshot({ path: 'links_' + tag.replace(' ', '_') + '.png' });
   fails.push(...errors);
   await browser.close();

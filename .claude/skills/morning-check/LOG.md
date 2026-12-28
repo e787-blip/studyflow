@@ -27,9 +27,12 @@ Top first. One item per morning. Tick it when done and say which run did it.
 - [x] **The picture walkthrough's "In the picture" step** (2026-09-30) names the blue part
       only in general ("the part drawn in blue"). Read the blue labels out of
       the drawing and name them ("Look at the valve, in blue").
-- [ ] **Text links in brand blue `#4a7cf6` are faint** (the walkthrough links on
+- [x] **Text links in brand blue `#4a7cf6` are faint** (2026-12-28: the walkthrough links) (the walkthrough links on
       the pink feedback box, about 3.5:1). `#3567e0`, the button blue, reads better
       in light mode.
+- [ ] **Small brand-blue words elsewhere in the lesson** are still `#4a7cf6` in
+      light mode (`.accent-key:hover`, `.rch-part`, `.ws-num`, `.rip-kick`,
+      `.tw-ex summary`, `.chat-retry`...). Same fix, looked at card by card.
 
 ## Found, not fixed
 
@@ -38,6 +41,18 @@ Top first. One item per morning. Tick it when done and say which run did it.
 - Nothing open. (`claude/morning` shares history with `main` again.)
 
 ## Runs
+
+### 2026-12-28 - morning run
+Suite: 0 failed before. After: one page load dropped in `languages`
+(ERR_ABORTED), which then passed twice on its own. Live site blocked (000).
+No `add_repo` tool; repo was already attached and the push check passed.
+Visual: the walkthrough links under an answer were faint: 3.4:1 on the pink
+box, 4.2:1 in dark mode. Now the text-button blues, `#3567e0` by day (4.5:1)
+and `#8db0ff` at night (7.4:1); the 1px hover lift and the press shift under it
+are gone (no hover lift is the rule). Looked at, 390 light and dark. Contrast
+check added to `test_walk_links.js`, fails without it.
+Speed: `SF_JOBS=8` took 4m47s, not about 10m, but may be what dropped that
+page load; rerun a lone failure by itself before believing it.
 
 ### 2026-12-27 - morning run
 Suite: 0 failed, before and after. No bugs in the suite. Live site blocked (000).
