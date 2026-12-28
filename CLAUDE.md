@@ -3884,7 +3884,7 @@ night sheet / card stack / fan and the whole Testimonials section ("Students
 are scoring higher") are gone.
 
 - **The research scene** (Dec 27, replaces the six-card diagonal wall; the
-  owner: make "What the research says" better) - `#wo` 520vh, sticky
+  owner: make "What the research says" better) - `#wo` 600vh, sticky
   `#rs-stage`, script `Research`, classes `rs-`. ONE page of 100 words about
   the heart, drawn on a canvas, acts it out: it splits into "Reread" and
   "Tested" and words fade to exactly 40 and 61 (no score is shown before the
@@ -3894,7 +3894,16 @@ are scoring higher") are gone.
   the three findings that have no honest picture. The words are real HTML
   (`.rs-act`); every canvas position comes from the scroll progress, which is
   `-top / (height - 2 * vh)` because the last screen is the sheet rising.
-  Reduced motion: each act's words, then a still picture. Claims: only what
+  Reduced motion: each act's words, then a still picture.
+  **Smoothness (the owner: "much, much smoother"), keep these:** each phase
+  gets 10-12% of the run (about 40vh) with a gentle smoothstep, and each word
+  most of its phase; the scene has its own longer follow (`Scrub` item
+  `glide: .075`, `eps: .00002` - the default epsilon snapped words 20px at the
+  end of a scroll); words are painted once into an ink and a pale picture and
+  only moved (never `fillText` at a changing size: it shimmers); sheet shadows
+  are made once; the two pages are the first page moved and shrunk, so nothing
+  rewraps; headlines change with CSS transitions, not with the wheel. A wheel
+  notch moves a word about 5px a frame (p95 17px; it was 346px). Claims: only what
   each study found (Roediger and Karpicke 2006, Cepeda 2006, Taylor and
   Rohrer 2010, Kornell 2009, Fiorella and Mayer 2013, Gais 2006).
 - **The curtain** (`#rows-sheet`, `margin-top: -100vh`, so it overlaps the last
@@ -3918,7 +3927,7 @@ are scoring higher") are gone.
   per unit so they part as they swap. A row of six step buttons under the
   heading shows where you are (`aria-current`) and jumps to a feature. The CTA
   is the seventh face (it still says the tutor and insights come with VIP).
-  The research scene is 520vh and the features 400vh.
+  The research scene is 600vh and the features 400vh.
   The stage's `padding-top` clears the nav (86px).
 - **`Scrub` items can opt in to `snap: true`**: their first measure sets `shown`
   directly, so a scene first seen part-way through (a reload, a link, a jump)
