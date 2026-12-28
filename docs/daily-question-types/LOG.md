@@ -37,8 +37,8 @@ Branch `daily-question-types`. Nothing here is live until the owner says merge.
   wrong equation.
 - Wrong cards: "Arithmetic sequences: explicit formulas", "Recursive formulas" and
   "Distance between points" got Get it alone; "Converting fractions to decimals"
-  got unit conversion; "Probability of two events" got a one-event card. (All five
-  are cards that are LIVE on main.)
+  got unit conversion. Those four are LIVE on main too. "Probability of two
+  events" got a one-event card (branch only).
 - A sequences day was filled with "x + 7 = 15", and an adding-fractions day with
   "6/10 ÷ 5/6". New families `arithseq`, `geoseq`, `sequences`, `fracadd` in
   `sf-mathgen.js`, and those titles are filed as maths.
@@ -71,7 +71,12 @@ identical; both entries answered right and wrong in headless Chrome first, 375
 light and 1280 dark.
 
 **Tests:** `test_eq_leap_cut.js`, in `run_all.sh` (failed first; `SF_ONLY=leap|cut|day`
-and `SF_SIZE` run the parts side by side, about 25 seconds in all). SUITE_RESULT
+and `SF_SIZE` run the parts side by side, about 25 seconds in all). Full suite on
+the final code, port 8801, `SF_JOBS=6` (about 6 minutes): 92 passed, 1 failed.
+`translate` (the teach-it-back question on a language lesson) fails the same way
+on a clean copy of origin/main. A review caught the first `sequenceOk` dropping
+right questions worded another way ("Which term has a value of 61?") and lists
+with 1,000 in them; fixed, with ten cases that must be kept.
 
 **Still needs work:** neither card is in the teacher builder; not seen on a real
 phone (the slider was driven by script and keys, not a finger); motion checked in
@@ -79,7 +84,8 @@ stills only; no mixed numbers in Same-size pieces; the owner's `plan.method`
 question from Dec 19 now also decides how often Same-size pieces is seen. Titles
 still with no card: compound events, box plots, multiplying fractions, volume of
 cones and spheres, substitution, polygon angles. `sequenceOk` reads only
-lists of numbers, not sentences.
+lists of numbers, not sentences. The adding-fractions word problem was rewritten
+after the last real-model run (it is the app's own, not the model's).
 
 ## 2026-12-27
 
