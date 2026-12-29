@@ -289,9 +289,8 @@
     '.sg-done{text-align:center;padding:6px 0 4px;animation:sgRise .6s var(--spring,ease) both}',
     '.sg-done h3{font-family:var(--serif,"DM Sans",sans-serif);font-weight:650;font-size:1.75rem;margin:6px 0 6px;color:var(--ink,#1a1d2e)}',
     '.sg-done p{margin:0 auto 16px;color:var(--muted,#6b7280);font-size:.95rem;line-height:1.5;max-width:42ch}',
-    '.sg-btn{font:600 .95rem var(--sans,"DM Sans",sans-serif);background:var(--blue,#4a7cf6);color:#fff;border:0;border-radius:999px;padding:.75rem 1.4rem;cursor:pointer;transition:transform var(--spring-fast-ms,340ms) var(--spring-fast,ease)}',
-    '.sg-btn:active{transform:scale(.96);transition-duration:80ms}',
-    '.sg-btn.ghost{background:transparent;color:var(--blue,#4a7cf6);box-shadow:inset 0 0 0 1.5px var(--blue,#4a7cf6);margin-left:8px}',
+    /* Look: sf-buttons.css. Only the space between the two is set here. */
+    '.sg-btn.ghost{margin-left:8px}',
     '.sg-skel{height:48px;border-radius:16px;margin:0 0 8px;background:linear-gradient(100deg,var(--soft,#f4f6fb) 30%,rgba(74,124,246,.10) 50%,var(--soft,#f4f6fb) 70%);background-size:300% 100%;animation:sgShimmer 1.4s linear infinite}',
     '.sg-wait{display:flex;align-items:center;gap:10px;color:var(--muted,#6b7280);font-size:.9rem;margin:2px 0 14px}',
     '.sg-wait svg path{stroke-dasharray:60;animation:sgPencil 1.6s ease-in-out infinite}',
@@ -517,8 +516,8 @@
     }, function () {
       if (S !== me) return;
       stage.innerHTML = '<div class="sg-fb x">Couldn’t build a walkthrough for this one just now.</div>' +
-        '<div style="margin-top:14px"><button class="sg-btn" type="button" data-act="quick">Show the quick walkthrough</button>' +
-        '<button class="sg-btn ghost" type="button" data-act="retry">Try again</button></div>';
+        '<div style="margin-top:14px"><button class="btn btn-primary sg-btn" type="button" data-act="quick">Show the quick walkthrough</button>' +
+        '<button class="btn btn-secondary sg-btn ghost" type="button" data-act="retry">Try again</button></div>';
       stage.querySelector('[data-act=quick]').onclick = function () { var fb = S.fallback; close(function () { if (fb) fb(); }); };
       stage.querySelector('[data-act=retry]').onclick = load;
     });
@@ -756,7 +755,7 @@
       '<circle cx="32" cy="32" r="28" fill="none" stroke="#4a7cf6" stroke-width="4" stroke-dasharray="176" stroke-dashoffset="176" transform="rotate(-90 32 32)" style="animation:sgDraw .9s var(--spring,ease) forwards"/>' +
       '<path d="M21 33l7 7 15-16" fill="none" stroke="#4a7cf6" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="33 60" stroke-dashoffset="34" style="animation:sgDraw .45s .7s ease forwards"/></svg>' +
       '<h3>You worked it out</h3>' + (g.takeaway ? '<p>' + esc(g.takeaway) + '</p>' : '') +
-      '<button class="sg-btn" type="button" data-act="back">Back to the question</button></div>';
+      '<button class="btn btn-primary sg-btn" type="button" data-act="back">Back to the question</button></div>';
     var back = stage.querySelector('[data-act=back]');
     back.onclick = function () { close(); };
     setTimeout(function () { try { back.focus({ preventScroll: true }); } catch (e) { /* old browser */ } }, 400);

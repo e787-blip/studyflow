@@ -9,7 +9,7 @@ const { chromium } = require('./pw');
 let fails = 0; const assert = (c, m) => { if (!c) { fails++; process.exitCode = 1; } console.log((c ? 'PASS ' : 'FAIL ') + m); };
 const BASE = process.env.SF_BASE || 'http://localhost:8765/';
 // page -> fewest visible .btn it must show (so a renamed class cannot hide a page)
-const PAGES = { index: 5, about: 1, pricing: 3, login: 2, 'teacher-login': 1, contact: 1, app: 2, dashboard: 3 };
+const PAGES = { index: 5, about: 1, pricing: 3, login: 2, 'teacher-login': 1, contact: 1, app: 2, dashboard: 3, '404': 1 };
 // These two send anyone without a teacher session to sign-in, so a plain load measures the
 // SIGN-IN page and passes for the wrong reason. They are measured from their own markup
 // (scripts stripped, every hidden panel shown) - which covers the static buttons and every
@@ -45,7 +45,19 @@ function measure() {
     } };
     walk(rules, false);
   }
-  return { rows, press, strays };
+  // "Pills are for tags and chips, rectangles are for things you press." This looks at
+  // EVERY button and boxed link, with the .btn class or without: the check above only
+  // ever saw .btn, so a pill that never had the class passed unseen. Left round on
+  // purpose: chips, round icon buttons, tabs and segmented controls.
+  const EXEMPT = '.chip,.starter,.flow-back,.src-x,.icon-btn:not(:has(span)),.avatar,.tab,.tab-btn,.filter-btn,.seg button,[role=tab],.nav-icon';
+  const pills = [];
+  document.querySelectorAll('button,[role=button],a,input[type=submit]').forEach(el => {
+    if (el.matches(EXEMPT) || el.offsetWidth < 20 || el.offsetHeight < 20) return;
+    const cs = getComputedStyle(el);
+    const boxed = cs.backgroundColor !== 'rgba(0, 0, 0, 0)' || (parseFloat(cs.borderTopWidth) > 0 && cs.borderTopStyle !== 'none');
+    if (boxed && parseFloat(cs.borderTopLeftRadius) >= 100) pills.push((el.className || el.tagName) + ' "' + el.textContent.trim().slice(0, 20) + '"');
+  });
+  return { rows, press, strays, pills };
 }
 
 (async () => {
@@ -91,6 +103,7 @@ function measure() {
     assert(m.press === '0.97', name + ': the press is scale .97 (' + m.press + ')');
     assert(m.strays.length === 0, name + ': no page-local rule re-sizes or re-presses a .btn' + (m.strays.length ? ' - ' + m.strays.join(' | ') : ''));
     assert(errs.length === 0, name + ': no page errors ' + errs.join('|'));
+    assert(m.pills.length === 0, name + ': nothing you press is a pill' + (m.pills.length ? ' - ' + m.pills.join('; ') : ''));
     seen[name] = m.rows.length; await page.close();
   }
   console.log('measured', JSON.stringify(seen));

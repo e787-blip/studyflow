@@ -49,8 +49,8 @@
     --right:#4cc9a6; --right-tint:rgba(76,201,166,.14); --material:rgba(12,15,22,.72);
     color-scheme:dark;
   }
-  .chip:active, .qtools button:active { transform:scale(.96); }
-  .chip, .qtools button { transition:transform .12s, background .2s, border-color .2s, color .2s; }
+  .chip:active { transform:scale(.96); }
+  .chip { transition:transform .12s, background .2s, border-color .2s, color .2s; }
   @media (prefers-reduced-transparency: reduce) {
     .stickybar { background:var(--soft); -webkit-backdrop-filter:none; backdrop-filter:none; }
   }
@@ -158,8 +158,6 @@
   .qbody .colh { font-weight:700; color:var(--ink); }
   .qexp { font-size:.83rem; color:var(--muted); margin-top:.5rem; border-top:1px dashed var(--border); padding-top:.45rem; }
   .qtools { display:flex; gap:6px; margin-top:.7rem; flex-wrap:wrap; }
-  .qtools button { border:1px solid var(--border); background:var(--surface); border-radius:999px; padding:.3rem .8rem; font-size:.8rem; font-weight:600; cursor:pointer; color:var(--ink-2); }
-  .qtools button:hover { border-color:var(--blue); color:var(--blue-ink); }
   .qcard.busy { opacity:.55; pointer-events:none; }
   .qedit label.f { margin-top:.6rem; }
   .qedit .optrow { display:flex; gap:8px; align-items:center; margin-bottom:6px; }
@@ -1005,9 +1003,9 @@
       '<div class="qstem">' + esc(stem) + '</div><div class="qbody">' + qBody(q) + '</div>' +
       (q.explanation ? '<div class="qexp"><b>Why:</b> ' + esc(q.explanation) + '</div>' : '') +
       (S.status === 'published' ? '' :
-        '<div class="qtools"><button type="button" data-act="edit">Edit</button><button type="button" data-act="regen">Write a different one</button>' +
-        (i > 0 ? '<button type="button" data-act="up" aria-label="Move up">↑</button>' : '') +
-        '<button type="button" data-act="del">Delete</button></div>') +
+        '<div class="qtools"><button type="button" class="btn btn-secondary btn-sm" data-act="edit">Edit</button><button type="button" class="btn btn-secondary btn-sm" data-act="regen">Write a different one</button>' +
+        (i > 0 ? '<button type="button" class="btn btn-secondary btn-sm" data-act="up" aria-label="Move up">↑</button>' : '') +
+        '<button type="button" class="btn btn-secondary btn-sm" data-act="del">Delete</button></div>') +
       '</article>';
   }
   function paintPreview() {
@@ -1111,7 +1109,7 @@
         gs.map(function (g) { return '<option value="' + g.id + '"' + (q.goal === g.id ? ' selected' : '') + '>' + esc(g.id.replace('g', 'Goal ') + ': ' + g.text.slice(0, 60)) + '</option>'; }).join('') + '</select>';
     }
     h += '<label class="f">Difficulty</label><select class="inp" data-e="difficulty">' + ['Easy', 'Medium', 'Hard'].map(function (d) { return '<option' + (q.difficulty === d ? ' selected' : '') + '>' + d + '</option>'; }).join('') + '</select>';
-    h += '<div class="msg" data-msg></div><div class="qtools"><button type="button" data-act="save-edit">Done</button><button type="button" data-act="cancel-edit">Cancel</button></div></div>';
+    h += '<div class="msg" data-msg></div><div class="qtools"><button type="button" class="btn btn-secondary btn-sm" data-act="save-edit">Done</button><button type="button" class="btn btn-secondary btn-sm" data-act="cancel-edit">Cancel</button></div></div>';
     card.querySelector('.qbody').innerHTML = h;
     var ex = card.querySelector('.qexp'); if (ex) ex.style.display = 'none';
     var tl = card.querySelector('.qtools'); if (tl && !tl.closest('.qedit')) tl.style.display = 'none';

@@ -1030,7 +1030,7 @@
 
   /* END SESSION */
   /* Quiet, because it is the one control here that ends something. */
-  .end-btn { display:block; margin:1.3rem auto 0; background:none; border:0; color:var(--muted); padding:.6rem 1.1rem; border-radius:999px; font-family:var(--sans); font-size:0.84rem; font-weight:500; cursor:pointer; }
+  .end-btn { display:block; margin:1.3rem auto 0; background:none; border:0; color:var(--muted); padding:.6rem 1.1rem; border-radius:10px; font-family:var(--sans); font-size:0.84rem; font-weight:500; cursor:pointer; }
   .end-btn:hover { color:var(--red); background:rgba(239,68,68,.07); }
 
   /* AI TUTOR (VIP) - redesigned Oct 2026 (apple-design, animate).
@@ -9076,14 +9076,15 @@ window.SF_TRANSLATE_AHEAD = (function () {
          there is nothing else to show. */
       var tdSteps = [], tdGoals = [];
       (day.steps || []).forEach(function (st) { if (st && st.action && tdSteps.length < 4) tdSteps.push(String(st.action)); });
-      (day.concepts || []).forEach(function (c) { if (c && c.name && tdGoals.length < 3) tdGoals.push('Explain ' + c.name); });
-      if (!tdGoals.length) (day.keyTerms || []).forEach(function (k) { var t = k && (k.term || k.name); if (t && tdGoals.length < 3) tdGoals.push('Use the word ' + t + ' correctly'); });
+      (day.concepts || []).forEach(function (c) { if (c && c.name && tdGoals.length < 3) tdGoals.push(String(c.name)); });
+      var tdCan = tdGoals.length ? 'By the end you can explain' : 'By the end you can use these words';
+      if (!tdGoals.length) (day.keyTerms || []).forEach(function (k) { var t = k && (k.term || k.name); if (t && tdGoals.length < 3) tdGoals.push(String(t)); });
       var tdHtml = '';
       if (tdSteps.length >= 2 || tdGoals.length) {
         tdHtml = '<div class="td-grid' + ((tdSteps.length >= 2 && tdGoals.length) ? '' : ' td-one') + '">' +
           (tdSteps.length >= 2 ? '<section class="td-card"><h3>The big picture</h3><ol class="td-track">' + tdSteps.map(function (t, i) {
             return '<li><span class="td-n">' + (i + 1) + '</span><span>' + escHtml(t) + '</span></li>'; }).join('') + '</ol></section>' : '') +
-          (tdGoals.length ? '<section class="td-card"><h3>By the end you can</h3><ul class="td-goals">' + tdGoals.map(function (t) { return '<li>' + escHtml(t) + '</li>'; }).join('') + '</ul></section>' : '') + '</div>';
+          (tdGoals.length ? '<section class="td-card"><h3>' + tdCan + '</h3><ul class="td-goals">' + tdGoals.map(function (t) { return '<li>' + escHtml(t) + '</li>'; }).join('') + '</ul></section>' : '') + '</div>';
       }
       var microPill = tdHtml ? '' : buildTopicPath(day.microTopic, day.subject);
       html = buildCard(dayLabel, day.title || 'Day ' + (dayIndex+1), false,
