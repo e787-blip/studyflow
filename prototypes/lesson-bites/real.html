@@ -120,6 +120,7 @@ h3{font-size:23px;line-height:1.25;letter-spacing:-.015em;font-weight:670;margin
 .next.cov{color:transparent;background:#dbe5fb;border-radius:10px;min-width:120px;user-select:none}
 .passage{font-size:18px;line-height:1.6}mark{background:#cfdffd;color:inherit;border-radius:3px}
 table{border-collapse:collapse;width:100%;font-size:16px}td,th{text-align:left;padding:8px 6px;border-bottom:1px solid var(--line)}th{color:var(--muted);font-weight:600;font-size:15px}
+.try{margin-top:0;padding-top:0;border-top:0}.try.still{animation:none}.again{border:0;background:none;color:var(--deep);font-size:16px;font-weight:600;padding:12px 0;min-height:44px;cursor:pointer;text-decoration:underline;text-underline-offset:3px}
 @media(max-width:860px){.kind{display:none}}
 </style>
 </head>
@@ -155,10 +156,11 @@ var DATA=[{"id": "twostep", "tab": "Two-step equations", "kind": "A method", "L"
     if (at < 0) { b.innerHTML = '<div style="padding-top:30%"><h1>' + esc(d.L.title) + '</h1><p class="say">' + esc(d.L.briefing) + '</p><p class="note" style="text-align:left;margin-top:14px">' + n + ' short steps</p></div>'; foot('<button class="btn" data-go="1">Start</button>'); }
     else if (at < n) {
       var x = B[at], s = st(), q = x.check;
-      b.innerHTML = '<div class="look">' + DRAW[x.look.is](x.look, s.done) + '</div><h3>' + esc(x.head) + '</h3><p class="say">' + esc(x.say) + '</p>' + (x.word && x.word.term ? '<p class="word"><small>New word</small><b>' + esc(x.word.term) + '</b>: ' + esc(x.word.means) + '</p>' : '') +
-        (s.open ? '<div class="try"><p class="q">' + esc(q.ask) + '</p>' + q.options.map(function (o, i) { var good = s.done && o === q.answer, bad = s.miss.indexOf(i) > -1; return '<button class="opt' + (good ? ' right' : bad ? ' wrong' : '') + '" data-o="' + i + '"' + (s.done || bad ? ' disabled' : '') + '>' + esc(o) + '</button>'; }).join('') +
-          (s.done ? '<p class="fb y">' + (s.miss.length > 1 ? 'The answer is: ' + esc(q.answer) + '.' : esc(q.yes)) + '</p>' : s.miss.length ? '<p class="fb n">' + esc(q.no) + ' Try again.</p>' : '') + '</div>' : '');
-      foot(back + (s.open ? (s.done ? next : '<button class="btn" disabled>Next</button>') : '<button class="btn" data-try="1">Check me</button>'));
+      b.innerHTML = '<div class="look">' + DRAW[x.look.is](x.look, s.done) + '</div>' + (s.open && !s.back ? '' : '<h3>' + esc(x.head) + '</h3><p class="say">' + esc(x.say) + '</p>' + (x.word && x.word.term ? '<p class="word"><small>New word</small><b>' + esc(x.word.term) + '</b>: ' + esc(x.word.means) + '</p>' : '')) +
+        (s.open && !s.back ? '<div class="try' + (s.seen ? ' still' : '') + '"><p class="q">' + esc(q.ask) + '</p>' + q.options.map(function (o, i) { var good = s.done && o === q.answer, bad = s.miss.indexOf(i) > -1; return '<button class="opt' + (good ? ' right' : bad ? ' wrong' : '') + '" data-o="' + i + '"' + (s.done || bad ? ' disabled' : '') + '>' + esc(o) + '</button>'; }).join('') +
+          (s.done ? '<p class="fb y">' + (s.miss.length > 1 ? 'The answer is: ' + esc(q.answer) + '.' : esc(q.yes)) + '</p>' : s.miss.length ? '<p class="fb n">' + esc(q.no) + ' Try again.</p>' : '') + '<button class="again" data-back="1">Read it again</button></div>' : '');
+      if (s.open && !s.back) s.seen = true;
+      foot(back + (s.open && !s.back ? (s.done ? next : '<button class="btn" disabled>Next</button>') : s.done ? next : '<button class="btn" data-try="1">' + (s.open ? 'Back to the question' : 'Check me') + '</button>'));
     } else if (at === n) { var m = d.L.myth; b.innerHTML = '<div class="myth" style="padding-top:8%"><h1>One last thing</h1><div class="m bad"><small>Many people think</small><p>' + esc(m.think) + '</p></div><div class="m"><small>Actually</small><p>' + esc(m.actually) + '</p></div><div class="m how"><small>How we know</small><p>' + esc(m.because) + '</p></div></div>'; foot(back + next); }
     else { b.innerHTML = '<div style="padding-top:8%"><h1>The whole idea</h1><ol class="recap">' + d.L.recap.map(function (r) { return '<li>' + esc(r) + '</li>'; }).join('') + '</ol></div>'; foot(back + '<button class="btn" data-again="1">Start over</button>'); }
   }
@@ -166,10 +168,10 @@ var DATA=[{"id": "twostep", "tab": "Two-step equations", "kind": "A method", "L"
     var t = e.target.closest('button'), b = $('body'); if (!t || t.disabled) return;
     if (t.dataset.go) { at += +t.dataset.go; draw(); b.scrollTop = 0; return; }
     if (t.dataset.again) { at = -1; state = {}; draw(); b.scrollTop = 0; return; }
-    var s = st(); if (t.dataset.try) s.open = true;
+    var s = st(); if (t.dataset.try) { s.open = true; s.back = false; } if (t.dataset.back) s.back = true;
     if (t.dataset.o) { var q = d.L.bites[at].check, i = +t.dataset.o; if (q.options[i] === q.answer) s.done = true; else { s.miss.push(i); if (s.miss.length > 1) s.done = true; } }
     var y = b.scrollTop; b.style.scrollBehavior = 'auto'; draw(); b.scrollTop = y; b.style.scrollBehavior = '';
-    var tr = b.querySelector('.try'); if (tr) b.scrollTop = Math.min(tr.offsetTop + tr.offsetHeight - b.clientHeight + 24, tr.offsetTop - 8);
+    if (t.dataset.try || t.dataset.back) b.scrollTop = 0; else { var fb = b.querySelector('.fb'); if (fb) fb.scrollIntoView({ block: 'nearest' }); }
   });
   $('topic').innerHTML = DATA.map(function (x, i) { return '<option value="' + i + '">' + x.tab + '</option>'; }).join('');
   $('topic').onchange = function () { d = DATA[+this.value]; at = -1; state = {}; draw(); $('body').scrollTop = 0; };

@@ -32,7 +32,8 @@ feels the same.
    lists the steps or "Explain X" goals, which use words not taught yet.
 2. **Bites**, 4 to 6 screens. Each: **Look** (one concrete thing) → **Get it** (a heading of at
    most 9 words, 1 or 2 sentences, at most one new word) → **Check me** (one question, 3
-   options). First miss: a hint, try again. Second miss: the answer and why. Then Next.
+   options). When the question opens, Look stays at the top and the question takes the place of the
+   heading and sentences, so nobody copies the answer from them. "Read it again" brings them back. First miss: a hint, try again. Second miss: the answer and why. Then Next.
 3. **Your teacher's way**, when the notes show one. As today.
 4. **The numbers**, when the notes have a table. As today.
 5. **Many people think... / Actually...** The wrong belief is crossed out and always labelled.
@@ -79,7 +80,7 @@ look at first) and `lost` (where beginners go wrong). Maths gets them by its
 
 ## 5. What "Look" can be
 
-The model writes facts, the code draws. Nine shapes, and each order may use only its own:
+The model writes facts, the code draws. Ten shapes, and each order may use only its own:
 
 | `is` | Holds | Drawn as |
 |---|---|---|
@@ -88,6 +89,7 @@ The model writes facts, the code draws. Nine shapes, and each order may use only
 | `flow` | what goes in, what comes out | icons and an arrow |
 | `event` | date, who, did | a dated card on a line that grows bite by bite |
 | `lines` | a line of working, the move, the next line | large maths. The next line is COVERED until answered. A one-letter linear equation with positive whole numbers also gets the two equal bars |
+| `bars` | 1 to 3 bars of one length: parts, how many are filled, a label | real bars cut into equal parts (fractions, percent, "8 out of 20"). In the trial the model could only describe bars in words, which is why this exists |
 | `text` | a passage and words to mark | text with highlights |
 | `talk` | lines in the language and their meaning | large line, small meaning |
 | `table` | 2 or 3 columns, 1 to 7 rows | a table |
@@ -117,7 +119,7 @@ plan can be older than the rules):
 - every written sum is true; in `lines`, each equation has the same solution as the one before
 - a school word is explained where it is first used: when an earlier bite uses it and has no word of
   its own, code moves the word there. Otherwise it is a soft fault
-- the answer is not readable above the question; the hint does not contain it
+- the answer is not readable in Look, unless Look covers it; the hint does not contain it
 - highlighted words are really in the text; `say` does not just repeat `look`
 - options are shuffled by code
 
@@ -181,8 +183,8 @@ No typing inside the lesson, no learning styles, no different screen per subject
 - **`lesson.html`**: `type:'lesson'` stays and branches on `day.bites`. Check state lives beside the pages
   list, not in the HTML. `applyLessonArt` finds the page holding `#lesson-art` instead of assuming the
   first. `buildQueue`, `applyFeynmanOrder`, the welcome card and the deck each ask "is this a bite day".
-- Two more screens' worth of motion only: a covered line uncovering, and the check opening. Both off
-  under reduced motion. DM Sans, solid colours, no amber.
+- New motion is only a covered line uncovering and the question opening (once, never again on each tap).
+  Both off under reduced motion. DM Sans, solid colours, no amber.
 
 ## 13. Building it, in order
 
