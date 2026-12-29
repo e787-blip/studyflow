@@ -64,10 +64,23 @@ all three routes: a premade subtopic, a part the notes map made, and maths.
 | `story` | history social, era; geography human |
 | `idea` | history civics; psychology social; economics personal, micro; arts theory; health nutrition, wellbeing; business marketing, venture; social law, ideas, society; practical rules |
 | `reading` | english reading, literature; arts history, appreciation |
-| `language` | language grammar, reading; english grammar |
+| `language` | language grammar, reading |
+| `grammar` | english grammar: two sentences, one that works; then one fix per bite on a real sentence |
 | `facts` | language vocab |
 | `again` | a part the learner had on an earlier day of this plan |
 | `final` | the last day of a plan of 3 days or more |
+
+**Later days.** Days are built one at a time, so each lesson call is given what the earlier days taught
+(titles, headings, words, worked problems): "never explain these again, never use these problems".
+Code also drops a "new word" an earlier day already taught.
+
+| Plan | Day 1 | Middle days | Last day (3 or more) |
+|---|---|---|---|
+| several parts | first part | the next part, each in its own order. A part coming round again: `again` | `final` |
+| one part | its order | `again`, a harder or different case each day | `final` |
+| maths | `method`, one problem | `method` again with the NEXT form of problem (a minus, a fraction, brackets), never the first form again | `final`: choosing which method fits |
+
+A day that failed to build is not counted as taught.
 
 A part made from the notes uses the row it is `like`. With no `like`, its kind decides:
 mechanism → works, procedure → method, facts → facts, interpretation → reading,
@@ -89,14 +102,15 @@ The model writes facts, the code draws. Ten shapes, and each order may use only 
 | `flow` | what goes in, what comes out | icons and an arrow |
 | `event` | date, who, did | a dated card on a line that grows bite by bite |
 | `lines` | a line of working, the move, the next line | large maths. The next line is COVERED until answered. A one-letter linear equation with positive whole numbers also gets the two equal bars |
-| `bars` | 1 to 3 bars of one length: parts, how many are filled, a label | real bars cut into equal parts (fractions, percent, "8 out of 20"). In the trial the model could only describe bars in words, which is why this exists |
+| `bars` | 1 to 3 bars of one length: parts, how many are filled, a label | real bars cut into equal parts (fractions, percent, "8 out of 20"). Without it the model described bars in words. Tried once, on fractions: right |
 | `text` | a passage and words to mark | text with highlights |
 | `talk` | lines in the language and their meaning | large line, small meaning |
 | `table` | 2 or 3 columns, 1 to 7 rows | a table |
 | `code` | lines, and what they print | code. The output is COVERED until answered |
 
 A real illustration or the kit's diagram appears on "The whole idea", not on a bite, because a
-picture naming ten untaught parts was one of the confusions.
+picture naming ten untaught parts was one of the confusions. The labelling card in practice asks only
+about parts whose names the bites taught, and is skipped with fewer than 3.
 
 ## 6. Writing it: the lesson call
 
@@ -108,7 +122,8 @@ picture naming ten untaught parts was one of the confusions.
   examples more than rules.
 - Reply: `{title, microTopic, briefing, bites:[{look, head, say, word, check}], myth, recap, data}`.
 - The questions call keeps its prompt and is also given each bite's heading, word and check
-  question, with "do not ask these again; ask what they make possible".
+  question, with "do not ask these again; ask what they make possible". The problems
+  worked in the lesson go too, and code swaps out any practice equation that matches one (invariant 7).
 
 ## 7. Checking it
 
@@ -116,29 +131,36 @@ picture naming ten untaught parts was one of the confusions.
 plan can be older than the rules):
 
 - the shape is whole, 4 to 7 bites, 3 different options, the answer is one of them
-- every written sum is true; in `lines`, each equation has the same solution as the one before
+- every written sum is true; in `lines`, when both lines are one-letter equations, they
+  have the same solution
 - a school word is explained where it is first used: when an earlier bite uses it and has no word of
   its own, code moves the word there. Otherwise it is a soft fault
-- the answer is not readable in Look, unless Look covers it; the hint does not contain it
-- highlighted words are really in the text; `say` does not just repeat `look`
+- highlighted words are really in the text
 - options are shuffled by code
 
 **By a second AI look** (`api/generate`, a short call after the lesson): reads the bites against the
-notes and reports only what is false, wrongly keyed, unanswerable or added. On about 30 real
+notes and reports only what is false, wrongly keyed, unanswerable, added, **a school word or short form
+nobody explained**, or a teacher's step left out. It is told what earlier days taught. On about 30 real
 lessons it caught a false vote count, two unfair questions, two verb forms named the wrong way round and
 a claim that is too strong in law. **It is not perfect:** it found one wrong driving detail in 1 of 3
-tries, and missed a sentence saying Spanish "drops habl-" (it drops -ar). If this call fails, the
+tries, and missed a sentence saying Spanish "drops habl-" (it drops -ar). The unexplained-word test
+flagged "ATP and NADPH", the exact thing that lost our test user. With the final wording of the lesson
+prompt, the next photosynthesis lesson did not use them at all. If this call fails, the
 lesson goes ahead without it.
 
 **When something is wrong:** one repair call rewrites only the named bites. If a bite is still bad:
 
 | Order | Then |
 |---|---|
-| idea, reading, facts, again, final | drop that bite, if 4 or more are left |
+| idea, reading, grammar, facts, again, final | drop that bite, if 4 or more are left |
 | works, method, story, language | end the bites before it, if 3 or more are left, since the next ones need it |
 | too few left | ask for the lesson once more, then show what is good as a plain lesson page |
 
-Soft faults (a long sentence, `say` repeating `look`) are never a reason to ask again.
+**A bad "Many people think" screen is dropped**, whatever the order.
+
+**Soft faults never change a lesson:** a long sentence, `say` repeating `look`, an answer that can be read in
+Look, a hint that says too much. They are noted for the tests only. Tried on 38 saved real lessons, the
+code rules above let 37 through untouched and stopped 1 (two options the same).
 
 ## 8. What the rest of the app reads
 
@@ -167,7 +189,8 @@ No longer asked for: `pillars`, `trap`, `anchor`, `caseStudy`, `diagram`, `visua
   headings and questions are translated. `code` is already skipped.
 - The translator gets the polite-Korean rule (`api/translate.js`).
 - The grade screen gains one line: "I read best in: English". It is remembered with the account and
-  turns Translate on by itself. No extra screen.
+  turns Translate on by itself. No extra screen. Someone whose grade is already saved skips that screen, so
+  the same line is on the review screen; `login.html` keeps it across sign-ins, as it keeps the grade.
 
 ## 11. Not in this work
 
@@ -179,7 +202,8 @@ No typing inside the lesson, no learning styles, no different screen per subject
 - **`sf-bites.js`** (new, ES5, no page needed): order table, `first`/`lost` lines, prompt, second-look and
   repair prompts, checker, `derive`, and the HTML of a bite. Every model string escaped. Loaded by
   `app.html` and `lesson.html`; if it fails to load, both do what they do today.
-- **`app.html`**: the lesson call, second look, repair, the "read best in" line.
+- **`app.html`**: the lesson call, second look, repair, the "read best in" line, and a shorter-retry note that
+  names the new fields (today's names the old ones).
 - **`lesson.html`**: `type:'lesson'` stays and branches on `day.bites`. Check state lives beside the pages
   list, not in the HTML. `applyLessonArt` finds the page holding `#lesson-art` instead of assuming the
   first. `buildQueue`, `applyFeynmanOrder`, the welcome card and the deck each ask "is this a bite day".
@@ -195,7 +219,7 @@ No typing inside the lesson, no learning styles, no different screen per subject
 4. The plan builder: prompt, second look, repair.
 5. The questions call, the welcome card, the deck, the quiz and explain cards.
 6. "I read best in".
-7. The whole suite, then real plans for all seven orders, read by eye, in English and Korean, at 375
+7. The whole suite, then real plans for every order, read by eye, in English and Korean, at 375
    and 320 pixels. The owner sees it before it goes live.
 
 Tests that change on purpose: `census`, `test_e2e_cards`, `test_split_day`, `test_predraw`, `test_data_page`,
@@ -209,4 +233,4 @@ Tests that change on purpose: `census`, `test_e2e_cards`, `test_split_day`, `tes
   plan is saved.
 - **Truth.** The model can still say something false that both checks miss. The lesson keeps its
   "written from the topic name" notice, and topic-only plans need the most care.
-- **Reach.** 41 subtopics are described; 15 topics were tried. Step 7 covers one per order.
+- **Reach.** 41 subtopics are described; 16 topics were tried. Step 7 covers one per order.
