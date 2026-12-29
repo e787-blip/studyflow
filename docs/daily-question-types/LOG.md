@@ -69,7 +69,8 @@ light and 1280 dark.
 **Tests:** `test_eq_swap_part.js`, `test_math_families.js`, `test_sm2_maths.js`, all in
 `run_all.sh`. Full suite on the final code, port 8801, `SF_JOBS=5` (9
 minutes): 94 passed, 2 failed (translate, eq_bar_trig). `translate` (the teach-it-back question on
-a language lesson) fails the same way on a clean copy of origin/main. An earlier
+a language lesson) fails the same way on a clean copy of origin/main. `eq_bar_trig` missed one
+drag at 320px with the Mac busy, as on Dec 27; that part then passed 3 times out of 3 alone. An earlier
 run caught two of mine, both fixed: the new card reused Price tag's `_ptState` name, and
 "P(not red)" gets a marble picture (right, and now expected).
 
