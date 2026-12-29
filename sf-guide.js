@@ -289,8 +289,6 @@
     '.sg-done{text-align:center;padding:6px 0 4px;animation:sgRise .6s var(--spring,ease) both}',
     '.sg-done h3{font-family:var(--serif,"DM Sans",sans-serif);font-weight:650;font-size:1.75rem;margin:6px 0 6px;color:var(--ink,#1a1d2e)}',
     '.sg-done p{margin:0 auto 16px;color:var(--muted,#6b7280);font-size:.95rem;line-height:1.5;max-width:42ch}',
-    /* Look: sf-buttons.css. Only the space between the two is set here. */
-    '.sg-btn.ghost{margin-left:8px}',
     '.sg-skel{height:48px;border-radius:16px;margin:0 0 8px;background:linear-gradient(100deg,var(--soft,#f4f6fb) 30%,rgba(74,124,246,.10) 50%,var(--soft,#f4f6fb) 70%);background-size:300% 100%;animation:sgShimmer 1.4s linear infinite}',
     '.sg-wait{display:flex;align-items:center;gap:10px;color:var(--muted,#6b7280);font-size:.9rem;margin:2px 0 14px}',
     '.sg-wait svg path{stroke-dasharray:60;animation:sgPencil 1.6s ease-in-out infinite}',
@@ -516,7 +514,7 @@
     }, function () {
       if (S !== me) return;
       stage.innerHTML = '<div class="sg-fb x">Couldn’t build a walkthrough for this one just now.</div>' +
-        '<div style="margin-top:14px"><button class="btn btn-primary sg-btn" type="button" data-act="quick">Show the quick walkthrough</button>' +
+        '<div style="margin-top:14px;display:flex;flex-wrap:wrap;gap:8px"><button class="btn btn-primary sg-btn" type="button" data-act="quick">Show the quick walkthrough</button>' +
         '<button class="btn btn-secondary sg-btn ghost" type="button" data-act="retry">Try again</button></div>';
       stage.querySelector('[data-act=quick]').onclick = function () { var fb = S.fallback; close(function () { if (fb) fb(); }); };
       stage.querySelector('[data-act=retry]').onclick = load;

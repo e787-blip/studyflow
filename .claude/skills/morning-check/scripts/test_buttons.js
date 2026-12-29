@@ -49,10 +49,11 @@ function measure() {
   // EVERY button and boxed link, with the .btn class or without: the check above only
   // ever saw .btn, so a pill that never had the class passed unseen. Left round on
   // purpose: chips, round icon buttons, tabs and segmented controls.
-  const EXEMPT = '.chip,.starter,.flow-back,.src-x,.icon-btn:not(:has(span)),.avatar,.tab,.tab-btn,.filter-btn,.seg button,[role=tab],.nav-icon';
+  const EXEMPT = '.chip,.starter,.flow-back,.src-x,.avatar,.tab,.tab-btn,.filter-btn,.seg button,[role=tab],.nav-icon';
   const pills = [];
   document.querySelectorAll('button,[role=button],a,input[type=submit]').forEach(el => {
-    if (el.matches(EXEMPT) || el.offsetWidth < 20 || el.offsetHeight < 20) return;
+    if (el.matches(EXEMPT) || (el.classList.contains('icon-btn') && !el.textContent.trim())) return;
+    if (!el.hasAttribute('hidden') && (el.offsetWidth < 20 || el.offsetHeight < 20)) return;   // hidden ones are read too
     const cs = getComputedStyle(el);
     const boxed = cs.backgroundColor !== 'rgba(0, 0, 0, 0)' || (parseFloat(cs.borderTopWidth) > 0 && cs.borderTopStyle !== 'none');
     if (boxed && parseFloat(cs.borderTopLeftRadius) >= 100) pills.push((el.className || el.tagName) + ' "' + el.textContent.trim().slice(0, 20) + '"');
