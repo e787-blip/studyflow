@@ -8,6 +8,103 @@
    optionsHtml, wireOptions, shuffle, insertAt, reduced. */
 window.SF_SCHEDULED = [
   {
+    date: '2026-12-29', id: 'swap', name: 'Swap it in',
+    what: 'Two prices you do not know. One sentence says how they compare, the other gives a total. Pick the line that says the first sentence, then tap every dearer thing to swap it for what it is worth. Say which line the tiles show (watch the brackets), find one price, then the other.',
+    graded: 'On the phone, every number made by the app. A line the wrong way round is tried on a real price so you see it break. Losing the brackets, stopping after one price and mixing the two up are all named. If your notes show your teacher\'s own method, you just find both numbers and the app tries them in both sentences.',
+    subjects: 'Maths days on solving two equations by substitution (8.EE.C.8b, 8.EE.C.8c, HSA.REI.C.6). Everyday use: working out two prices from a bill. No study has tested this exact card.',
+    sample: { chip: 'Swap it in', lesson: 'Solving by substitution', diff: 'Hard',
+      stem: 'A sandwich costs $4 more than a drink. 2 sandwiches and 3 drinks cost $33. What does each one cost?',
+      hint: 'The first sentence says what one sandwich is worth in drinks. Use that for every sandwich.',
+      why: 's = d + 4, so d + 4 can stand in for every s: 2(d + 4) + 3d = 33. That is 5d + 8 = 33, so d = 5 and s = 9. Check: 2 × 9 + 3 × 5 = 33.' },
+    draw: function (card, s, t) {
+      var all = true, on = [0, 0], tries = 0;
+      var css = '.swx-o{display:grid;gap:8px;max-width:360px}.swx-o .tile{min-height:48px;font-size:17px}.swx-t{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:4px 0 12px}.swx-t button{padding:0;border:0;background:none;cursor:pointer}.swx-c{display:inline-flex;align-items:center;justify-content:center;min-width:38px;height:44px;padding:0 5px;border:1.5px solid var(--line);border-radius:10px;font:650 17px var(--sans);color:var(--ink);background:var(--card)}.swx-c.p{background:#3567e0;border-color:#3567e0;color:#fff}.swx-c.n{border-style:dashed}.swx-g{display:inline-flex;gap:3px;padding:4px 8px;border:2px solid #5f8bff;border-top-color:transparent;border-bottom-color:transparent;border-radius:14px}.swx-r{display:flex;gap:8px;align-items:center}.swx-r .input{width:110px}.swx-t button:focus-visible{outline:2px solid #3567e0;outline-offset:2px;border-radius:12px}';
+      card.body.innerHTML = '<style>' + css + '</style><p class="sub"><b>s</b> = price of one sandwich, <b>d</b> = price of one drink</p><p class="sub swx-q">Which line says the first sentence?</p><div class="swx-b"></div><div class="swx-in"></div><p class="sub swx-n" role="status"></p>';
+      var $ = function (c) { return card.body.querySelector(c); }, Q = $('.swx-q'), B = $('.swx-b'), I = $('.swx-in'), M = $('.swx-n');
+      var pick = function (list, fn) {
+        I.innerHTML = '<div class="swx-o">' + list.map(function (x, i) { return '<button type="button" class="tile" data-i="' + i + '">' + t.esc(x) + '</button>'; }).join('') + '</div>';
+        t.$all('button', I).forEach(function (b) { b.onclick = function () { fn(+b.getAttribute('data-i')); }; });
+      };
+      var tiles = function (live) {
+        B.innerHTML = '<div class="swx-t">' + on.map(function (x, i) { return '<button type="button" data-k="' + i + '"' + (live ? '' : ' disabled') + ' aria-label="' + (x ? 's, swapped for d + 4' : 's, tap to swap') + '">' + (x ? '<span class="swx-g"><span class="swx-c">d</span><span class="swx-c n">+4</span></span>' : '<span class="swx-c p">s</span>') + '</button>'; }).join('') + '<span class="swx-c">d</span><span class="swx-c">d</span><span class="swx-c">d</span><b>= $33</b></div>';
+        if (live) t.$all('button', B).forEach(function (b) { b.onclick = function () { var k = +b.getAttribute('data-k'); on[k] = on[k] ? 0 : 1; if (on[0] && on[1]) return line(); tiles(true); }; });
+      };
+      var box = function (label, want, slip, next) {
+        tries = 0; I.innerHTML = '<div class="swx-r"><b>' + label + ' = $</b><input class="input" inputmode="numeric" maxlength="5" autocomplete="off" aria-label="' + label + '"><button type="button" class="tile">Check</button></div>';
+        var b = I.querySelector('.input'), go = function () {
+          if (!b.value.trim()) return; var x = Number(b.value.replace(/[$\s]/g, ''));
+          if (x !== want && !tries++) { M.textContent = slip(x); b.select(); return; }
+          if (x !== want) all = false; M.textContent = x === want ? '' : label + ' = ' + want + '.'; b.disabled = I.querySelector('.tile').disabled = true; next();
+        };
+        I.querySelector('.tile').onclick = go; b.onkeydown = function (e) { if (e.key === 'Enter') { e.preventDefault(); go(); } }; b.focus({ preventScroll: true });
+      };
+      var line = function () {
+        tiles(false); M.textContent = ''; Q.textContent = 'No s left. Which line says what the tiles say?';
+        pick(['2d + 4 + 3d = 33', '2(d + 4) + 3d = 33', 'd + 4 + 3d = 33'], function (i) {
+          if (i !== 1) all = false;
+          var why = i === 1 ? '' : i ? 'That swaps in only one. There were 2 of them.' : 'Count the +4 tiles: there are 2. The brackets keep each one with its d.';
+          Q.textContent = '2(d + 4) + 3d = 33. Now there is only one letter. What is d?';
+          box('d', 5, function (x) { return x === 9 ? 'That is the sandwich. Which one is d?' : x === 25 ? 'That is all 5 drinks together. You want one.' : 'Look at the tiles: 5 drinks and $8 come to $33.'; }, function () {
+            var note = M.textContent; Q.textContent = 'd = 5. That is half of it. What is s?';
+            box('s', 9, function (x) { return x === 5 ? 'That is the drink again. Now the sandwich.' : 'Read the first sentence again.'; }, function () { card.grade(all, all ? 'a sandwich is $9, a drink is $5' : 'not all right the first time', s.why); });
+            M.textContent = note;
+          });
+          M.textContent = why;
+        });
+      };
+      pick(['d = s + 4', 's = 4d', 's = d + 4'], function (i) {
+        if (i !== 2) all = false;
+        M.textContent = i === 2 ? '' : 'Say a drink is $12. Then a sandwich is $16, but yours makes it ' + (i ? '$48.' : '$8.');
+        Q.textContent = 's = d + 4. So one s is worth d + 4. Tap every s to swap it.'; I.innerHTML = ''; tiles(true);
+      });
+    }
+  },
+  {
+    date: '2026-12-29', id: 'part', name: 'Part of a part',
+    what: 'A part of something that is already only a part, like 2/3 of the 3/4 of a pan of brownies that is left. Guess first: more or less than 3/4? Then cut the shaded part into rows and tap the ones you take. The cuts run on across the whole pan, so you can count what part of the WHOLE it is.',
+    graded: 'On the phone, every number made by the app. The guess and the cutting are not marked, only the fraction. Any equal fraction counts. Counting only the shaded part, adding the two, and keeping the same bottom number are named.',
+    subjects: 'Maths days on multiplying fractions (5.NF.B.4, 5.NF.B.5, 5.NF.B.6; needed for 7.NS.A.2). Everyday use: sharing what is left, land, recipes. In one small US study (48 students), 34% kept the bottom number when both were the same, so about a third of the stories have equal bottoms. No study has tested this exact card.',
+    sample: { chip: 'Part of a part', lesson: 'Multiplying fractions', diff: 'Medium',
+      stem: 'There is 3/4 of a pan of brownies left. You eat 2/3 of what is left. How much of the whole pan do you eat?',
+      hint: 'Take your share of the part that is left first. Then ask how many pieces that size make the whole pan.',
+      why: 'Cut the pan 4 ways one way and 3 ways the other: 3 × 4 = 12 equal pieces. The part you want is 2 × 3 = 6 of them. So 2/3 × 3/4 = 6/12 = 1/2.' },
+    draw: function (card, s, t) {
+      var rows = 1, took = 0, guess = '', tries = 0, step = 'guess';
+      var css = '.ptx-p{position:relative;max-width:280px;height:180px;border:2.5px solid var(--ink);border-radius:12px;overflow:hidden;margin:0 0 10px;background:var(--card)}.ptx-h{position:absolute;inset:0 auto 0 0;width:75%;display:flex;flex-direction:column;background:rgba(74,124,246,.28)}.ptx-h>*{flex:1 1 0;min-height:0;width:100%;padding:0;border:0;background:transparent}.ptx-h>button{cursor:pointer}.ptx-h>*+*{box-shadow:inset 0 2px 0 var(--ink)}.ptx-h>.in{background:#3567e0}.ptx-h>button:focus-visible{outline:3px solid var(--ink);outline-offset:-4px}.ptx-v{position:absolute;top:0;bottom:0;width:2px;margin-left:-1px;background:var(--ink)}.ptx-x{position:absolute;left:75%;right:0;height:2px;background:var(--ink);transform-origin:0 50%;animation:ptxr .45s cubic-bezier(.77,0,.175,1) backwards}@keyframes ptxr{from{transform:scaleX(0)}}@media(prefers-reduced-motion:reduce){.ptx-x{animation:none}}.ptx-t{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.ptx-t .tile{min-width:44px;min-height:44px}.ptx-f{display:inline-flex;flex-direction:column;text-align:center;font-weight:650;line-height:1.2;color:var(--ink)}.ptx-f>:first-child{border-bottom:2px solid currentColor}.ptx-a{display:inline-flex;flex-direction:column;gap:6px}.ptx-a .input{width:64px;height:44px;box-sizing:border-box;text-align:center;padding:0;font-size:17px}';
+      card.body.innerHTML = '<style>' + css + '</style><div class="ptx-p" aria-hidden="false"><div class="ptx-h"></div><i class="ptx-v" style="left:25%"></i><i class="ptx-v" style="left:50%"></i><i class="ptx-v" style="left:75%"></i></div><p class="sub ptx-q">Guess first: is that more or less than 3/4 of the whole pan?</p><div class="ptx-in"><div class="ptx-t"><button type="button" class="tile" data-g="less">Less than 3/4</button><button type="button" class="tile" data-g="more">More than 3/4</button></div></div><p class="sub ptx-n" role="status"></p>';
+      var $ = function (c) { return card.body.querySelector(c); }, H = $('.ptx-h'), Q = $('.ptx-q'), I = $('.ptx-in'), M = $('.ptx-n');
+      var paint = function () {
+        var o = '', i; for (i = 0; i < rows; i++) o += step === 'cut' && rows > 1 ? '<button type="button" class="' + (i < took ? 'in' : '') + '" aria-pressed="' + (i < took) + '" aria-label="Row ' + (i + 1) + ' of ' + rows + '"></button>' : '<span class="' + (i < took ? 'in' : '') + '"></span>';
+        H.innerHTML = o;
+        t.$all('button', H).forEach(function (b, i) { b.onclick = function () { took = took === i + 1 ? i : i + 1; M.textContent = ''; t.$all('button', H).forEach(function (e, k) { e.className = k < took ? 'in' : ''; e.setAttribute('aria-pressed', k < took); }); }; });
+      };
+      var sum = function () {
+        step = 'sum'; paint(); M.textContent = '';
+        for (var i = 1; i < rows; i++) { var x = document.createElement('i'); x.className = 'ptx-x'; x.style.top = i / rows * 100 + '%'; $('.ptx-p').appendChild(x); }
+        Q.textContent = 'The cuts run right across, so every piece is the same size. What part of the whole pan did you take?';
+        I.innerHTML = '<div class="ptx-t"><span class="ptx-f"><span>2</span><span>3</span></span>×<span class="ptx-f"><span>3</span><span>4</span></span>=<span class="ptx-a"><input class="input" inputmode="numeric" maxlength="3" autocomplete="off" aria-label="Top of the answer"><input class="input" inputmode="numeric" maxlength="3" autocomplete="off" aria-label="Bottom of the answer"></span><button type="button" class="tile">Check</button></div>';
+        var B = t.$all('.input', I), go = function () {
+          var n = parseInt(B[0].value, 10), d = parseInt(B[1].value, 10); if (isNaN(n)) { B[0].focus(); return; } if (isNaN(d)) { B[1].focus(); return; }
+          var ok = d > 0 && n * 2 === d;
+          if (!ok && !tries++) { M.textContent = n === took * 3 && d === rows * 3 ? 'That counts only the pieces that were left. How many are there in the whole pan?' : n === 5 && d === 7 ? 'That adds the two. This is a part OF 3/4, so it is less than 3/4.' : n * 4 >= d * 3 ? 'It has to be less than the 3/4 there was. How many of these pieces make the whole pan?' : 'Count again: the pieces you took on top, and every piece in the whole pan underneath.'; B[0].select(); return; }
+          B[0].disabled = B[1].disabled = I.querySelector('.tile').disabled = true;
+          M.textContent = guess === 'less' ? 'You guessed less than 3/4, and it is.' : 'You guessed more than 3/4. It is less: taking a part of something never gives you more than you had.';
+          card.grade(ok, n + '/' + d, s.why);
+        };
+        B[0].onkeydown = function (e) { if (e.key === 'Enter') { e.preventDefault(); B[1].focus(); } }; B[1].onkeydown = function (e) { if (e.key === 'Enter') { e.preventDefault(); go(); } };
+        I.querySelector('.tile').onclick = go; B[0].focus({ preventScroll: true });
+      };
+      t.$all('[data-g]', I).forEach(function (b) { b.onclick = function () {
+        guess = b.getAttribute('data-g'); step = 'cut';
+        Q.textContent = 'Cut the part that is left into equal rows, then tap the rows you eat.';
+        I.innerHTML = '<div class="ptx-t"><button type="button" class="tile" data-d="-1" aria-label="One row fewer">−</button><b class="ptx-c">no cuts</b><button type="button" class="tile" data-d="1" aria-label="One more row">+</button><button type="button" class="tile ptx-k">Check</button></div>';
+        t.$all('[data-d]', I).forEach(function (e) { e.onclick = function () { rows = Math.max(1, Math.min(6, rows + (+e.getAttribute('data-d')))); took = Math.min(took, rows > 1 ? rows : 0); $('.ptx-c').textContent = rows > 1 ? rows + ' rows' : 'no cuts'; M.textContent = ''; paint(); }; });
+        $('.ptx-k').onclick = function () { if (took * 3 === 2 * rows) return sum(); M.textContent = rows === 1 ? 'Press + to cut the part that is left into rows.' : rows % 3 ? 'You cannot take exactly 2/3 of ' + rows + ' rows. Try another number of rows.' : !took ? 'Now tap the rows you eat.' : 'That is ' + took + ' of ' + rows + ' rows. You want 2/3 of them.'; };
+      }; });
+      paint();
+    }
+  },
+  {
     date: '2026-12-28', id: 'leap', name: 'Leap ahead',
     what: 'A pattern with its first three numbers: seats in rows, money saved each week, bricks in a wall. Slide a handle along the line to leap to a far row, in one go or with stops, and type what is there. Then pick the rule for row n, and go backwards: which row has 131 seats?',
     graded: 'On the phone, every number made by the app. Counting one step too many or too few is named, and a wrong rule is tried on row 1 so you see it break. If your notes show your teacher\'s own method, the rule step is left out.',

@@ -1797,6 +1797,8 @@
     if (q.realKind === 'packs') return packs(q.realSeed);
     if (q.realKind === 'leap') return leap(q.realSeed);
     if (q.realKind === 'cut') return cut(q.realSeed);
+    if (q.realKind === 'swap') return swap(q.realSeed);
+    if (q.realKind === 'part') return part(q.realSeed);
     if (q.realKind === 'order') return order(q.realSeed);
     if (q.realKind === 'wrap') return wrap(q.realSeed);
     if (q.realKind === 'receipts') return receipts(q.realSeed);
@@ -2517,6 +2519,133 @@
     return 'Pieces have to be the same size before you can count them together. ' + t.A.join('/') + ' = ' + x + '/' + t.L + ' and ' + t.B.join('/') + ' = ' + y + '/' + t.L + ', so ' + x + '/' + t.L + (t.v === 'add' ? ' + ' : ' − ') + y + '/' + t.L + ' = ' + t.top + '/' + t.L + (same ? '' : ' = ' + t.ans.join('/')) + ' ' + t.unit + (t.ans[0] > t.ans[1] ? ', which is 1 whole and ' + (t.ans[0] - t.ans[1]) + '/' + t.ans[1] + ' more' : '') + '.';
   }
 
+  /* ── Swap it in (Dec 29) ───────────────────────────────────────────────
+     Two unknown prices. One sentence says how they compare, the other is a
+     total. The learner writes the comparison, taps each dearer thing to swap it
+     for what it is worth, says which line that is (the brackets are the point),
+     then finds one price and then the other. CCSS 8.EE.C.8b-c, HSA.REI.C.6;
+     question-design 33. With a teacher's method (q.realPlain) the learner only
+     finds the two numbers, and they are tried in both sentences.
+     No wrong comparison or wrong line may be true for the right prices. */
+  var SWAPS = [
+    { id: 'lunch', hi: { a: 'A sandwich', one: 'sandwich', many: 'sandwiches', v: 's' }, lo: { a: 'a drink', one: 'drink', many: 'drinks', v: 'd' } },
+    { id: 'tickets', hi: { a: 'An adult ticket', one: 'adult ticket', many: 'adult tickets', v: 'a' }, lo: { a: 'a child ticket', one: 'child ticket', many: 'child tickets', v: 'c' } },
+    { id: 'desk', hi: { a: 'A notebook', one: 'notebook', many: 'notebooks', v: 'n' }, lo: { a: 'a pen', one: 'pen', many: 'pens', v: 'p' } },
+    { id: 'fair', hi: { a: 'A ride', one: 'ride', many: 'rides', v: 'r' }, lo: { a: 'a game', one: 'game', many: 'games', v: 'g' } },
+    { id: 'boxes', hold: true, hi: { a: 'A big box', one: 'big box', many: 'big boxes', v: 'b' }, lo: { a: 'a small box', one: 'small box', many: 'small boxes', v: 's' } }
+  ];
+  function swap(seed) {
+    var fixed = /\|(more|less|times)$/.exec(seed), at = nthCard(seed), g0 = rng(hash('swap|' + at.base)), g = rng(hash('swap|' + seed));
+    var v = fixed ? fixed[1] : ['more', 'times', 'less'][(g0(3) + at.n) % 3], c = SWAPS[/\|b\d$/.test(seed) ? (g0(SWAPS.length) + at.n) % SWAPS.length : g(SWAPS.length)];
+    for (var i = 0; i < 600; i++) {
+      /* P is the one the first sentence is about; it gets swapped for Q. */
+      var up = function (w) { return { a: w.a.charAt(0).toUpperCase() + w.a.slice(1), one: w.one, many: w.many, v: w.v }; }, low = function (w) { return { a: w.a.charAt(0).toLowerCase() + w.a.slice(1), one: w.one, many: w.many, v: w.v }; };
+      var P = up(v === 'less' ? c.lo : c.hi), Q = low(v === 'less' ? c.hi : c.lo);
+      var q = 2 + g(8), k = v === 'times' ? 2 + g(2) : 2 + g(5), p = v === 'more' ? q + k : v === 'less' ? q - k : q * k;
+      var m = 2 + g(2), n = 2 + g(3), T = m * p + n * q, tiles = v === 'times' ? m * k + n : m + n;
+      if (p < 1 || p === q || tiles > 10 || [k, m, n, T].indexOf(p) >= 0 || [k, m, n, T].indexOf(q) >= 0 || p === 1) continue;
+      var a = P.v, b = Q.v, s = v === 'less' ? ' − ' : ' + ';
+      var rels = v === 'times' ? [['ok', a + ' = ' + k + b], ['rev', b + ' = ' + k + a], ['add', a + ' = ' + b + ' + ' + k]]
+        : [['ok', a + ' = ' + b + s + k], ['rev', b + ' = ' + a + s + k], v === 'less' ? ['back', a + ' = ' + k + ' − ' + b] : ['mul', a + ' = ' + k + b]];
+      var tail = ' + ' + n + b + ' = ' + T, ins = v === 'times' ? k + b : b + s + k;
+      var lines = v === 'times' ? [['ok', m + '(' + ins + ')' + tail], ['nob', m + b + ' + ' + k + tail], ['once', ins + tail]]
+        : [['ok', m + '(' + ins + ')' + tail], ['nob', m + b + s + k + tail], ['once', ins + tail]];
+      /* what a wrong line would make q */
+      var per = v === 'times' ? { nob: (T - k) / (m + n), once: T / (k + n) } : { nob: (T - (v === 'less' ? -k : k)) / (m + n), once: (T - (v === 'less' ? -k : k)) / (1 + n) };
+      if (per.nob === q || per.once === q || (v === 'more' && k * q === p) || (v === 'times' && q + k === p) || (v === 'less' && k - q === p)) continue;
+      var shuf = function (l, tag) { return l.map(function (o, j) { return { id: o[0], txt: o[1], k: hash(seed + tag + j) }; }).sort(function (x, y) { return x.k - y.k; }); };
+      var pre = c.hold ? '' : '$', verb = c.hold ? 'holds' : 'costs';
+      var first = v === 'times' ? P.a + ' ' + verb + ' ' + (k === 2 ? 'twice as ' : k + ' times as ') + (c.hold ? 'many books' : 'much') + ' as ' + Q.a + '.'
+        : P.a + ' ' + verb + ' ' + pre + k + (c.hold ? (v === 'less' ? ' fewer books' : ' more books') : v === 'less' ? ' less' : ' more') + ' than ' + Q.a + '.';
+      var second = m + ' ' + P.many + ' and ' + n + ' ' + Q.many + (c.hold ? ' hold ' : ' cost ') + pre + T + (c.hold ? ' books' : '') + '.';
+      return { v: v, id: c.id, P: P, Q: Q, k: k, m: m, n: n, T: T, p: p, q: q, tiles: tiles, pre: pre, unit: c.hold ? ' books' : '', verb: verb,
+        first: first, second: second, text: first + ' ' + second + (c.hold ? ' How many does each box hold?' : ' What does each one cost?'),
+        eq: m + a + tail, ins: ins, rels: shuf(rels, '#r'), lines: shuf(lines, '#l'),
+        each: v === 'times' ? { q: k, d: 0 } : { q: 1, d: v === 'less' ? -k : k },
+        sum: { q: v === 'times' ? m * k + n : m + n, d: v === 'times' ? 0 : (v === 'less' ? -1 : 1) * m * k } };
+    }
+    return null;
+  }
+  function judgeSwap(raw, want) { var s = String(raw == null ? '' : raw).replace(/[$,\s]/g, '').replace(/books?$/i, ''); return /^\d+(\.0+)?$/.test(s) && Number(s) === want; }
+  function swapAmt(t, x) { return t.pre + x + t.unit; }
+  /* The tidy line: every swapped thing counted with the others. */
+  function swapTidy(t) { return t.sum.q + t.Q.v + (t.sum.d ? (t.sum.d < 0 ? ' − ' : ' + ') + Math.abs(t.sum.d) : '') + ' = ' + t.T; }
+  /* A wrong comparison, tried on a price nobody asked about. */
+  function swapRelMiss(t, id) {
+    var q0 = 12, right = t.v === 'times' ? q0 * t.k : q0 + t.each.d;
+    var got = t.v === 'times' ? (id === 'rev' ? q0 / t.k : q0 + t.k) : id === 'rev' ? q0 - t.each.d : id === 'mul' ? q0 * t.k : t.k - q0;
+    return 'Say ' + t.Q.a + (t.pre ? ' is ' : ' holds ') + t.pre + q0 + '. Then ' + t.P.a.charAt(0).toLowerCase() + t.P.a.slice(1) + (t.pre ? ' is ' : ' holds ') + t.pre + right + ', but yours makes it ' + (got < 0 ? '−' : '') + t.pre + Math.abs(got) + '.';
+  }
+  function swapSlip(stage, raw, t) {
+    var x = leapNum(raw), Qs = t.sum.q + ' ' + t.Q.many;
+    if (stage === 'q') {
+      if (x === t.q) return '';
+      if (x === t.p) return 'That is the ' + t.P.one + '. Which one is ' + t.Q.v + '?';
+      if (t.sum.d && x === t.T - t.sum.d) return 'That is all ' + Qs + ' together. You want one.';
+      if (x === t.T / (t.m + t.n)) return 'That shares ' + swapAmt(t, t.T) + ' out as if both kinds were the same.';
+      return 'Look at the tiles: ' + Qs + (t.sum.d ? (t.sum.d < 0 ? ', with ' + swapAmt(t, -t.sum.d) + ' off,' : ' and ' + swapAmt(t, t.sum.d)) : '') + ' come to ' + swapAmt(t, t.T) + '.';
+    }
+    if (x === t.p) return '';
+    return x === t.q ? 'That is the ' + t.Q.one + ' again. Now the ' + t.P.one + ': read the first sentence.' : 'Read the first sentence again: ' + t.first;
+  }
+  /* The plain card: two numbers tried in both sentences, in the learner's own words. */
+  function swapTry(p, q, t) {
+    var a = p === (t.v === 'times' ? q * t.k : q + t.each.d), tot = t.m * p + t.n * q;
+    if (a && tot === t.T) return '';
+    if (p === t.q && q === t.p) return 'Right numbers, wrong way round. Which one ' + (t.pre ? 'costs' : 'holds') + ' more?';
+    if (a) return 'The first sentence is true. But ' + t.m + ' ' + t.P.many + ' and ' + t.n + ' ' + t.Q.many + ' would come to ' + swapAmt(t, Math.round(tot * 100) / 100) + ', not ' + swapAmt(t, t.T) + '.';
+    return tot === t.T ? 'The total is right. But read the first sentence again: ' + t.first : 'Neither sentence is true with those. Start with the first one: ' + t.first;
+  }
+  function whySwap(t, plain) {
+    var check = t.m + ' × ' + t.p + ' + ' + t.n + ' × ' + t.q + ' = ' + t.T;
+    if (plain) return t.P.a + ' ' + t.verb + ' ' + swapAmt(t, t.p) + ' and ' + t.Q.a + ' ' + t.verb + ' ' + swapAmt(t, t.q) + '. Both sentences are true: ' + t.first + ' And ' + check + '.';
+    return 'The first sentence says ' + t.P.v + ' = ' + t.ins + ', so ' + t.ins + ' can stand in for every ' + t.P.v + ': ' + t.lines.filter(function (o) { return o.id === 'ok'; })[0].txt + '. That is ' + swapTidy(t) + ', so ' + t.Q.v + ' = ' + t.q + ' and ' + t.P.v + ' = ' + t.p + '. Check: ' + check + '.';
+  }
+
+  /* ── Part of a part (Dec 29) ───────────────────────────────────────────
+     A fraction of what is already only a fraction. The shaded part is cut into
+     rows and some are taken; then the cuts run on across the whole, so the
+     bottom number counts pieces of the WHOLE. CCSS 5.NF.B.4-6 (4b's picture),
+     behind 7.NS.A.2. About a third share a bottom number, because keeping it
+     (3/5 × 2/5 = 6/5) is the usual mistake; question-design 33. Plain with a
+     teacher's method: the guess and the answer, no cutting. */
+  var PARTS = [
+    { id: 'pan', whole: 'pan', had: 'left', say: function (x, y) { return 'There is ' + y + ' of a pan of brownies left. You eat ' + x + ' of what is left. How much of the whole pan do you eat?'; }, act: 'you eat' },
+    { id: 'bed', whole: 'garden bed', had: 'vegetables', say: function (x, y) { return 'Vegetables fill ' + y + ' of a garden bed. Beans take up ' + x + ' of the vegetable part. How much of the whole bed is beans?'; }, act: 'that are beans' },
+    { id: 'wall', whole: 'wall', had: 'painted', say: function (x, y) { return 'A class has painted ' + y + ' of a wall. ' + x + ' of the painted part is blue. How much of the whole wall is blue?'; }, act: 'that are blue' },
+    { id: 'park', whole: 'park', had: 'grass', say: function (x, y) { return 'Grass covers ' + y + ' of a park. A football pitch takes up ' + x + ' of the grass. How much of the whole park is the pitch?'; }, act: 'the pitch takes' },
+    { id: 'poster', whole: 'poster', had: 'photos', say: function (x, y) { return 'Photos cover ' + y + ' of a poster. ' + x + ' of the photo part is black and white. How much of the whole poster is that?'; }, act: 'in black and white' }
+  ];
+  var PART_ROWS = 6;
+  function part(seed) {
+    var at = nthCard(seed), g0 = rng(hash('part|' + at.base)), g = rng(hash('part|' + seed)), same = /\|b\d$/.test(seed) ? (g0(2) + at.n) % 2 === 0 : g(3) === 0, c = PARTS[/\|b\d$/.test(seed) ? (g0(PARTS.length) + at.n) % PARTS.length : g(PARTS.length)];
+    for (var i = 0; i < 600; i++) {
+      var b = same ? 3 + g(3) : 2 + g(4), d = same ? b : 2 + g(5), a = 1 + g(b - 1), e = 1 + g(d - 1);
+      if ((b === d) !== same || gcd(a, b) !== 1 || gcd(e, d) !== 1 || (a === e && b === d) || e * b === b * d) continue;
+      var ans = frac(a * e, b * d);
+      /* no usual slip may come out right, and the answer is not in the story */
+      if ((a + e) * b * d === a * e * (b + d) || (ans[0] === a && ans[1] === b) || (ans[0] === e && ans[1] === d)) continue;
+      return { id: c.id, whole: c.whole, had: c.had, act: c.act, A: [a, b], B: [e, d], ans: ans, text: c.say(a + '/' + b, e + '/' + d) };
+    }
+    return null;
+  }
+  function judgePart(n, d, t) { n = String(n).trim(); d = String(d).trim(); return /^\d+$/.test(n) && /^\d+$/.test(d) && Number(d) > 0 && Number(n) * t.ans[1] === t.ans[0] * Number(d); }
+  /* rows = [taken, cut into]: the learner may have cut thirds into sixths. */
+  function partSlip(n, d, t, plain, rows) {
+    if (judgePart(n, d, t)) return '';
+    n = Number(n); d = Number(d); rows = rows || t.A;
+    var a = t.A[0], b = t.A[1], c = t.B[0], e = t.B[1], B = c + '/' + e, over = n * e >= c * d;
+    if ((n === a * c && d === b * c) || (n === rows[0] * c && d === rows[1] * c)) return plain ? 'That is ' + t.A.join('/') + ' again, a share of the ' + t.had + ' part only. How much of the WHOLE ' + t.whole + ' is it?' : 'That counts only the pieces in the ' + t.had + ' part. How many are there in the whole ' + t.whole + '?';
+    if (n === a + c && d === b + e) return 'That adds the two. This is a part OF ' + B + ', so it is less than ' + B + '.';
+    if (over) return 'It has to be less than the ' + B + ' there was. ' + (plain ? 'Try again.' : 'The pieces are smaller now: how many of them make the whole ' + t.whole + '?');
+    return plain ? 'Not that one. Picture the whole ' + t.whole + ' and the ' + B + ' of it first.' : 'Count again: the pieces you took on top, and every piece in the whole ' + t.whole + ' underneath.';
+  }
+  function whyPart(t, plain) {
+    var a = t.A[0], b = t.A[1], c = t.B[0], d = t.B[1], ans = t.ans.join('/');
+    if (plain) return t.A.join('/') + ' of ' + t.B.join('/') + ' is ' + ans + ' of the whole ' + t.whole + '. It is less than ' + t.B.join('/') + ', because it is only a part of it.';
+    return 'Cut the ' + t.whole + ' ' + d + ' ways one way and ' + b + ' ways the other: ' + b + ' × ' + d + ' = ' + b * d + ' equal pieces. The part you want is ' + a + ' × ' + c + ' = ' + a * c + ' of them. So ' + t.A.join('/') + ' × ' + t.B.join('/') + ' = ' + a * c + '/' + b * d + (t.ans[1] === b * d ? '' : ' = ' + ans) + '.';
+  }
+
   function kindsFor(title) {
     title = String(title || '').toLowerCase();
     var topic = (typeof window !== 'undefined' && window.SFMathGen && window.SFMathGen.topicFor) ? window.SFMathGen.topicFor(title) : '';
@@ -2670,6 +2799,9 @@
     drop(/area of (?:a |an )?(?:\w+ and )?(?:triang|trapezo|trapezi|parallelogram|rhomb|kite|polygon)/, ['alone']);
     drop(/triangular prism/, ['box']);
     if (/coordinate (?:plane|grid)|ordered pairs|plotting points/.test(title) && !/slope|line(?:s|ar)|equation|function|rate/.test(title)) drop(/./, ['rule']);
+    /* A day on substitution alone, and a day on multiplying two fractions. */
+    if (topic === 'systems' && /\bsubstitut/.test(title) && !/eliminat|graph|inequalit|three|quadratic|matri|non-?linear/.test(title)) out = ['swap'];
+    if (topic === 'fracmul' && /multipl/.test(title) && !/whole number|fractions? of (?:a |an )?(?:number|set|amount|quantity)/.test(title)) out = ['part'];
     if (topic === 'trig') out = /(?:find|solv|miss|unknown)\w*(?: \w+)? angles?(?! of)|inverse|\barc/.test(title) ? [] : ['trig'];
     return out;
   }
@@ -2691,7 +2823,7 @@
     var found = kindsFor(opts.title);
     if (!found.length && opts.microTopic) found = kindsFor(String(opts.microTopic).split(/\s*[>›]\s*/).slice(-2).join(' '));
     /* The two that ask only for numbers (or for the plan's own formula) stay. */
-    var kinds = found.filter(function (k) { return !opts.method || k === 'alone' || k === 'rule' || k === 'net' || k === 'shadow' || k === 'draw' || k === 'order' || k === 'bar' || k === 'root' || k === 'leap'; });
+    var kinds = found.filter(function (k) { return !opts.method || k === 'alone' || k === 'rule' || k === 'net' || k === 'shadow' || k === 'draw' || k === 'order' || k === 'bar' || k === 'root' || k === 'leap' || k === 'swap' || k === 'part'; });
     /* With a method: no tenths squeeze either, it is one way of estimating. */
     if (opts.method && /estimat|approximat|irrational/i.test(String(opts.title || '') + ' ' + String(opts.microTopic || '')) && !/cube/i.test(String(opts.title || ''))) kinds = kinds.filter(function (k) { return k !== 'root'; });
     if (!kinds.length) return 0;
@@ -2743,6 +2875,23 @@
             hint: 'Cut each bar into smaller pieces. Stop when a piece of one is as wide as a piece of the other.',
             explanation: whyCut(ct) };
         }
+      } else if (kind === 'swap' || kind === 'part') {
+        /* With the teacher's method: the story and the answer, no route. */
+        seed = String(opts.title || '') + '|' + (opts.dayIndex || 0) + '|b' + done;
+        if (kind === 'swap') {
+          var sw2 = swap(seed); if (!sw2) return;
+          q = { type: 'bigequation', question: 'Swap it in', equation: sw2.text, answer: sw2.P.one + ' ' + swapAmt(sw2, sw2.p) + ', ' + sw2.Q.one + ' ' + swapAmt(sw2, sw2.q), difficulty: 'Hard',
+            realKind: 'swap', realSeed: seed, _generated: true,
+            hint: opts.method ? 'Two sentences, and both have to be true at once. Try your numbers in each.' : 'The first sentence says what one ' + sw2.P.one + ' is worth in ' + sw2.Q.many + '. Use that for every ' + sw2.P.one + '.',
+            explanation: whySwap(sw2, !!opts.method) };
+        } else {
+          var pt = part(seed); if (!pt) return;
+          q = { type: 'bigequation', question: 'Part of a part', equation: pt.text, answer: pt.ans.join('/'), difficulty: 'Medium',
+            realKind: 'part', realSeed: seed, _generated: true,
+            hint: opts.method ? 'It is a part of ' + pt.B.join('/') + ', so it is less than ' + pt.B.join('/') + '.' : 'Take your share of the ' + pt.had + ' part first. Then ask how many pieces that size make the whole ' + pt.whole + '.',
+            explanation: whyPart(pt, !!opts.method) };
+        }
+        if (opts.method) q.realPlain = true;
       } else if (kind === 'root' || kind === 'packs') {
         /* A day on cube roots only, or on LCM only, gets that one. */
         var said2 = String(kindsFor(opts.title).length ? opts.title : opts.microTopic || '').toLowerCase(), pin = '';
@@ -3004,7 +3153,8 @@
     return done;
   }
 
-  var api = { leap: leap, leapAt: leapAt, leapRule: leapRule, leapRuleMiss: leapRuleMiss, judgeLeap: judgeLeap, leapNum: leapNum, leapAmt: leapAmt, leapSlip: leapSlip, whyLeap: whyLeap,
+  var api = { swap: swap, judgeSwap: judgeSwap, swapAmt: swapAmt, swapTidy: swapTidy, swapRelMiss: swapRelMiss, swapSlip: swapSlip, swapTry: swapTry, whySwap: whySwap,
+    part: part, judgePart: judgePart, partSlip: partSlip, whyPart: whyPart, PART_ROWS: PART_ROWS, leap: leap, leapAt: leapAt, leapRule: leapRule, leapRuleMiss: leapRuleMiss, judgeLeap: judgeLeap, leapNum: leapNum, leapAmt: leapAmt, leapSlip: leapSlip, whyLeap: whyLeap,
     cut: cut, cutSame: cutSame, judgeCut: judgeCut, cutSlip: cutSlip, whyCut: whyCut, CUT_MAX: CUT_MAX, root: root, rootPow: rootPow, rootShow: rootShow, whyRoot: whyRoot, packs: packs, bagTry: bagTry, judgeBags: judgeBags, whyPacks: whyPacks, bar: bar, barAmt: barAmt, barSlots: barSlots, judgeBar: judgeBar, barSlip: barSlip, whyBar: whyBar, commas4: commas4,
     trig: trig, trigOpts: trigOpts, judgeTrig: judgeTrig, trigSlip: trigSlip, whyTrig: whyTrig, ROLE: ROLE,
     order: order, orderTree: orderTree, orderShow: orderShow, orderPart: orderPart, orderDo: orderDo, orderSlip: orderSlip, whyOrder: whyOrder,

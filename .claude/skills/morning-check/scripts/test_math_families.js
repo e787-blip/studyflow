@@ -43,7 +43,7 @@ for (const fam of ['probability', 'compound', 'fracmul']) {
       v = f.length === 2 && /×| of /.test(e.eq) ? f[0] * f[1] : NaN;
     } else if (fam === 'compound') v = count(e.eq);
     else if (m = /There are (\d+) (\w+) and (\d+) (\w+) .*P\((not )?(\w+)\)/.exec(e.eq)) { const n = { [m[2]]: +m[1], [m[4]]: +m[3] }, T = +m[1] + +m[3]; v = (m[5] ? T - n[m[6]] : n[m[6]]) / T; }
-    else if (m = /The chance of (?:\w+ )+is (\d+\/\d+)\. .*?(\d+) (?:times|days|tries)/.exec(e.eq)) v = val(m[1]) * m[2];
+    else if (m = /The chance of (?:\w+ )+is (\d+\/\d+)\. .*?(\d+) (?:games|days|tries)/.exec(e.eq)) v = val(m[1]) * m[2];
     else if (m = /happened (\d+) times in (\d+) tries/.exec(e.eq)) v = m[1] / m[2];
     if (!(Math.abs(v - val(e.ans)) < 1e-9) || !low(e.ans) || (e.q || '').length > 28 || /undefined|NaN/.test(JSON.stringify(e))) bad.push(g.name + ' ' + e.eq + ' => ' + e.ans + ' not ' + v);
   }
@@ -53,8 +53,15 @@ ok(!bad.length, 'every answer worked out again ' + bad.slice(0, 4)); if (process
 const app = fs.readFileSync(path.join(root, 'app.html'), 'utf8').split('\n'), at = x => app.findIndex(l => l.includes(x));
 let e = at('function subjText'); const st = e; while (!/^  }/.test(app[e])) e++;
 const classify = Function(app.slice(st, e + 1).join('\n') + app.slice(at('var SUBJECT_TERMS = {'), at('// ── STRONG SUBJECT AUTO-DETECTION')).join('\n') + ';return classifySubject')();
-for (const t of ['Substitution method', 'Solving systems by substitution', 'Multiply fractions', 'Fraction of a number', 'Probability of compound events']) ok(classify(t, 'a shop sells drinks and snacks') === 'math', t + ' is maths (' + classify(t, 'a shop sells drinks and snacks') + ')');
-for (const t of ['Substitution reactions', 'Genetics: probability and Punnett squares']) ok(classify(t, 'atoms and alleles in the cell nucleus') !== 'math', t + ' is not maths');
+for (const t of ['Substitution method', 'Solving systems by substitution', 'Multiply fractions', 'Fraction of a number', 'Probability of compound events', 'Probability', 'Basic probability', 'Theoretical and experimental probability']) ok(classify(t, 'a shop sells drinks and snacks') === 'math', t + ' is maths (' + classify(t, 'a shop sells drinks and snacks') + ')');
+{ const n = 'Probability tells how likely something is. A bag has red and blue marbles. Experimental probability is what happened in trials. Expected number: chance times number of tries.'; for (const t of ['Probability', 'Basic probability']) ok(classify(t, n) === 'math', t + ' is maths with its own notes (' + classify(t, n) + ')'); }
+for (const t of ['Probability in genetics', 'Substitution reactions', 'Genetics: probability and Punnett squares']) ok(classify(t, 'atoms and alleles in the cell nucleus') !== 'math', t + ' is not maths');
+require(path.join(root, 'sf-questions.js'));
+{ const Q = window.SFQuestions || window, key = a => (Q.sanitizeDayQuestions({ questions: [{ type: 'bigequation', question: 'Find the probability', equation: 'P(red, then green)?', answer: a, hint: 'h', explanation: 'e' }] }).questions[0] || {}).answer;
+  ok(key('15/144 or 5/48') === '5/48' && key('4/8 = 1/2') === '1/2', 'one amount written twice is one answer (' + key('15/144 or 5/48') + ')');
+  ok(key('x = 3 or x = -3') === 'x = 3 or x = -3' && key('1/2 or 1/3') === '1/2 or 1/3' && key('3/8') === '3/8', 'two different answers are kept'); }
+{ const src = fs.readFileSync(path.join(root, 'lesson.html'), 'utf8'), g = /function genSystemSub\(\) \{[\s\S]*?\n  \}/.exec(src)[0], mk = Function('randInt', 'co', 'sgn', 'return ' + g)((a, b) => a + Math.floor(Math.random() * (b - a + 1)), a => a === 1 ? '' : String(a), String);
+  ok([...Array(3000)].every(() => !/[+−] 0;/.test(mk().eq)), 'no "y = x + 0"'); }
 const DONE = () => { console.log(fails ? 'MATH FAMILIES FAILED' : 'MATH FAMILIES OK'); process.exit(fails ? 1 : 0); };
 if (process.env.SF_RULES) DONE(); else (async () => {
   const h = require('./harness'), fx = require('./fixture');
@@ -78,6 +85,7 @@ if (process.env.SF_RULES) DONE(); else (async () => {
       }
       return bad;
     });
+    if (title === 'Probability') ok(await page.evaluate(() => [['5/10', '5/10', true], ['1/2', '5/10', true], ['5/9', '5/10', false], ['6/16', '3/8', false], ['3/8', '3/8', true]].every(x => sysGrade(x[0], x[1], '') === x[2])), 'a fraction typed just as the key says is right, and lowest terms still count');
     ok(!wrong.length, title + ': every card reads well and its answer is right ' + wrong.slice(0, 3)); ok(!errors.length, title + ': no page errors ' + errors.join('|'));
     await browser.close();
   }

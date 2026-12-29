@@ -11,7 +11,69 @@
 
 Branch `daily-question-types`. Nothing here is live until the owner says merge.
 
-## Waiting to be merged: Around or inside, How big a change (Dec 16), Up then down, Steepness (Dec 17), Grow or shrink, Cover it, What are the chances? (Dec 18), Read the plan, Slide the point (Dec 19), Find the sides, Two cans (Dec 20), Above and below zero, Does it scale? (Dec 21), Two orders, How many fit? (Dec 22), Shadow height, Draw the line (Dec 23), What goes first?, Wrap the box (Dec 25), Fill the bar, Stand at the angle (Dec 26), Square it up, Make them match (Dec 27), Leap ahead, Same-size pieces (Dec 28). TWENTY-FIVE types. All 14 equation cards from Dec 9 to Dec 15 went live on Dec 15 (merged to main through `d6163bd`).
+## Waiting to be merged: Around or inside, How big a change (Dec 16), Up then down, Steepness (Dec 17), Grow or shrink, Cover it, What are the chances? (Dec 18), Read the plan, Slide the point (Dec 19), Find the sides, Two cans (Dec 20), Above and below zero, Does it scale? (Dec 21), Two orders, How many fit? (Dec 22), Shadow height, Draw the line (Dec 23), What goes first?, Wrap the box (Dec 25), Fill the bar, Stand at the angle (Dec 26), Square it up, Make them match (Dec 27), Leap ahead, Same-size pieces (Dec 28), Swap it in, Part of a part (Dec 29). TWENTY-SEVEN types. All 14 equation cards from Dec 9 to Dec 15 went live on Dec 15 (merged to main through `d6163bd`).
+
+## 2026-12-29
+
+**2 new types, both equations students must learn** (kinds `swap`, `part`):
+
+- `swap`, "Swap it in" (8.EE.C.8b-c, HSA.REI.C.6; two prices from a bill): pick
+  the line that says how the two compare, tap every dearer thing so it turns into
+  what it is worth, pick the line the tiles show (brackets or not), type one price,
+  then the other. Named: the line the wrong way round (tried on a $12 price), lost
+  brackets, only one swapped, not divided, the same price twice. **With
+  `plan.method`** it is plain: type both numbers, and they are tried in both
+  sentences. No route is shown.
+- `part`, "Part of a part" (5.NF.B.4-6, behind 7.NS.A.2; what is left of a pan, a
+  garden bed, a wall): an unmarked guess (more or less than the part you started
+  with), cut only the shaded part into rows, tap the rows you take, then the cuts
+  run on across the whole and you type the fraction of the WHOLE. One of the two
+  on a day has equal bottoms. Named: counting only the shaded part, adding, more
+  than there was. **With `plan.method`** it is the guess and the answer only.
+
+**Improved first; the first three are LIVE on main too:**
+
+- **Every "Solve for x" shared one memory record** (the key was the heading).
+  From about the 16th right answer the next date was past the last date there is,
+  an error was thrown, and the card lost its walkthrough button while the streak
+  and score stopped moving. Each equation has its own record now, a year at most,
+  and spoiled records mend. Only one missed "Solve for x" a day was kept for
+  tomorrow; now each one is (up to five). `test_sm2_maths.js` fails on the old code.
+- **Lessons filled with the wrong maths:** Probability got means and medians (and
+  a bare "Probability" title got NO equations), Compound events "x + 7 = 15",
+  "Substitution method" one-variable equations, Multiplying fractions got adding
+  and dividing, "Domain and range" the range of a list. New families
+  `probability`, `compound`, `fracmul`. `test_math_families.js` works every answer
+  out again.
+- Typing "5/10" when the key says "5/10" was refused.
+- Wrong cards gone: Get it alone (length × width) on areas of triangles and
+  trapezoids, Fill the box on triangular prisms, Find the rule on "Coordinate plane".
+- "15/144 or 5/48" as a key is one answer now; "y = x + 0" is never written.
+- Leap ahead's slider was dragged with real touch events for the first time: it follows
+  the finger and the page does not scroll. Still not a real phone.
+
+**Research (deep-research skill, two researchers, report-writer step skipped):**
+`question-design.md` 33. No study of either card's shape.
+
+**Real model (17 Haiku calls, 1 of them a login check; 5 one-day plans; every
+equation key worked out again):** "Solving systems by substitution" and
+"Multiplying fractions" reach the cards, and both plans set `plan.method`, so both
+got the PLAIN cards. All 60 or so equation keys were right. Not right: on Compound events the
+find-the-mistake has a second wrong line (6 + 2 = 8 outcomes) that is not the
+marked one, as on Dec 25. The full cards were not seen in a real plan, only in tests.
+
+**Artifact:** `scheduled.js` updated (version 1798561626-a3de), checksum
+identical; both entries answered right and wrong in headless Chrome first, 375
+light and 1280 dark.
+
+**Tests:** `test_eq_swap_part.js`, `test_math_families.js`, `test_sm2_maths.js`, all in
+`run_all.sh`. SUITE_RESULT
+
+**Still needs work:** neither card is in the teacher builder; not seen on a real
+phone; motion checked in stills only; no mixed numbers in Part of a part; the
+"second wrong line" in find-the-mistake; the owner's Dec 19 question. **Next
+ideas:** cones and spheres (8.G.C.9: pour a cone into a can of the same size), areas
+of triangles and trapezoids (6.G.A.1), polygon angles, box plots.
 
 ## 2026-12-28
 

@@ -747,7 +747,7 @@
   function prExpect() {
     var d = pick([4, 5, 6, 8, 10]), n = ri(1, 3), k = ri(4, 12);
     if (gcd(n, d) !== 1) n = 1;
-    var s = pick([['of winning a game', 'times', 'wins'], ['of rain on a day', 'days', 'rainy days'], ['of a spinner landing on red', 'tries', 'reds']]);
+    var s = pick([['of winning a game', 'games', 'wins'], ['of rain on a day', 'days', 'rainy days'], ['of a spinner landing on red', 'tries', 'reds']]);
     return { q: 'Find how many to expect', eq: 'The chance ' + s[0] + ' is ' + n + '/' + d + '. How many ' + s[2] + ' would you expect in ' + d * k + ' ' + s[1] + '?', ans: String(n * k),
       hint: 'Take that fraction of ' + d * k + '.', why: n + '/' + d + ' of ' + d * k + ' is ' + d * k + ' ÷ ' + d + ' × ' + n + ' = ' + n * k + '.' };
   }

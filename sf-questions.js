@@ -832,6 +832,14 @@
        Haiku days asked "Which term is it? 4, 7, 10, 13, ..." and never said
        which number, and left two blanks where one answer was wanted. Anything
        that is not clearly a sequence question is left alone (true). */
+    /* "15/144 or 5/48" is one amount written twice: keep the simpler, or the box
+       asks for both. Two different answers ("x = 3 or x = -3") are left alone. */
+    function oneAmount(q) {
+      var m = q && q.type === 'bigequation' && /^\s*(-?\d+)\s*\/\s*(\d+)\s*(?:or|=|,)\s*(-?\d+)(?:\s*\/\s*(\d+))?\s*$/i.exec(String(q.answer == null ? '' : q.answer));
+      if (!m || !Number(m[2]) || m[4] === '0') return;
+      var d = Number(m[4] || 1);
+      if (Number(m[1]) * d === Number(m[3]) * Number(m[2])) q.answer = d <= Number(m[2]) ? m[3] + (m[4] ? '/' + m[4] : '') : m[1] + '/' + m[2];
+    }
     function sequenceOk(q) {
       if (!q || q.type !== 'bigequation') return true;
       var ask = String(q.question || ''), eq = String(q.equation || ''), all = ask + ' ' + eq;
@@ -899,6 +907,7 @@
       if (!Array.isArray(day.questions)) { day.questions = []; return day; }
       var PH = /^\[.*\]$|^real |^exact |^specific |^numerical answer|^your answer|^formula here/i;
       day.questions = day.questions.filter(function(q) {
+        if (!edit) oneAmount(q);
         if (!q || !q.type || (!edit && (secondThoughts(q) || !sequenceOk(q)))) return false;
         // Must have some question text
         var qText = (q.question || q.scenario || '').trim();

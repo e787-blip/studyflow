@@ -1301,3 +1301,34 @@ notes). Any common denominator is allowed by the standard, so the card takes any
 Bars: the IES guide recommends pictures (moderate evidence); one grade 3 study
 found circles added nothing over symbols for LIKE denominators; no direct test of
 bars for unlike denominators was found. Do not call the card proven.
+
+## 33. Swap it in, Part of a part (Dec 29)
+
+Two equation cards (`sf-eqreal.js`, kinds `swap`, `part`). Notes:
+`docs/daily-question-types/research_notes/Substitution and fraction multiplication/`.
+**No study of either card's shape was found.** Standards wording and some papers
+came through a fetch tool: check before quoting.
+
+**Swap it in.** CCSS 8.EE.C.8b-c, HSA.REI.C.6 (none of them names substitution; 8b
+says "algebraically"). The IES algebra guide (2015) shows substitution where an
+equation already says "x =", with the brackets kept. No count was found for lost
+brackets, for stopping after one unknown or for checking in only one equation:
+they are named because the arithmetic makes them easy to spot, so **do not call
+them common**. Johari & Shahrill 2020 (30 Year 9 students, Brunei, topic not yet
+taught, not linear pairs): 6 replaced the letter in only one of its two places.
+A tap that added the brackets by itself would hide the step the card is for, so
+the learner taps each thing, and then chooses the line.
+
+**Part of a part.** CCSS 5.NF.B.4 (4b's rectangle), B.5 (compare the product with
+a factor without multiplying: the guess), B.6. Siegler, Thompson & Schneider 2011
+(48 US sixth and eighth graders): 34% of students kept a shared bottom number, and
+equal bottoms were harder than unequal (38% v 54% in grade 6, 67% v 79% in grade
+8; overall difference p < .10). So one of the two stories on a day has equal
+bottoms. Siegler & Lortie-Forgues 2015 (59 US students): 31% right on whether a
+product of two fractions below 1 beats the larger one, though 81% of their
+products were right. That is why the guess is asked; no direct test of asking it
+first was found. The IES fractions guide (2010) describes this picture; its
+"moderate" rating does not rest on trials of it. No controlled study of area
+models for fraction × fraction was found. In a tiny sample only 2 of 5 middle
+school TEACHERS found "2/3 of the shaded part" in a finished drawing, so the card
+cuts only the shaded part first and runs the cuts across afterwards.
