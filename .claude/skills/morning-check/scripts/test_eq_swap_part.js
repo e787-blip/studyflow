@@ -104,25 +104,25 @@ const one = async (title, kind, [width, height, dark, touch, reduced]) => {
     await page.fill('#sw-a', String(t.p)); await put('sw-b', t.q); await page.waitForTimeout(300); st = await score();
     ok(st[0] && st[1] === b[1] + 1 && !/swap|bracket|substitut|stand in/i.test(await text('feedback-box')), tag + ': the plain card scores and teaches no way of working'); await shot('8plain');
   } else {
-    const cut = async n => { for (let i = 1; i < n; i++) await tap('#pt-more', 50); }, row = i => tap('#pt-had .pt-row:nth-child(' + i + ')');
+    const cut = async n => { for (let i = 1; i < n; i++) await tap('#pp-more', 50); }, row = i => tap('#pp-had .pp-row:nth-child(' + i + ')');
     await show(seedFor('part', t => t.A[1] === t.B[1] && t.A[1] === 5 && t.A[0] === 3)); t = await model(); b = await score();
     ok(await clear('.cp-guess') && await fits('.cp-guess .em-op'), tag + ': the story and the guess above the footer'); await shot('1guess');
     ok(!(await page.evaluate(() => document.querySelector('.sp-card').innerText)).includes(t.ans.join('/')), tag + ': the answer is not on the card');
-    await tap('[data-g="more"]'); ok(!(await score())[0] && await clear('#pt-took'), tag + ': a guess is not marked');
-    await tap('#pt-took'); ok(/Press \+/.test(await text('pt-note')), tag + ': no cuts yet'); await cut(4); await row(2); await tap('#pt-took'); ok(/cannot take exactly/.test(await text('pt-note')), tag + ': 4 rows cannot give fifths: ' + await text('pt-note'));
-    await cut(2); await tap('#pt-took'); ok(/2 of 5 rows/.test(await text('pt-note')), tag + ': too few rows: ' + await text('pt-note')); await row(3); await shot('2cut');
-    const h0 = await page.evaluate(() => Math.min(...[...document.querySelectorAll('.pt-row')].map(r => r.getBoundingClientRect().height))); ok(h0 > 24, tag + ': rows are big enough to tap (' + Math.round(h0) + 'px)');
-    await tap('#pt-took', 700); ok(await page.locator('#pt-rest i').count() === 4 && await clear('#pt-go') && await wide() <= 1, tag + ': the cuts run across the whole');
-    const line = await page.evaluate(() => { const r = [...document.querySelectorAll('#pt-had .pt-row')].slice(1).map(e => e.getBoundingClientRect().top + 1), x = [...document.querySelectorAll('#pt-rest i')].map(e => e.getBoundingClientRect().top + 1); return Math.max(...r.map((y, i) => Math.abs(y - x[i]))); }); ok(line < 1.6, tag + ': and meet the cuts already there (' + line.toFixed(1) + 'px)'); await shot('3count');
-    await page.fill('#pt-a', String(t.A[0] * t.B[0])); await put('pt-b', 5 * t.B[0]); ok(/in the whole/.test(await text('pt-note')) && await clear('#pt-note'), tag + ': counting the shaded part only is named: ' + await text('pt-note'));
-    await page.fill('#pt-a', String(t.A[0] * t.B[0])); await put('pt-b', 5); await page.waitForTimeout(400); st = await score(); ok(st[0] && st[2] === b[2] + 1 && /never gives you more/.test(await text('pt-note')), tag + ': keeping the bottom is wrong, and the guess is looked at again'); await shot('4after');
+    await tap('[data-g="more"]'); ok(!(await score())[0] && await clear('#pp-took'), tag + ': a guess is not marked');
+    await tap('#pp-took'); ok(/Press \+/.test(await text('pp-note')), tag + ': no cuts yet'); await cut(4); await row(2); await tap('#pp-took'); ok(/cannot take exactly/.test(await text('pp-note')), tag + ': 4 rows cannot give fifths: ' + await text('pp-note'));
+    await cut(2); await tap('#pp-took'); ok(/2 of 5 rows/.test(await text('pp-note')), tag + ': too few rows: ' + await text('pp-note')); await row(3); await shot('2cut');
+    const h0 = await page.evaluate(() => Math.min(...[...document.querySelectorAll('.pp-row')].map(r => r.getBoundingClientRect().height))); ok(h0 > 24, tag + ': rows are big enough to tap (' + Math.round(h0) + 'px)');
+    await tap('#pp-took', 700); ok(await page.locator('#pp-rest i').count() === 4 && await clear('#pp-go') && await wide() <= 1, tag + ': the cuts run across the whole');
+    const line = await page.evaluate(() => { const r = [...document.querySelectorAll('#pp-had .pp-row')].slice(1).map(e => e.getBoundingClientRect().top + 1), x = [...document.querySelectorAll('#pp-rest i')].map(e => e.getBoundingClientRect().top + 1); return Math.max(...r.map((y, i) => Math.abs(y - x[i]))); }); ok(line < 1.6, tag + ': and meet the cuts already there (' + line.toFixed(1) + 'px)'); await shot('3count');
+    await page.fill('#pp-a', String(t.A[0] * t.B[0])); await put('pp-b', 5 * t.B[0]); ok(/in the whole/.test(await text('pp-note')) && await clear('#pp-note'), tag + ': counting the shaded part only is named: ' + await text('pp-note'));
+    await page.fill('#pp-a', String(t.A[0] * t.B[0])); await put('pp-b', 5); await page.waitForTimeout(400); st = await score(); ok(st[0] && st[2] === b[2] + 1 && /never gives you more/.test(await text('pp-note')), tag + ': keeping the bottom is wrong, and the guess is looked at again'); await shot('4after');
     await show(seedFor('part', t => t.A + '' === '1,2' && t.B + '' === '3,4')); t = await model(); b = await score();
     await page.focus('[data-g="less"]'); await page.keyboard.press('Enter'); await page.waitForTimeout(120); for (let i = 0; i < 3; i++) await page.keyboard.press('Enter');
-    await page.focus('#pt-had .pt-row:nth-child(2)'); await page.keyboard.press('Space'); ok(await page.evaluate(() => document.activeElement.classList.contains('pt-row')), tag + ': the row keeps the focus');
-    await tap('#pt-took', 300); await page.keyboard.type('6'); await page.keyboard.press('Enter'); await page.keyboard.type('16'); await page.keyboard.press('Enter'); await page.waitForTimeout(400);
+    await page.focus('#pp-had .pp-row:nth-child(2)'); await page.keyboard.press('Space'); ok(await page.evaluate(() => document.activeElement.classList.contains('pp-row')), tag + ': the row keeps the focus');
+    await tap('#pp-took', 300); await page.keyboard.type('6'); await page.keyboard.press('Enter'); await page.keyboard.type('16'); await page.keyboard.press('Enter'); await page.waitForTimeout(400);
     st = await score(); ok(st[0] && st[1] === b[1] + 1, tag + ': 2 of 4 rows is a half, and 6/16 counts, by keyboard'); await shot('5half');
     await show(seedFor('part', t => t.B[1] === 6), true); t = await model(); b = await score(); await tap('[data-g="less"]'); await shot('6plain');
-    ok(await page.locator('.pt-fig').count() === 0, tag + ': with a method, no picture and no cutting'); await page.fill('#pt-a', String(t.ans[0])); await put('pt-b', t.ans[1]); await page.waitForTimeout(300);
+    ok(await page.locator('.pp-fig').count() === 0, tag + ': with a method, no picture and no cutting'); await page.fill('#pp-a', String(t.ans[0])); await put('pp-b', t.ans[1]); await page.waitForTimeout(300);
     st = await score(); ok(st[0] && st[1] === b[1] + 1 && !/\bcut|rows?\b|pieces|×/i.test(await text('feedback-box')), tag + ': the plain card scores and teaches no way of working');
   }
   ok((await text('feedback-box')).length > 40 && await wide() <= 1, tag + ': explained, no sideways scroll');
