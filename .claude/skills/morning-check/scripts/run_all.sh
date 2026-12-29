@@ -93,6 +93,8 @@ check teacher_way_page "TEACHER WAY PAGE OK" node "$HERE/test_teacher_way_page.j
 check shapes "SHAPES OK"                 node "$HERE/test_shapes.js"
 check dark_pages "DARK PAGES OK"         node "$HERE/test_dark_pages.js"
 check walk_links "WALK LINKS OK"         node "$HERE/test_walk_links.js"
+check blue_words "BLUE WORDS OK"         node "$HERE/test_blue_words.js"
+check dark_charts "DARK CHARTS OK"       node "$HERE/test_dark_charts.js"
 check dark_graded "DARK GRADED OK"       node "$HERE/test_dark_graded.js"
 check errorspot "ERRORSPOT OK"           node "$HERE/test_errorspot.js"
 check focus_edits "FOCUS EDITS OK" node "$HERE/test_focus_edits.js"

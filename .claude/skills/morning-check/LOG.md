@@ -30,9 +30,11 @@ Top first. One item per morning. Tick it when done and say which run did it.
 - [x] **Text links in brand blue `#4a7cf6` are faint** (2026-12-28: the walkthrough links) (the walkthrough links on
       the pink feedback box, about 3.5:1). `#3567e0`, the button blue, reads better
       in light mode.
-- [ ] **Small brand-blue words elsewhere in the lesson** are still `#4a7cf6` in
-      light mode (`.accent-key:hover`, `.rch-part`, `.ws-num`, `.rip-kick`,
-      `.tw-ex summary`, `.chat-retry`...). Same fix, looked at card by card.
+- [x] **Small brand-blue words elsewhere in the lesson** (2026-12-29: all of
+      them, `--blue-ink`; `test_blue_words.js` keeps new ones out).
+- [ ] **The same faint blue on other pages**: grep `color:#4a7cf6` and
+      `color:var(--blue)` in `dashboard.html` (3) and `teacher.html` (2),
+      and measure each on its own ground first (not looked at yet).
 
 ## Found, not fixed
 
@@ -41,6 +43,18 @@ Top first. One item per morning. Tick it when done and say which run did it.
 - Nothing open. (`claude/morning` shares history with `main` again.)
 
 ## Runs
+
+### 2026-12-29 - morning run
+Suite: 0 failed before, after the visual change, and at the end. Live site
+blocked (000). No `add_repo` tool; repo was already attached, push check passed.
+Fixed (no test saw it; a screenshot did): in dark mode the title of a "Read the
+chart" question and of a "See the numbers" chart was dark on dark (1.04:1,
+invisible), left over from the 23 December dark panels. The Chart / Table switch
+and the table were still white; now dark too. New `test_dark_charts.js`.
+Visual: small blue words in the lesson (part names, "Key word", number discs,
+"Part A", hovers) were 3.1-3.8:1 by day; now `--blue-ink`, 4.9:1 or more, and
+7.5:1 or more at night. Looked at, 390 light and dark. New `test_blue_words.js`.
+Both new tests fail on the code before. `SF_JOBS=6` took 5m30s with no flake.
 
 ### 2026-12-28 - morning run
 Suite: 0 failed before. After: one page load dropped in `languages`
