@@ -2853,6 +2853,15 @@
   var LANG_NAMES = 'russian|mandarin|cantonese|hawaiian|hindi|vietnamese|tagalog|filipino|swahili|dutch|turkish|greek|hebrew|polish|urdu|bengali|persian|farsi|thai|indonesian|ʻōlelo hawaiʻi|ukrainian|czech|swedish|norwegian|danish|finnish|hungarian|romanian|samoan|tongan|maori|ilocano|nepali|tamil|telugu|punjabi|malay|serbian|croatian|afrikaans|yiddish|esperanto|irish|welsh|catalan|american sign language|asl';
   var LANG_TITLE = new RegExp('^(?:' + LANG_NAMES + ')(?:\\s+(?:chinese|language))?\\s*(?:[:\\-\u2013\u2014]|$|\\s+(?:language|vocab|vocabulary|words|phrases|greetings|grammar|verbs?|tenses?|conversation|tones|pronunciation|alphabet|characters|script|numbers|for beginners|[0-9]+|i{1,3}|101)\\b)');
   var LANG_LEARN = new RegExp('\\b(?:learn(?:ing)?|speak(?:ing)?|beginner|intro(?:duction)? to|basic)\\s+(?:' + LANG_NAMES + ')\\b(?!\\s+(?:history|culture|art|food|cooking|literature|politics))');
+  var MATH_TITLE = /order of operations|\b(?:pemdas|bodmas|gemdas)\b|surface areas?|area and perimeter|perimeter and area|volumes? of (?:rectangular |triangular )?(?:prisms?|cylinders?|cones?|spheres?|pyramids?|boxes)|\bpercent(?:age)?s? (?:of|change|increase|decrease|discounts?|word problems)|\bunit rates?\b|(?:adding|subtracting|multiplying|dividing|comparing|ordering|rounding) (?:and \w+ )?(?:integers|decimals|fractions|whole numbers|numbers|negative numbers)|^\s*inequalities\s*$|\b(?:solving|graphing|writing|linear|compound|step|absolute value) inequalities\b|\b(?:arithmetic|geometric|number|numerical) (?:sequences?|patterns?)\b|\bnth term\b|^\s*sequences(?: and (?:series|patterns))?\s*$|\badd(?:ing)? (?:and subtract(?:ing)? )?fractions\b|\b(?:un)?like denominators\b|\btrigonometr|\bsoh.?cah.?toa\b|\bsines?\b.*\bcosines?\b|^\s*(?:finding |introduction to |intro to |understanding )?(?:the )?percent(?:age)?s?\s*$|\b(?:part|whole)\b.*\bpercent|^\s*percent(?:age)? equations?\b|\b(?:gcf|lcm)\b|\b(?:square|cube) roots?\b|\bperfect (?:squares|cubes)\b|\birrational numbers\b|\bcompound events\b|\bsimilar figures\b|\b(?:integers|decimals|place value|word problems|box plots?|coordinate plane|scientific notation|scale drawings?|simple interest|similar triangles|scale factor)\b|factors and multiples|greatest common factor|least common multiple|\bnets of (?:3d|three|solids|prisms)|mean,? (?:and )?median|\bsubstitution method\b|\bsystems? (?:of equations )?by substitution|\b(?:multiply(?:ing)?|multiplication of) (?:and \w+ )?fractions\b|\bfractions? of (?:a |an )?(?:number|set|amount|quantity)\b|^\s*(?:(?:simple|basic|theoretical|experimental|introduction to|intro to|understanding)(?: and \w+)? )?probability\s*$|\bprobability of (?:simple|compound|two|independent) events\b/;
+  /* "Art: scale drawings" and "Nutrition: percent of daily value" name their own
+     subject before the colon, so only that part is read - unless it is just a
+     place in the course ("Chapter 3: Decimals"). */
+  function mathHead(head) {
+    var m = /^\s*([^:\u2013\u2014]+?)\s*(?:[:\u2013\u2014]| - )/.exec(head);
+    return !m || /^(?:grade|year|chapter|unit|lesson|week|day|module|topic|section|part|test|quiz|homework|review)?\s*[\d.]*(?:st|nd|rd|th)?\s*(?:grade)?$/.test(m[1]) ? head : m[1];
+  }
+  var NOT_MATH_TITLE = /\bcells?\b|biolog|chemi|physic|diffusion|enzyme|lung|leaf|leaves|organism|histor|social|health|racial|gender|income|wealth|global|economic|programming|python|java|\bcode|coding|binary|computer/;
   function classifySubject(subjectName, notes) {
     /* The typed subject is a deliberate signal, so it counts for more than a
        word that happens to appear in the notes. */
@@ -2868,6 +2877,13 @@
        culture and the kingdom", "The Swahili coast trade cities" and "The
        Dutch East India Company" all went to language. */
     if (LANG_TITLE.test(head) || LANG_LEARN.test(head)) return 'language';
+
+    /* Dec 25: "Math: Order of operations" was filed as business (off the word
+       "operations"), and "Math: Surface area" as general once its notes said
+       "painting" - so neither got a single equation. A title that says Math:
+       is maths, and so is one that names a maths skill outright. Tested on the
+       TITLE only, never the notes. */
+    if (/\bmath(?:s|ematics)?\s*[:\-\u2013\u2014]/.test(head) || (MATH_TITLE.test(mathHead(head)) && !NOT_MATH_TITLE.test(head))) return 'math';
 
     var scores = {}, best = 'general', bestScore = 0, second = 0;
 
@@ -4143,7 +4159,7 @@
            to MATH_DAY_QUESTIONS with its generators, so 18 of 20 are equations),
            in a rotation of forms - what keeps repetition from being one shape -
            easy first and harder at the end. */
-        questionInstructions = '\n\nMATH: ' + nEq + ' bigequation (real equations: every one with different numbers, mixing solve, simplify, evaluate and expand or factor; start easy and get harder), ' + nEs + ' errorspot (EXACTLY 1 hasError:true), ' + nWp + ' wordproblem. All answers must be real values. Keep every hint to one short line.\n';
+        questionInstructions = '\n\nMATH: ' + nEq + ' bigequation (real equations: every one with different numbers, mixing solve, simplify, evaluate and expand or factor; start easy and get harder), ' + nEs + ' errorspot (EXACTLY 1 hasError:true: work it out right first, then change that ONE line so what it says is really WRONG; "fix" is the same line written right, and it must come to a different result), ' + nWp + ' wordproblem. All answers must be real values. Keep every hint to one short line.\n';
         var mathForms = ['Solve for x','Simplify','Evaluate','Solve for x','Expand or factor','Solve for x','Simplify','Solve for x','Evaluate','Expand or factor','Solve for x','Simplify'];
         /* A lesson ABOUT systems of equations (Nov 2026): every equation card is a
            pair of equations with an answer for each unknown. The four forms above
@@ -4152,8 +4168,9 @@
            line and shows a box for each unknown. */
         var sysDay = false;
         try { sysDay = edits && edits.mathTopic ? edits.mathTopic === 'systems' : /system|simultaneous|elimination|two equations|two unknowns|two variables/i.test((String(subject || '') + ' ' + String(allNotes() || '').substring(0, 3000)).toLowerCase().replace(/\b(?:metric|solar|number|numeral|nervous|digestive|immune|respiratory|circulatory|skeletal|muscular|endocrine|reproductive|excretory|decimal|imperial|customary|binary|base[- ]?\w+|us|english|political|economic|legal|operating|weather)\s+systems?\b|\bsystems? of (?:measure\w*|units|numbers?|numeration|government)\b/g, ' ')); } catch (eSys) { sysDay = false; }
+        try { if (!(edits && edits.mathTopic) && window.SFMathGen && SFMathGen.topicFor(String(subject || '')) === 'systems') sysDay = true; } catch (eSub) {}
         if (sysDay) {
-          questionInstructions = '\n\nMATH (a lesson on SYSTEMS of equations): ' + nEq + ' bigequation and ' + nEs + ' errorspot and ' + nWp + ' wordproblem. The first 2 bigequation may be one-variable warm-ups (question "Solve for x"); the other ' + (nEq - 2) + ' are SYSTEMS: question "Solve the system", equation = BOTH equations on one line separated by a semicolon (for example "x + y = 5; x - y = 1" or "y = 2x + 1; 3x + y = 11"), answer = EVERY unknown (for example "x = 3, y = 2"; whole numbers or simple fractions). Vary the method: adding or subtracting the equations, substitution, and elimination after multiplying. Different numbers every time; start easy and get harder. The explanation shows the method in two short steps. Keep every hint to one short line.\n';
+          questionInstructions = '\n\nMATH (a lesson on SYSTEMS of equations): ' + nEq + ' bigequation and ' + nEs + ' errorspot (EXACTLY 1 hasError:true: work it out right first, then change that ONE line so what it says is really WRONG; "fix" is the same line written right, and it must come to a different result) and ' + nWp + ' wordproblem. The first 2 bigequation may be one-variable warm-ups (question "Solve for x"); the other ' + (nEq - 2) + ' are SYSTEMS: question "Solve the system", equation = BOTH equations on one line separated by a semicolon (for example "x + y = 5; x - y = 1" or "y = 2x + 1; 3x + y = 11"), answer = EVERY unknown (for example "x = 3, y = 2"; whole numbers or simple fractions). Vary the method: adding or subtracting the equations, substitution, and elimination after multiplying. Different numbers every time; start easy and get harder. The explanation shows the method in two short steps. Keep every hint to one short line.\n';
           mathForms = mathForms.map(function (f, fi) { return fi < 2 ? 'Solve for x' : 'Solve the system'; });
         }
         /* A lesson on another named family (fractions, quadratics, inequalities,
@@ -4163,7 +4180,7 @@
             var famKey = (edits && edits.mathTopic) || (window.SFMathGen ? window.SFMathGen.topicFor(String(subject || '')) : '');
             var famPrompt = famKey && window.SFMathGen.promptFor ? window.SFMathGen.promptFor(famKey) : null;
             if (famPrompt) {
-              questionInstructions = '\n\nMATH (a lesson on ' + famKey + '): ' + nEq + ' bigequation and ' + nEs + ' errorspot and ' + nWp + ' wordproblem. ' + famPrompt.rule +
+              questionInstructions = '\n\nMATH (a lesson on ' + famKey + '): ' + nEq + ' bigequation and ' + nEs + ' errorspot (EXACTLY 1 hasError:true: work it out right first, then change that ONE line so what it says is really WRONG; "fix" is the same line written right, and it must come to a different result) and ' + nWp + ' wordproblem. ' + famPrompt.rule +
                 ' Different numbers every time; start easy and get harder. Keep every hint to one short line.\n';
               mathForms = famPrompt.forms;
             }
@@ -4180,7 +4197,7 @@
           return '{"type":"bigequation","question":"' + f + '","equation":"","answer":' + ansShape + ',"hint":"","explanation":"","difficulty":"' + ed + '"}';
         }).join(',');
         questionSchema = mathEqSchema;
-        var esShape = '{"type":"errorspot","question":"Find the mistake:","steps":[{"text":"","hasError":false},{"text":"","hasError":false},{"text":"","hasError":true}],"hint":"","explanation":"","difficulty":"'+d+'"}';
+        var esShape = '{"type":"errorspot","question":"Find the mistake:","steps":[{"text":"","hasError":false},{"text":"","hasError":false},{"text":"","hasError":true}],"fix":"","hint":"","explanation":"","difficulty":"'+d+'"}';
         for (var xi = 0; xi < nEs; xi++) questionSchema += ',' + esShape;
         var wpShape = '{"type":"wordproblem","scenario":"","question":"What is the answer?","steps":[{"prompt":"","answer":"","unit":"","hint":""},{"prompt":"Now use {1} to find...","answer":"","unit":""}],"answer":"","hint":"","explanation":"","difficulty":"'+d+'"}';
         if (nWp > 1) wpShape = wpShape.replace('"question":"What is the answer?"', '"question":""');

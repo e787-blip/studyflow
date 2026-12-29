@@ -19,7 +19,10 @@ $1"; echo "$1"; }
 check() {  # name, pass-pattern, command...
   local name="$1" pass="$2"; shift 2
   local log="$OUT/$name.log"
-  timeout 300 "$@" >"$log" 2>&1
+  # SF_JOBS=4 runs four checks at a time (about 7 minutes, not 30): the first
+  # pass over the list only writes each command down, the second reads its log.
+  if [ "${QUEUE:-}" = "1" ]; then rm -f "$log"; printf '%q ' timeout 300 "$@" >"$OUT/jobs/$name.sh"; printf '>%q 2>&1\n' "$log" >>"$OUT/jobs/$name.sh"; return; fi
+  if [ "${QUEUE:-}" != "done" ]; then timeout 300 "$@" >"$log" 2>&1; fi
   if grep -qE "FAIL|pageerror|TypeError|ReferenceError|SyntaxError|ERR_CONNECTION|card not found|no walkthrough" "$log" || ! grep -qE "$pass" "$log"; then
     FAILS=$((FAILS+1)); note "FAIL  $name   (see $log)"; grep -E "FAIL|Error|not found" "$log" | head -5 | sed 's/^/        /'
   else note "ok    $name"; fi
@@ -46,6 +49,7 @@ node --check "$REPO/sf-render.js" >>"$OUT/parse.log" 2>&1 && echo "sf-render.js 
 for a in "$REPO"/api/*.js; do node --check "$a" >>"$OUT/parse.log" 2>&1 || echo "$(basename "$a") FAIL" >>"$OUT/parse.log"; done
 if grep -q FAIL "$OUT/parse.log"; then FAILS=$((FAILS+1)); note "FAIL  parse"; grep FAIL "$OUT/parse.log" | sed 's/^/        /'; else note "ok    parse (every page, sf-draw.js, sf-topics.js, api/*.js)"; fi
 # 2. Behaviour, on real page loads.
+behaviour() {
 check edges        "ALL EDGE CASES PASS"   node "$HERE/test_edges.js"
 check walk         "WALK CLEAN"            node "$HERE/test_walk.js"
 check captions     "CAPTIONS OK"           node "$HERE/test_caption.js"
@@ -113,6 +117,24 @@ check eq_split_pyth "EQ SPLIT PYTH OK"     node "$HERE/test_eq_split_pyth.js"
 check eq_interest_avg "EQ INTEREST AVG OK"  node "$HERE/test_eq_interest_avg.js"
 check eq_angles_even "EQ ANGLES EVEN OK"  node "$HERE/test_eq_angles_even.js"
 check eq_best_box "EQ BEST BOX OK"  node "$HERE/test_eq_best_box.js"
+check eq_circle_change "EQ CIRCLE CHANGE OK"  node "$HERE/test_eq_circle_change.js"
+check eq_twice_slope "EQ TWICE SLOPE OK"  node "$HERE/test_eq_twice_slope.js"
+check eq_grow_cover_chance "EQ GROW COVER CHANCE OK"  node "$HERE/test_eq_grow_cover_chance.js"
+check eq_plan_sci "EQ PLAN SCI OK"  node "$HERE/test_eq_plan_sci.js"
+check eq_sides_cans "EQ SIDES CANS OK"  node "$HERE/test_eq_sides_cans.js"
+check eq_net_prop "EQ NET PROP OK"  node "$HERE/test_eq_net_prop.js"
+check eq_receipts_fits "EQ RECEIPTS FITS OK"  node "$HERE/test_eq_receipts_fits.js"
+check eq_shadow_draw "EQ SHADOW DRAW OK"  node "$HERE/test_eq_shadow_draw.js"
+check eq_order_wrap "EQ ORDER WRAP OK"  node "$HERE/test_eq_order_wrap.js"
+check eq_bar_trig "EQ BAR TRIG OK"  node "$HERE/test_eq_bar_trig.js"
+check eq_root_packs "EQ ROOT PACKS OK"  node "$HERE/test_eq_root_packs.js"
+check eq_leap_cut "EQ LEAP CUT OK"  node "$HERE/test_eq_leap_cut.js"
+check eq_swap_part "EQ SWAP PART OK"  node "$HERE/test_eq_swap_part.js"
+check math_titles "MATH TITLES OK"  node "$HERE/test_math_titles.js"
+check math_families "MATH FAMILIES OK"  node "$HERE/test_math_families.js"
+check sm2_maths "SM2 MATHS OK"  node "$HERE/test_sm2_maths.js"
+check errorfix "ERROR FIX OK" node "$HERE/test_errorfix.js"
+check space_key "SPACE KEY OK"  node "$HERE/test_space_key.js"
 check draw_on      "DRAWON OK"             node "$HERE/test_drawon.js"
 check icons        "ICONS OK"              node "$HERE/test_icons.js"
 check render       "RENDER OK"             node "$HERE/test_render.js"
@@ -126,6 +148,13 @@ check topics_page  "TOPICS PAGE OK"        node "$HERE/test_topics.js"
 # map composes, the map names a premade shape, the map fails) and the lesson
 # page runs every day - the history and language cards must reach a session.
 check e2e_cards    "E2E CARDS OK"          node "$HERE/test_e2e_cards.js"
+}
+if [ "${SF_JOBS:-1}" -gt 1 ]; then
+  rm -rf "$OUT/jobs"; mkdir -p "$OUT/jobs"
+  QUEUE=1 behaviour
+  ls "$OUT/jobs"/*.sh | xargs -P "$SF_JOBS" -n 1 bash
+  QUEUE=done behaviour
+else behaviour; fi
 # 3. The picture budget: at most 30% of question cards, never the same picture twice.
 FX="$HERE/bigday" timeout 300 node "$HERE/census.js" 0 >"$OUT/census.log" 2>&1
 PCT=$(grep -oE "\(([0-9]+)%\)" "$OUT/census.log" | tr -dc 0-9); REP=$(grep -oE "repeated pictures: [0-9]+" "$OUT/census.log" | tr -dc 0-9)

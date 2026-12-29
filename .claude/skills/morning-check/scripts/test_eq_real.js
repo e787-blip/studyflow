@@ -59,10 +59,10 @@ ok(Object.keys(seen).length === 7, 'seven formula targets appear: ' + Object.key
 ok(R.judgeNumber('12', 12) && R.judgeNumber('12 hours', 12) && R.judgeNumber('−10', -10) && !R.judgeNumber('13', 12), 'reads a typed number');
 
 // ── which days, which cards ──
-ok(R.kindsFor('Percent increase and decrease').join() === 'price', 'percent day: price tags');
-ok(R.kindsFor('Sales tax and tips').join() === 'price', 'tax and tips day: price tags');
+ok(R.kindsFor('Percent increase and decrease').join() === 'change,price,twice', 'percent increase day: How big a change, then a price tag, then two changes in a row');
+ok(R.kindsFor('Sales tax and tips').join() === 'price,twice', 'tax and tips day: price tags, then two changes in a row');
 ok(R.kindsFor('Rearranging formulas').join() === 'alone' && R.kindsFor('Literal equations').join() === 'alone', 'formulas day: get it alone');
-ok(R.kindsFor('Two-step equations').length === 0 && R.kindsFor('Systems of equations').length === 0 && R.kindsFor('Factoring quadratics').length === 0, 'other maths days get neither');
+ok(R.kindsFor('Two-step equations').length === 0 && R.kindsFor('Solving systems by substitution').join() === 'swap' && R.kindsFor('Completing the square').length === 0 && R.kindsFor('Factoring quadratics').join() === 'sides', 'other maths days get neither (a factoring day gets Find the sides, Dec 20)');
 const day = () => Array.from({ length: 20 }, (_, i) => ({ type: 'bigequation', q: { question: 'Solve for x', equation: 'x + ' + i + ' = ' + (i + 4), answer: '4', _generated: i >= 8 } }));
 let d = day();
 const n = R.assign(d, { title: 'Percent of a number', dayIndex: 1 });
@@ -73,7 +73,7 @@ d = day(); d[9].mode = 'moves';
 R.assign(d, { title: 'Percent of a number' });
 ok(!d[8].q.realKind && !d[10].q.realKind, 'never next to a Same to both sides card');
 d = day();
-ok(R.assign(d, { title: 'Percent of a number', method: true }) === 0, 'the teacher\'s method: no price tag');
+ok(R.assign(d, { title: 'Percent discounts', method: true }) === 0 && !d.some(c => c.q && c.q.realKind === 'price'), 'the teacher\'s method: no price tag');
 d = day(); d.forEach(c => { c.q._generated = false; });
 ok(R.assign(d, { title: 'Percent of a number' }) === 0, 'the model\'s own equations are never replaced');
 d = day(); const again = day(); R.assign(d, { title: 'Formulas', dayIndex: 2 }); R.assign(again, { title: 'Formulas', dayIndex: 2 });

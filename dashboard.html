@@ -1868,6 +1868,9 @@
   /* The lesson's own key for a question's spaced-repetition record. */
   function qHash(q) {
     var str = String((q && q.question) || '').substring(0, 30), hash = 0;
+    /* A heading is not a question: "Solve for x" is every equation there is, so
+       its own words go in too (Dec 29). A question in words keeps the key it had. */
+    if (q && (q.equation || q.scenario || q.steps)) str += '|' + String(q.equation || q.scenario || (q.steps[0] && (q.steps[0].text || q.steps[0].prompt || q.steps[0])) || '').substring(0, 80);
     for (var i = 0; i < str.length; i++) { hash = ((hash << 5) - hash) + str.charCodeAt(i); hash = hash & hash; }
     return 'q_' + Math.abs(hash);
   }
