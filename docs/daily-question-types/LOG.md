@@ -67,7 +67,11 @@ identical; both entries answered right and wrong in headless Chrome first, 375
 light and 1280 dark.
 
 **Tests:** `test_eq_swap_part.js`, `test_math_families.js`, `test_sm2_maths.js`, all in
-`run_all.sh`. SUITE_RESULT
+`run_all.sh`. Full suite on the final code, port 8801, `SF_JOBS=5` (9
+minutes): 94 passed, 2 failed (translate, eq_bar_trig). `translate` (the teach-it-back question on
+a language lesson) fails the same way on a clean copy of origin/main. An earlier
+run caught two of mine, both fixed: the new card reused Price tag's `_ptState` name, and
+"P(not red)" gets a marble picture (right, and now expected).
 
 **Still needs work:** neither card is in the teacher builder; not seen on a real
 phone; motion checked in stills only; no mixed numbers in Part of a part; the
