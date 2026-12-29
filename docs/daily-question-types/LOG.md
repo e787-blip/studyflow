@@ -11,7 +11,7 @@
 
 Branch `daily-question-types`. Nothing here is live until the owner says merge.
 
-## Waiting to be merged: Around or inside, How big a change (Dec 16), Up then down, Steepness (Dec 17), Grow or shrink, Cover it, What are the chances? (Dec 18), Read the plan, Slide the point (Dec 19), Find the sides, Two cans (Dec 20), Above and below zero, Does it scale? (Dec 21), Two orders, How many fit? (Dec 22), Shadow height, Draw the line (Dec 23), What goes first?, Wrap the box (Dec 25), Fill the bar, Stand at the angle (Dec 26), Square it up, Make them match (Dec 27), Leap ahead, Same-size pieces (Dec 28), Swap it in, Part of a part (Dec 29). TWENTY-SEVEN types. All 14 equation cards from Dec 9 to Dec 15 went live on Dec 15 (merged to main through `d6163bd`).
+## Waiting to be merged: nothing. The owner said "Merge it now" on Dec 29: all 27 types built from Dec 16 to Dec 29 went to main that day (Dec 9 to Dec 15 were already live).
 
 ## 2026-12-29
 
