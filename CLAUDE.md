@@ -3471,6 +3471,27 @@ Firebase Auth is untouched; everything around it changed:
   with the email filled. A student already signed in skips this page: the
   landing's buttons point straight at `app.html`.
 
+**The teacher sign-in (`teacher-login.html`) is `login.html`'s twin (Dec 28
+2026, the owner: "make sure it follows the design rules").** Same night panel,
+paper side, segmented control, inputs, banner and phone sheet, same class names,
+so `sf-dark.css` serves both; a change to one component is a change to both
+files. The panel shows a SAMPLE of what a teacher gets (a class's results by
+goal, the weakest named, the commonest wrong answer; labelled "Sample"), not a
+bullet list of claims. It had been a slimmer copy (Nov 30) with no show-password
+button, no message under the field it was about, no keyboard focus ring, no
+phone layout (the form sat below a screenful of bullets) and no
+reduced-motion rule. Modes: sign in, create account, "One more step" (signed
+in, no class yet), reset (with a "Check your inbox" panel). The sign-in,
+class-setup and legacy-claim logic is unchanged. The "move your old class"
+hint shows only in a browser that still holds a pre-October-2026 class
+(`legacyCode`). **In dark mode the `.alert` banner was dark red on dark red
+(about 1.3:1)** on both sign-in pages; `sf-dark.css` now lightens its text.
+Tested with a stand-in for Firebase and a fake class server (24 flow checks:
+wrong password, reset, sign in with and without a class, create account,
+email in use, server off, network down) and by looking at 1280, 768, 375 and
+320px, light and dark. Not run: the full morning suite (no Playwright on this
+Mac), so `test_buttons.js` has not seen this page since.
+
 ## The classroom (`teacher.html`, `api/class.js`)
 
 A teacher signs up on `teacher-login.html`, gets a class code, and sees each
