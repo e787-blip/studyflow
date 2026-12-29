@@ -23,6 +23,8 @@
   /* sf-teacherway.js marks an example the app made, not the teacher */
   var MADE = 'Example made by StudyFlow';
   var NOTES_CAP = 24000;
+  /* app.html puts what was typed in the extra instructions box after the notes, under this line */
+  var BOX = 'THE LEARNER ALSO TYPED THIS IN THE EXTRA INSTRUCTIONS BOX:';
 
   function strip(v) { return String(v == null ? '' : v).replace(/<\/?[a-z!][^>]*>/gi, ' '); }
   function text(v, n) {
@@ -109,6 +111,23 @@
         if (key.length >= 2 && notesCode.indexOf(key) !== -1) kept.example.push(line);
       }
       var grounded = quoteInNotes(kept.quote, notesWords) || kept.example.length >= 2;
+      /* Notes and the typed box are two sources. A quote has to sit wholly in
+         one of them, and a way found only in the box has to be what was typed,
+         not steps the reader made up from the notes' facts. */
+      var cut = String(notes).indexOf(BOX);
+      if (cut !== -1 && kept.example.length < 2) {
+        var inNotes = quoteInNotes(kept.quote, words(String(notes).slice(0, cut))), typed = words(String(notes).slice(cut + BOX.length));
+        if (!inNotes) {
+          if (!quoteInNotes(kept.quote, typed)) grounded = false;
+          else {
+            var hay = ' ' + typed + ' ', backed = kept.steps.filter(function (st) {
+              var c = words(st).split(' ').filter(function (w) { return w.length > 3; });
+              return !c.length || c.filter(function (w) { return hay.indexOf(' ' + w + ' ') !== -1; }).length / c.length >= 0.4;
+            }).length;
+            if (kept.steps.length && backed / kept.steps.length < 0.5) grounded = false;
+          }
+        }
+      }
       if (grounded && kept.topic && (kept.steps.length || kept.rules.length || kept.example.length)) out.push(kept);
     }
     return out.length ? { methods: out } : null;
