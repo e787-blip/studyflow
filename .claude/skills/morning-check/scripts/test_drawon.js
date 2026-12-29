@@ -281,7 +281,7 @@ async function afterDrawing(page) {
   assert(env.errors.length === 0, 'no page errors: ' + env.errors.join(' | '));
   await env.browser.close();
 
-  // 8. Dark mode: every place a drawing sits keeps a paper ground, and so does the chip.
+  // 8. Dark mode: every place a drawing sits goes dark with the page (the owner, Dec 23), and so does the chip.
   // The lesson frame was var(--soft) - near-black in dark mode - and the labelling card
   // #1e2336, so a drawing's title and thin lines vanished; the themed chip was a dark disc.
   env = await h.open({ plan: plan(VALVES), mock: none, settle: 1500, dark: true });
@@ -301,8 +301,8 @@ async function afterDrawing(page) {
       mchip: lum(getComputedStyle(panel.querySelector('.sfd-replay')).backgroundColor) };
     d.remove(); panel.remove(); return o;
   });
-  assert(r.dark && r.art > 0.85 && r.ld > 0.85, 'dark mode: the lesson picture and the labelling card sit on paper (' + r.art.toFixed(2) + ', ' + r.ld.toFixed(2) + ')');
-  assert(r.chip > 0.85 && r.mchip > 0.85, 'dark mode: "Draw it again" stays a light chip on both (' + r.chip.toFixed(2) + ', ' + r.mchip.toFixed(2) + ')');
+  assert(r.dark && r.art < 0.25 && r.ld < 0.25, 'dark mode: the lesson picture and the labelling card are dark (' + r.art.toFixed(2) + ', ' + r.ld.toFixed(2) + ')');
+  assert(r.chip < 0.3 && r.mchip < 0.3, 'dark mode: "Draw it again" is a dark chip on both (' + r.chip.toFixed(2) + ', ' + r.mchip.toFixed(2) + ')');
   assert(!env.errors.length, 'dark mode: no page errors ' + env.errors.join(' | '));
   await env.browser.close();
 

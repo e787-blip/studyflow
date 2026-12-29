@@ -129,7 +129,7 @@ let fails = 0; const assert = (c, m) => { if (!c) { fails++; process.exitCode = 
     const box = document.querySelector('.sf-shape-box'); return box ? getComputedStyle(box).backgroundColor : '';
   });
   const lum = (bg.match(/\d+/g) || [0, 0, 0]).slice(0, 3).reduce((a, v) => a + Number(v), 0) / 765;
-  assert(lum > 0.85, 'dark mode: the drawing keeps a paper ground (' + bg + ')');
+  assert(lum < 0.25, 'dark mode: the drawing has a dark ground (' + bg + ')');
   assert(dark.errors.length === 0, 'no page errors in dark mode ' + dark.errors.join('|'));
   await dark.browser.close();
   console.log(fails ? fails + ' FAILED' : 'SHAPES OK');

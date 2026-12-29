@@ -54,7 +54,7 @@ const wrong = page => page.evaluate(() => {
   assert(env.errors.length === 0, 'light walk: no page errors ' + env.errors.join('|'));
   await env.browser.close();
 
-  // 2. Dark: every drawing sits on paper.
+  // 2. Dark: every drawing goes dark with the page.
   env = await h.open({ dark: true, mock: async () => ({ json: { result: JSON.stringify(VALVES) } }) }); page = env.page;
   let artBg = null, ldBg = null;
   for (let i = 0; i < 40 && (artBg === null || ldBg === null); i++) {
@@ -63,9 +63,17 @@ const wrong = page => page.evaluate(() => {
     if (r.l && ldBg === null) ldBg = r.l;
     await page.evaluate(() => showNextCard()); await page.waitForTimeout(150);
   }
-  assert(lum(artBg) > 0.9, 'dark mode: the lesson picture is on paper (' + artBg + ')');
-  assert(lum(ldBg) > 0.9, 'dark mode: the labelling picture is on paper (' + ldBg + ')');
+  assert(lum(artBg) < 0.25, 'dark mode: the lesson picture is dark (' + artBg + ')');
+  assert(lum(ldBg) < 0.25, 'dark mode: the labelling picture is dark (' + ldBg + ')');
   assert(env.errors.length === 0, 'dark walk: no page errors ' + env.errors.join('|'));
+  await env.browser.close();
+
+  // 2b. Ending before answering anything is not a perfect score (it read "100% You know this." over 0/0).
+  env = await h.open({ mock: async () => ({ json: { result: '{}' } }) }); page = env.page;
+  const none = await page.evaluate(() => { endSession(); const r = document.getElementById('results-wrap');
+    return { score: r.querySelector('.results-score').textContent, msg: r.querySelector('.results-msg').textContent, share: /Share my score/.test(r.textContent), saved: plan.days[dayIndex].score }; });
+  assert(!/100/.test(none.score) && !/know this/i.test(none.msg) && !none.share && none.saved == null,
+    'nothing answered: no score, no "You know this", nothing to share, nothing saved (' + JSON.stringify(none) + ')');
   await env.browser.close();
 
   // 3. A question with nothing to picture walks as steps, never the old text board, and says the answer.

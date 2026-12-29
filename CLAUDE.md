@@ -3471,6 +3471,27 @@ Firebase Auth is untouched; everything around it changed:
   with the email filled. A student already signed in skips this page: the
   landing's buttons point straight at `app.html`.
 
+**The teacher sign-in (`teacher-login.html`) is `login.html`'s twin (Dec 28
+2026, the owner: "make sure it follows the design rules").** Same night panel,
+paper side, segmented control, inputs, banner and phone sheet, same class names,
+so `sf-dark.css` serves both; a change to one component is a change to both
+files. The panel shows a SAMPLE of what a teacher gets (a class's results by
+goal, the weakest named, the commonest wrong answer; labelled "Sample"), not a
+bullet list of claims. It had been a slimmer copy (Nov 30) with no show-password
+button, no message under the field it was about, no keyboard focus ring, no
+phone layout (the form sat below a screenful of bullets) and no
+reduced-motion rule. Modes: sign in, create account, "One more step" (signed
+in, no class yet), reset (with a "Check your inbox" panel). The sign-in,
+class-setup and legacy-claim logic is unchanged. The "move your old class"
+hint shows only in a browser that still holds a pre-October-2026 class
+(`legacyCode`). **In dark mode the `.alert` banner was dark red on dark red
+(about 1.3:1)** on both sign-in pages; `sf-dark.css` now lightens its text.
+Tested with a stand-in for Firebase and a fake class server (24 flow checks:
+wrong password, reset, sign in with and without a class, create account,
+email in use, server off, network down) and by looking at 1280, 768, 375 and
+320px, light and dark. Not run: the full morning suite (no Playwright on this
+Mac), so `test_buttons.js` has not seen this page since.
+
 ## The classroom (`teacher.html`, `api/class.js`)
 
 A teacher signs up on `teacher-login.html`, gets a class code, and sees each
@@ -3883,40 +3904,32 @@ findings), and the sheet of features that covers it". The old rail / odometer /
 night sheet / card stack / fan and the whole Testimonials section ("Students
 are scoring higher") are gone.
 
-- **The wall** (`#wo`, 420vh, sticky `#cw-stage`; was 660vh, "too long"): the six
-  research findings as cards that come ONE AT A TIME along a diagonal, **in from
-  the bottom-right and out to the top-left** (the owner's call; it was the
-  mirror image first). Every card sits at the middle of the stage
-  (`translate: -50% -50%`); `applyWall` moves each along the path by its
-  position `g = sign(s) * |s|^HANG` (`s = (U - i) * CARD_GAP`, `x = -g * rx`,
-  `y = -g * ry`). The power (`HANG` 1.45) makes a card hang near the middle,
-  where it is read, and rush through the ends.
-  **Timing** (`U = (p - .16) * (n - 1) / .54`): the headline is alone on the
-  stage until 6% of the pin, the first card is at the middle at 16%, the last
-  at 70%, and the sheet starts to rise at about 69%.
-  **Nothing may overlap** (the owner saw the headline covered by the first
-  card): the headline fades by 6% while card 0 is still below the middle, and
-  `CARD_GAP` .8 keeps neighbours apart. Two cards are closest when they
-  straddle the middle equally, `2 * (CARD_GAP/2)^HANG * ry` between centres,
-  which must beat their heights halved and added (~360px on an 800px screen).
-  Checked by sampling 41 scroll positions at 1280x800, 1440x900 and 1100x680 and
-  intersecting the on-screen boxes of the heading and every card: 0 overlaps
-  (cards parked off-screen share a spot, so count only what is in the viewport).
-  Cards lean with `g`, shrink to .86 and fade at the ends, and the one nearest
-  the middle is on top. Two big "lead" cards carry one huge figure on a panel
-  cut on a slant (`.cw-stat`, `clip-path`), the others are serif quote cards
-  (paper, pale blue, night). One radius (32) for every card, 8 for chips. The
-  cards say only what each study found (Nov 2026, the slop pass): Roediger and
-  Karpicke 2006 (61% vs 40% a week later), Kornell, Hays and Bjork 2009,
-  Cepeda et al. 2006 (317 experiments), Taylor and Rohrer 2010 (mixed
-  practice), Gais, Lucas and Born 2006 (sleep after learning), Fiorella and
-  Mayer 2013 (learning by teaching; it was "Walker, Why We Sleep" - a popular
-  book - and "named after Richard Feynman", which cites nothing). The old "4x", "50%", "200%", "85%", "40%"
-  and "30%" were in none of those papers; never put a figure on a card that
-  its source does not state. The cards are in `.cw-wall` in
-  reading order (no columns; `--o` orders them on a phone).
+- **The research scene** (Dec 27, replaces the six-card diagonal wall; the
+  owner: make "What the research says" better) - `#wo` 600vh, sticky
+  `#rs-stage`, script `Research`, classes `rs-`. ONE page of 100 words about
+  the heart, drawn on a canvas, acts it out: it splits into "Reread" and
+  "Tested" and words fade to exactly 40 and 61 (no score is shown before the
+  fade ends; the study never measured a 100%), piles up as "One night", sorts
+  Monday to Friday (each day's words land together), becomes 100 problem tiles
+  that flip from one kind at a time to mixed, and ends as a study week beside
+  the three findings that have no honest picture. The words are real HTML
+  (`.rs-act`); every canvas position comes from the scroll progress, which is
+  `-top / (height - 2 * vh)` because the last screen is the sheet rising.
+  Reduced motion: each act's words, then a still picture.
+  **Smoothness (the owner: "much, much smoother"), keep these:** each phase
+  gets 10-12% of the run (about 40vh) with a gentle smoothstep, and each word
+  most of its phase; the scene has its own longer follow (`Scrub` item
+  `glide: .14`, `eps: .0001` - lower than .14 trailed the scroll by up to
+  1.5s); words are painted once into an ink and a pale picture and
+  only moved (never `fillText` at a changing size: it shimmers); sheet shadows
+  are made once; the two pages are the first page moved and shrunk, so nothing
+  rewraps; headlines change with CSS transitions, not with the wheel. A wheel
+  notch moves a word about 18px a frame (p95 35px; it was 112 and 226),
+  measured by tracking each of the 100 words itself. Claims: only what
+  each study found (Roediger and Karpicke 2006, Cepeda 2006, Taylor and
+  Rohrer 2010, Kornell 2009, Fiorella and Mayer 2013, Gais 2006).
 - **The curtain** (`#rows-sheet`, `margin-top: -100vh`, so it overlaps the last
-  screen of the wall): a light sheet rises over the pinned stage; its top
+  screen of the research scene): a light sheet rises over the pinned stage; its top
   corners flatten from 72px to 0 as it arrives (`--rt`, **unitless: the CSS
   does `calc(var(--rt) * 1px)`** - writing "71px" into a `setVar` made the radius
   invalid and the corners never showed), and the stage dims and sinks back
@@ -3936,15 +3949,14 @@ are scoring higher") are gone.
   per unit so they part as they swap. A row of six step buttons under the
   heading shows where you are (`aria-current`) and jumps to a feature. The CTA
   is the seventh face (it still says the tutor and insights come with VIP).
-  Total scroll for wall + curtain + features is about 720vh (it was ~1180vh).
+  The research scene is 600vh and the features 400vh.
   The stage's `padding-top` clears the nav (86px).
 - **`Scrub` items can opt in to `snap: true`**: their first measure sets `shown`
   directly, so a scene first seen part-way through (a reload, a link, a jump)
   starts there instead of sweeping in from 0.
 - **Below 1000px both scenes stay pinned (Nov 2026, the owner)**, sized for a
-  phone (CSS "Phones and narrow tablets"): cards ~85vw with the lead card's
-  figure under its words, `CARD_GAP` 1.05 instead of .8 so stacked cards stay
-  clear (0 overlaps at 375x812, sampled 31 positions), and the features one
+  phone: below 860px the research words sit above the canvas (on a narrow
+  canvas the two pages and the five days stack), and the features are one
   column with the step buttons as a sideways row that follows the current one.
   **A step button jumps, it does not glide**: the stage dips out for 140ms, the
   page moves with `scroll-behavior` forced to `auto` (the page's CSS `smooth`
@@ -4220,8 +4232,20 @@ A translate button in the dashboard's top bar and "Translate" in the lesson's
 - **Never sent**: names and emails (`translate="no"` - add it to any new
   place that prints one), pictures, equations, symbol and accent keys, the
   tutor.
-- **A language lesson's card is never translated** (`SF_TRANSLATE_HOLD`): it
-  would give the answers away.
+- **Language lessons (Dec 22)**: the questions, instructions, buttons and
+  feedback ARE translated; what is being learned is not. Kept as written in
+  a language lesson (`SF_TRANSLATE_HOLD`): answer choices, tiles and
+  sentence pieces (`KEEP` in sf-translate.js, plus `.sft-keep` and any
+  element with `lang`), the fill-in sentence, and any quoted phrase in a
+  question (sent as `<n/>`, so it never leaves the page). `.sb-meaning` is
+  the exception: it is the meaning, so it is translated. The endpoint gets
+  `studying` (subject: day title) and tells the model to keep words in the
+  language being learned. Saved words for language lessons sit under their
+  own cache keys. Read-ahead skips the cards there. The Feynman feedback is
+  written by the model in the chosen language (its text nodes are not
+  simple enough to translate in place); headings stay English for parsing.
+  **A new kind of answer tile in a language lesson goes in `KEEP`**, or it
+  gets translated and gives the answer away.
 - Typed answers are still graded in English; the list says so.
 - Hawaiian and Samoan are left out on purpose until someone who reads them
   has checked what the model writes. **Not seen from a real model at all**:
@@ -4239,7 +4263,48 @@ A translate button in the dashboard's top bar and "Translate" in the lesson's
   choosing a language still waits. Costs about 50% more text sent (mock
   lesson: 3.0k to 4.4k characters, 7 calls to 10). The dashboard has no
   read-ahead.
-- `test_translate.js` covers it.
+- **A failed call never switches translation off (Dec 22).** It used to:
+  one failed call (the model busy, a slow or badly shaped reply, a dropped
+  connection) set a flag that stopped every later call, so in a Korean
+  lesson only the ⋯ menu (the first call) was translated and every card
+  after it stayed English. Now a failed batch is tried again, split in half
+  on a bad reply, and after three tries left in English for 45s; a 503 or
+  504 drops to one call at a time for 20s. Only a 401 ("Sign in again") and
+  the daily limit stop it. Haiku translated all 26 real batches of a lesson
+  correctly when replayed, so the fault was the page, not the model.
+- **Translate has its own daily allowance** (`DAILY.translate`, free 400,
+  pro 800, VIP and up 1500). A translated lesson is about 25 small calls; on
+  the `ai` count a few lessons used up the day and the next plan could not be
+  built.
+- **No words in CSS `content:`.** "The idea" on the teach-it-back card was a
+  `::before` and could never be translated; it is a `.fy-label` span now.
+  The tutor (`.chat-panel`) is still left in English on purpose.
+- `test_translate.js` covers it (Korean on every card type, a busy and a
+  bad reply, a 401, the walkthrough sheet).
+
+## The phone tab bar and the lesson's opening (Dec 18, branch `tabbar-lesson`)
+
+- **Tab bar (`dashboard.html`, "TAB BAR DRAG")**: iOS 26 liquid glass. A
+  capsule of four tabs (Today, Plans, Progress, Account) plus New plan as its
+  own glass circle (Apple: a tab bar is for places, not actions). Outline
+  icons, filled when chosen. The lens is placed in px (`--lx`) by
+  `tabLensTo`; press and slide moves it 1:1 with rubber-banding, and the
+  release is projected and sprung with the finger's speed. **Nothing opens
+  until the finger lifts.** A slide's trailing click is swallowed. CSS glass
+  (`--lg-*` tokens, both themes), never a canvas copy of the page.
+- **"The big idea" (`lsnProse`)**: the first sentence of `day.content` set
+  large on its own, the rest two sentences at a time, the lesson's own key
+  terms and concept names in bold (plurals and -y/-ies). Escaped, then only
+  `<strong>` added. Works on saved plans; the prompt's rule 3 now asks new
+  plans for short plain sentences with the whole idea first.
+- **How it works / Key ideas**: `.lsn-steps` rail and `.lsn-idea` cards;
+  model text is escaped now (it went into innerHTML raw). Concept icons only
+  when they tell the ideas apart.
+- **The hub ("a nucleus with four legs", the owner) is gone from the lesson
+  picture**: `concept` and `parts` draw `buildIdeas`, one tile per idea with
+  its picture or number, name and meaning (`dgDetails`, from the day's own
+  definitions), 320 units wide so it reads 1:1 on a phone. `buildHub` is kept,
+  unreached.
 
 ## Question lint, spaced review and pitch (Oct 2026)
 
@@ -5214,6 +5279,8 @@ on nothing. A new picture: measure each part (grid of `elementFromPoint` at
 
 **Nov 20, de-slop pass on the lesson page** (a `slop-check`; the owner: fix them). Done: the results screen, the recap and the "What to study more" list are plain sections (no bordered rounded cards, no left-rule boxes); the navy gradient "Science tip" box and the "Mistakes are how your brain grows" line are gone; the milestone banner is flat; no glow shadow under the Back-to-dashboard or chat buttons; the tutor panel has no blur; all 26 sparkle glyphs and the check/cross text glyphs are gone; chip labels are sentence case, not tracked caps; the nav's progress bar is a plain 4px line (it was a 12px pill with a shine - the owner: "Duolingo vibe"); the walkthrough link and End-session button are 44px tall. Audit: `audit-slop.js` reads 0 on every card, but it cannot see most of these - look at the styles too. Block "DE-SLOP" at the end of the stylesheet.
 
+**Dec 18 (Lesson Design: one spacing scale, the owner: "redo the spacing ... graphs, words, and the spacing").** Block "LESSON DESIGN: ONE SPACING SCALE" at the end of `lesson.html`'s stylesheet. Every gap on a card is a step of 4, 8, 12, 16, 24, 32, 48 (`--sp-1`...`--sp-7`), picked by what the two things are to each other: chip row to question 12, question to answer 24 (20 on a phone, `--q-gap`), question to its instruction line 12, instruction to answer 12, answer to its own Check or confidence row 16, hint row 8, answer to verdict 16, last block to footer 32 (24 on a phone, `--foot-gap`), eyebrow to title 8, title to body 24. The page edge is `--gutter` (24px, 16px on a phone; it was 10px) and the top bar sits on the same edge. Read text (intros, lesson prose, a chart's notice) is 17px, line-height 1.6, at most 66ch; intro copy is left-aligned like its heading (it was centred at 1.85). "Show hint" and "Flag" are pulled back 14px so their words start on the column edge (a margin, never padding: `test_buttons.js`). The instruction lines under a question are one class, `.q-instr`, and the teach-it-back concept box is `.fy-concept` (both were inline styles). The classify card's Check is now `.btn .btn-primary` and its chips have no inset margin. The estimate, labelling, sequence and teach-it-back cards lost their inline margins (`.est-row`, `.write-row`), and the review-done card reads left like the rest. The teach-it-back card is: chips, a one-line title ("Explain it in your own words"), ONE panel for the idea (a small "The idea" label over the sentence, ink on the tint, `.fy-concept`), the tip as the label of the box (`.fy-tip`, 8px above it), the box, then Get AI feedback. The lesson picture is held to 56% of a laptop screen so the reading under it starts above the fold; charts get 16px inside their frame and 24px before the words under them. A new card should take its gaps from these variables, not new numbers.
+
 **Nov 21 (starter pass).** The welcome card is "Today": the day's own steps as a numbered "big picture" and up to three "By the end you can" lines from its concepts (or key terms); the course path shows only when there is nothing else. Lesson parts are named The big idea / How it works / See the numbers / Key ideas (`test_data_page.js` reads "See the numbers"). Flashcard labels are larger and the trap card reads "A common mix-up" with no strikethrough (traps are still first). `sf-data.js` `lcName` keeps "O2" and "pH" capitalised in the table question. The interactive graph is capped at 380px wide, has no arrowheads, and its readout is in the sans font. Not done in the real app: the guess-first question (needs an authored question per day), the chart's area fill and value labels, and the graph's coordinate tag. Prototype: the Light and Oxygen Starter artifact.
 
 **Nov 24 (systems of equations, the owner: "it gave me solve for x when you're supposed to give me x and y").** The equation card had ONE `equation` string and ONE answer box, so a systems lesson got "Solve for x" cards, and the app's own filler for the 18-equation day was always the same five one-variable shapes (`generatorsFor` routed only two-step, one-step, like terms, distribute and evaluate titles; every other title got that general mix). Now: **`sysSplit` / `sysAnswer` / `sysGrade` / `sysRoots`** (lesson.html, beside `sfCanon`) read a question by its SHAPE, so a system from the model, a teacher or the generator all work. Two equations in one `equation` line ("x + y = 5; x - y = 1", a semicolon, comma or "and") gives the topic `system`: header "Solve the system", the equations stacked under a left brace (`.mx-sys`), and **one labelled box per unknown** (`.mx-multi`). The page still has ONE hidden `#fill-input` that the boxes write into ("x = 3, y = 2"), so the grader, Enter (`data-sf-enter="next"`), the retry and the results screen did not change. **`sysGrade` is in `answerFill` before the fuzzy rules** and sets `corCmp` so they never run: "3, 2" used to read as 32 and "y = 2, x = 3" as 23. Any order, "(3, 2)" and "x = 3 and y = 2" are right; a missing unknown is wrong. **The same grader takes several roots of ONE unknown** ("x = 3 or x = -3": both needed, any order, "±3" counts; one root used to be marked right). **`genSystemEasy` / `genSystemSub` / `genSystemElim`** make the filler for a systems title (`generatorsFor` matches system, simultaneous, elimination, two equations/unknowns/variables first); 1 500 generated systems were checked by plugging the answer back in. `app.html` (`sysDay`) asks the model for "Solve the system" cards with both equations on one line and every unknown in the answer when the subject or notes are about systems. **Still one-variable filler, no generator: quadratics, inequalities, linear graphs and slope, exponents, factoring, radicals, proportions.** Each needs its own `gen*` and a title route in `generatorsFor`; the multi-box card and grader are already general. Not seen from a real model: what Haiku writes for a systems day.
@@ -5428,3 +5495,5 @@ sheet or dialog should use `SFBack`.
 **Dec 13 (daily question types, branch `daily-question-types`, not on main).** Two more equation cards in `sf-eqreal.js` / `lesson.html` (kinds `interest` and `avg`): "Simple interest" (match P, r, t, pick the working, type the amount; 7.RP.A.3) and "Hit the average" (type the total needed for all scores, then the missing score; 6.SP.A.3). Same rules as the other real-life cards: seed-built, computed keys, replace only generated equations, off with a teacher's method. `test_eq_interest_avg.js`. Not seen from a real model.
 
 **Dec 14 (daily question types, branch `daily-question-types`, not on main).** Two more equation cards in `sf-eqreal.js` / `lesson.html`: kind `angles` ("Angle equation": a figure with one angle as (ax+b)°, name the relationship, build the equation from tiles, give x and the angle; 7.G.B.5) and kind `even` ("Same cost": try months until two plans cost the same, build the equation, pick the cheaper plan and the saving; the graph appears only after; 8.EE.C.8). Keys are computed; both are off with a teacher's method. A plain systems day gets neither (it keeps its x-and-y cards); Same cost needs a break-even, both-sides or two-plans title. `SFEqReal.assign` now falls back to the last two steps of `day.microTopic` when the title names no skill, and `SFMathGen.topicFor` no longer reads "graphing on a number line" as a lines day (both from real claude-haiku-4-5 titles). `run_all.sh` takes `SF_PORT`. `test_eq_angles_even.js`.
+
+**Dec 23 (the owner: "when it's dark the other screens should go dark as well").** This REPLACES every "keeps a paper ground in dark mode" rule above. In dark mode a picture's panel is dark and its SVG is `filter:invert(.92) hue-rotate(180deg)` (block "DARK PICTURES" at the end of the stylesheet); HTML inside a panel is coloured by hand, never inverted, and nothing may be inverted twice. A new panel class that holds a drawing joins that selector list. A light tint therefore reads as a darker well. The pages outside the app (Home, Our story, Plans, Help, Terms, Privacy, both sign-ins) follow `studyflow_dark` through `sf-dark.css`.
