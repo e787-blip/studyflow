@@ -134,6 +134,7 @@ const one = async (title, kind, [width, height, dark, touch, reduced]) => {
   const jobs = [];
   for (const [title, kind] of [['Substitution method', 'swap'], ['Multiplying fractions', 'part']]) { if (process.env.SF_ONLY && process.env.SF_ONLY !== kind) continue;
     for (const s of [[320, 640, false, true], [375, 812, true, true], [1280, 800, false, false], [375, 812, false, true, true]]) { const code = s[0] + (s[2] ? 'd' : s[4] ? 'r' : ''); if (!process.env.SF_SIZE || process.env.SF_SIZE === code) jobs.push([title, kind, s]); } }
+  if (!jobs.length) ok(false, 'no size or kind matched: nothing was tested');
   for (let i = 0; i < jobs.length; i += 2) await Promise.all(jobs.slice(i, i + 2).map(j => one(...j).catch(e => ok(false, j[1] + ' ' + j[2][0] + ' ' + e.message.slice(0, 300)))));
   DONE();
 })();

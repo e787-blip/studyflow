@@ -148,7 +148,8 @@ ok(!bad.length, 'every sequence question answered again from its own words ' + b
     ok(keep(q, e, a), 'kept: ' + q + ' ' + e + ' => ' + a);
 }
 for (const t of ['Adding fractions', 'Adding fractions with unlike denominators', 'Subtracting fractions', 'Adding and subtracting fractions']) ok(G.topicFor(t) === 'fracadd', t + ' is not padded with division (' + G.topicFor(t) + ')');
-for (const t of ['Fractions', 'Multiplying fractions', 'Adding, subtracting, multiplying and dividing fractions']) ok(G.topicFor(t) === 'fractions', t + ' keeps every kind');
+ok(G.topicFor('Multiplying fractions') === 'fracmul', 'Multiplying fractions is filled with multiplying');
+for (const t of ['Fractions', 'Adding, subtracting, multiplying and dividing fractions']) ok(G.topicFor(t) === 'fractions', t + ' keeps every kind');
 ok((G.equations('fracadd') || []).length >= 4 && !!G.promptFor('fracadd') && G.equations('fracadd').every(g => [...Array(200)].every(() => /[+−-]/.test(g().eq))) && [...Array(300)].every((_, i) => { const m = /\/(\d+) [+−] \d+\/(\d+)/.exec(G.equations('fracadd')[i % G.equations('fracadd').length]().eq); return !m || m[1] !== m[2]; }), 'the adding-fractions family only adds and takes away');
 /* Every addition answered again. */
 bad = []; for (const g of G.equations('fracadd') || []) for (let i = 0; i < 400; i++) { const e = g(), f = [...e.eq.matchAll(/(\d+)(?:\/(\d+))?/g)].map(m => +m[1] / (+m[2] || 1)), s = /[−-]/.test(e.eq) ? -1 : 1, v = f.slice(1).reduce((x, y) => x + s * y, f[0]), a = e.ans.split('/').map(Number); if (Math.abs(v - a[0] / (a[1] || 1)) > 1e-9) bad.push(e.eq + ' ' + e.ans); }
