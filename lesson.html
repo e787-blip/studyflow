@@ -3642,7 +3642,10 @@ window.SF_TRANSLATE_AHEAD = (function () {
   }
 
   function getQuestionHash(q) {
-    var str = (q.question || '').substring(0, 30);
+    var str = String((q && q.question) || '').substring(0, 30);
+    /* A heading is not a question: "Solve for x" is every equation there is, so
+       its own words go in too (Dec 29). A question in words keeps the key it had. */
+    if (q && (q.equation || q.scenario || q.steps)) str += '|' + String(q.equation || q.scenario || (q.steps[0] && (q.steps[0].text || q.steps[0].prompt || q.steps[0])) || '').substring(0, 80);
     var hash = 0;
     for (var i = 0; i < str.length; i++) {
       hash = ((hash << 5) - hash) + str.charCodeAt(i);
@@ -3677,6 +3680,9 @@ window.SF_TRANSLATE_AHEAD = (function () {
     }
 
     data.easiness = Math.max(1.3, data.easiness + 0.1 - (5 - grade) * (0.08 + (5 - grade) * 0.02));
+    /* A year at most: past the last date there is, toISOString throws, and the
+       walkthrough button, the streak and the score went with it. */
+    data.interval = Math.max(1, Math.min(365, data.interval || 1));
     data.nextReview = new Date(Date.now() + data.interval * 86400000).toISOString();
     SFStore.setItem(key, JSON.stringify(data));
     return data;
@@ -20114,7 +20120,7 @@ window.SF_TRANSLATE_AHEAD = (function () {
       recentWrong = 0;
       // SM-2: Update algorithm — correct answer increases interval
       var correctQ = sessionCards[cardIndex - 1] ? sessionCards[cardIndex - 1].q : null;
-      if (correctQ) updateSM2(correctQ, true);
+      if (correctQ) { try { updateSM2(correctQ, true); } catch (eSm) { /* never cost the feedback */ } }
       showFeedback(true, explanation);
       flashCard(true);
       updateStreak();
@@ -20132,7 +20138,7 @@ window.SF_TRANSLATE_AHEAD = (function () {
       wrongItems.push(wrongItem);
 
       // SM-2: Update algorithm — wrong answer resets interval
-      if (wrongQ) updateSM2(wrongQ, false);
+      if (wrongQ) { try { updateSM2(wrongQ, false); } catch (eSm2) { /* never cost the feedback */ } }
 
       // FEATURE 1: Spaced repetition — reinject this question ONCE, 4 cards later
       // Only reinject if not already a spaced-repeat card (prevents infinite loop of wrong answers)
@@ -20160,7 +20166,7 @@ window.SF_TRANSLATE_AHEAD = (function () {
         var missedKey = 'studyflow_missed_day_' + dayIndex;
         var missed = JSON.parse(SFStore.getItem(missedKey) || '[]');
         // Only save if not already saved and not a review card
-        var alreadySaved = missed.find(function(m){ return m.question === wrongQ.question; });
+        var alreadySaved = missed.find(function(m){ return m.question === wrongQ.question && (m.equation || '') === (wrongQ.equation || '') && (m.scenario || '') === (wrongQ.scenario || ''); });
         if (!alreadySaved) {
           missed.push(wrongQ);
           // Keep only hardest 5
@@ -22100,6 +22106,13 @@ window.SF_TRANSLATE_AHEAD = (function () {
       sys: true, hint: 'Put the first equation in place of y in the second.',
       why: 'Substitute y = ' + co(a) + 'x ' + bs + ' into ' + co(c) + 'x + y = ' + sgn(k) + ': ' + co(a + c) + 'x ' + bs + ' = ' + sgn(k) + ', so x = ' + x + '. Then y = ' + y + '.' };
   }
+  /* Dec 29: the swapped-in side is multiplied, so its brackets matter. */
+  function genSystemSubB() {
+    var x = randInt(1, 6), a = randInt(1, 3), b = randInt(1, 6), c = randInt(1, 4), d = randInt(2, 4), y = a * x + b, k = c * x + d * y;
+    return { eq: 'y = ' + co(a) + 'x + ' + b + '; ' + co(c) + 'x + ' + d + 'y = ' + k, ans: 'x = ' + x + ', y = ' + y,
+      sys: true, hint: 'Put the whole right side in place of y, in brackets.',
+      why: 'Substitute: ' + co(c) + 'x + ' + d + '(' + co(a) + 'x + ' + b + ') = ' + k + ', so ' + (c + d * a) + 'x + ' + d * b + ' = ' + k + ' and x = ' + x + '. Then y = ' + y + '.' };
+  }
   function genSystemElim() {
     var x = randInt(-3, 6), y = randInt(1, 6), a = randInt(1, 4), b = randInt(2, 5), d = randInt(1, 4);
     if (a === d) d = a + 1;
@@ -22274,6 +22287,7 @@ window.SF_TRANSLATE_AHEAD = (function () {
   /* Choose the generators that suit the day's topic. */
   function generatorsFor(title) {
     var t = fmStr(title).toLowerCase();
+    if (window.SFMathGen && /substitut/.test(t) && SFMathGen.topicFor(t) === 'systems') return [genSystemSub, genSystemSubB, genSystemSub];
     /* Systems come first: "Systems of equations by elimination" would otherwise
        match nothing here and get the general one-variable mix. */
     /* Dec 12: "The metric system" (and solar, nervous...) is not a system of equations. */

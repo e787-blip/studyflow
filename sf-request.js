@@ -46,7 +46,7 @@
   var MATH_CAP = { bigequation: MATH_DAY, wordproblem: 10, errorspot: 3 };
 
   /* Family keys that are not words a learner would read. */
-  var TOPIC_NAMES = { arithseq: 'arithmetic sequences', geoseq: 'geometric sequences', fracadd: 'adding and subtracting fractions', trig: 'trigonometry', numbers: 'factors and multiples', data: 'averages and data' };
+  var TOPIC_NAMES = { arithseq: 'arithmetic sequences', geoseq: 'geometric sequences', fracadd: 'adding and subtracting fractions', trig: 'trigonometry', fracmul: 'multiplying fractions', compound: 'two events (compound probability)', numbers: 'factors and multiples', data: 'averages and data' };
   function topicName(k) { return TOPIC_NAMES[k] || k; }
 
   function flat(v, n) {

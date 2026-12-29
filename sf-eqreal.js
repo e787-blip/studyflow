@@ -2665,6 +2665,11 @@
     /* Adding or taking away fractions with different bottoms. */
     if ((/(?:add|subtract|sum|differen)\w*\b.*\bfractions?\b|\bfractions? (?:addition|subtraction)|fractions?\b.*\b(?:adding|subtracting)\b/.test(title) || /(?:unlike|different|unequal|common) denominators?/.test(title)) &&
         !/(?:\blike|same|equal) denominators?(?!.*unlike)|algebraic|rational expression|polynomial|equation|partial|compar|order|decimal/.test(title)) out = ['cut'].concat(out.filter(function (k) { return k === 'fits'; }));
+    /* Dec 29. A = L × W is not a triangle's or a trapezoid's area, a box is not a
+       triangular prism, and plotting points is not finding a rule. */
+    drop(/area of (?:a |an )?(?:\w+ and )?(?:triang|trapezo|trapezi|parallelogram|rhomb|kite|polygon)/, ['alone']);
+    drop(/triangular prism/, ['box']);
+    if (/coordinate (?:plane|grid)|ordered pairs|plotting points/.test(title) && !/slope|line(?:s|ar)|equation|function|rate/.test(title)) drop(/./, ['rule']);
     if (topic === 'trig') out = /(?:find|solv|miss|unknown)\w*(?: \w+)? angles?(?! of)|inverse|\barc/.test(title) ? [] : ['trig'];
     return out;
   }
