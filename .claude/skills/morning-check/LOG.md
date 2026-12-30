@@ -32,9 +32,8 @@ Top first. One item per morning. Tick it when done and say which run did it.
       in light mode.
 - [x] **Small brand-blue words elsewhere in the lesson** (2026-12-29: all of
       them, `--blue-ink`; `test_blue_words.js` keeps new ones out).
-- [ ] **The same faint blue on other pages**: grep `color:#4a7cf6` and
-      `color:var(--blue)` in `dashboard.html` (3) and `teacher.html` (2),
-      and measure each on its own ground first (not looked at yet).
+- [x] **The same faint blue on other pages** (2026-12-30: two on the teacher
+      page; the three on the dashboard are icons, which pass at 3.8:1).
 
 ## Found, not fixed
 
@@ -43,6 +42,16 @@ Top first. One item per morning. Tick it when done and say which run did it.
 - Nothing open. (`claude/morning` shares history with `main` again.)
 
 ## Runs
+
+### 2026-12-30 - morning run
+Merged 58 commits of `main` (conflicts in `run_all.sh` and one lesson CSS line).
+Suite: 1 failed. Live site blocked (000). No `add_repo` tool; push check passed.
+Fixed: the new "Read the plan" + / - buttons used the faint brand blue
+(`test_blue_words.js` caught it); now `--blue-ink`.
+Visual: teacher page's top scores and activity counts, 3.8:1 before, now 5.5:1 by
+day and 8.2:1 at night. Looked at, 390 light and dark. The test reads
+`teacher.html` too.
+Rerun after the change: in progress at this commit.
 
 ### 2026-12-29 - morning run
 Suite: 0 failed before, after the visual change, and at the end. Live site

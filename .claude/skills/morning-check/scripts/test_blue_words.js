@@ -47,7 +47,9 @@ const WORDS = [
     await browser.close();
   }));
   // Inline styles written by the renderers.
-  const src = require('fs').readFileSync(require('path').resolve(__dirname, '../../../../lesson.html'), 'utf8');
-  src.split('\n').forEach((l, i) => { if (/style=\\?"[^"]*[;" ]color: ?(#4a7cf6|var\(--blue\))|style=\\?"color: ?(#4a7cf6|var\(--blue\))/.test(l)) fails.push('inline brand-blue words, line ' + (i + 1)); });
+  ['lesson.html', 'teacher.html'].forEach(f => {
+    const src = require('fs').readFileSync(require('path').resolve(__dirname, '../../../../' + f), 'utf8');
+    src.split('\n').forEach((l, i) => { if (/style=\\?"[^"]*[;" ]color: ?(#4a7cf6|var\(--blue\))|style=\\?"color: ?(#4a7cf6|var\(--blue\))/.test(l)) fails.push('inline brand-blue words, ' + f + ' line ' + (i + 1)); });
+  });
   console.log(fails.length ? 'FAIL\n' + fails.join('\n') : 'BLUE WORDS OK');
 })();
