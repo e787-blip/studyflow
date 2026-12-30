@@ -50,6 +50,18 @@ idea of a mistake.
 both entries answered in headless Chrome first, with one wrong try each, 375 light
 and 1280 dark.
 
+**After review, fixed:** a new guard that could have hidden a real `v = 3t + 2`
+equation; single-shape days filled with other shapes; a flat paper cup and a
+leaning roof end; retry notes that taught a route under a teacher's method; a
+table name that overwrote the circle card's (`ROUND`, now `SOLIDS`).
+`swap` and `part` were replayed at 375px dark: nothing to fix.
+
+**Tests:** `test_eq_area_round.js` (failed first), in `run_all.sh`;
+`test_math_titles.js` has the new titles. Full suite on the final code, port
+8801, `SF_JOBS=4`: 95 passed, 2 failed. `translate` fails the same way on a clean
+copy of origin/main. `eq_bar_trig` missed one drag at 320px under load, as on Dec
+27 and 29; it passes alone.
+
 **Still needs work:** neither card is in the teacher builder; not seen on a real
 phone; motion (the pour) looked at in stills only. **Next ideas:** exponent rules (8.EE.A.1),
 interior angles of polygons, box plots.
