@@ -43,7 +43,7 @@
 **Files:** Create `sf-bites.js`, `scripts/test_bites.js`.
 
 **Produces** (`window.SFBites` and `module.exports`):
-- `orderFor({family, sub, kind, topic}) -> 'works'|'method'|'story'|'idea'|'reading'|'language'|'grammar'|'facts'`; `passFor({day, days, partSeen}) -> ''|'again'|'final'`
+- `orderFor({family, sub, kind, topic}) -> 'works'|'method'|'story'|'idea'|'reading'|'language'|'grammar'|'facts'`; `passFor({family, day, days, partSeen}) -> ''|'again'|'final'`. `final` only when the last day of 3 or more teaches a part an earlier BUILT day taught (`partSeen` comes from the days that built, never from the day number). Middle maths days are `''`
 - `planFor(ctx) -> {order, pass, looks, first, lost, count}` where ctx is `{family, sub, like, kind, topic, day, days, partSeen, known}`
 - `prompt(ctx) -> string`; ctx adds `subject, notes, topicOnly, part, brief, extra, taught, wantData`
 - `clean(raw, {taught}) -> {title, microTopic, briefing, bites, myth, recap, data?} | null` (shape only, options shuffled, words moved)
@@ -52,12 +52,13 @@
 - `settle(lesson, problems, order) -> lesson | null` (drop, cut, or null when too few are left)
 - `derive(lesson, order)` fills `content, keyTerms, concepts, steps, misconceptions` in place
 - `taughtFrom(days) -> {text, words}`; `context(day) -> string` for the questions call; `clash(day, equation) -> bool`
-- `usable(day) -> bites[]` (checked again when shown)
+- `usable(day) -> bites[]` (checked again when shown; 3 or more is enough, because a cut lesson keeps 3, while the writer must send 4). After a drop or cut, `recap` is rebuilt from the headings left
 - `html(bite, state, opts)`, `mythHtml(myth)`, `wholeHtml(recap)`; state `{open, back, miss:[], done, seen}`
 
 - [ ] Test the order table for all 41 subtopics and every maths family, and an unknown one (`idea`).
 - [ ] Test `faults` on the saved real lessons (fixtures copied to `scripts/bites/*.json`): 1 hard fault among them, the duplicate option.
 - [ ] Test false sums, two-solution lines, duplicate options, answer not an option, bad look: hard. Early word, long sentence: soft.
+- [ ] Test `passFor`: 3 parts in 3 days has no `final`; 2 parts in 3 days has one; with day 2 lost, its part is not `partSeen`.
 - [ ] Test `settle`: drop for idea, cut for method, null under the minimum; bad myth removed.
 - [ ] Test `html`: covered line hidden until `done`; hostile strings never become tags.
 - [ ] Implement by moving the trial engine over; run; commit.
@@ -68,7 +69,9 @@
 
 **Consumes:** `SFBites.usable, html, mythHtml, wholeHtml`.
 
-- [ ] `panes[i].html` may be a function; `sfLessonJump` and the first paint call it. Bite state in `sfLesson.bites[i]`.
+- [ ] `panes[i].html` may be a function, read everywhere through one helper `lpHtml(pane)` (first paint, jump, art, single-pane, SF_TRANSLATE_AHEAD). A tap redraws one inner box, so the page-turn animation does not replay.
+- [ ] SF_TRANSLATE_AHEAD reads bite words, options, hints, myth and recap; test in Korean that answering makes no new call.
+- [ ] The closing explain card does not say "again" on a bite day; a day's own `write` question appears once. Bite state in `sfLesson.bites[i]`.
 - [ ] Footer: "Check me" → (question) → "Next" once answered. Arrow right does what the footer does. The rail opens only parts already reached.
 - [ ] `applyLessonArt` patches the pane that holds `#lesson-art`.
 - [ ] Welcome card on a bite day: briefing and "N short steps", no step or goal list. Deck: only bite words, skipped under 3, no trap.
@@ -80,7 +83,8 @@
 
 **Files:** Modify `app.html`. Test: create `scripts/test_bites_build.js`; update `test_split_day`, `test_versions`, `test_teacher_method`, `test_focus_edits`, `test_buildscreen`, `test_e2e_cards` where the lesson prompt changed on purpose.
 
-- [ ] Lesson call uses `SFBites.prompt`. Then code checks, second look, at most one repair, `settle`, `derive`.
+- [ ] Lesson call uses `SFBites.prompt`. Then code checks, second look, at most one repair, `settle`, `derive`; only then is `partLesson` set. Second look and repair use their own call with a 25s limit that swallows every failure and never touches `limitHit`, `signInLost` or `short`. Topic-only lessons skip the "added" kind. No bites in the reply: no second look.
+- [ ] `sf-eqmoves.js` is loaded in `app.html`; a page test proves a two-solution line is caught there.
 - [ ] Questions call gets `SFBites.context(day)`; an equation that matches a worked line is dropped.
 - [ ] Later days get `taughtFrom` of the days already built.
 - [ ] Shorter-retry note names the new fields. Whole-plan time limit allows for the extra call.
@@ -97,6 +101,7 @@
 
 ### Task 6: Prove it
 
-- [ ] Add the new tests to `run_all.sh`; full suite; compare any failure with a copy of `origin/main`.
+- [ ] Before going live: a real multi-day plan on a preview deployment, reading `ms` and `out`. Local timing does not count.
+- [ ] Add `sf-bites.js` to the parse list and the new tests to `run_all.sh`; full suite; compare any failure with a copy of `origin/main`.
 - [ ] Real plans through the real page with the real model, one per order: read every word, English and Korean, 375 and 320px.
 - [ ] Update `CLAUDE.md`, `docs/question-design.md` §6 (Barbieri 2023). Show the owner.

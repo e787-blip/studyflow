@@ -80,7 +80,8 @@ Code also drops a "new word" an earlier day already taught.
 | one part | its order | `again`, a harder or different case each day | `final` |
 | maths | `method`, one problem | `method` again with the NEXT form of problem (a minus, a fraction, brackets), never the first form again | `final`: choosing which method fits |
 
-A day that failed to build is not counted as taught.
+A day that failed to build is not counted as taught. When the last day is the first time its part is
+taught (3 parts in 3 days), it is that part's own lesson, not `final`: nothing in the notes is skipped.
 
 A part made from the notes uses the row it is `like`. With no `like`, its kind decides:
 mechanism → works, procedure → method, facts → facts, interpretation → reading,
