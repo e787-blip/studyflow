@@ -2750,7 +2750,7 @@
      does a bigger amount fill? CCSS 8.G.C.9; question-design 34. The pour is
      the relationship itself (a third, two thirds), so a teacher's method
      switches it off (q.realPlain) and leaves the two numbers. */
-  var ROUND = {
+  var SOLIDS = {
     cone: [
       { id: 'cup', unit: 'cm', a: 'A paper cup is a cone', many: 'cups', more: function (T) { return 'A jug holds ' + T + ' of water. How many cups can it fill to the top?'; } },
       { id: 'icecream', unit: 'cm', a: 'An ice cream cone', many: 'cones', more: function (T) { return 'A tub holds ' + T + ' of ice cream. How many cones can it fill level with the top?'; } },
@@ -2764,7 +2764,7 @@
   var CONES = [[2, 6], [2, 9], [3, 5], [3, 7], [3, 8], [3, 10], [3, 4], [4, 6], [4, 9], [4, 12], [5, 12], [5, 15], [5, 6], [5, 9], [6, 4], [6, 8], [6, 10], [6, 14], [6, 16]];
   function round(seed) {
     var fixed = /\|(cone|sphere)$/.exec(seed), at = nthCard(String(seed).replace(/\|(cone|sphere)$/, '')), g0 = rng(hash('round|' + at.base)), g = rng(hash('round|' + seed));
-    var v = fixed ? fixed[1] : (g0(3) + at.n) % 3 === 2 ? 'sphere' : 'cone', c = ROUND[v][(g0(ROUND[v].length) + at.n) % ROUND[v].length];
+    var v = fixed ? fixed[1] : (g0(3) + at.n) % 3 === 2 ? 'sphere' : 'cone', c = SOLIDS[v][(g0(SOLIDS[v].length) + at.n) % SOLIDS[v].length];
     /* a cup, an ice cream cone or a mould is deeper than it is wide */
     var fit = c.id === 'sand' ? CONES : CONES.filter(function (z) { return z[1] > 2 * z[0]; });
     var P = v === 'cone' ? fit[g(fit.length)] : null, r = P ? P[0] : 3 * (1 + g(3)), h = P ? P[1] : 2 * r;
@@ -2979,7 +2979,7 @@
     drop(/triangle inequalit/, ['shade']);
     drop(/(?:two|2|pair of) (?:dice|coins|spinners|number cubes)|coins? and (?:a )?(?:die|dice|number cube)|(?:die|dice) and (?:a )?coins?/, ['chance']);
     if (topic === 'areas') out = ['area'];
-    if (topic === 'roundsolids') out = ['round'].concat(out.filter(function (k) { return k === 'cans'; }));
+    if (topic === 'roundsolids') out = out.filter(function (k) { return k === 'cans'; }).concat('round');
     if (topic === 'trig') out = /(?:find|solv|miss|unknown)\w*(?: \w+)? angles?(?! of)|inverse|\barc/.test(title) ? [] : ['trig'];
     return out;
   }
