@@ -1,6 +1,6 @@
 # Lesson in bites: the design
 
-Date: 2026-12-29. Branch: `teach-in-bites`. **Status: waiting for the owner's yes. Nothing is built.**
+Date: 2026-12-29. Branch: `teach-in-bites`. **Status: approved by the owner 2026-12-29.**
 Why each choice: [docs/teaching-design.md](../../teaching-design.md). Clickable mock-up: `prototypes/lesson-bites/index.html`.
 Real, unedited AI lessons: `prototypes/lesson-bites/real.html`.
 
