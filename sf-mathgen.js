@@ -1129,7 +1129,7 @@
     lines:       [lnSlope, lnReadSlope, lnYAt, lnXAt, lnMidpoint, lnDistance],
     quadratics:  [quSquare, quFactor, quDiffSq, quSolve, quExpand, quDisc, quLead],
     areas:       [arTri, arPara, arTrap, arTriH, arParaB],
-    roundsolids: [voCone, voConeD, voSphere, voConeH],
+    roundsolids: [voCone, voConeD, voSphere, voConeH, voCyl],
     geometry:    [geoRectArea, geoRectPerim, geoTriArea, geoCircle, geoPythHyp, geoPythLeg, geoVolume, geoTriAngle, geoSupp, geoPolygon],
     arithseq:    [sqNext, sqGap, sqDiff, sqNth, sqWhich, sqRule],
     geoseq:      [sgNext, sgGap, sgRatio, sgNth, sgWhich, sgRule],
@@ -1215,13 +1215,100 @@
       explanation: 'The lawn is ½ × (' + a + ' + ' + b + ') × ' + h + ' = ' + A + ' m². At $' + k + ' each that is $' + (A * k) + '.' };
   }
   function wpCups() {
-    var c = coneFit(), n = ri(4, 12), V = c.V;
-    return { scenario: 'A paper cone cup has a radius of ' + c.r + ' cm and is ' + c.h + ' cm deep, so it holds ' + V + 'π cm³. A jug holds ' + (n * V) + 'π cm³ of water.',
+    var c = coneFit(), n = ri(4, 12), V = c.V, r2 = c.r * c.r;
+    return { scenario: 'A paper cone cup has a radius of ' + c.r + ' cm and is ' + c.h + ' cm deep. A jug holds ' + (n * V) + 'π cm³ of water.',
       question: 'How many cups can the jug fill?',
-      steps: [st('Multiply ' + V + ' by 3 to see what a can the same size would hold, in π.', 3 * V, '', 'A cone is a third of its can.'),
-              st('Divide ' + (n * V) + ' by ' + V + '.', n, 'cups', 'Each cup takes ' + V + 'π.')],
-      answer: String(n), hint: 'How many lots of one cup fit in the jug?',
-      explanation: (n * V) + 'π ÷ ' + V + 'π = ' + n + ' cups.' };
+      steps: [st('Multiply ' + c.r + ' by ' + c.r + '.', r2, '', 'The radius goes in twice.'),
+              st('Multiply {1} by ' + c.h + '.', r2 * c.h, '', 'That times π would be a can the same size.'),
+              st('Divide {2} by 3.', V, 'π cm³', 'A cone is a third of its can.'),
+              st('Divide ' + (n * V) + ' by {3}.', n, 'cups', 'How many cups fit in the jug.')],
+      answer: String(n), hint: 'Find what one cup holds first.',
+      explanation: 'One cup holds ⅓ × π × ' + r2 + ' × ' + c.h + ' = ' + V + 'π cm³, and ' + (n * V) + 'π ÷ ' + V + 'π = ' + n + ' cups.' };
+  }
+  function wpScoop() {
+    var r = pick([3, 6]), n = ri(4, 12), V = 4 * r * r * r / 3, r3 = r * r * r;
+    return { scenario: 'A scoop of ice cream is a ball with a radius of ' + r + ' cm. A tub holds ' + (n * V) + 'π cm³.',
+      question: 'How many scoops are in the tub?',
+      steps: [st('Multiply ' + r + ' by ' + r + ' by ' + r + '.', r3, '', 'The radius goes in three times.'),
+              st('Multiply {1} by 4.', 4 * r3, '', 'The formula is four thirds of that.'),
+              st('Divide {2} by 3.', V, 'π cm³', 'That is one scoop.'),
+              st('Divide ' + (n * V) + ' by {3}.', n, 'scoops', 'How many scoops fit in the tub.')],
+      answer: String(n), hint: 'Find what one scoop holds first.',
+      explanation: 'One scoop is 4/3 × π × ' + r3 + ' = ' + V + 'π cm³, and ' + (n * V) + 'π ÷ ' + V + 'π = ' + n + ' scoops.' };
+  }
+  function wpTiles() {
+    var b = ri(4, 12), h = ri(3, 9), k = ri(2, 6), A = b * h;
+    return { scenario: 'A parallelogram flower bed has a base of ' + b + ' m and a height of ' + h + ' m. Soil costs $' + k + ' for each square metre.',
+      question: 'What does the soil cost?',
+      steps: [st('Multiply ' + b + ' by ' + h + ' to find the area.', A, 'square metres', 'Base times height.'),
+              st('Multiply {1} by ' + k + ' to find the cost.', A * k, 'dollars', 'Each square metre costs $' + k + '.')],
+      answer: String(A * k), hint: 'Find the area first.',
+      explanation: 'The area is ' + b + ' × ' + h + ' = ' + A + ' m², so the soil costs $' + (A * k) + '.' };
+  }
+  /* 3. A day that names one shape gets only that shape. */
+  function arTriB() {
+    var b = 2 * ri(2, 9), h = ri(3, 12), A = b * h / 2;
+    return { q: 'Find the base', eq: 'Triangle: area ' + A + ' cm², height ' + h + ' cm. Base?', ans: String(b),
+      hint: 'Area = ½ × base × height. Double the area first.', why: '2 × ' + A + ' ÷ ' + h + ' = ' + b + ' cm.' };
+  }
+  function arParaH() {
+    var b = ri(4, 14), h = ri(3, 11);
+    return { q: 'Find the height', eq: 'Parallelogram: area ' + (b * h) + ' m², base ' + b + ' m. Height?', ans: String(h),
+      hint: 'Area = base × height.', why: (b * h) + ' ÷ ' + b + ' = ' + h + ' m.' };
+  }
+  function arTrapH() {
+    var a = ri(3, 9), b = a + 2 * ri(1, 4), h = 2 * ri(2, 6), A = (a + b) * h / 2;
+    return { q: 'Find the height', eq: 'Trapezoid: area ' + A + ' cm², parallel sides ' + a + ' cm and ' + b + ' cm. Height?', ans: String(h),
+      hint: 'Area = ½ × (both parallel sides) × height.', why: '2 × ' + A + ' ÷ (' + a + ' + ' + b + ') = ' + h + ' cm.' };
+  }
+  function arTrapB() {
+    var a = ri(3, 9), b = a + 2 * ri(1, 4), h = 2 * ri(2, 6), A = (a + b) * h / 2;
+    return { q: 'Find the missing side', eq: 'Trapezoid: area ' + A + ' m², one parallel side ' + a + ' m, height ' + h + ' m. Base?', ans: String(b),
+      hint: 'First find what the two parallel sides add up to.', why: '2 × ' + A + ' ÷ ' + h + ' = ' + (a + b) + ', and ' + (a + b) + ' − ' + a + ' = ' + b + ' m.' };
+  }
+  function voSphereR() {
+    var r = pick([3, 6, 9]), V = 4 * r * r * r / 3;
+    return { q: 'Find the radius', eq: 'Sphere: volume ' + V + 'π cm³. Radius?', ans: String(r),
+      hint: 'Volume = 4/3 × π × r × r × r. Work backwards.', why: V + ' × 3 ÷ 4 = ' + (r * r * r) + ', and ' + r + ' × ' + r + ' × ' + r + ' = ' + (r * r * r) + '.' };
+  }
+  function voCyl() {
+    var r = ri(2, 6), h = ri(3, 12);
+    return { q: 'Find the volume', eq: 'Cylinder: radius ' + r + ' cm, height ' + h + ' cm. Leave π in.', ans: (r * r * h) + 'π',
+      hint: 'A cylinder is π × r × r × h.', why: 'π × ' + r + '^2 × ' + h + ' = ' + (r * r * h) + 'π cm³.' };
+  }
+  function voCylH() {
+    var r = ri(2, 6), h = ri(3, 12);
+    return { q: 'Find the height', eq: 'Cylinder: volume ' + (r * r * h) + 'π cm³, radius ' + r + ' cm. Height?', ans: String(h),
+      hint: 'Volume = π × r × r × h. Work backwards.', why: (r * r * h) + ' ÷ (' + r + ' × ' + r + ') = ' + h + ' cm.' };
+  }
+  function wpCan() {
+    var r = ri(2, 6), h = ri(4, 12), n = ri(3, 9), r2 = r * r;
+    return { scenario: 'A can is a cylinder with a radius of ' + r + ' cm and a height of ' + h + ' cm. A shop fills ' + n + ' of them.',
+      question: 'How much do the cans hold altogether, as a number times π?',
+      steps: [st('Multiply ' + r + ' by ' + r + '.', r2, '', 'The radius goes in twice.'),
+              st('Multiply {1} by ' + h + '.', r2 * h, 'π cm³', 'That is one can.'),
+              st('Multiply {2} by ' + n + '.', r2 * h * n, 'π cm³', 'All the cans.')],
+      answer: String(r2 * h * n), hint: 'Find one can first.',
+      explanation: 'One can is π × ' + r2 + ' × ' + h + ' = ' + (r2 * h) + 'π cm³, so ' + n + ' cans hold ' + (r2 * h * n) + 'π cm³.' };
+  }
+  var SHAPED = {
+    areas: { tri: [/triang/, [arTri, arTriH, arTriB], [wpSail]], para: [/parallelogram/, [arPara, arParaB, arParaH], [wpTiles]], trap: [/trapez/, [arTrap, arTrapH, arTrapB], [wpLawn]] },
+    roundsolids: { cone: [/\bcones?\b/, [voCone, voConeD, voConeH], [wpCups]], sphere: [/\bspheres?\b/, [voSphere, voSphereR], [wpScoop]], cyl: [/cylinder/, [voCyl, voCylH], [wpCan]] }
+  };
+  /* The shapes a title names (all of them when it names none). */
+  function named(key, title) {
+    var all = Object.keys(SHAPED[key]), t = String(title || '').toLowerCase();
+    var got = all.filter(function (k) { return SHAPED[key][k][0].test(t); });
+    return got.length ? got : all;
+  }
+  function shaped(key, title, i) { return [].concat.apply([], named(key, title).map(function (k) { return SHAPED[key][k][i]; })); }
+  var SHAPE_RULE = {
+    areas: ['area', { tri: '"Triangle: base 8 m, height 5 m" (answer 20), "Triangle: area 24 m², base 6 m. Height?" (answer 8)', para: '"Parallelogram: base 9 cm, slanted side 6 cm, height 4 cm" (answer 36), "Parallelogram: area 36 cm², base 9 cm. Height?" (answer 4)', trap: '"Trapezoid: parallel sides 5 cm and 9 cm, height 4 cm" (answer 28), "Trapezoid: area 28 cm², parallel sides 5 cm and 9 cm. Height?" (answer 4)' }, ' Answer a plain number.'],
+    roundsolids: ['volume', { cone: '"Cone: radius 3 cm, height 7 cm. Leave π in." (answer "21π"), "Cone: volume 21π cm³, radius 3 cm. Height?" (answer "7")', sphere: '"Sphere: radius 3 cm. Leave π in." (answer "36π"); a sphere radius is 3, 6 or 9 only', cyl: '"Cylinder: radius 2 cm, height 5 cm. Leave π in." (answer "20π")' }, ' The number in front of π is always whole.']
+  };
+  function shapeRule(key, title) {
+    var r = SHAPE_RULE[key];
+    return 'every bigequation is about ' + r[0] + '. Keep "question" as the short header given. The "equation" field IS the problem: the shape in words with its numbers, never a formula or any working. Use ONLY these kinds: ' + named(key, title).map(function (k) { return r[1][k]; }).join('; ') + '.' + r[2];
   }
 
   var WP = {
@@ -1237,8 +1324,8 @@
     compound:    [wpBulk, wpFractionOf],
     decimals:    [wpChange, wpBulk, wpDiscountCoupon],
     geometry:    [wpGarden, wpSquarePark],
-    areas:       [wpSail, wpLawn],
-    roundsolids: [wpCups],
+    areas:       [wpSail, wpTiles, wpLawn],
+    roundsolids: [wpCups, wpScoop, wpCan],
     arithseq:    [wpRows, wpSavings],
     geoseq:      [wpDoubling, wpDoubling],
     sequences:   [wpRows, wpDoubling],
@@ -1322,8 +1409,8 @@
     for (var i = 0; i < TOPICS.length; i++) if (TOPICS[i][1].test(t)) return odd && /^(?:arithmetic|lines)$/.test(TOPICS[i][0]) ? '' : TOPICS[i][0];
     return '';
   }
-  function equations(key) { return EQ[key] ? EQ[key].slice() : null; }
-  function wordFor(key) { return (WP[key] || WP.all).slice(); }
+  function equations(key, title) { return SHAPED[key] ? shaped(key, title, 1) : EQ[key] ? EQ[key].slice() : null; }
+  function wordFor(key, title) { return SHAPED[key] ? shaped(key, title, 2) : (WP[key] || WP.all).slice(); }
 
   /* What the plan builder asks the model for on a lesson of this family: the card's
      header for each of the 12 equation cards, and one rule saying how to write the
@@ -1380,7 +1467,10 @@
     arithmetic: { forms: rep12(['Evaluate']), rule: 'equation is a multi-step expression for the ORDER OF OPERATIONS, like "3 + 4 × 2" or "(6 + 2) × 5 - 4"; answer a whole number.' },
     multistep: { forms: rep12(['Solve for x']), rule: 'multi-step equations: brackets, x on both sides, negative coefficients, fractions like "x/3 + 4 = 9"; whole-number answers.' }
   };
-  function promptFor(key) { return PROMPTS[key] || null; }
+  function promptFor(key, title) {
+    var p = PROMPTS[key] || null;
+    return p && SHAPED[key] ? { forms: p.forms, rule: shapeRule(key, title) } : p;
+  }
 
   window.SFMathGen = {
     promptFor: promptFor,

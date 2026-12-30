@@ -71,7 +71,7 @@ ok(!has('Probability with two dice', 'chance') && !has('Probability with two coi
 ok(has('Solving inequalities', 'shade') && has('Probability of simple events', 'chance'), 'the real inequality and one-event days keep theirs');
 
 // ── the filler equations of those days are about them, and right ──
-for (const [key, re] of [['areas', /triangle|parallelogram|trapezoid/i], ['roundsolids', /cone|sphere|ball/i]]) {
+for (const [key, re] of [['areas', /triangle|parallelogram|trapezoid/i], ['roundsolids', /cone|sphere|ball|cylinder/i]]) {
   const gens = M.equations(key) || [], wp = M.wordFor(key), say = M.promptFor(key);
   ok(/equation" field IS the problem/.test(say.rule), key + ': the model is told which field holds the problem');
   ok(gens.length >= 4 && wp.length >= 1 && wp.length < 5 && say && say.forms.length === 12, key + ': equations, a word problem and headers for the model');
@@ -93,6 +93,41 @@ for (const [title, kind] of [['Area of trapezoids', 'area'], ['Volume of cones a
   if (method) ok(c.every(x => !(kind === 'area' ? /½|halve|half|×|multipl/i : /½|⅓|third|×|multipl|4\/3/i).test(x.q.hint + x.q.explanation)), title + ': with a method, no way of working in the hint or explanation: ' + c[0].q.explanation);
 }
 const DONE = () => { console.log(fails ? 'EQ AREA ROUND FAILED' : 'EQ AREA ROUND OK'); process.exit(fails ? 1 : 0); };
+// ── each title's filler is about its own shapes, and every key is worked out again from the words ──
+const solve = eq => {
+  const n = (eq.replace(/\^2/g, '').match(/\d+(?:\.\d+)?/g) || []).map(Number), ask = /Height\?/.test(eq) ? 'h' : /Base\?/.test(eq) ? 'b' : /Radius\?/.test(eq) ? 'r' : '';
+  if (/^Triangle/.test(eq)) return ask ? 2 * n[0] / n[1] : n[0] * n[1] / 2;
+  if (/^Parallelogram/.test(eq)) return ask ? n[0] / n[1] : /slanted/.test(eq) ? n[0] * n[2] : n[0] * n[1];
+  if (/^Trapezoid/.test(eq)) return ask === 'h' ? 2 * n[0] / (n[1] + n[2]) : ask === 'b' ? 2 * n[0] / n[2] - n[1] : (n[0] + n[1]) * n[2] / 2;
+  if (/^Cone/.test(eq)) { if (ask) return 3 * n[0] / (n[1] * n[1]); const r = /across/.test(eq) ? n[0] / 2 : n[0]; return r * r * n[1] / 3; }
+  if (/^Sphere/.test(eq)) { if (ask) return Math.cbrt(3 * n[0] / 4); const r = /across/.test(eq) ? n[0] / 2 : n[0]; return 4 * r * r * r / 3; }
+  if (/^Cylinder/.test(eq)) return ask ? n[0] / (n[1] * n[1]) : n[0] * n[0] * n[1];
+  return NaN;
+};
+for (const [title, fam, only, words] of [['Area of triangles', 'areas', /^Triangle/, /triangle/i], ['Area of trapezoids', 'areas', /^Trapezoid/, /trapezoid/i], ['Area of parallelograms', 'areas', /^Parallelogram/, /parallelogram/i], ['Areas of triangles and trapezoids', 'areas', /^(Triangle|Trapezoid)/, /triangle|trapezoid/i],
+  ['Volume of cones', 'roundsolids', /^Cone/, /cone/i], ['Volume of spheres', 'roundsolids', /^Sphere/, /ball|sphere|scoop/i], ['Volume of cylinders, cones and spheres', 'roundsolids', /^(Cylinder|Cone|Sphere)/, /cone|ball|sphere|cylinder|can\b/i]]) {
+  const gens = M.equations(fam, title), seen = {}; let off = [];
+  for (const g of gens) for (let i = 0; i < 200; i++) { const c = g(); seen[c.eq.split(':')[0]] = 1; if (!only.test(c.eq)) off.push(c.eq); if (Math.abs(parseFloat(c.ans) - solve(c.eq)) > 1e-9) off.push('key ' + c.eq + ' ' + c.ans + ' != ' + solve(c.eq)); if (off.length > 3) break; }
+  const wp = M.wordFor(fam, title); for (const w of wp) for (let i = 0; i < 100; i++) { const c = w(); if (!words.test(c.scenario)) off.push('story ' + c.scenario); if (String(c.steps[c.steps.length - 1].answer) !== c.answer) off.push('last step ' + c.scenario); if (off.length > 3) break; }
+  const rule = M.promptFor(fam, title).rule, named = { Triangle: /triang/i, Trapezoid: /trapez/i, Parallelogram: /parallelogram/i, Cone: /cone/i, Sphere: /spher/i, Cylinder: /cylinder/i };
+  for (const k in named) if (!only.test(k) && rule.includes('"' + k + ':')) off.push('the rule offers ' + k);
+  ok(gens.length >= 2 && wp.length && !off.length, title + ': equations, word problem and rule on its own shapes (' + Object.keys(seen) + ')' + (off.length ? ': ' + off.slice(0, 2).join(' | ') : ''));
+}
+ok(M.equations('roundsolids', 'Volume of cylinders, cones and spheres').some(g => /^Cylinder/.test(g().eq)), 'a cylinder day has cylinders');
+// ── stories fit their pictures ──
+let silly = [];
+for (let i = 0; i < 6000; i++) { const a = R.area('g' + i), c = R.round('g' + i); if (a.id === 'gable' && a.off < 0) silly.push('a leaning roof end'); if (['cup', 'icecream', 'mould'].includes(c.id) && c.h <= 2 * c.r) silly.push(c.id + ' wider than deep ' + 2 * c.r + 'x' + c.h); if (silly.length > 3) break; }
+ok(!silly.length, 'no leaning roof end, no flat cup ' + silly.slice(0, 2));
+// ── with a teacher's method the retry notes teach no route either ──
+let taught = [];
+for (let i = 0; i < 600; i++) {
+  const a = R.area('h' + i), c = R.round('h' + i), ks = a.shape === 'trap' ? a.later.b + a.later.top : a.later.b;
+  const notes = [a.b * a.s, a.answer / 2, a.answer * 2, 1].map(x => R.areaSlip('area', String(x), a, true)).concat([2 * a.later.h, a.later.A - ks, Math.round(a.later.A / ks * 100) / 100, 999].map(x => R.areaSlip('h', String(x), a, true)),
+    [3 * c.answer, 4 * c.answer, 8 * c.answer, Math.round(c.r * c.h / 3 * 100) / 100, c.r * c.r * c.r, 4 * c.r * c.r, 1].map(x => R.roundSlip('v', String(x), c, true)), [R.roundSlip('count', '1', c, true)]);
+  notes.forEach(n => { if (/×|÷|half of|halve|What times|third|multipli|by itself|three times|lots of|times 4|divided/i.test(n)) taught.push(n); });
+}
+ok(!taught.length, 'plain retry notes name no way of working ' + [...new Set(taught)].slice(0, 3));
+
 if (process.env.SF_RULES) DONE();
 const seedFor = (kind, pred) => { for (let i = 0; i < 6000; i++) { const s = 'ts' + i, t = R[kind](s); if (t && pred(t)) return s; } throw new Error('no seed'); };
 const one = async (title, kind, [width, height, dark, touch, reduced]) => {
@@ -166,6 +201,8 @@ const one = async (title, kind, [width, height, dark, touch, reduced]) => {
   /* a real model day (Dec 30): the story in "question", a bare formula in "equation" */
   const shown = await page.evaluate(() => { const d = document.createElement('div'); d.innerHTML = renderBigEquation({ type: 'bigequation', question: 'Find the volume of a cone with radius 2 cm and height 9 cm.', equation: 'V = (1/3)πr²h', answer: '12π' }); return d.textContent; });
   ok(shown.includes('radius 2 cm'), tag + ': a formula never hides the problem');
+  const kept = await page.evaluate(() => { const d = document.createElement('div'); d.innerHTML = renderBigEquation({ type: 'bigequation', question: 'Find v when t = 4', equation: 'v = 3t + 2', answer: '14' }) + renderBigEquation({ type: 'bigequation', question: 'Find a if b = 3', equation: 'a = 2b + 1', answer: '7' }); return d.textContent.replace(/\s+/g, ''); });
+  ok(kept.includes('3t+2') && kept.includes('2b+1'), tag + ': a real equation in v or a is kept (' + kept.slice(0, 80) + ')');
   const walk = await page.evaluate(k => { const q = { type: 'bigequation', question: k, equation: 'x', answer: '1', realKind: k, realSeed: 'x4' }, t = SFEqReal.model(q); q.explanation = k === 'area' ? SFEqReal.whyArea(t) : SFEqReal.whyRound(t); const s = SFWhiteboard.fromWrongAnswer(q, {}); return { type: s && s.type, text: JSON.stringify(s), right: correctAnswerText(q) }; }, kind);
   ok(walk.type === 'steps' && !/undefined|NaN/.test(walk.text + walk.right) && walk.right.length > 8, tag + ': walkthrough and results line (' + walk.right + ')');
   ok(!errors.length, tag + ': no page errors ' + errors.join('|')); await browser.close();

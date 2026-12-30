@@ -10452,7 +10452,8 @@ window.SF_TRANSLATE_AHEAD = (function () {
     /* Dec 30. A real model day put the problem in "question" and a bare
        formula in "equation" ("V = (1/3)πr²h"), so the card had no numbers.
        A formula for an area or a volume never stands in for a story. */
-    if (/^\s*(?:area|volume|[av])\s*=/i.test(q.equation || '') && /\d/.test(q.question || '')) eq = String(q.question).trim();
+    if (/^\s*(?:area|volume|[av])\s*=/i.test(q.equation || '') && /\d/.test(q.question || '') &&
+        /cone|sphere|cylinder|triang|trapez|parallelogram|radius|base/i.test(q.question || '')) eq = String(q.question).trim();
     var ans = q.answer || '';
     var diff = (q.difficulty || 'Medium');
     var diffClass = diff.toLowerCase();
@@ -18951,7 +18952,7 @@ window.SF_TRANSLATE_AHEAD = (function () {
     var hl = tri && out;
     s += text(X(hx) + (hl ? -8 : 8), Y(h / 2) + (trap ? -4 : 5), hl ? 'end' : 'start', lab.h === '?' ? '?' : lab.h + u);
     /* An outside height: the label sits low, between the dashed line and the slanted edge. */
-    if (lab.slant) s += tri && out ? text(X(hx) + 5, Y(h * .1) - 1, 'start', lab.slant + u) : text(X(ax / 2) - 8, Y(h / 2) - 2, 'end', lab.slant + u);
+    if (lab.slant) s += tri && out ? text(X(hx) + 5, Y(0) - 5, 'start', lab.slant + u) : text(X(ax / 2) - 8, Y(h / 2) - 2, 'end', lab.slant + u);
     if (trap) s += text(X(o + t.top / 2), Y(h) - 9, 'middle', lab.top + u);
     var name = tri ? 'triangle' : trap ? 'trapezoid' : 'parallelogram';
     var say = 'A ' + name + '. Bottom ' + lab.b + u + '. A dashed line at a right angle to the bottom, ' + (lab.h === '?' ? 'length unknown' : lab.h + u) + (lab.slant ? '. A slanted edge ' + lab.slant + u : '') + (trap ? '. Top ' + lab.top + u : '') + '.';
@@ -22778,7 +22779,7 @@ window.SF_TRANSLATE_AHEAD = (function () {
     var G = window.SFMathGen;
     if (!G) return WORD_PROBLEM_GENS;
     var key = G.topicFor(fmStr(title));
-    var fam = key ? G.wordFor(key) : null;
+    var fam = key ? G.wordFor(key, fmStr(title)) : null;
     if (fam && fam.length && key) {
       /* The original percent scenario still belongs to a percent day. */
       return key === 'percent' ? fam.concat([wpPercent]) : fam;
@@ -22806,7 +22807,7 @@ window.SF_TRANSLATE_AHEAD = (function () {
        percent, statistics...): sf-mathgen.js. It goes before the generic rules
        below, or "Simplifying radicals" would get like-terms filler. */
     if (window.SFMathGen) {
-      var fam = window.SFMathGen.equations(window.SFMathGen.topicFor(t));
+      var fam = window.SFMathGen.equations(window.SFMathGen.topicFor(t), t);
       if (fam && fam.length) return fam;
     }
     if (/two-step|two step/.test(t)) return [genTwoStep, genOneStep, genTwoStep];

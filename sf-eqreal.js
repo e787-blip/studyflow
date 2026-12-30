@@ -2675,7 +2675,7 @@
     var fixed = /\|(tri|para|trap)$/.exec(seed), at = nthCard(String(seed).replace(/\|(tri|para|trap)$/, '')), g0 = rng(hash('area|' + at.base)), g = rng(hash('area|' + seed));
     var shape = fixed ? fixed[1] : ['tri', 'trap', 'para'][(g0(3) + at.n) % 3], c = AREAS[shape][(g0(3) + at.n) % 3];
     for (var i = 0; i < 600; i++) {
-      var L = LEAN[g(LEAN.length)], off = L[0], h = L[1], s = L[2], b = off + (shape === 'tri' ? 5 : 2) + g(9), top = 0, out = shape !== 'trap' && g(10) < 3;
+      var L = LEAN[g(LEAN.length)], off = L[0], h = L[1], s = L[2], b = off + (shape === 'tri' ? 5 : 2) + g(9), top = 0, out = shape !== 'trap' && c.id !== 'gable' && g(10) < 3;
       if (shape === 'trap') { b = off + 6 + g(9); top = 3 + g(Math.max(1, b - off - 4)); if (off + top >= b) continue; }
       /* room for the slanted edge's label when the height is outside */
       if (out && shape === 'tri' && off < 6) continue;
@@ -2720,6 +2720,7 @@
     if (stage === 'area') {
       var sum = t.shape === 'trap' ? t.b + t.top : t.b;
       if (n === t.answer) return '';
+      if (plain && n !== t.b * t.s && n !== sum * t.s / 2) return n === t.answer / 2 || n === sum * t.h ? 'Not yet. Check which kind of shape this is, then work it out again.' : 'Not yet. Check the lengths you used.';
       if (n === t.b * t.s || n === sum * t.s / 2) return 'That uses the slanted edge. Use the dashed line.';
       if (t.shape === 'para') return n === t.answer / 2 ? (plain ? 'That is half of it. Is this a triangle or a parallelogram?' : 'That is half. A parallelogram is not halved: it is a whole rectangle pushed sideways.') : 'Not yet. Check which two lengths you multiplied.';
       if (n === sum * t.h) return plain ? 'That is twice as big as this shape.' : 'That is the whole box. Halve it.';
@@ -2728,8 +2729,9 @@
     }
     var ksum = t.shape === 'trap' ? k.b + k.top : k.b;
     if (n === k.h) return '';
+    if (plain) return 'Try your height in the shape: does it give an area of ' + k.A + '?';
     if (t.shape === 'para') return n === 2 * k.h ? 'That doubles it. A parallelogram is not half of anything here.' : n === k.A - k.b ? 'Area is not the base plus the height. What times ' + k.b + ' makes ' + k.A + '?' : 'Try your height: does it give ' + k.A + '?';
-    if (Math.abs(n - k.A / ksum) < 0.051) return plain ? 'Try your height in the shape: the area comes out half of ' + k.A + '.' : 'That forgets the half: with that height the area is only ' + k.A / 2 + '.';
+    if (Math.abs(n - k.A / ksum) < 0.051) return 'That forgets the half: with that height the area is only ' + k.A / 2 + '.';
     if (n === k.A - ksum) return 'Area is not found by adding. Try your height: does it give ' + k.A + '?';
     return 'Try your height: does it give ' + k.A + '?';
   }
@@ -2759,11 +2761,13 @@
       { id: 'clay', unit: 'cm', a: 'A clay ball', many: 'balls', more: function (T) { return 'A block of clay is ' + T + '. How many balls this size can you roll from it?'; } },
       { id: 'soap', unit: 'cm', a: 'A bath bomb is a ball', many: 'bath bombs', more: function (T) { return 'A batch of mix is ' + T + '. How many bath bombs this size does it make?'; } }]
   };
-  var CONES = [[2, 6], [2, 9], [3, 5], [3, 7], [3, 8], [3, 10], [3, 4], [4, 6], [4, 9], [5, 6], [5, 9], [5, 12], [6, 4], [6, 7], [6, 8], [6, 10]];
+  var CONES = [[2, 6], [2, 9], [3, 5], [3, 7], [3, 8], [3, 10], [3, 4], [4, 6], [4, 9], [4, 12], [5, 12], [5, 15], [5, 6], [5, 9], [6, 4], [6, 8], [6, 10], [6, 14], [6, 16]];
   function round(seed) {
     var fixed = /\|(cone|sphere)$/.exec(seed), at = nthCard(String(seed).replace(/\|(cone|sphere)$/, '')), g0 = rng(hash('round|' + at.base)), g = rng(hash('round|' + seed));
     var v = fixed ? fixed[1] : (g0(3) + at.n) % 3 === 2 ? 'sphere' : 'cone', c = ROUND[v][(g0(ROUND[v].length) + at.n) % ROUND[v].length];
-    var P = v === 'cone' ? CONES[g(CONES.length)] : null, r = P ? P[0] : 3 * (1 + g(3)), h = P ? P[1] : 2 * r;
+    /* a cup, an ice cream cone or a mould is deeper than it is wide */
+    var fit = c.id === 'sand' ? CONES : CONES.filter(function (z) { return z[1] > 2 * z[0]; });
+    var P = v === 'cone' ? fit[g(fit.length)] : null, r = P ? P[0] : 3 * (1 + g(3)), h = P ? P[1] : 2 * r;
     var V = P ? r * r * h / 3 : 4 * r * r * r / 3, givenD = g(2) === 0, sl = 0;
     if (P && g(2) === 0) { var x = Math.sqrt(r * r + h * h); if (x === Math.round(x)) sl = x; }
     var n = 4 + g(9), u = ' ' + c.unit;
@@ -2791,9 +2795,10 @@
     if (stage === 'count') {
       if (n === t.later.n) return '';
       if (Math.abs(n - t.later.n / 3) < 0.34) return 'That is the number of whole cans, not ' + t.many + '. One holds ' + V + 'π.';
-      return 'How many lots of ' + V + 'π make ' + t.later.total + 'π?';
+      return plain ? 'Not yet. One holds ' + V + 'π and there is ' + t.later.total + 'π.' : 'How many lots of ' + V + 'π make ' + t.later.total + 'π?';
     }
     if (judgeRound(raw, t).ok) return '';
+    if (plain) return near(t.v === 'cone' ? 4 * V : 8 * V) ? 'Check whether you were given the radius or the width.' : 'Not yet. Check the numbers you used and try again.';
     if (t.v === 'cone') {
       if (near(3 * V)) return plain ? 'That is as big as a whole can of the same width and height.' : 'That is the whole can. The cone fills a third of it.';
       if (near(4 * V)) return 'That uses the width. The radius is half of it.';
