@@ -51,7 +51,7 @@ Fixed: the new "Read the plan" + / - buttons used the faint brand blue
 Visual: teacher page's top scores and activity counts, 3.8:1 before, now 5.5:1 by
 day and 8.2:1 at night. Looked at, 390 light and dark. The test reads
 `teacher.html` too.
-Rerun after the change: in progress at this commit.
+Rerun after the change: 0 failed.
 
 ### 2026-12-29 - morning run
 Suite: 0 failed before, after the visual change, and at the end. Live site
