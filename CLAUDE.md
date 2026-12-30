@@ -4404,6 +4404,26 @@ Not done: the day prompt in `app.html` does not get the weak-spot line (a
 plan is built before anything is answered), and nobody has read lint
 results on real model output yet.
 
+## Find the height and Pour it in (Dec 30, branch `daily-question-types`, not merged)
+
+Two equation cards (`sf-eqreal.js` kinds `area`, `round`; screens in
+`lesson.html`, `renderArea` / `renderRound`). `test_eq_area_round.js`; evidence in
+`docs/question-design.md` §34.
+
+- **`area`**: tap only the lengths the area needs (the slanted edge is the trap;
+  the height is sometimes outside the shape), type the area, then find the height
+  from a new area. A day whose title names one shape gets only that shape.
+- **`round`**: guess how much of its can a cone or ball fills (never marked,
+  once a session), watch it pour, give the volume in π, then how many a bigger
+  amount fills. With `plan.method` there is no guess and no pour.
+- Both stay with a teacher's method. New filler families `areas` and
+  `roundsolids` (`sf-mathgen.js`): those days had random rectangles and angles.
+- **A model prompt rule for an equation family must say which FIELD holds the
+  problem** ("The \"equation\" field IS the problem"). Without it Haiku put the
+  story in `question` and a bare formula in `equation`, and the card showed no
+  numbers. `renderBigEquation` now keeps the question over an "Area = / V ="
+  formula.
+
 ## Fair test and Compare two cases (Nov 30, branch `daily-question-types`, not merged)
 
 Two types, evidence in `docs/question-design.md` §13. Both are injected cards

@@ -2067,6 +2067,30 @@
   .pk-fill .em-amt { flex:none; width:3.6rem; padding:0 .3rem; text-align:center; }
   .pk-go { display:flex; justify-content:center; gap:.5rem; }
   @media (prefers-reduced-motion: reduce) { .pk-blk { transition:none; } .pk-blk.is-new { animation:none; } .rt-sq { transition:none; } }
+  /* Find the height and Pour it in (Dec 30). The pictures are drawn for light
+     paper; dark mode inverts them with the rest (DARK PICTURES). */
+  .ah-fig { padding:.35rem; }
+  .ah-svg { display:block; width:100%; max-width:360px; height:auto; margin:0 auto; overflow:visible; }
+  .ah-svg text { font:500 14px var(--sans); fill:#1a1d2e; font-variant-numeric:tabular-nums; paint-order:stroke; stroke:#f7f9fe; stroke-width:4px; stroke-linejoin:round; }
+  .ah-shape { fill:#e1e9fd; stroke:#1a1d2e; stroke-width:2; stroke-linejoin:round; }
+  .ah-ext { stroke:#8a93ad; stroke-width:1.5; stroke-dasharray:3 4; fill:none; }
+  .ah-dash { stroke:#1a1d2e; stroke-width:2; stroke-dasharray:6 5; fill:none; }
+  .ah-sq { stroke:#1a1d2e; stroke-width:1.5; fill:none; }
+  .ah-hit { stroke:#3567e0; stroke-width:6; stroke-linecap:round; fill:none; opacity:0; transition:opacity .14s ease; }
+  .ah-hit.on { opacity:.55; }
+  .sp-card .ah-marks { display:grid; grid-template-columns:repeat(3, minmax(0, 1fr)); gap:.5rem; margin-bottom:.6rem; }
+  .sp-card .ah-marks.is-four { grid-template-columns:repeat(2, minmax(0, 1fr)); } @media (min-width:600px) { .sp-card .ah-marks.is-four { grid-template-columns:repeat(4, minmax(0, 1fr)); } }
+  .sp-card .po-opts { grid-template-columns:repeat(3, minmax(0, 1fr)); } .sp-card .po-opts .em-op { font-size:1.6rem; }
+  .sp-card .ah-marks .em-op { display:flex; flex-direction:column; justify-content:center; align-items:center; min-height:52px; padding:.25rem .3rem; font-size:1.05rem; font-variant-numeric:tabular-nums; line-height:1.2; }
+  .ah-marks small { font:400 .76rem/1.2 var(--sans); color:var(--muted); }
+  @media (max-width:360px) { .sp-card .ah-marks .em-op { min-height:48px; } .sp-card .ah-fig { margin-bottom:.5rem; } }
+  .sp-card .ah-marks .em-op.sel-right small, .sp-card .ah-marks .em-op.sel-wrong small { color:inherit; }
+  .ah-can { fill:none; stroke:#8a93ad; stroke-width:1.5; stroke-dasharray:5 4; }
+  .ah-solid { fill:#e1e9fd; stroke:#1a1d2e; stroke-width:2; stroke-linejoin:round; }
+  .ah-liq { fill:#7ea2f7; opacity:0; transform:scaleY(0); transition:transform .7s cubic-bezier(.77,0,.175,1), opacity .15s ease; }
+  .ah-liq.on { opacity:1; transform:scaleY(1); }
+  .ah-thin { stroke:#1a1d2e; stroke-width:1.5; fill:none; }
+  @media (prefers-reduced-motion: reduce) { .ah-liq { transition:opacity .2s ease; } .ah-hit { transition:none; } }
   /* Swap it in and Part of a part (Dec 29). HTML in the theme's colours. */
   .sw-key { display:flex; flex-wrap:wrap; gap:.15rem 1.1rem; margin:0 0 .6rem; font:500 .9rem/1.45 var(--sans); color:var(--muted); } .sw-key b { color:var(--ink); font-weight:650; margin-right:.15rem; }
   .sw-tiles { display:flex; flex-wrap:wrap; align-items:center; gap:.45rem; margin:0 0 .8rem; }
@@ -9325,6 +9349,7 @@ window.SF_TRANSLATE_AHEAD = (function () {
       html = (card.q && card.q.realKind && window.SFEqReal)
         ? (card.q.realKind === 'bar' ? renderBar(card.q, card) : card.q.realKind === 'trig' ? renderTrig(card.q, card)
           : card.q.realKind === 'root' ? renderRoot(card.q, card) : card.q.realKind === 'packs' ? renderPacks(card.q, card)
+          : card.q.realKind === 'area' ? renderArea(card.q, card) : card.q.realKind === 'round' ? renderRound(card.q, card)
           : card.q.realKind === 'swap' ? renderSwap(card.q, card) : card.q.realKind === 'part' ? renderPart(card.q, card)
           : card.q.realKind === 'leap' ? renderLeap(card.q, card) : card.q.realKind === 'cut' ? renderCut(card.q, card)
           : card.q.realKind === 'order' ? renderOrder(card.q, card) : card.q.realKind === 'wrap' ? renderWrap(card.q, card)
@@ -10424,6 +10449,10 @@ window.SF_TRANSLATE_AHEAD = (function () {
     if (q.equation && !equationMatchesQuestion(q.equation, q.question)) {
       eq = String(q.question || '').trim();
     }
+    /* Dec 30. A real model day put the problem in "question" and a bare
+       formula in "equation" ("V = (1/3)πr²h"), so the card had no numbers.
+       A formula for an area or a volume never stands in for a story. */
+    if (/^\s*(?:area|volume|[av])\s*=/i.test(q.equation || '') && /\d/.test(q.question || '')) eq = String(q.question).trim();
     var ans = q.answer || '';
     var diff = (q.difficulty || 'Medium');
     var diffClass = diff.toLowerCase();
@@ -18897,6 +18926,214 @@ window.SF_TRANSLATE_AHEAD = (function () {
     };
     return '<div class="pl-sides">' + one(0) + one(1) + '</div><button type="button" class="btn btn-primary" id="cn-go" onclick="' + go + '()">Check</button>';
   }
+  /* ── FIND THE HEIGHT and POUR IT IN (Dec 30) ─────────────────────────────
+     Both grade from sf-eqreal.js keys (area, round). q.realPlain (a teacher's
+     method) drops the guess and the pour, and keeps the questions. */
+  function ahSvg(t, lab) {
+    var o = Math.abs(t.off), out = t.off < 0, tri = t.shape === 'tri', trap = t.shape === 'trap', b = t.b, h = t.h;
+    var ax = tri ? (out ? -o : o) : o;
+    var pts = tri ? [[0, 0], [b, 0], [ax, h]] : trap ? [[0, 0], [b, 0], [o + t.top, h], [o, h]] : [[0, 0], [b, 0], [b + o, h], [o, h]];
+    var hx = tri ? ax : (!trap && out ? b + o : o);
+    var minx = Math.min(0, ax), maxx = Math.max(b, trap ? o + t.top : tri ? ax : b + o);
+    var k = Math.min(210 / (maxx - minx), 128 / h), G = 164, x0 = (320 - (maxx - minx) * k) / 2 - minx * k;
+    var X = function (x) { return +(x0 + x * k).toFixed(1); }, Y = function (y) { return +(G - y * k).toFixed(1); };
+    var line = function (cls, a, c, d, e, id) { return '<line class="' + cls + '"' + (id ? ' data-k="' + id + '"' : '') + ' x1="' + X(a) + '" y1="' + Y(c) + '" x2="' + X(d) + '" y2="' + Y(e) + '"/>'; };
+    var text = function (x, y, anchor, s) { return '<text x="' + x.toFixed(1) + '" y="' + y.toFixed(1) + '" text-anchor="' + anchor + '">' + escHtml(s) + '</text>'; };
+    var u = ' ' + t.unit, s = '<polygon class="ah-shape" points="' + pts.map(function (p) { return X(p[0]) + ',' + Y(p[1]); }).join(' ') + '"/>';
+    if (hx < 0) s += line('ah-ext', hx, 0, 0, 0);
+    if (hx > b) s += line('ah-ext', b, 0, hx, 0);
+    var sq = 9, dir = hx >= b ? -1 : 1;
+    s += '<polyline class="ah-sq" points="' + (X(hx) + dir * sq) + ',' + G + ' ' + (X(hx) + dir * sq) + ',' + (G - sq) + ' ' + X(hx) + ',' + (G - sq) + '"/>';
+    s += line('ah-hit', 0, 0, b, 0, 'b') + line('ah-hit', hx, 0, hx, h, 'h') + (lab.slant ? line('ah-hit', 0, 0, ax, h, 's') : '') + (trap ? line('ah-hit', o, h, o + t.top, h, 'top') : '');
+    s += line('ah-dash', hx, 0, hx, h);
+    s += text(X(b / 2), G + 22, 'middle', lab.b + u);
+    /* Beside the dashed line, on the side away from the slanted edge. */
+    var hl = tri && out;
+    s += text(X(hx) + (hl ? -8 : 8), Y(h / 2) + (trap ? -4 : 5), hl ? 'end' : 'start', lab.h === '?' ? '?' : lab.h + u);
+    /* An outside height: the label sits low, between the dashed line and the slanted edge. */
+    if (lab.slant) s += tri && out ? text(X(hx) + 5, Y(h * .1) - 1, 'start', lab.slant + u) : text(X(ax / 2) - 8, Y(h / 2) - 2, 'end', lab.slant + u);
+    if (trap) s += text(X(o + t.top / 2), Y(h) - 9, 'middle', lab.top + u);
+    var name = tri ? 'triangle' : trap ? 'trapezoid' : 'parallelogram';
+    var say = 'A ' + name + '. Bottom ' + lab.b + u + '. A dashed line at a right angle to the bottom, ' + (lab.h === '?' ? 'length unknown' : lab.h + u) + (lab.slant ? '. A slanted edge ' + lab.slant + u : '') + (trap ? '. Top ' + lab.top + u : '') + '.';
+    var y0 = Math.floor(G - h * k - (trap ? 30 : 16));
+    return '<svg class="ah-svg" viewBox="0 ' + y0 + ' 320 ' + (192 - y0) + '" role="img" aria-label="' + escHtml(say) + '">' + s + '</svg>';
+  }
+  function ahSq(t) { return t.unit + '²'; }
+  function renderArea(q, card) {
+    var t = SFEqReal.model(q);
+    if (!t) return renderBigEquation(q);
+    var marks = SFEqReal.areaMarks(t, q.realSeed);
+    window._ahState = { q: q, t: t, marks: marks, plain: !!q.realPlain, step: 'pick', on: {}, tries: 0, allOk: true, done: false, said: [] };
+    var body = nfMeta('Find the height', q) +
+      '<div class="sp-card">' +
+      '<div class="q-text" id="ah-q">' + escHtml(t.text) + '</div>' +
+      '<div class="art-paper sp-fig ah-fig" id="ah-fig">' + ahSvg(t, { b: t.b, h: t.h, slant: t.s, top: t.top }) + '</div>' +
+      '<p class="ew-let" id="ah-let" role="status">Tap only the lengths the area needs.</p>' +
+      '<div id="ah-in"><div class="ah-marks' + (marks.length > 3 ? ' is-four' : '') + '" role="group" aria-label="Lengths">' + marks.map(function (m, i) {
+        return '<button type="button" class="em-op" data-k="' + m.k + '" aria-pressed="false" onclick="ahPick(' + i + ')">' + escHtml(m.txt) + '<small>' + m.say + '</small></button>';
+      }).join('') + '</div><button type="button" class="btn btn-primary" id="ah-go" onclick="ahNeed()">Check</button></div>' +
+      '<p class="em-note" id="ah-note" role="status"></p>' +
+      '</div>' +
+      '<div class="feedback-box" id="feedback-box"></div>';
+    return nfShell('Equation', body, card);
+  }
+  function ahPick(i) {
+    var st = window._ahState;
+    if (!st || st.step !== 'pick' || currentAnswered) return;
+    var k = st.marks[i].k, on = !st.on[k];
+    st.on[k] = on;
+    document.querySelector('#ah-in .em-op[data-k="' + k + '"]').setAttribute('aria-pressed', String(on));
+    var hit = document.querySelector('#ah-fig .ah-hit[data-k="' + k + '"]');
+    if (hit) hit.classList.toggle('on', on);
+    document.getElementById('ah-note').textContent = '';
+  }
+  function ahNeed() {
+    var st = window._ahState;
+    if (!st || st.step !== 'pick' || currentAnswered) return;
+    var picked = st.marks.filter(function (m) { return st.on[m.k]; }).map(function (m) { return m.k; }), note = document.getElementById('ah-note');
+    if (!picked.length) { note.textContent = 'Tap the lengths first.'; return; }
+    var right = st.marks.every(function (m) { return !!st.on[m.k] === m.need; });
+    if (!right && st.tries < 1) { st.tries++; note.textContent = SFEqReal.areaPickSlip(picked, st.t) || 'One of those is not needed.'; return; }
+    if (!right) { st.allOk = false; st.said.push('used ' + st.marks.filter(function (m) { return st.on[m.k]; }).map(function (m) { return m.txt; }).join(', ')); }
+    st.marks.forEach(function (m) {
+      var btn = document.querySelector('#ah-in .em-op[data-k="' + m.k + '"]'), hit = document.querySelector('#ah-fig .ah-hit[data-k="' + m.k + '"]');
+      btn.disabled = true; btn.setAttribute('aria-pressed', String(m.need));
+      if (m.need) btn.classList.add('sel-right'); else if (st.on[m.k]) btn.classList.add('sel-wrong');
+      if (hit) hit.classList.toggle('on', m.need);
+    });
+    document.getElementById('ah-go').remove();
+    note.textContent = right ? '' : 'The green ones are the ones the area needs.';
+    st.step = 'area'; st.tries = 0;
+    document.getElementById('ah-let').textContent = 'Now the area.';
+    document.getElementById('ah-in').insertAdjacentHTML('beforeend', grBox('ah-a', 'Area =', '', ahSq(st.t), 'ahNum', 'ah-num', 'Area in square ' + st.t.unit));
+    document.getElementById('ah-a').focus({ preventScroll: true });
+    dtReveal('ah-num');
+  }
+  function ahNum() {
+    var st = window._ahState;
+    if (!st || (st.step !== 'area' && st.step !== 'h') || st.done || currentAnswered) return;
+    var t = st.t, first = st.step === 'area', box = document.getElementById(first ? 'ah-a' : 'ah-h'), note = document.getElementById('ah-note');
+    if (!box.value.trim()) { box.focus(); return; }
+    var want = first ? t.answer : t.later.h, ok = SFEqReal.judgeArea(box.value, want);
+    if (!ok && st.tries < 1) { st.tries++; note.textContent = SFEqReal.areaSlip(st.step, box.value, t, st.plain); box.select(); return; }
+    if (!ok) { st.allOk = false; st.said.push((first ? 'area ' : 'height ') + box.value.trim()); }
+    box.disabled = true; box.classList.add(ok ? 'sel-right' : 'sel-wrong');
+    if (first) {
+      var k = t.later;
+      note.textContent = ok ? '' : 'The area is ' + t.answer + ' ' + ahSq(t) + '.';
+      st.step = 'h'; st.tries = 0;
+      document.getElementById('ah-q').textContent = k.text;
+      /* The same kind of shape with the new numbers; not drawn to these lengths. */
+      document.getElementById('ah-fig').innerHTML = ahSvg(t, { b: k.b, h: '?', top: k.top });
+      document.getElementById('ah-let').textContent = 'Now backwards: the area is given. (The picture is not to scale.)';
+      document.getElementById('ah-in').innerHTML = grBox('ah-h', 'Height =', '', t.unit, 'ahNum', 'ah-num', 'Height in ' + t.unit);
+      document.getElementById('ah-h').focus({ preventScroll: true });
+      dtReveal('ah-num');
+      return;
+    }
+    st.step = 'done'; st.done = true;
+    document.getElementById('ah-num').hidden = true;
+    note.textContent = ok ? '' : 'The height is ' + t.later.h + ' ' + t.unit + '.';
+    document.getElementById('ah-fig').innerHTML = ahSvg(t, { b: t.later.b, h: t.later.h, top: t.later.top });
+    dtFinish(st.allOk, SFEqReal.whyArea(t, st.plain), st.said.length ? st.said.join('; ') : t.answer + ' ' + ahSq(t) + ', then ' + t.later.h + ' ' + t.unit);
+  }
+
+  /* The solid and, beside it, the can it just fits in. */
+  function poSvg(t, plain) {
+    var up = t.id === 'sand', cone = t.v === 'cone', k = Math.min(104 / t.h, 52 / t.r), w = t.r * k, H = t.h * k, G = 150, top = G - H, ry = Math.max(4, w * .24);
+    var cx = plain ? 160 : 104, cx2 = 244, u = ' ' + t.unit, s = '';
+    var txt = function (x, y, a, v) { return '<text x="' + x.toFixed(1) + '" y="' + y.toFixed(1) + '" text-anchor="' + a + '">' + escHtml(v) + '</text>'; };
+    var ell = function (cls, x, y) { return '<ellipse class="' + cls + '" cx="' + x + '" cy="' + y.toFixed(1) + '" rx="' + w.toFixed(1) + '" ry="' + ry.toFixed(1) + '"/>'; };
+    if (cone) {
+      var tip = up ? top : G, base = up ? G : top;
+      s += '<path class="ah-solid" d="M' + (cx - w).toFixed(1) + ' ' + base.toFixed(1) + ' L' + cx + ' ' + tip.toFixed(1) + ' L' + (cx + w).toFixed(1) + ' ' + base.toFixed(1) + '"/>' + ell('ah-solid', cx, base);
+      s += '<line class="ah-dash" x1="' + cx + '" y1="' + tip.toFixed(1) + '" x2="' + cx + '" y2="' + base.toFixed(1) + '"/>';
+      s += txt(cx - w - 8, (top + G) / 2 + 5, 'end', t.h + u);
+      if (t.sl) s += txt(cx + w / 2 + 8, (top + G) / 2 + (up ? -4 : 16), 'start', t.sl + u);
+    } else {
+      s += '<circle class="ah-solid" cx="' + cx + '" cy="' + (G - w).toFixed(1) + '" r="' + w.toFixed(1) + '"/><ellipse class="ah-can" cx="' + cx + '" cy="' + (G - w).toFixed(1) + '" rx="' + w.toFixed(1) + '" ry="' + ry.toFixed(1) + '"/>';
+    }
+    var my = cone ? (up ? G : top) : G - w, d = t.givenD;
+    s += '<line class="ah-thin" x1="' + (d ? cx - w : cx).toFixed(1) + '" y1="' + my.toFixed(1) + '" x2="' + (cx + w).toFixed(1) + '" y2="' + my.toFixed(1) + '"/><circle cx="' + cx + '" cy="' + my.toFixed(1) + '" r="2.5" fill="#1a1d2e"/>';
+    var label = (d ? 2 * t.r : t.r) + u;
+    s += cone ? txt(d ? cx : cx + w / 2, up ? G + ry + 18 : top - ry - 8, 'middle', label) : txt(d ? cx : cx + w / 2, my - 8, 'middle', label);
+    if (!plain) {
+      var f = cone ? 1 / 3 : 2 / 3, l = cx2 - w, fh = H * f;
+      s += '<rect class="ah-liq" id="po-liq" x="' + l.toFixed(1) + '" y="' + (G - fh).toFixed(1) + '" width="' + (2 * w).toFixed(1) + '" height="' + fh.toFixed(1) + '" style="transform-origin:' + cx2 + 'px ' + G + 'px"/>';
+      s += '<path class="ah-can" d="M' + l.toFixed(1) + ' ' + top.toFixed(1) + ' V' + G + ' M' + (cx2 + w).toFixed(1) + ' ' + top.toFixed(1) + ' V' + G + '"/>' + ell('ah-can', cx2, top) + ell('ah-can', cx2, G);
+      s += txt(cx2, G + ry + 18, 'middle', 'a can this size');
+    }
+    var say = (cone ? 'A cone' : 'A ball') + ', ' + (d ? (2 * t.r) + u + ' across' : 'radius ' + t.r + u) + (cone ? ', ' + t.h + u + (up ? ' high' : ' deep') : '') + (t.sl ? ', slanted side ' + t.sl + u : '') + (plain ? '.' : ', next to a can of the same width and height.');
+    var y0 = Math.floor((cone ? top - ry : G - 2 * w) - 28), y1 = G + Math.ceil(ry) + 26;
+    return '<svg class="ah-svg" viewBox="0 ' + y0 + ' 320 ' + (y1 - y0) + '" role="img" aria-label="' + escHtml(say) + '">' + s + '</svg>';
+  }
+  var PO_PARTS = [['third', '⅓', 'a third'], ['half', '½', 'half'], ['two', '⅔', 'two thirds']];
+  function renderRound(q, card) {
+    var t = SFEqReal.model(q);
+    if (!t) return renderBigEquation(q);
+    var plain = !!q.realPlain;
+    window._poState = { q: q, t: t, plain: plain, step: 'guess', tries: 0, allOk: true, done: false, said: [] };
+    var body = nfMeta('Pour it in', q) +
+      '<div class="sp-card">' +
+      '<div class="q-text" id="po-q">' + escHtml(t.text) + '</div>' +
+      '<div class="art-paper sp-fig ah-fig">' + poSvg(t, plain) + '</div>' +
+      '<p class="ew-let" id="po-let" role="status">' + (plain ? '' : 'Guess first: pour the full ' + (t.v === 'cone' ? 'cone' : 'ball') + ' into the can. How much of the can does it fill?') + '</p>' +
+      '<div id="po-in">' + (plain ? '' : '<div class="em-ops po-opts" role="group" aria-label="Your guess">' + PO_PARTS.map(function (p, i) {
+        return '<button type="button" class="em-op" aria-label="' + p[2] + '" onclick="poGuess(' + i + ')">' + p[1] + '</button>'; }).join('') + '</div>') + '</div>' +
+      '<p class="em-note" id="po-note" role="status"></p>' +
+      '</div>' +
+      '<div class="feedback-box" id="feedback-box"></div>';
+    var seen = !plain && !!(window._poSeen || (window._poSeen = {}))[t.v];
+    if (plain || seen) setTimeout(function () {
+      if (!window._poState || window._poState.q !== q) return;
+      var liq = document.getElementById('po-liq'); if (liq) liq.classList.add('on');
+      if (seen) document.getElementById('po-note').textContent = 'As you saw: it fills ' + PO_PARTS[t.v === 'cone' ? 0 : 2][2] + ' of the can.';
+      poAsk(false);
+    }, 0);
+    return nfShell('Equation', body, card);
+  }
+  /* The guess is never marked. */
+  function poGuess(i) {
+    var st = window._poState;
+    if (!st || st.step !== 'guess' || currentAnswered) return;
+    var t = st.t, right = t.v === 'cone' ? 0 : 2, liq = document.getElementById('po-liq');
+    if (liq) liq.classList.add('on');
+    (window._poSeen || (window._poSeen = {}))[t.v] = 1;
+    document.getElementById('po-note').textContent = 'It fills ' + PO_PARTS[right][2] + ' of the can' + (i === right ? ', as you said.' : '. You said ' + PO_PARTS[i][2] + '.');
+    poAsk(true);
+  }
+  function poAsk(focus) {
+    var st = window._poState, t = st.t;
+    st.step = 'v';
+    document.getElementById('po-let').textContent = 'Volume, as a number times π.';
+    document.getElementById('po-in').innerHTML = grBox('po-v', 'V =', '', 'π ' + t.cu, 'poNum', 'po-go', 'Volume in cubic ' + t.unit + ', the number in front of pi');
+    if (focus) { document.getElementById('po-v').focus({ preventScroll: true }); dtReveal('po-go'); }
+  }
+  function poNum() {
+    var st = window._poState;
+    if (!st || (st.step !== 'v' && st.step !== 'n') || st.done || currentAnswered) return;
+    var t = st.t, first = st.step === 'v', box = document.getElementById(first ? 'po-v' : 'po-n'), note = document.getElementById('po-note');
+    if (!box.value.trim()) { box.focus(); return; }
+    var ok = first ? SFEqReal.judgeRound(box.value, t).ok : SFEqReal.piNum(box.value).n === t.later.n;
+    if (!ok && st.tries < 1) { st.tries++; note.textContent = SFEqReal.roundSlip(first ? 'v' : 'count', box.value, t, st.plain); box.select(); return; }
+    if (!ok) { st.allOk = false; st.said.push((first ? 'volume ' : 'count ') + box.value.trim()); }
+    box.disabled = true; box.classList.add(ok ? 'sel-right' : 'sel-wrong');
+    if (first) {
+      note.textContent = ok ? '' : 'The volume is ' + t.answer + 'π ' + t.cu + '.';
+      st.step = 'n'; st.tries = 0;
+      document.getElementById('po-q').textContent = t.later.text;
+      document.getElementById('po-let').textContent = 'One holds ' + t.answer + 'π ' + t.cu + '.';
+      document.getElementById('po-in').innerHTML = grBox('po-n', 'Count =', '', t.many, 'poNum', 'po-go', 'How many ' + t.many);
+      document.getElementById('po-n').focus({ preventScroll: true });
+      dtReveal('po-go');
+      return;
+    }
+    st.step = 'done'; st.done = true;
+    document.getElementById('po-go').hidden = true;
+    note.textContent = ok ? '' : 'It is ' + t.later.n + ' ' + t.many + '.';
+    dtFinish(st.allOk, SFEqReal.whyRound(t, st.plain), st.said.length ? st.said.join('; ') : t.answer + 'π ' + t.cu + ', then ' + t.later.n);
+  }
+
   function renderCans(q, card) {
     var t = SFEqReal.model(q);
     if (!t) return renderBigEquation(q);
@@ -20993,6 +21230,8 @@ window.SF_TRANSLATE_AHEAD = (function () {
       else if (q.realKind === 'net' && window._ntState && window._ntState.q === q) sc.question = 'Above and below zero: ' + window._ntState.t.text + ' ' + window._ntState.t.ask + ' Find the reading after each change, then count from the start up to zero and on to the end and add the two pieces.';
       else if (q.realKind === 'prop' && window._prState && window._prState.q === q) sc.question = 'Does it scale? ' + window._prState.t.text + ' Divide every row to get the cost for one; if it is not the same every row, a fixed amount is paid once.';
       else if (q.realKind === 'sides' && window._qsState && window._qsState.q === q) sc.question = 'Find the sides: ' + window._qsState.t.text + ' Write the area as an equation, make one side 0, find two numbers that multiply to the last number and add to the middle one, read a zero off each bracket, then keep the side that is not negative.';
+      else if (q.realKind === 'area' && window._ahState && window._ahState.q === q) sc.question = 'Find the height: ' + window._ahState.t.text + ' Tap the lengths the area needs, type the area, then work backwards from a new area to the height.';
+      else if (q.realKind === 'round' && window._poState && window._poState.q === q) sc.question = 'Pour it in: ' + window._poState.t.text + (window._poState.plain ? '' : ' Guess how much of a can it fills,') + ' give the volume as a number times pi, then find how many a bigger amount fills.';
       else if (q.realKind === 'cans' && window._cnState && window._cnState.q === q) sc.question = 'Two cans: ' + window._cnState.t.text + ' Guess first, then halve each distance across for the radius, work out each volume as a number times pi (radius x radius x height), then say which holds more and how much more, using 3.14 for pi.';
       else if (q.realKind === 'plan' && window._plState && window._plState.q === q) sc.question = 'Read the plan: ' + window._plState.t.text + ' Count the squares and turn both sides into real lengths, multiply them for the real area, then draw a ' + window._plState.t.item + ' ' + window._plState.t.X + ' by ' + window._plState.t.Y + ' ' + window._plState.t.unit + ' on the plan by dividing by the scale.';
       else if (q.realKind === 'sci' && window._sciState && window._sciState.q === q) sc.question = 'Slide the point: ' + window._sciState.t.text + ' Slide the decimal point until the front number is from 1 up to 10, give the power of ten with its sign, then: ' + window._sciState.t.otherSay + ' ' + window._sciState.t.ask;
@@ -21651,6 +21890,8 @@ window.SF_TRANSLATE_AHEAD = (function () {
       if (rm && q.realKind === 'net') return SFEqReal.netF(rm, rm.r[3]) + ' − (' + SFEqReal.netF(rm, rm.r[0]) + ') = ' + rm.answer + ' ' + rm.unit;
       if (rm && q.realKind === 'prop') return (rm.prop ? SFEqReal.propMoney(rm, rm.k) + ' × ' + rm.N : SFEqReal.propMoney(rm, rm.k) + ' × ' + rm.N + ' + ' + SFEqReal.propMoney(rm, rm.b)) + ' = ' + SFEqReal.propMoney(rm, rm.answer);
       if (rm && q.realKind === 'sides') return '(' + rm.v + ' + ' + rm.p + ')(' + rm.v + ' − ' + rm.w + ') = 0, so ' + rm.w + ' ' + rm.unit + ' by ' + rm.len + ' ' + rm.unit;
+      if (rm && q.realKind === 'area') return rm.answer + ' ' + rm.unit + '², then ' + rm.later.h + ' ' + rm.unit;
+      if (rm && q.realKind === 'round') return rm.answer + 'π ' + rm.cu + ', then ' + rm.later.n + ' ' + rm.many;
       if (rm && q.realKind === 'cans') return rm.V[0] + 'π and ' + rm.V[1] + 'π; the ' + rm.names[rm.more] + ' holds ' + rm.diff + 'π ≈ ' + rm.answer + ' ' + rm.unit + '³ more';
       if (rm && q.realKind === 'plan') return rm.W + ' × ' + rm.H + ' = ' + rm.answer + ' ' + rm.unit + '²; the ' + rm.item + ' is ' + rm.a + ' by ' + rm.b + ' squares';
       if (rm && q.realKind === 'sci') return rm.front + ' × 10' + SFEqReal.sup(rm.exp) + '; ' + SFEqReal.commas(rm.times) + ' times';

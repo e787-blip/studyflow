@@ -11,7 +11,48 @@
 
 Branch `daily-question-types`. Nothing here is live until the owner says merge.
 
-## Waiting to be merged: nothing. The owner said "Merge it now" on Dec 29: all 27 types built from Dec 16 to Dec 29 went to main that day (Dec 9 to Dec 15 were already live).
+## Waiting to be merged: 2 (`area`, `round`, Dec 30). Everything built from Dec 16 to Dec 29 went to main on Dec 29 ("Merge it now"; Dec 9 to Dec 15 were already live).
+
+## 2026-12-30
+
+**2 new types, both equations students must learn** (kinds `area`, `round`):
+
+- `area`, "Find the height" (6.G.A.1; sails, lawns, decks, parking bays): tap only
+  the lengths the area needs, type the area, then work backwards from a new area
+  to the height. Named: slanted edge as height, one parallel side missed, half
+  forgotten, a parallelogram halved.
+- `round`, "Pour it in" (8.G.C.9; cups, cones, scoops, sand): guess a third, half
+  or two thirds of the can, watch it pour, type the volume in π, then how many a
+  bigger amount fills. Named: no third, width as radius, slant as depth, r² for r³.
+
+**Improved first (these bugs are LIVE on main):**
+
+- Area of triangle/trapezoid and cone/sphere days were filled with random
+  rectangles, angles and boxes; new families. "Volume of a cone", "Area of
+  trapezoids" and the like were filed as general (no equations at all).
+- "Triangle inequality" got the number-line inequality card; "Probability with two
+  dice" got the one-event card.
+- A real model day put the problem in `question` and only a formula in
+  `equation`, so the card had no numbers. Caused by today's first prompt rule;
+  fixed in the rule and guarded on the card. **The other families' rules have not
+  been checked for the same thing.**
+
+**Research (deep-research skill, two researchers, report-writer step skipped):**
+`question-design.md` 34. No study of either card's shape.
+
+**Real model (8 Haiku calls, 2 one-day plans, run twice):** after the fix, every
+equation shows its numbers, and the area and volume keys I worked out were right.
+Both plans set no `plan.method`, so both got the full cards. Still wrong:
+one find-the-mistake whose only "mistake" is cm for cm², which is not the card's
+idea of a mistake.
+
+**Artifact:** `scheduled.js` updated (version 1798647830-2116), checksum identical;
+both entries answered in headless Chrome first, with one wrong try each, 375 light
+and 1280 dark.
+
+**Still needs work:** neither card is in the teacher builder; not seen on a real
+phone; motion (the pour) looked at in stills only. **Next ideas:** exponent rules (8.EE.A.1),
+interior angles of polygons, box plots.
 
 ## 2026-12-29
 

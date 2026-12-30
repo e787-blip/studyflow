@@ -1332,3 +1332,29 @@ first was found. The IES fractions guide (2010) describes this picture; its
 models for fraction × fraction was found. In a tiny sample only 2 of 5 middle
 school TEACHERS found "2/3 of the shaded part" in a finished drawing, so the card
 cuts only the shaded part first and runs the cuts across afterwards.
+
+## 34. Find the height, Pour it in (Dec 30)
+
+Two equation cards (`sf-eqreal.js`, kinds `area`, `round`). Notes:
+`docs/daily-question-types/research_notes/Area and round volume cards/`.
+**No study of either card's shape was found**, and none tests identifying the
+needed lengths, working backwards, or predicting before a pour for these topics.
+
+**Find the height.** CCSS 6.G.A.1. Gutiérrez & Jaime 1999 (190 Spanish
+preservice teachers, NOT school pupils, drawing altitudes): altitudes outside a
+triangle or on a tilted base were the hard ones, and the usual wrong line was
+the median. "Slant side used as the height" comes from a teacher handout citing
+Van de Walle, not a study. Forgetting the half and using one base of a trapezoid
+were seen only on unopened tutoring pages: **do not call them common**. So the
+card includes heights outside the shape, offers the slanted edge as a tap, and
+names each slip because the arithmetic makes it easy to spot.
+
+**Pour it in.** CCSS 8.G.C.9. Illustrative Mathematics teacher pages name a
+width used as the radius, r² for r³, and trouble with the third when working
+backwards; a WAEC examiner report names slant height used as height. No rates
+for any. IM 8.5.15 asks for a guess of how many cone-fills make the cylinder
+before showing it (practice design, not a trial). Predicting first has weak
+support (Brod 2021; one study of 25 children against example-making). Animation
+beats a still picture a little on average (d or g about 0.23 to 0.37, three
+meta-analyses, read second hand). So the guess is never marked, and it is asked
+once a session for each solid: a second guess at a known fact is not a guess.
