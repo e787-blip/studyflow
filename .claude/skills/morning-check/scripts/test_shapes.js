@@ -39,7 +39,7 @@ let fails = 0; const assert = (c, m) => { if (!c) { fails++; process.exitCode = 
     return { seen, words, bad };
   });
   const BEFORE = ['geoRectArea', 'geoRectPerim', 'geoTriArea', 'geoCircle', 'geoPythHyp', 'geoPythLeg', 'geoVolume', 'geoTriAngle', 'geoSupp', 'geoPolygon', 'lnSlope', 'lnMidpoint', 'lnDistance',
-    'fracAddSame', 'fracAddUnlike', 'fracSub', 'fracMul', 'fracDiv', 'fracSimplify', 'fracOf', 'pctOf', 'pctWhat', 'pctChange', 'pctWhole', 'pctRate', 'mapScale', 'ratioShare', 'statProb'];
+    'fracAddSame', 'fracAddUnlike', 'fracSub', 'fracMul', 'fracDiv', 'fracSimplify', 'fracOf', 'pctOf', 'pctWhat', 'pctChange', 'pctWhole', 'pctRate', 'mapScale', 'ratioShare', 'statProb', 'prNot'];
   const AFTER = ['genSystemEasy', 'genSystemSub', 'genSystemElim', 'inA', 'inB', 'inC', 'inD', 'inE', 'inF', 'lnReadSlope', 'lnYAt', 'lnXAt'];
   const short = (names, key) => names.filter((n) => !r.seen[n] || r.seen[n][key] < r.seen[n].n * 0.95).map((n) => n + ' ' + (r.seen[n] ? r.seen[n][key] : 'missing'));
   assert(!short(BEFORE, 'before').length, 'every shape, points, fraction, percent and ratio question is drawn before answering ' + short(BEFORE, 'before').join(', '));

@@ -46,7 +46,7 @@
     if (type === 'sequence')  return '{"type":"sequence","question":"Put these in the order they happen:","items":["","","",""],' + tail;
     if (type === 'sentence')  return '{"type":"sentence","question":"","words":["","",""],"translation":"",' + tail;
     if (type === 'passage')   return '{"type":"passage","questionType":"' + (variant || 'main-idea') + '","passage":"","question":"","options":["","","",""],"correctIndex":' + idx + ',' + tail;
-    if (type === 'errorspot') return '{"type":"errorspot","question":"Find the mistake:","steps":[{"text":"","hasError":false},{"text":"","hasError":false},{"text":"","hasError":true},{"text":"","hasError":false}],' + tail;
+    if (type === 'errorspot') return '{"type":"errorspot","question":"Find the mistake:","steps":[{"text":"","hasError":false},{"text":"","hasError":false},{"text":"","hasError":true},{"text":"","hasError":false}],"fix":"the wrong step, written right",' + tail;
     if (type === 'wordproblem') return '{"type":"wordproblem","scenario":"","question":"","steps":[{"prompt":"","answer":"","unit":"","hint":""},{"prompt":"Now use {1} to find...","answer":"","unit":""}],"answer":"",' + tail;
     /* The six research-backed formats. Shapes must match the renderers in
        lesson.html exactly - a field the renderer does not read is dead, and a
@@ -801,8 +801,91 @@
     }
     /* One question, for the mid-session top-up, which does not run the whole
        day validator. True = keep. Placement is that call's job (lintDay). */
+    /* "= 96 m², which matches 8 × 6 = 48 m²... wait, let me recalculate": the
+       model found its own mistake in the explanation, after it had written the
+       answer (a real reply, Dec 19). The key is unsafe and the learner would
+       read the muddle, so the question goes. */
+    var SECOND_THOUGHTS = /\bwait,|(?:\.\.\.|…|\bhmm\b,?|\bactually,?)\s*(?:wait|let me)\b|\blet me (?:re-?|double-?)\s?(?:calculate|check|compute|do|consider|examine|think|count|verify)/i;
+    function secondThoughts(q) { return SECOND_THOUGHTS.test(String(q.explanation || '')) || SECOND_THOUGHTS.test(String(q.answer || '')); }
+    /* Dec 26: two real maths days, and on both the model marked a line that is
+       RIGHT ("0.6 × 20 = 12, so 20% of 60 is 12"; "3/5 ... Actually, there is no
+       error"). So it now writes the wrong step again, written right, in "fix":
+       a fix that says the same, or comes to the same number, means nothing was
+       wrong and the card would teach a falsehood. A card with no fix is judged by
+       its explanation only. */
+    /* Only for plain sums ("0.6 × 20 = 12"). In "2x + 3 = 10" against "2x + 6 = 10"
+       the right side is the same and the mistake is real. */
+    function endValue(s) {
+      var m = /(?:^|[=:;,]|\b(?:so|then|and)\b)([^=:;,a-z]*\d[^=:;,a-z]*)=\s*([-\u2212]?\s*\$?[\d.,]*\d(?:\s*\/\s*\d+)?\s*%?)(?=\s*(?:$|[,.;)]|(?:so|and|which|to)\b))(?!.*=)/i.exec(s);
+      return m ? m[2].replace(/[\s$,]/g, '').replace(/\u2212/g, '-') : null;
+    }
+    function errorIsReal(q) {
+      if (/\bthere (?:is|are|was) (?:actually |really )?no (?:actual |real )?(?:error|mistake)s?\b(?!\s*(?:in|on|at|with|until|before)\b)|\b(?:solution|working|whole thing|everything|answer) (?:is|was) (?:entirely|completely|actually|all) (?:correct|right)\b/i.test(String(q.explanation || ''))) return false;
+      var bad = (Array.isArray(q.steps) ? q.steps : []).filter(function (s) { return s && s.hasError; })[0], fix = String(q.fix || '').trim();
+      if (!bad || !fix || /^the wrong step/i.test(fix)) return true;
+      var flat = function (s) { return String(s).toLowerCase().replace(/^\s*(?:step\s*)?\d+[.):]\s+/, '').replace(/\u2212/g, '-').replace(/(?:\s|\.(?!\d))+/g, ''); };
+      if (flat(fix) === flat(bad.text)) return false;
+      var a = endValue(String(bad.text)), b = endValue(fix);
+      return !(a !== null && a === b);
+    }
+    /* Dec 28. A sequence question is worked out again from its own list. Real
+       Haiku days asked "Which term is it? 4, 7, 10, 13, ..." and never said
+       which number, and left two blanks where one answer was wanted. Anything
+       that is not clearly a sequence question is left alone (true). */
+    /* "15/144 or 5/48" is one amount written twice: keep the simpler, or the box
+       asks for both. Two different answers ("x = 3 or x = -3") are left alone. */
+    function oneAmount(q) {
+      var m = q && q.type === 'bigequation' && /^\s*(-?\d+)\s*\/\s*(\d+)\s*(?:or|=|,)\s*(-?\d+)(?:\s*\/\s*(\d+))?\s*$/i.exec(String(q.answer == null ? '' : q.answer));
+      if (!m || !Number(m[2]) || m[4] === '0') return;
+      var d = Number(m[4] || 1);
+      if (Number(m[1]) * d === Number(m[3]) * Number(m[2])) q.answer = d <= Number(m[2]) ? m[3] + (m[4] ? '/' + m[4] : '') : m[1] + '/' + m[2];
+    }
+    function sequenceOk(q) {
+      if (!q || q.type !== 'bigequation') return true;
+      var ask = String(q.question || ''), eq = String(q.equation || ''), all = ask + ' ' + eq;
+      var kind = /which term|what term number/i.test(all) ? 'which' : /missing (?:number|term)/i.test(ask) ? 'gap' : /common difference/i.test(ask) ? 'diff' : /common ratio/i.test(ask) ? 'ratio'
+        : /\bnext (?:number|term)/i.test(ask) ? 'next' : /\b(?:find|what is) (?:the )?(?:term \d+|\d+(?:st|nd|rd|th) term)/i.test(ask) ? 'nth' : '';
+      if (!kind) return true;
+      /* 1,000 is one number; 1,000,500 could be either, so leave it alone */
+      eq = eq.replace(/\b(\d{1,3}),(\d{3})(?=\s*(?:,\s|\.\.\.|[.?]?\s*$))/g, '$1$2');
+      if (/\d,\d/.test(eq)) return true;
+      var m = /^\D*?((?:-?\d+(?:\.\d+)?|_+)(?:\s*,\s*(?:-?\d+(?:\.\d+)?|_+))+)/.exec(eq.replace(/\u2212/g, '-'));
+      if (!m) return true;
+      var L = m[1].split(',').map(function (x) { x = x.trim(); return x.charAt(0) === '_' ? null : Number(x); }), blanks = L.filter(function (x) { return x === null; }).length;
+      if (L.length < 3 || blanks > (kind === 'gap' ? 1 : 0) || (kind === 'gap' && !blanks)) return L.length < 3;
+      var near = function (a, b) { return Math.abs(a - b) < 1e-6 * Math.max(1, Math.abs(b)); };
+      var raw = String(q.answer == null ? '' : q.answer).replace(/\u2212/g, '-').replace(/[,\s]/g, ''), key = /^-?\d+\/\d+$/.test(raw) ? raw.split('/')[0] / raw.split('/')[1] : parseFloat(raw.replace(/^[^\d-]+/, ''));
+      if (!isFinite(key)) return true;
+      /* every rule that fits all the numbers shown: adds the same, multiplies by the same */
+      var at = [], i = L[0] === null ? 1 : 0, j = i + 1; while (L[j] === null) j++;
+      var d = (L[j] - L[i]) / (j - i), rs = L[i] ? (j - i === 1 ? [L[j] / L[i]] : [Math.sqrt(L[j] / L[i])]) : [];
+      if (L.every(function (x, k) { return x === null || near(L[i] + d * (k - i), x); })) at.push({ d: d, f: function (k) { return L[i] + d * (k - 1 - i); } });
+      rs.forEach(function (r) { if (isFinite(r) && r && L.every(function (x, k) { return x === null || near(L[i] * Math.pow(r, k - i), x); })) at.push({ r: r, f: function (k) { return L[i] * Math.pow(r, k - 1 - i); } }); });
+      if (!at.length) {
+        /* squares, triangular numbers and Fibonacci are fair; a list with no rule is a slip */
+        var D = L.slice(1).map(function (x, k) { return x - L[k]; }), DD = D.slice(1).map(function (x, k) { return x - D[k]; });
+        return kind === 'gap' || DD.every(function (x) { return near(x, DD[0]); }) || L.slice(2).every(function (x, k) { return near(x, L[k] + L[k + 1]); });
+      }
+      /* The number asked about: whatever number is left once the list is taken
+         out. None named is the real slip; more than one, leave it alone. */
+      var n = null;
+      if (kind === 'which') {
+        var left = (ask + ' ; ' + eq.replace(m[1], ' ')).replace(/\u2212/g, '-').replace(/(\d),(\d{3})\b/g, '$1$2').replace(/(?:-?\d+(?:\.\d+)?\s*,\s*)+(?:-?\d+(?:\.\d+)?|\.\.\.)/g, ' ').match(/-?\d+(?:\.\d+)?/g) || [];
+        if (!left.length) return false;
+        if (left.some(function (x) { return x !== left[0]; })) return true;
+        n = [0, left[0]];
+      } else if (kind === 'nth') { n = /\bterm (\d+)|(\d+)(?:st|nd|rd|th) term/i.exec(ask); n = [0, n[1] || n[2]]; }
+      return at.some(function (p) {
+        if (kind === 'diff') return p.d !== undefined && near(key, p.d);
+        if (kind === 'ratio') return p.r !== undefined && near(key, p.r);
+        if (kind === 'which') return key >= 1 && key === Math.floor(key) && near(p.f(key), Number(n[1]));
+        return near(key, p.f(kind === 'nth' ? Number(n[1]) : kind === 'gap' ? L.indexOf(null) + 1 : L.length + 1));
+      });
+    }
     function lintQuestion(q) {
-      if (!q || !q.type) return false;
+      if (!q || !q.type || secondThoughts(q)) return false;
+      if (!sequenceOk(q)) return false;
+      if (q.type === 'errorspot') return errorIsReal(q);
       if (q.type === 'mcq' || q.type === 'scenario' || q.type === 'passage') {
         if (!lintChoice(q)) return false;
         q._lintPlace = 1;
@@ -824,7 +907,8 @@
       if (!Array.isArray(day.questions)) { day.questions = []; return day; }
       var PH = /^\[.*\]$|^real |^exact |^specific |^numerical answer|^your answer|^formula here/i;
       day.questions = day.questions.filter(function(q) {
-        if (!q || !q.type) return false;
+        if (!edit) oneAmount(q);
+        if (!q || !q.type || (!edit && (secondThoughts(q) || !sequenceOk(q)))) return false;
         // Must have some question text
         var qText = (q.question || q.scenario || '').trim();
 
@@ -842,6 +926,7 @@
         }
         if (q.type === 'sentence') return Array.isArray(q.words) && q.words.length >= 2 && q.words.filter(function(w){ return w && String(w).trim(); }).length >= 2;
         if (q.type === 'errorspot') {
+          if (!edit && !errorIsReal(q)) return false;
           if (!Array.isArray(q.steps) || q.steps.length < 2) return false;
           var validSteps = q.steps.filter(function(s){ return s && s.text && s.text.trim(); });
           if (validSteps.length < 2) return false;
@@ -1151,6 +1236,16 @@
         .replace(/\\'/g, "'").replace(/\t/g, ' ')
         .replace(/"([^"\\]*(\\.[^"\\]*)*)"/g, function(x){ return x.replace(/\n/g,' ').replace(/\r/g,' '); });
       try { return JSON.parse(s); } catch(e) {}
+      /* Dec 28, two of four real fraction lessons: one key lost or escaped a
+         quote ({step": or {\"step\":), and the whole lesson was asked for
+         again. Kept only when it makes the reply parse. */
+      var k = s.replace(/([{\[,]\s*)\\?"?([A-Za-z_]\w*)\\?"\s*:/g, '$1"$2":');
+      if (k !== s) {
+        try { return JSON.parse(k); } catch(e) {}
+        /* the other real one had every quote in that object escaped */
+        try { return JSON.parse(k.replace(/(:\s*)\\"/g, '$1"').replace(/\\"(\s*[,}\]])/g, '"$1')); } catch(e) {}
+        s = k;
+      }
       var r = s.replace(/,\s*([}\]])/g, '$1');
       var ob=(r.match(/\{/g)||[]).length, cb=(r.match(/\}/g)||[]).length;
       var oa=(r.match(/\[/g)||[]).length, ca=(r.match(/\]/g)||[]).length;

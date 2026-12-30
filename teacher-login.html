@@ -6,146 +6,360 @@
 <link rel="icon" type="image/svg+xml" href="favicon.svg">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
-<title>StudyFlow for Teachers</title>
+<title>Teacher sign in · StudyFlow</title>
 <link rel="stylesheet" href="/fonts/fonts.css">
 <link rel="stylesheet" href="/sf-buttons.css">
 <style>
-  *, *::before, *::after { box-sizing:border-box; margin:0; padding:0; }
-  :root { --ink:#1a1d2e; --muted:#5b6378; --soft:#f5f7fc; --blue:#4a7cf6; --blue-light:#dce8ff; --white:#fff; --border:#e2e8f4; --sans:'DM Sans',sans-serif; --serif: 'DM Sans', system-ui, -apple-system, sans-serif; --display-italic: 'Instrument Serif', Georgia, serif; --logo: 'Instrument Serif', Georgia, serif; }
-  body { font-family:var(--sans); color:var(--ink); min-height:100vh; min-height:100dvh; display:flex; }
-  @keyframes fadeUp { from{opacity:0;transform:translateY(20px)} to{opacity:1;transform:none} }
+  /* The teacher sign-in is the student sign-in's twin (login.html): the same
+     night notebook panel, paper form, segmented control, 12px inputs and one
+     button (sf-buttons.css). Where the student panel shows a sample study
+     plan, this one shows a sample of what a teacher gets back: a class's
+     results by goal. Keep the two pages' CSS in step - a change to one
+     component here is a change to login.html too.
 
-  /* Nov 30 2026 (unslop): this page now matches login.html - the same night
-     notebook panel, Home button, paper side, segmented tabs and white inputs.
-     It used to be an animated blue gradient with grey-filled inputs, like a
-     different website. */
-  .left { width:44%; min-height:100vh; min-height:100dvh; position:relative; overflow:hidden; color:#fff; display:flex; flex-direction:column; justify-content:center; padding:5.5rem clamp(2rem,5vw,4.5rem) 3rem;
-    background: radial-gradient(ellipse 70% 55% at 70% 62%, rgba(74,124,246,.28), rgba(74,124,246,0) 70%), radial-gradient(ellipse 90% 80% at 40% 30%, #18214a 0%, #0e142a 72%); }
-  .left::before { content:''; position:absolute; inset:0; pointer-events:none; background:repeating-linear-gradient(to bottom, transparent 0, transparent 31px, rgba(147,180,255,.07) 31px, rgba(147,180,255,.07) 32px); }
-  .left::after { content:''; position:absolute; top:0; bottom:0; left:clamp(22px,3.2vw,44px); width:1.5px; background:rgba(147,180,255,.14); pointer-events:none; }
-  .left > * { position:relative; z-index:1; }
-  .back-home { position:absolute !important; top:1.25rem; left:1.25rem; z-index:3; display:inline-flex; align-items:center; gap:.4rem; height:38px; padding:0 .9rem 0 .7rem; border-radius:999px; background:rgba(255,255,255,.07); border:1px solid rgba(255,255,255,.18); color:rgba(255,255,255,.88); text-decoration:none; font-size:.84rem; font-weight:600; transition:background-color .2s, border-color .2s; }
-  .back-home:hover { background:rgba(255,255,255,.14); border-color:rgba(255,255,255,.36); }
-  .back-home svg { width:16px; height:16px; }
-  .left-logo { text-decoration:none; margin-bottom:2.4rem; width:max-content; }
-  .left h1 { font-family:var(--serif); font-weight:650;  font-size:clamp(2.2rem,3.6vw,3.2rem); color:#fff; letter-spacing:-0.025em; line-height:1.05; margin-bottom:1rem; }
-  .left h1 em { color: inherit; }
-  .left p { color:rgba(226,233,255,.8); font-size:1rem; line-height:1.65; max-width:30rem; margin-bottom:1.8rem; }
-  .feature { display:flex; align-items:center; gap:.75rem; color:rgba(226,233,255,.88); font-size:.95rem; margin-bottom:.65rem; }
-  .feature-dot { width:6px; height:6px; border-radius:50%; background:#8fb0ff; flex-shrink:0; }
+     It was a slimmer copy for a while (Nov 30): no show-password button, no
+     message under the field it was about, no keyboard focus ring, no phone
+     layout (the whole first screen was the panel's bullet list, with the form
+     below the fold) and no reduced-motion rule. */
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  :root {
+    --night: #0e142a; --night-2: #151c38;
+    --ink: #1a1d2e; --ink-2: #2a3150;
+    --paper: #f5f7fc; --card: #fdfdff;
+    --line: #e2e8f4; --line-strong: #c9d4ea;
+    --muted: #5b6378;
+    --blue: #4a7cf6; --blue-btn: #3567e0; --blue-deep: #2851c8;
+    --blue-soft: #e3ecff; --blue-mist: #eef3ff;
+    --ok: #117a5a; --ok-soft: #e0f4ec;
+    --bad: #c4312f; --bad-soft: #fdeeee;
+    --soft: #f5f7fc; --white: #fff; --border: #e2e8f4; --blue-light: #dce8ff;
+    --serif: 'DM Sans', system-ui, -apple-system, sans-serif; --display-italic: 'Instrument Serif', Georgia, serif; --logo: 'Instrument Serif', Georgia, serif;
+    --sans: 'DM Sans', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+    --mono: 'DM Mono', ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace;
+    --ease-out: cubic-bezier(.16, 1, .3, 1);
+    --grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+    color-scheme: light;
+  }
+  html { -webkit-text-size-adjust: 100%; }
+  body {
+    font-family: var(--sans); color: var(--ink); background: var(--paper);
+    min-height: 100vh; min-height: 100dvh; display: flex;
+    -webkit-font-smoothing: antialiased; line-height: 1.5;
+  }
+  button, input { font: inherit; color: inherit; }
+  a { color: inherit; }
+  /* Every component here sets its own display, and an author display rule
+     beats the browser's [hidden]. */
+  [hidden] { display: none !important; }
+  :focus-visible { outline: 2.5px solid var(--blue); outline-offset: 3px; border-radius: 8px; }
+  .sr-only { position: absolute !important; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
 
-  .right { flex:1; position:relative; background:var(--soft); display:flex; flex-direction:column; align-items:center; justify-content:center; padding:3rem 2rem; }
-  .right::before { content:''; position:absolute; inset:0; pointer-events:none; background:repeating-linear-gradient(to bottom, transparent 0, transparent 31px, rgba(74,124,246,.055) 31px, rgba(74,124,246,.055) 32px); }
-  .auth-box { position:relative; width:100%; max-width:408px; animation:fadeUp .55s cubic-bezier(0.16,1,.3,1) both; }
-  .tabs { display:grid; grid-template-columns:1fr 1fr; padding:4px; border-radius:999px; background:#e9eef9; border:1px solid var(--border); margin-bottom:2rem; }
-  .tab { padding:.62rem .5rem; border-radius:999px; border:none; background:none; font-family:var(--sans); font-size:.9rem; font-weight:600; color:var(--muted); cursor:pointer; transition:background-color .25s, color .25s, box-shadow .25s; }
-  .tab.active { background:#fff; color:var(--ink); box-shadow:0 1px 2px rgba(26,40,90,.08), 0 4px 14px -6px rgba(26,40,90,.22); }
-  .auth-box h2 { font-family:var(--serif); font-weight:650;  font-size:clamp(1.6rem,2.6vw,2.2rem); line-height:1.05; color:var(--ink); margin-bottom:.45rem; letter-spacing:-0.02em; }
-  .auth-box h2 em { color: inherit; }
-  .auth-box p { color:var(--muted); font-size:.94rem; margin-bottom:1.6rem; }
-  .form-field { margin-bottom:1.05rem; }
-  .form-label { display:block; font-size:.86rem; font-weight:600; color:var(--ink); margin-bottom:.42rem; }
-  .form-input { width:100%; min-height:50px; padding:.8rem 1rem; border:1.5px solid #c3cfe6; border-radius:12px; font-family:var(--sans); font-size:1rem; color:var(--ink); background:#fdfdff; outline:none; transition:border-color .2s, box-shadow .2s; }
-  .form-input::placeholder { color:#9aa4ba; }
-  .form-input:focus { border-color:var(--blue); box-shadow:0 0 0 4px rgba(74,124,246,.14); }
-  .msg-box { padding:.75rem 1rem; border-radius:10px; font-size:0.85rem; margin-bottom:1rem; display:none; }
-  .msg-box.error { background:#fee2e2; border:1px solid #fca5a5; color:#dc2626; display:block; }
-  .msg-box.success { background:#d1faf0; border:1px solid #38bfa1; color:#1a9e80; display:block; }
-  .back-link { text-align:center; margin-top:1.5rem; font-size:0.82rem; color:var(--muted); }
-  .back-link a { color:#2851c8; text-decoration:none; font-weight:500; }
-  .link-btn { background:none; border:none; padding:0; min-height:44px; color:#2851c8; font:inherit; font-weight:500; cursor:pointer; }
-  .btn-submit { margin-top:.5rem; }
+  @keyframes rise { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }
+  @keyframes floaty { 0%, 100% { transform: rotate(-2.2deg) translateY(0); } 50% { transform: rotate(-1.6deg) translateY(-7px); } }
+  @keyframes spin { to { transform: rotate(360deg); } }
 
-  @media(max-width:768px) { body{flex-direction:column;} .left{width:100%;padding:4.6rem 1.5rem 2.6rem;min-height:auto;} .left::after{display:none;} .right{padding:2rem 1.5rem;} }
-  /* Zoomed in until the panels stack on a short window: the blue panel was the
-     whole screen and the form was below it. It keeps the logo and heading. */
-  @media(max-width:768px) and (max-height:600px) { .left{padding:1rem 1.5rem 1.2rem;} .left-logo{margin-bottom:.6rem;} .left h1{margin-bottom:0;font-size:1.6rem;} .left p, .left .feature{display:none;} .right{padding:1.2rem 1.5rem 2rem;} }
+  /* ── BRAND PANEL (night) ─────────────────────────────────────────────── */
+  .brand {
+    position: relative; overflow: hidden; flex: 0 0 44%;
+    min-height: 100vh; min-height: 100dvh;
+    background:
+      radial-gradient(ellipse 70% 55% at 70% 62%, rgba(74, 124, 246, .28), rgba(74, 124, 246, 0) 70%),
+      radial-gradient(ellipse 90% 80% at 40% 30%, #18214a 0%, var(--night) 72%);
+    color: #fff;
+    display: flex; flex-direction: column; justify-content: center;
+    padding: 5.5rem clamp(2rem, 5vw, 4.5rem) 3rem;
+  }
+  .brand::before {
+    content: ""; position: absolute; inset: 0; pointer-events: none;
+    background: repeating-linear-gradient(to bottom, transparent 0, transparent 31px, rgba(147, 180, 255, .07) 31px, rgba(147, 180, 255, .07) 32px);
+  }
+  .brand::after { content: ""; position: absolute; top: 0; bottom: 0; left: clamp(22px, 3.2vw, 44px); width: 1.5px; background: rgba(147, 180, 255, .14); pointer-events: none; }
+  .brand .grain { position: absolute; inset: 0; pointer-events: none; background-image: var(--grain); background-size: 180px; opacity: .07; }
+  .brand > * { position: relative; z-index: 1; }
 
-  /* ── GLOBAL TYPOGRAPHY STANDARD ── */
-  nav { min-height:60px; }
-  nav .logo-svg { width:140px; height:34px; }
-  h1,h2,h3 { font-family:var(--serif); font-weight:650; letter-spacing:-0.02em; }
-  body, p, span, div, button, input, textarea, select, label { font-family:var(--sans); }
+  /* Look: sf-buttons.css (.btn-glass .btn-sm). Only the place is set here. */
+  .back-home { position: absolute; top: calc(1.25rem + env(safe-area-inset-top, 0px)); left: 1.25rem; z-index: 3; }
 
-  
-  /* Headings are DM Sans (the owner, Dec 2026). Instrument Serif is kept for the
-     logo word (var(--logo)) and slanted lines such as a pull quote
-     (var(--display-italic)). A slanted word inside a heading is balanced below. */
+  .brand-logo { display: inline-flex; margin-bottom: 2.4rem; text-decoration: none; width: max-content; }
+  .brand h1 {
+    font-family: var(--serif); font-weight: 650; font-size: clamp(2.5rem, 4.2vw, 3.7rem);
+    line-height: 1.02; letter-spacing: -.02em; margin-bottom: 1.2rem; max-width: 13ch;
+  }
+  .brand-sub { color: rgba(226, 233, 255, .82); font-size: 1.02rem; line-height: 1.7; max-width: 38ch; margin-bottom: 2.4rem; }
 
-  /* A heading that mixes the two faces (Dec 2026, the owner: "the balance between
-     them should be equal"). Measured: the same x-height, but Instrument Serif
-     italic is 76% as wide with half the stroke, so beside DM Sans 650 it read as
-     a smaller, fainter word. DM Sans 500 with the italic at 1.14em puts both at
-     the same weight and size. Headings with no slanted words stay 650. */
-  /* #sf-mix matches nothing; it is there so this beats a page's own heading
-     weight (.h2, .cta h2...) without !important. */
-  :is(h1,h2,h3,h4,#sf-mix):has(em) { font-weight: 500; }
-  :is(h1,h2,h3,h4) em { font-family: var(--display-italic); font-style: italic; font-weight: 400;
-    font-size: 1.14em; line-height: .9; letter-spacing: -.005em; font-synthesis: none; }
+  /* What a teacher gets back, not a list of claims about it. It mirrors the
+     results page in teacher.html (by goal, the weakest named, the commonest
+     wrong answer) and is marked as a sample. One blue, no traffic lights. */
+  .preview { width: min(100%, 400px); animation: floaty 9s ease-in-out infinite; transform-origin: 30% 80%; }
+  .res-card { background: var(--card); color: var(--ink); border-radius: 20px; overflow: hidden; box-shadow: 0 2px 4px rgba(5, 8, 20, .2), 0 40px 70px -28px rgba(5, 8, 20, .75); }
+  .res-head { background: var(--blue-btn); color: #fff; padding: 1.05rem 1.3rem; display: flex; align-items: center; justify-content: space-between; gap: 1rem; }
+  .res-head b { display: block; font-size: .98rem; font-weight: 600; }
+  .res-head > div > span { display: block; font-size: .8rem; color: rgba(255, 255, 255, .82); margin-top: .1rem; }
+  .res-tag { font-family: var(--mono); font-size: .8rem; letter-spacing: .1em; text-transform: uppercase; padding: .3rem .6rem; border-radius: 999px; background: #fff; color: var(--blue-deep); white-space: nowrap; }
+  .res-body { list-style: none; padding: .35rem 1.3rem .5rem; }
+  .res-row { padding: .7rem 0; border-bottom: 1px solid var(--line); }
+  .res-row:last-child { border-bottom: 0; }
+  .res-line { display: flex; align-items: baseline; justify-content: space-between; gap: .8rem; font-size: .88rem; font-weight: 600; }
+  .res-line small { font-family: var(--mono); font-size: .8rem; font-weight: 500; color: var(--muted); }
+  .res-bar { height: 6px; border-radius: 99px; background: var(--blue-soft); margin-top: .5rem; overflow: hidden; }
+  .res-bar i { display: block; height: 100%; border-radius: inherit; background: var(--blue-btn); }
+  .res-weak { display: inline-block; margin-left: .45rem; padding: .05rem .45rem; border-radius: 6px; background: var(--blue-soft); color: var(--blue-deep); font-family: var(--mono); font-size: .8rem; font-weight: 500; letter-spacing: .04em; text-transform: uppercase; vertical-align: 1px; }
+  .res-note { padding: .8rem 1.3rem 1rem; background: var(--blue-mist); font-size: .86rem; line-height: 1.5; color: var(--ink-2); }
+  .res-note b { font-weight: 600; color: var(--ink); }
+  .brand-foot { margin-top: 2.4rem; font-size: .9rem; color: rgba(214, 226, 255, .72); }
+
+  /* ── FORM SIDE (paper) ───────────────────────────────────────────────── */
+  .side {
+    position: relative; flex: 1; min-width: 0;
+    display: flex; flex-direction: column; align-items: center;
+    padding: clamp(2rem, 6vh, 4rem) clamp(1rem, 4vw, 2.5rem) 2.5rem;
+    overflow-y: auto;
+  }
+  .side::before {
+    content: ""; position: absolute; inset: 0; pointer-events: none; z-index: 0;
+    background: repeating-linear-gradient(to bottom, transparent 0, transparent 31px, rgba(74, 124, 246, .055) 31px, rgba(74, 124, 246, .055) 32px);
+    -webkit-mask-image: linear-gradient(to bottom, #000, rgba(0, 0, 0, .35)); mask-image: linear-gradient(to bottom, #000, rgba(0, 0, 0, .35));
+  }
+  .auth { position: relative; z-index: 1; width: 100%; max-width: 408px; margin: auto 0; animation: rise .55s var(--ease-out) both; }
+
+  .seg { position: relative; display: grid; grid-template-columns: 1fr 1fr; padding: 4px; border-radius: 999px; background: #e9eef9; border: 1px solid var(--line); margin-bottom: 2rem; }
+  .seg button {
+    position: relative; z-index: 1; border: 0; background: none; cursor: pointer;
+    padding: .62rem .5rem; border-radius: 999px; font-size: .9rem; font-weight: 600; color: var(--muted);
+    white-space: nowrap; transition: color .25s var(--ease-out);
+  }
+  @media (max-width: 360px) { .seg button { font-size: .84rem; padding: .6rem .25rem; } }
+  .seg button[aria-pressed="true"] { color: var(--ink); }
+  .seg-lens {
+    position: absolute; top: 4px; bottom: 4px; left: 4px; width: calc(50% - 4px); border-radius: 999px;
+    background: #fff; box-shadow: 0 1px 2px rgba(26, 40, 90, .08), 0 4px 14px -6px rgba(26, 40, 90, .22);
+    transition: transform .45s var(--ease-out);
+  }
+  .seg[data-mode="signup"] .seg-lens { transform: translateX(100%); }
+  .seg[hidden] { display: none; }
+
+  .auth h2 { font-family: var(--serif); font-weight: 650; font-size: clamp(1.6rem, 2.6vw, 2.2rem); line-height: 1.05; letter-spacing: -.02em; }
+  .lede { color: var(--muted); font-size: .94rem; margin-top: .45rem; margin-bottom: 1.6rem; }
+
+  .alert { display: none; gap: .65rem; align-items: flex-start; border-radius: 12px; padding: .8rem .95rem; font-size: .88rem; line-height: 1.5; margin-bottom: 1.1rem; border: 1.5px solid; animation: rise .3s var(--ease-out) both; }
+  .alert.show { display: flex; }
+  .alert svg { flex: none; width: 18px; height: 18px; margin-top: .1rem; }
+  .alert.bad { background: var(--bad-soft); border-color: #f1b9b7; color: #8a1f1d; }
+  .alert.ok { background: var(--ok-soft); border-color: #9fd9c3; color: #0c5b43; }
+  .alert.info { background: var(--blue-mist); border-color: #c8d7fb; color: var(--blue-deep); }
+  .alert-act { display: inline; margin-left: .25rem; padding: 0; border: 0; background: none; cursor: pointer; font-weight: 700; color: inherit; text-decoration: underline; text-underline-offset: 3px; }
+
+  .field { margin-bottom: 1.05rem; }
+  .field[hidden] { display: none; }
+  .label-row { display: flex; align-items: baseline; justify-content: space-between; gap: 1rem; margin-bottom: .42rem; }
+  .field label, .label { display: block; font-size: .86rem; font-weight: 600; color: var(--ink); }
+  .field > label { margin-bottom: .42rem; }
+  .label-row label { margin-bottom: 0; }
+  .opt { font-weight: 400; color: var(--muted); }
+  .input {
+    width: 100%; min-height: 50px; padding: .8rem 1rem; border-radius: 12px;
+    border: 1.5px solid var(--line-strong); background: var(--card);
+    font-size: 1rem; color: var(--ink); outline: none;
+    transition: border-color .2s, box-shadow .2s;
+  }
+  .input::placeholder { color: #9aa4ba; }
+  .input:hover { border-color: #aebcdc; }
+  .input:focus { border-color: var(--blue); box-shadow: 0 0 0 4px rgba(74, 124, 246, .14); }
+  .input[aria-invalid="true"] { border-color: var(--bad); }
+  .input[aria-invalid="true"]:focus { box-shadow: 0 0 0 4px rgba(196, 49, 47, .12); }
+  .err { display: none; align-items: center; gap: .35rem; margin-top: .4rem; font-size: .82rem; font-weight: 500; color: var(--bad); }
+  .err.show { display: flex; }
+  .err svg { width: 14px; height: 14px; flex: none; }
+  .hint { margin-top: .4rem; font-size: .82rem; color: var(--muted); }
+  .hint[hidden] { display: none; }
+  .suggest { border: 0; background: none; padding: 0; cursor: pointer; color: var(--blue-deep); font-weight: 700; text-decoration: underline; text-underline-offset: 3px; }
+
+  .pw-wrap { position: relative; }
+  .pw-wrap .input { padding-right: 3.2rem; }
+  .pw-toggle {
+    position: absolute; right: .45rem; top: 50%; transform: translateY(-50%);
+    width: 38px; height: 38px; display: grid; place-items: center; border: 0; border-radius: 10px;
+    background: transparent; color: #7c87a0; cursor: pointer; transition: background-color .18s, color .18s;
+  }
+  .pw-toggle:hover { background: var(--blue-mist); color: var(--blue-deep); }
+  .pw-toggle svg { width: 19px; height: 19px; }
+  .rule { display: flex; align-items: center; gap: .4rem; margin-top: .45rem; font-size: .82rem; color: var(--muted); transition: color .2s; }
+  .rule i { width: 16px; height: 16px; border-radius: 50%; border: 1.5px solid var(--line-strong); display: grid; place-items: center; transition: background-color .2s, border-color .2s; }
+  .rule i svg { width: 10px; height: 10px; opacity: 0; transition: opacity .2s; }
+  .rule.met { color: var(--ok); }
+  .rule.met i { background: var(--ok); border-color: var(--ok); }
+  .rule.met i svg { opacity: 1; }
+  .caps { display: none; margin-top: .4rem; font-size: .8rem; font-weight: 600; color: var(--blue-deep); }
+  .caps.show { display: block; }
+
+  .link { border: 0; background: none; padding: 0; position: relative; cursor: pointer; font-size: .84rem; font-weight: 600; color: var(--blue-deep); text-decoration: none; }
+  /* A small link with a finger-sized target: the box stays the size of the words. */
+  .link::after { content: ""; position: absolute; inset: -12px -8px; }
+  .link:hover { text-decoration: underline; text-underline-offset: 3px; }
+
+  .spin { width: 18px; height: 18px; border-radius: 50%; border: 2.5px solid rgba(255, 255, 255, .35); border-top-color: #fff; animation: spin .8s linear infinite; display: none; }
+  .btn-primary[aria-busy="true"] .spin { display: block; }
+  .go { margin-top: .5rem; }
+
+  .switch { margin-top: 1.4rem; text-align: center; font-size: .9rem; color: var(--muted); }
+  .student { margin-top: .7rem; text-align: center; font-size: .84rem; color: var(--muted); }
+  .student a { color: var(--blue-deep); font-weight: 600; text-decoration: none; }
+  .student a:hover { text-decoration: underline; text-underline-offset: 3px; }
+  .terms { margin-top: 1.5rem; text-align: center; font-size: .8rem; line-height: 1.6; color: var(--muted); }
+  .terms a { color: var(--blue-deep); text-decoration: none; }
+  .terms a:hover { text-decoration: underline; }
+
+  .sent { text-align: center; padding: .5rem 0 0; }
+  .sent-icon { width: 56px; height: 56px; border-radius: 20px; background: var(--ok-soft); color: var(--ok); display: grid; place-items: center; margin: 0 auto 1rem; }
+  .sent-icon svg { width: 26px; height: 26px; }
+  .sent p { color: var(--muted); font-size: .94rem; line-height: 1.6; margin: .5rem auto 1.4rem; max-width: 34ch; }
+  .sent b { color: var(--ink); }
+
+  /* ── PHONES ──────────────────────────────────────────────────────────
+     The night panel becomes a short header and the form rises over it as a
+     sheet, so the first thing under the thumb is the form, not a screenful
+     of brand copy. */
+  @media (max-width: 760px) {
+    body { flex-direction: column; background: var(--night); }
+    .brand { flex: none; min-height: 0; padding: calc(4.6rem + env(safe-area-inset-top, 0px)) 1.4rem 3.2rem; justify-content: flex-start; }
+    .brand::after { display: none; }
+    .brand-logo { position: absolute; top: calc(1.25rem + env(safe-area-inset-top, 0px)); right: 1.25rem; margin: 0; }
+    .brand-logo svg { width: 124px; height: 31px; }
+    .brand-sub, .preview, .brand-foot { display: none; }
+    .brand h1 { font-size: clamp(2.05rem, 9vw, 2.6rem); margin: 0; max-width: 16ch; }
+    .side { flex: 1; background: var(--paper); border-radius: 20px 20px 0 0; margin-top: -1.5rem; padding: 1.7rem 1.15rem calc(2rem + env(safe-area-inset-bottom, 0px)); box-shadow: 0 -10px 30px rgba(5, 8, 20, .25); overflow: visible; }
+    .side::before { border-radius: 20px 20px 0 0; }
+    .auth { margin: 0; }
+    .seg { margin-bottom: 1.5rem; }
+  }
+  @media (min-width: 761px) and (max-height: 760px) {
+    .preview { display: none; }
+    .brand-foot { margin-top: 1rem; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
+  }
 </style>
 <link rel="stylesheet" href="/sf-dark.css"><script data-sf-boot>try{if(localStorage.getItem("studyflow_dark")==="1")document.documentElement.classList.add("dark")}catch(e){}</script>
 </head>
 <body>
 
-<div class="left">
-  <a href="index.html" class="back-home" aria-label="Back to the StudyFlow home page">
+<aside class="brand" aria-label="About StudyFlow for teachers">
+  <div class="grain" aria-hidden="true"></div>
+  <a href="index.html" class="btn btn-glass btn-sm back-home" aria-label="Back to the StudyFlow home page">
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5"/><path d="M12 19l-7-7 7-7"/></svg>
     Home
   </a>
-  <a href="index.html" class="left-logo" aria-label="StudyFlow home">
-    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 180 44" width="140" height="34">
+  <a href="index.html" class="brand-logo" aria-label="StudyFlow home">
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 180 44" width="150" height="37" aria-hidden="true">
       <path fill="#fff" transform="translate(-3.7 -1.1) scale(.185)" d="M20 90C52 74 92 76 122 98V224C92 204 54 202 20 214ZM134 224V108C140 62 176 30 232 26C202 54 188 90 188 134C165 150 146 180 134 224ZM200 92C212 89 224 89 236 91V214C208 204 178 205 150 218C164 188 180 169 200 155Z"/>
       <text x="48" y="29" font-family="'Instrument Serif', Georgia, serif" font-size="25" fill="#fff" letter-spacing="-0.2">StudyFlow</text>
     </svg>
   </a>
-  <h1>StudyFlow for Educators</h1>
-  <p>Make one lesson for the whole class, then see who got each question and who is stuck.</p>
-  <div class="feature"><div class="feature-dot"></div>Students join with a class code</div>
-  <div class="feature"><div class="feature-dot"></div>Each student's progress after every session</div>
-  <div class="feature"><div class="feature-dot"></div>Assign notes to your whole class at once</div>
-  <div class="feature"><div class="feature-dot"></div>Results by question and by student</div>
-  <div class="feature"><div class="feature-dot"></div>Free for 5 students, or $79.99/month for up to 30</div>
-</div>
+  <h1>StudyFlow for educators.</h1>
+  <p class="brand-sub">Make one lesson for the whole class, then see who got each question and who is stuck.</p>
 
-<div class="right">
-  <div class="auth-box">
-    <div class="tabs" id="tabs">
-      <button class="tab active" id="tab-login" type="button" onclick="switchTab('login')">Sign in</button>
-      <button class="tab" id="tab-signup" type="button" onclick="switchTab('signup')">Get started</button>
+  <div class="preview" aria-hidden="true">
+    <div class="res-card">
+      <div class="res-head">
+        <div><b>Photosynthesis quiz</b><span>24 of 28 handed in</span></div>
+        <span class="res-tag">Sample</span>
+      </div>
+      <ul class="res-body">
+        <li class="res-row"><div class="res-line"><span>Explain what light does</span><small>92%</small></div><div class="res-bar"><i style="width:92%"></i></div></li>
+        <li class="res-row"><div class="res-line"><span>Name the inputs and outputs</span><small>81%</small></div><div class="res-bar"><i style="width:81%"></i></div></li>
+        <li class="res-row"><div class="res-line"><span>Why the rate changes<span class="res-weak">Weakest</span></span><small>54%</small></div><div class="res-bar"><i style="width:54%"></i></div></li>
+      </ul>
+      <p class="res-note"><b>5 of 9</b> who missed question 4 answered &ldquo;Oxygen&rdquo;.</p>
+    </div>
+  </div>
+  <p class="brand-foot">Free for 5 students · $79.99/month for up to 30</p>
+</aside>
+
+<main class="side">
+  <div class="auth">
+
+    <div class="seg" id="seg" data-mode="signin" role="group" aria-label="Sign in or create a teacher account">
+      <span class="seg-lens" aria-hidden="true"></span>
+      <button type="button" id="seg-signin" aria-pressed="true">Sign in</button>
+      <button type="button" id="seg-signup" aria-pressed="false">Create account</button>
     </div>
 
-    <!-- One form, so Enter submits and password managers recognise it. -->
+    <h2 id="auth-title">Welcome back</h2>
+    <p class="lede" id="auth-lede">Sign in to your teacher dashboard.</p>
+
+    <div class="alert" id="alert" role="alert" aria-live="assertive"></div>
+
+    <!-- One form for every mode, so Enter submits and a password manager
+         recognises it. -->
     <form id="auth-form" novalidate>
-      <div id="login-head">
-        <h2>Welcome back</h2>
-        <p>Sign in to your teacher dashboard.</p>
+      <div class="field" id="f-name" hidden>
+        <label for="name">Your name</label>
+        <input class="input" id="name" name="name" type="text" autocomplete="name" autocapitalize="words" placeholder="Ms. Johnson" aria-describedby="name-err" maxlength="60"/>
+        <p class="err" id="name-err" aria-live="polite"></p>
       </div>
-      <div id="signup-head" style="display:none;">
-        <h2>Set up your classroom</h2>
-        <p>Create your teacher account and get your class code instantly.</p>
+
+      <div class="field" id="f-email">
+        <label for="email">School email</label>
+        <input class="input" id="email" name="email" type="email" inputmode="email" autocomplete="username email" autocapitalize="off" spellcheck="false" placeholder="teacher@school.edu" aria-describedby="email-err email-hint"/>
+        <p class="err" id="email-err" aria-live="polite"></p>
+        <p class="hint" id="email-hint" hidden></p>
       </div>
-      <div id="setup-head" style="display:none;">
-        <h2>One more step</h2>
-        <p>You're signed in. Tell us who you are and we'll make your class code.</p>
+
+      <div class="field" id="f-school" hidden>
+        <label for="school">School name <span class="opt" id="school-opt" hidden>(optional)</span></label>
+        <input class="input" id="school" name="school" type="text" autocomplete="organization" placeholder="Lincoln High School" aria-describedby="school-err" maxlength="80"/>
+        <p class="err" id="school-err" aria-live="polite"></p>
       </div>
-      <div class="msg-box" id="auth-msg" role="alert"></div>
-      <div class="form-field" id="f-name" style="display:none;"><label class="form-label" for="name">Your name</label><input type="text" class="form-input" id="name" autocomplete="name" placeholder="Ms. Johnson"/></div>
-      <div class="form-field" id="f-email"><label class="form-label" for="email">School email</label><input type="email" class="form-input" id="email" autocomplete="email" placeholder="teacher@school.edu"/></div>
-      <div class="form-field" id="f-school" style="display:none;"><label class="form-label" for="school">School name</label><input type="text" class="form-input" id="school" autocomplete="organization" placeholder="Lincoln High School"/></div>
-      <div class="form-field" id="f-password"><label class="form-label" for="password">Password</label><input type="password" class="form-input" id="password" autocomplete="current-password" placeholder="Your password"/></div>
-      <button class="btn btn-primary btn-block btn-submit" id="submit" type="submit">Sign in</button>
-      <div class="back-link" id="forgot-line"><button type="button" class="link-btn" id="forgot">Forgot your password?</button></div>
+
+      <div class="field" id="f-password">
+        <div class="label-row">
+          <label for="password">Password</label>
+          <button type="button" class="link" id="forgot-link">Forgot password?</button>
+        </div>
+        <div class="pw-wrap">
+          <input class="input" id="password" name="password" type="password" autocomplete="current-password" placeholder="Your password" aria-describedby="password-err pw-rule caps-hint"/>
+          <button type="button" class="pw-toggle" id="pw-toggle" aria-label="Show password" aria-pressed="false">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7z"/><circle cx="12" cy="12" r="3"/></svg>
+          </button>
+        </div>
+        <p class="err" id="password-err" aria-live="polite"></p>
+        <p class="rule" id="pw-rule" hidden><i><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg></i><span>At least 8 characters</span></p>
+        <p class="caps" id="caps-hint">Caps Lock is on</p>
+      </div>
+
+      <button type="submit" class="btn btn-primary btn-block go" id="submit-btn" aria-busy="false">
+        <span class="spin" aria-hidden="true"></span>
+        <span id="submit-label">Sign in</span>
+      </button>
     </form>
 
-    <div class="back-link">Student? <a href="login.html">Sign in here →</a></div>
-    <div class="back-link">By continuing you agree to our <a href="terms.html">Terms</a> and <a href="privacy.html">Privacy Policy</a>.</div>
+    <div class="sent" id="sent" hidden>
+      <div class="sent-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/></svg></div>
+      <h2>Check your inbox</h2>
+      <p id="sent-text">If there is an account for that email, a reset link is on its way.</p>
+      <button type="button" class="btn btn-primary btn-block" id="sent-back">Back to sign in</button>
+    </div>
+
+    <p class="switch" id="switch"><span id="switch-text">Need a teacher account?</span> <button type="button" class="link" id="switch-btn">Create one</button></p>
+    <p class="student" id="student-line">Student? <a href="login.html">Sign in here</a></p>
+    <p class="terms" id="terms">By continuing you agree to our <a href="terms.html">Terms</a> and <a href="privacy.html">Privacy Policy</a>.</p>
   </div>
-</div>
+</main>
 
 <script>
-  /* Tabs live outside the module so the inline onclick handlers can reach
-     them; the module listens for the change. */
-  function switchTab(tab) { window.dispatchEvent(new CustomEvent('sf-teacher-tab', { detail: tab })); }
+  /* The sign-in code is a module that imports Firebase from www.gstatic.com. A
+     school filter that blocks that host kills the module before it runs, and
+     the form then does nothing at all, silently. This is a school page, so it
+     is the likeliest place to meet one: if the module has not started after a
+     few seconds, say what is probably wrong. */
+  setTimeout(function () {
+    if (window.__sfAuthReady) return;
+    var el = document.getElementById('alert');
+    if (!el) return;
+    el.className = 'alert show bad';
+    el.textContent = 'Sign-in could not load. This network may be blocking Google (gstatic.com), which sign-in needs. Try another network, like home Wi-Fi or a phone hotspot, or ask your school\u2019s IT to allow it.';
+  }, 7000);
 </script>
 <script type="module">
   /* ── Teacher accounts are Firebase accounts ────────────────────────────
@@ -168,10 +382,12 @@
     appId: "1:723571132683:web:e659dc51095a767ca63a0e"
   });
   const auth = getAuth(app);
+  window.__sfAuthReady = true;
 
   var $ = function (id) { return document.getElementById(id); };
   var MIN_PW = 8;
-  var mode = 'login';   // login | signup | setup
+  var EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
+  var mode = 'signin';   // signin | signup | setup | reset
   var busy = false;
   var pendingUser = null;  // signed in, but no classroom yet
 
@@ -179,39 +395,171 @@
   function writeLS(k, v) { try { localStorage.setItem(k, v); } catch (e) {} }
   function removeLS(k) { try { localStorage.removeItem(k); } catch (e) {} }
 
-  function showMsg(type, text) {
-    var el = $('auth-msg');
-    el.className = 'msg-box' + (text ? ' ' + type : '');
-    el.textContent = text || '';
+  /* ── UI state ────────────────────────────────────────────────────────── */
+  var COPY = {
+    signin: { title: 'Welcome back', lede: 'Sign in to your teacher dashboard.', submit: 'Sign in', busy: 'Signing in…',
+              doc: 'Teacher sign in · StudyFlow', switchText: 'Need a teacher account?', switchBtn: 'Create one' },
+    signup: { title: 'Set up your classroom', lede: 'Create your teacher account and get your class code instantly.', submit: 'Create classroom', busy: 'Creating your account…',
+              doc: 'Create your teacher account · StudyFlow', switchText: 'Already have an account?', switchBtn: 'Sign in' },
+    setup:  { title: 'One more step', lede: 'You’re signed in. Tell us who you are and we’ll make your class code.', submit: 'Create classroom', busy: 'Making your class…',
+              doc: 'Set up your classroom · StudyFlow', switchText: '', switchBtn: '' },
+    reset:  { title: 'Reset your password', lede: 'Enter the email you signed up with and we will send you a link to choose a new one.', submit: 'Send reset link', busy: 'Sending…',
+              doc: 'Reset password · StudyFlow', switchText: 'Remembered it?', switchBtn: 'Back to sign in' }
+  };
+
+  function setMode(next, opts) {
+    opts = opts || {};
+    mode = next;
+    var c = COPY[mode];
+    var seg = $('seg');
+    seg.hidden = mode === 'reset' || mode === 'setup';
+    seg.dataset.mode = mode === 'signup' ? 'signup' : 'signin';
+    $('seg-signin').setAttribute('aria-pressed', String(mode === 'signin'));
+    $('seg-signup').setAttribute('aria-pressed', String(mode === 'signup'));
+    $('auth-title').textContent = c.title;
+    $('auth-lede').textContent = c.lede;
+    $('submit-label').textContent = c.submit;
+    $('switch-text').textContent = c.switchText;
+    $('switch-btn').textContent = c.switchBtn;
+    document.title = c.doc;
+
+    $('f-name').hidden = mode !== 'signup' && mode !== 'setup';
+    $('f-school').hidden = mode !== 'signup' && mode !== 'setup';
+    $('school-opt').hidden = mode !== 'setup';
+    $('f-email').hidden = mode === 'setup';
+    $('f-password').hidden = mode === 'reset' || mode === 'setup';
+    $('forgot-link').hidden = mode !== 'signin';
+    $('pw-rule').hidden = mode !== 'signup';
+    $('password').setAttribute('autocomplete', mode === 'signup' ? 'new-password' : 'current-password');
+    $('password').placeholder = mode === 'signup' ? 'Create a password' : 'Your password';
+    $('auth-form').hidden = false;
+    $('sent').hidden = true;
+    $('switch').hidden = mode === 'setup';
+    $('student-line').hidden = mode === 'setup';
+    $('terms').hidden = mode === 'reset';
+
+    if (!opts.keepAlert) hideAlert();
+    ['name', 'email', 'school', 'password'].forEach(function (id) { clearError(id); });
+    updatePwRule();
+
+    if (opts.focus !== false) focusFirstEmpty();
   }
 
-  function setMode(next) {
-    mode = next;
-    $('tab-login').classList.toggle('active', next === 'login');
-    $('tab-signup').classList.toggle('active', next === 'signup');
-    $('tabs').style.display = next === 'setup' ? 'none' : '';
-    $('login-head').style.display = next === 'login' ? 'block' : 'none';
-    $('signup-head').style.display = next === 'signup' ? 'block' : 'none';
-    $('setup-head').style.display = next === 'setup' ? 'block' : 'none';
-    $('f-name').style.display = next === 'login' ? 'none' : 'block';
-    $('f-school').style.display = next === 'login' ? 'none' : 'block';
-    $('f-email').style.display = next === 'setup' ? 'none' : 'block';
-    $('f-password').style.display = next === 'setup' ? 'none' : 'block';
-    $('forgot-line').style.display = next === 'login' ? 'block' : 'none';
-    $('password').setAttribute('autocomplete', next === 'signup' ? 'new-password' : 'current-password');
-    $('password').placeholder = next === 'signup' ? 'At least ' + MIN_PW + ' characters' : 'Your password';
-    $('submit').textContent = next === 'login' ? 'Sign in' : 'Create classroom';
-    showMsg('', '');
+  function focusFirstEmpty() {
+    var order = mode === 'signup' ? ['name', 'email', 'school', 'password'] : mode === 'setup' ? ['name', 'school'] : mode === 'reset' ? ['email'] : ['email', 'password'];
+    for (var i = 0; i < order.length; i++) {
+      var el = $(order[i]);
+      if (el && !el.value) { try { el.focus({ preventScroll: true }); } catch (e) { el.focus(); } return; }
+    }
   }
-  window.addEventListener('sf-teacher-tab', function (e) { if (!busy) setMode(e.detail); });
+
+  var ICON_ERR = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>';
+  var ICON_OK = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg>';
+
+  function setError(id, msg) {
+    var input = $(id), err = $(id + '-err');
+    if (!input || !err) return;
+    input.setAttribute('aria-invalid', 'true');
+    err.innerHTML = ICON_ERR + '<span></span>';
+    err.lastChild.textContent = msg;
+    err.classList.add('show');
+  }
+  function clearError(id) {
+    var input = $(id), err = $(id + '-err');
+    if (input) input.removeAttribute('aria-invalid');
+    if (err) { err.classList.remove('show'); err.textContent = ''; }
+  }
+
+  /* One banner for anything that is not about a single field. It can carry
+     one action, because the fix for most auth errors is elsewhere on the page. */
+  function showAlert(kind, text, action) {
+    var el = $('alert');
+    el.className = 'alert show ' + kind;
+    el.innerHTML = (kind === 'ok' ? ICON_OK : ICON_ERR) + '<div><span></span></div>';
+    el.querySelector('span').textContent = text;
+    if (action) {
+      var b = document.createElement('button');
+      b.type = 'button'; b.className = 'alert-act'; b.textContent = action.label;
+      b.addEventListener('click', action.run);
+      el.lastChild.appendChild(document.createTextNode(' '));
+      el.lastChild.appendChild(b);
+    }
+  }
+  function hideAlert() { var el = $('alert'); el.className = 'alert'; el.innerHTML = ''; }
 
   function setBusy(on, label) {
     busy = on;
-    $('submit').disabled = on;
-    $('submit').setAttribute('aria-busy', on ? 'true' : 'false');
-    $('submit').textContent = on ? label : (mode === 'login' ? 'Sign in' : 'Create classroom');
+    var btn = $('submit-btn');
+    btn.disabled = on;
+    btn.setAttribute('aria-busy', on ? 'true' : 'false');
+    $('submit-label').textContent = on ? (label || COPY[mode].busy) : COPY[mode].submit;
+    $('seg-signin').disabled = on; $('seg-signup').disabled = on;
   }
-  function fail(text) { setBusy(false); showMsg('error', text); }
+  function fail(text, action) { setBusy(false); showAlert('bad', text, action); }
+
+  /* ── Field checks: on blur and on submit, never mid-word ─────────────── */
+  function checkEmail(show) {
+    var v = $('email').value.trim();
+    if (!v) { if (show) setError('email', 'Enter your school email address.'); return false; }
+    if (!EMAIL_RE.test(v)) { if (show) setError('email', 'That doesn’t look like an email address. Check for a missing @ or dot.'); return false; }
+    clearError('email');
+    return true;
+  }
+  function checkPassword(show) {
+    var v = $('password').value;
+    if (!v) { if (show) setError('password', mode === 'signup' ? 'Choose a password.' : 'Enter your password.'); return false; }
+    if (mode === 'signup' && v.length < MIN_PW) { if (show) setError('password', 'Use at least ' + MIN_PW + ' characters.'); return false; }
+    clearError('password');
+    return true;
+  }
+  function checkName(show) {
+    if ($('name').value.trim().length < 2) { if (show) setError('name', 'Tell us what to call you.'); return false; }
+    clearError('name');
+    return true;
+  }
+  function checkSchool(show) {
+    if (mode === 'signup' && !$('school').value.trim()) { if (show) setError('school', 'Add your school’s name.'); return false; }
+    clearError('school');
+    return true;
+  }
+  function updatePwRule() {
+    $('pw-rule').classList.toggle('met', $('password').value.length >= MIN_PW);
+  }
+
+  /* "gmial.com" is the commonest reason a reset email never arrives. Suggest,
+     never correct. School addresses are not on this list, so they get no hint. */
+  var DOMAINS = ['gmail.com', 'yahoo.com', 'hotmail.com', 'outlook.com', 'icloud.com', 'aol.com', 'live.com', 'me.com', 'msn.com', 'protonmail.com'];
+  function editDistance(a, b) {
+    var m = a.length, n = b.length, d = [], i, j;
+    for (i = 0; i <= m; i++) { d[i] = [i]; }
+    for (j = 0; j <= n; j++) { d[0][j] = j; }
+    for (i = 1; i <= m; i++) for (j = 1; j <= n; j++) {
+      d[i][j] = Math.min(d[i - 1][j] + 1, d[i][j - 1] + 1, d[i - 1][j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1));
+    }
+    return d[m][n];
+  }
+  function suggestEmail() {
+    var hint = $('email-hint');
+    hint.hidden = true; hint.textContent = '';
+    var v = $('email').value.trim().toLowerCase();
+    var at = v.lastIndexOf('@');
+    if (at < 1) return;
+    var dom = v.slice(at + 1);
+    if (!dom || DOMAINS.indexOf(dom) !== -1) return;
+    var best = '', bestD = 3;
+    DOMAINS.forEach(function (d) { var dist = editDistance(dom, d); if (dist < bestD) { bestD = dist; best = d; } });
+    if (!best || bestD > 2) return;
+    var fixed = v.slice(0, at + 1) + best;
+    hint.appendChild(document.createTextNode('Did you mean '));
+    var b = document.createElement('button');
+    b.type = 'button'; b.className = 'suggest'; b.textContent = fixed;
+    b.addEventListener('click', function () { $('email').value = fixed; hint.hidden = true; checkEmail(false); focusFirstEmpty(); });
+    hint.appendChild(b);
+    hint.appendChild(document.createTextNode('?'));
+    hint.hidden = false;
+  }
+
+  /* ── The classroom ───────────────────────────────────────────────────── */
 
   /* A class made before accounts were real lives in this browser under the
      old localStorage account. Its code is offered to the server as a claim,
@@ -280,66 +628,128 @@
       if (form) return setupClassroom(fbUser, form.name, form.school);
       pendingUser = fbUser;
       setBusy(false);
-      setMode('setup');
+      setMode('setup', { focus: false });
       $('name').value = fbUser.displayName || '';
       $('name').focus();
     }).catch(function () { fail(serverTrouble(null)); });
   }
 
-  function authError(err) {
-    var c = (err && err.code) || '';
-    if (c === 'auth/invalid-credential' || c === 'auth/wrong-password' || c === 'auth/invalid-login-credentials' || c === 'auth/user-not-found')
-      return 'That email and password don’t match. If you set up your class before October 2026, choose Get started once to move it to your new account.';
-    if (c === 'auth/email-already-in-use') return 'That email already has a StudyFlow account. Sign in with it instead.';
-    if (c === 'auth/invalid-email') return 'That doesn’t look like an email address.';
-    if (c === 'auth/weak-password') return 'Choose a longer password (at least ' + MIN_PW + ' characters).';
-    if (c === 'auth/too-many-requests') return 'Too many tries. Wait a few minutes, or reset your password.';
-    if (c === 'auth/network-request-failed') return 'Can’t reach StudyFlow. Check your internet connection and try again.';
-    return 'That didn’t work' + (c ? ' (' + c.replace('auth/', '') + ')' : '') + '. Try again.';
+  function errCode(err) { return (err && err.code) || ''; }
+
+  function authFailed(err) {
+    var c = errCode(err);
+    if (c === 'auth/invalid-credential' || c === 'auth/wrong-password' || c === 'auth/invalid-login-credentials' || c === 'auth/user-not-found') {
+      /* Only a browser that still holds a pre-October-2026 class has the
+         move-it hint to give; everyone else just needs the short message. */
+      fail(legacyCode($('email').value.trim()) && mode === 'signin'
+             ? 'That email and password don’t match. Your class from before October 2026 is still in this browser: choose Create account once, with the same email, to move it to your new account.'
+             : 'That email and password don’t match.',
+           { label: 'Reset your password', run: function () { setMode('reset'); } });
+      $('password').select();
+    } else if (c === 'auth/email-already-in-use') {
+      fail('That email already has a StudyFlow account.', { label: 'Sign in instead', run: function () { setMode('signin'); } });
+    } else if (c === 'auth/invalid-email') {
+      setBusy(false); setError('email', 'That doesn’t look like an email address.');
+    } else if (c === 'auth/weak-password') {
+      setBusy(false); setError('password', 'Choose a longer password (at least ' + MIN_PW + ' characters).');
+    } else if (c === 'auth/too-many-requests') {
+      fail('Too many tries. Wait a few minutes, or reset your password now.', { label: 'Reset password', run: function () { setMode('reset'); } });
+    } else if (c === 'auth/user-disabled') {
+      fail('This account has been turned off. Contact us and we will sort it out.');
+    } else if (c === 'auth/network-request-failed') {
+      fail('Can’t reach StudyFlow. Check your internet connection and try again.');
+    } else {
+      fail('That didn’t work' + (c ? ' (' + c.replace('auth/', '') + ')' : '') + '. Try again.');
+    }
   }
+
+  /* ── Events ──────────────────────────────────────────────────────────── */
+  $('seg-signin').addEventListener('click', function () { if (!busy) setMode('signin'); });
+  $('seg-signup').addEventListener('click', function () { if (!busy) setMode('signup'); });
+  $('switch-btn').addEventListener('click', function () { if (!busy) setMode(mode === 'signin' ? 'signup' : 'signin'); });
+  $('forgot-link').addEventListener('click', function () { if (!busy) { setMode('reset', { focus: false }); $('email').focus(); } });
+  $('sent-back').addEventListener('click', function () { setMode('signin'); });
+
+  $('email').addEventListener('blur', function () { if (checkEmail(true)) suggestEmail(); });
+  $('email').addEventListener('input', function () { if ($('email').hasAttribute('aria-invalid')) checkEmail(false); $('email-hint').hidden = true; });
+  $('name').addEventListener('blur', function () { if ($('name').value) checkName(true); });
+  $('name').addEventListener('input', function () { if ($('name').hasAttribute('aria-invalid')) checkName(false); });
+  $('school').addEventListener('input', function () { if ($('school').hasAttribute('aria-invalid')) checkSchool(false); });
+  $('password').addEventListener('blur', function () { if ($('password').value) checkPassword(true); });
+  $('password').addEventListener('input', function () { updatePwRule(); if ($('password').hasAttribute('aria-invalid')) checkPassword(false); });
+  function caps(e) { if (e.getModifierState) $('caps-hint').classList.toggle('show', e.getModifierState('CapsLock')); }
+  $('password').addEventListener('keydown', caps);
+  $('password').addEventListener('keyup', caps);
+  $('password').addEventListener('blur', function () { $('caps-hint').classList.remove('show'); });
+  $('pw-toggle').addEventListener('click', function () {
+    var input = $('password'), show = input.type === 'password';
+    input.type = show ? 'text' : 'password';
+    this.setAttribute('aria-pressed', String(show));
+    this.setAttribute('aria-label', show ? 'Hide password' : 'Show password');
+  });
 
   $('auth-form').addEventListener('submit', function (e) {
     e.preventDefault();
     if (busy) return;
+    hideAlert();
     var email = $('email').value.trim(), password = $('password').value;
     var name = $('name').value.trim(), school = $('school').value.trim();
 
     if (mode === 'setup') {
-      if (name.length < 2) return showMsg('error', 'Please enter your name.');
+      if (!checkName(true)) return $('name').focus();
       return setupClassroom(pendingUser, name, school);
     }
-    if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)) return showMsg('error', 'Please enter a valid email.');
-    if (!password) return showMsg('error', 'Please enter your password.');
-
-    if (mode === 'login') {
-      setBusy(true, 'Signing in…');
-      setPersistence(auth, browserLocalPersistence).catch(function () {})
-        .then(function () { return signInWithEmailAndPassword(auth, email, password); })
-        .then(function (cred) { return afterAuth(cred.user, null); })
-        .catch(function (err) { fail(authError(err)); });
+    if (mode === 'reset') {
+      if (!checkEmail(true)) return $('email').focus();
+      setBusy(true);
+      sendPasswordResetEmail(auth, email)
+        .then(function () { sentPanel(email); })
+        .catch(function (err) {
+          setBusy(false);
+          var c = errCode(err);
+          if (c === 'auth/invalid-email') setError('email', 'That doesn’t look like an email address.');
+          else if (c === 'auth/network-request-failed') showAlert('bad', 'Can’t reach StudyFlow. Check your internet connection and try again.');
+          else if (c === 'auth/too-many-requests') showAlert('bad', 'Too many tries. Wait a few minutes and ask again.');
+          else showAlert('bad', 'Couldn’t send the link. Try again in a minute.');
+        });
       return;
     }
 
-    if (name.length < 2 || !school) return showMsg('error', 'Please fill in all fields.');
-    if (password.length < MIN_PW) return showMsg('error', 'Password must be at least ' + MIN_PW + ' characters.');
-    setBusy(true, 'Creating your account…');
+    /* Check every field, show every message, focus the first bad one. */
+    var ok = true, first = null;
+    function need(good, id) { if (!good) { ok = false; if (!first) first = id; } }
+    if (mode === 'signup') need(checkName(true), 'name');
+    need(checkEmail(true), 'email');
+    if (mode === 'signup') need(checkSchool(true), 'school');
+    need(checkPassword(true), 'password');
+    if (!ok) return $(first).focus();
+
+    if (mode === 'signin') {
+      setBusy(true);
+      setPersistence(auth, browserLocalPersistence).catch(function () {})
+        .then(function () { return signInWithEmailAndPassword(auth, email, password); })
+        .then(function (cred) { return afterAuth(cred.user, null); })
+        .catch(authFailed);
+      return;
+    }
+
+    setBusy(true);
     setPersistence(auth, browserLocalPersistence).catch(function () {})
       .then(function () { return createUserWithEmailAndPassword(auth, email, password); })
       .then(function (cred) { return updateProfile(cred.user, { displayName: name }).catch(function () {}).then(function () { return cred; }); })
       .then(function (cred) { return afterAuth(cred.user, { name: name, school: school }); })
-      .catch(function (err) { fail(authError(err)); });
+      .catch(authFailed);
   });
 
-  $('forgot').addEventListener('click', function () {
-    var email = $('email').value.trim();
-    if (!email) { showMsg('error', 'Type your email above first, then tap this again.'); $('email').focus(); return; }
-    sendPasswordResetEmail(auth, email)
-      .then(function () { showMsg('success', 'If there’s an account for ' + email + ', a reset link is on its way.'); })
-      .catch(function (err) {
-        var c = (err && err.code) || '';
-        showMsg('error', c === 'auth/invalid-email' ? 'That doesn’t look like an email address.' : 'Couldn’t send the link. Try again in a minute.');
-      });
-  });
+  function sentPanel(email) {
+    setBusy(false);
+    $('auth-form').hidden = true; $('switch').hidden = true; $('student-line').hidden = true; $('terms').hidden = true;
+    $('seg').hidden = true;
+    $('auth-title').textContent = ''; $('auth-lede').textContent = '';
+    $('sent-text').textContent = 'If there is an account for ' + email + ', a reset link is on its way. It can take a minute, and it may land in spam.';
+    $('sent').hidden = false;
+    $('sent-back').focus();
+  }
 
   // ?signout=1 comes from the dashboard's Sign out button.
   var params = new URLSearchParams(window.location.search);
@@ -358,7 +768,7 @@
       if (u && cached.uid && cached.uid === u.uid && cached.classCode) window.location.replace('teacher.html');
     });
   }
-  setMode('login');
+  setMode('signin', { focus: false });
 </script>
 </body>
 </html>

@@ -9,8 +9,9 @@ A tell is **a default nobody chose**, not proof a model made the page. A gradien
 a serif, a card is fine when it belongs to this product. The question for every
 hit: *did a person choose this for StudyFlow, or did it arrive by default?*
 
-StudyFlow's own choices (do not "fix" these; `CLAUDE.md` wins): Instrument Serif +
-DM Sans, the one blue `#4a7cf6`, the ruled notebook paper, the falling-paper hero,
+StudyFlow's own choices (do not "fix" these; `CLAUDE.md` wins): DM Sans headings
+(Instrument Serif is banned for headings; it stays only in the logo word and in
+chosen slanted lines), the one blue `#4a7cf6`, the ruled notebook paper, the falling-paper hero,
 the hold-to-build demo, the app-card mockups (they are the real card styles).
 
 ## 1. Measure
@@ -49,10 +50,18 @@ These are not countable and were found by looking:
 - **Generic headlines** that fit any company. Write what the button does.
 - **Phone width**: fanned or overlapping cards collide on a 375px screen.
 
+## Buttons the counts miss
+
+`test_buttons.js` fails on any pill-shaped thing you press (chips, tabs, segmented
+controls and round icon buttons excepted). A script that writes its own style for a
+`.btn` beats `sf-buttons.css` (the data cards' Check was a black 46px pill for
+weeks); give it a place only (margin, width), never a look.
+
 ## 3. Fix, in this order of payoff
 
 1. Remove invented claims.
-2. Make headings plain; keep one italic accent at most (the hero).
+2. Keep headings in DM Sans. A slanted Instrument Serif word in a heading is the
+   owner's choice (Dec 2026), so an `italicAccentHeadings` hit is not a failure.
 3. Cut eyebrow labels and badges above headlines; keep labels that label real data.
 4. Remove glow blobs, blur/glass, dot textures, running lights, pulsing dots,
    count-ups, and the same word-by-word reveal on every heading.

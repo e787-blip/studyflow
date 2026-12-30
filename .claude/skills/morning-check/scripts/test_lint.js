@@ -86,4 +86,10 @@ ok(kept.length === 1 && keyText(kept[0]) === 'Right' && kept[0]._lintPlace === u
 r = run([{ type: 'fill', question: 'Plants make ___ in the chloroplast', answer: 'glucose' }, { type: 'sequence', question: 'Order', items: ['a', 'b', 'c'] }]);
 ok(r.length === 2, 'fill and sequence pass through');
 
+// 11. The model caught its own mistake half way through (a real reply, Dec 19): its key is not to be trusted.
+var wait = 'Actual area = 12 × 4 = 96 m², which matches 8 × 6 = 48 m²... wait, let me recalculate: 8 × 6 = 48 m².';
+r = run([{ type: 'bigequation', question: 'Solve for x', equation: '2x = 8', answer: '5', explanation: wait }, { type: 'bigequation', question: 'Solve for x', equation: '3x = 9', answer: '3', explanation: 'Wait until both sides match, then divide by 3.' }]);
+ok(r.length === 1 && r[0].answer === '3', 'a question whose explanation stops to recalculate is dropped; an ordinary "wait" is not');
+ok(Q.lintQuestion({ type: 'fill', question: 'a ___ b', answer: 'c', explanation: 'Hmm, let me re-check that. It is d.' }) === false, 'and in the top-up too');
+
 out(fails ? fails + ' FAILED' : 'LINT OK');

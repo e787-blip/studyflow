@@ -262,6 +262,9 @@ const answers = lines => JSON.parse(JSON.stringify(W.blanks({ lines }))).map(b =
   const TYPED_IONIC = 'Our way: Al . . . Te, then Al+3 Te-2, then Al2Te3, then Aluminum Telluride. Box the answer.';
   const ionX = await build('Ionic compounds are made of positive and negative ions that attract each other and form a solid.', null, null, TYPED_IONIC);
   assert(ionX.m && ionX.m.topic === 'Ionic bonding' && ionX.asks.length === 0 && ionX.m.problems && ionX.m.problems.length >= 20, 'ionic bonding typed in the extra instructions: the app writes the problems itself');
+  const LOOSE = { methods: [{ topic: 'writing ionic compound formulas', kind: 'writing', steps: ['Write element symbol for cation', 'Determine the charges', 'Balance charges using criss-cross'], rules: [], example: [], quote: 'al...te then al+3 te-2 then al2te3 then aluminum telluride' }] };
+  const dup = await build('Ionic compounds are made of positive and negative ions that attract each other and form a solid.', null, LOOSE, 'al...te then al+3 te-2 then al2te3 then aluminum telluride');
+  assert(dup.saved && dup.saved.method.methods.length === 1 && dup.saved.method.methods[0].topic === 'Ionic bonding', 'the reader\'s loose version of the ionic method is not added beside ours: ' + (dup.saved && dup.saved.method.methods.map(m => m.topic).join(' | ')));
   const found = { methods: [{ topic: 'Two-step equations', kind: 'solving', steps: ['Draw a line', 'Divide'], rules: ['Box your answer'], example: LINE, quote: 'Draw a line, then undo and divide.' }] };
   let x = await build(LINE_NOTES, { problems: [{ lines: EQ }, { lines: EQ.map(l => l === 'x = 5' ? 'x = 6' : l) }] }, found);
   assert(x.asks.length === 1 && x.m && x.m.problems && x.m.problems.length === 1, 'equations: one call, only the proved problem saved (' + x.asks.length + ')');

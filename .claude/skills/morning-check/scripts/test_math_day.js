@@ -90,6 +90,12 @@ async function shape(p) {
     await page.waitForTimeout(1500);
     const tp = topups.filter(p => /FORMAT/.test(p)).pop() || '';
     assert(/9 MUST be "bigequation"/.test(tp), 'the top-up asks for 9 equations in 10');
+    /* A real reply (Dec 19): the last step spells out 4 × 3 × (2²) and states 96. It is 48. */
+    const swp = await page.evaluate(() => {
+      const st = last => [{ prompt: 'Calculate 8 ÷ 2.', answer: '4' }, { prompt: 'Calculate 6 ÷ 2.', answer: '3' }, { prompt: 'Drawing area is {1} × {2}. Actual area = {1} × {2} × (2²).', answer: last }];
+      return [swpValidate(st('96')).length, swpValidate(st('48')).length, swpValidate([{ prompt: 'Calculate 8 ÷ 2.', answer: '4' }, { prompt: 'There are 3 boxes of 4 pens. How many in 2/3 of them?', answer: '8' }]).length];
+    });
+    assert(swp.join() === '2,3,2', 'a step that spells out its sum is worked out: 96 is dropped, 48 is kept, a story is left alone (' + swp + ')');
     assert(!/7 or 8 MUST/.test(tp), 'and no longer asks for 7 or 8 of eight');
     await browser.close();
   }

@@ -67,8 +67,10 @@ ok(C && C.example.join('|') === 'Si ..... P|Si⁴    P⁵|Si⁴⁺    P³⁻|Si�
 ok(W.compound('Photosynthesis happens in chloroplasts. Solve 2x + 3 = 11.') === null, 'other notes are not ionic bonding');
 ok(W.compound('Salt: Na . . . Cl is common.') === null, 'dots alone, with no formula or name, are not enough');
 const bare = W.compound('Al . . . Te\nAl+3 .... Te-2\nAl2Te3\nAluminum Telluride');
-ok(bare && bare.example.join('|') === 'Al ..... Te|Al³⁺    Te²⁻|Al₂Te₃|Aluminum Telluride' && bare.rules.length === 1 && /not shorten/i.test(bare.rules[0]), 'only the steps the notes show: ' + (bare && bare.example.join('|')));
+ok(bare && bare.example.join('|') === 'Al ..... Te|Al³⁺    Te²⁻|Al₂Te₃|Aluminum Telluride' && bare.rules.length === 2 && /not shorten/i.test(bare.rules.join(' ')), 'only the steps the notes show: ' + (bare && bare.example.join('|')));
 
+ok(C.rules.some(r => /Si\u2083P\u2084, not Si\u2084P\u2083/.test(r) && /never/i.test(r)), 'the notes list Si4P3 beside Si3P4: the method says which is right: ' + C.rules.join(' / '));
+ok(bare.rules.some(r => /Al\u2082Te\u2083, not Al\u2083Te\u2082/.test(r)), 'whatever the pair');
 const made = W.keep(W.generate(C), C);
 const full = made.filter(p => p.lines.length > 2), quick = made.filter(p => p.lines.length === 2);
 ok(full.length >= 15 && quick.length >= 6, 'the app writes its own problems, many of them: ' + full.length + ' + ' + quick.length);
@@ -103,6 +105,7 @@ ok(W.blanks({ lines: ['Na ..... Mg', 'Cannot bond'] }).map(x => x.kind).join() =
 ok(W.keep([{ lines: ex.lines.map(l => l.replace('Mg₃N₂', 'Mg₂N₃')) }], C).length === 0, 'a stored wrong formula is dropped');
 /* Dec 4, the owner: the teacher does not shorten. Mg2O2 stays Mg2O2. */
 ok(!!C && /not shorten/i.test(C.rules.join(' ')), 'the method says not to shorten, so the lesson writer hears it too');
+ok(/NaCl/.test(C.rules.join(' ')) && /Never invent|only formulas that follow/i.test(C.rules.join(' ')), 'and says a charge of 1 gives no subscript, so the writer does not make up Na2Cl2: ' + C.rules.filter(r => /shorten/.test(r)).join(''));
 const MGO = { lines: ['Mg ..... O', 'Mg\u00b2    O\u2076', 'Mg\u00b2\u207a    O\u00b2\u207b', 'Mg\u2082O\u2082', 'Magnesium Oxide', '4 atoms'] };
 ok(W.keep([MGO], C).length === 1, 'Mg2O2 is a problem like any other');
 ok(W.grade(W.blanks(MGO)[4], 'Mg2O2') && !W.grade(W.blanks(MGO)[4], 'MgO'), 'and its answer is the unshortened formula');

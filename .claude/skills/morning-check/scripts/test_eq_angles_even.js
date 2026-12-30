@@ -67,7 +67,7 @@ const K = t => R.kindsFor(t).join();
 ok(K('Supplementary and complementary angles').includes('angles') && K('Angle relationships').includes('angles') && K('Angles in a triangle').includes('angles'), 'angle days');
 ok(!K('Trigonometry: finding angles').includes('angles') && !K('Angle of elevation and trigonometry').includes('angles'), 'trig days: no angle card');
 ok(K('Comparing two plans').includes('even') && K('Variables on both sides').includes('even') && K('Break-even points').includes('even'), 'same-cost days');
-ok(K('Systems of equations') === '' && K('Systems of linear equations') === '', 'a systems day keeps its x and y cards');
+ok(String(K('Systems of equations')) === 'receipts' && String(K('Systems of linear equations')) === 'receipts', 'a plain systems day gets only Two orders (Dec 22), which also asks for both unknowns');
 ok(K('Linear equations Two-step equations') === '' && K('Linear equations Solving multi-step equations') === '', 'a two-step breadcrumb gets no Find the rule card');
 ok(!K('The solar system').includes('even') && !K('Systems of inequalities').includes('even') && !K('Linear and quadratic systems').includes('even'), 'no same-cost card off topic');
 ok(K('Statistics: summarizing test scores').includes('avg') && K('Measures of central tendency').includes('avg'), 'a real model title for averages routes');

@@ -946,3 +946,389 @@ made by code.
   cards name. The research helper was cut off when the computer slept, so the
   claims above are from reading that one paper's results directly.
 
+
+## 22. Around or inside, and How big a change (Dec 16)
+
+Two equation cards (`sf-eqreal.js`, kinds `circle` and `change`), for 7.G.B.4 and
+7.RP.A.3. Notes with sources: `research_notes/Circles and percent change cards/`.
+
+What was read:
+
+- [CCSS 7.G.B.4](https://www.thecorestandards.org/Math/Content/7/G/B/4/) asks for
+  both circle formulas, using them, and an informal derivation. These cards do the
+  first two; nothing here covers the derivation.
+- [CCSS 7.RP.A.3](https://www.thecorestandards.org/Math/Content/7/RP/A/3/) lists
+  percent increase and decrease and prescribes no method.
+- The circle slips the card names (diameter used as radius, area and circumference
+  swapped) are listed as expected errors in an
+  [i-Ready Grade 7 teacher guide](https://capubstore.blob.core.windows.net/mathresources/resources/Grade_07_Concept_4/I-Ready_At-Home_Math_G7_C4_Teacher_Guide.pdf).
+  That is a curriculum guide; no readable study with circle error rates was found.
+- For percent change, [Jitendra et al. 2017](https://files.eric.ed.gov/fulltext/EJ1139512.pdf)
+  taught diagrams relating the change to the original amount (806 students, as part
+  of a multi-week program): the percent gain was significant at posttest (p = .002)
+  and not after 9 weeks (p = .286). [Dole 1999](https://merga.net.au/wp-content/uploads/DOCS/common/Uploaded%20files/Annual%20Conference%20Proceedings/1999%20Annual%20Conference%20Proceedings/Practical_Dole_1999.pdf)
+  put the original at 100% on a double number line (one class, no control group).
+
+What this does not establish: no trial of a "tap the 100%" or "around or inside"
+first step was found, and nothing specific to phones. The first steps are a
+reasoned design, not a tested one.
+
+
+## 23. Grow or shrink, Cover it, What are the chances? (Dec 18)
+
+Three equation cards (`sf-eqreal.js`, kinds `grow`, `cover`, `chance`), for
+HSF.LE.A.1, 7.G.B.6 with 7.EE.B.3 and MP.4, and 7.SP.C.5-7. Notes with sources:
+`docs/daily-question-types/research_notes/Growth chance rounding cards/`. The
+research helpers had thin access (several pages timed out), so only what each
+note marks as verified is claimed here.
+
+What was read:
+
+- [CCSS HSF.LE.A.1](https://www.thecorestandards.org/Math/Content/HSF/LE/A/1/)
+  (verified verbatim): exponential functions grow by equal FACTORS over equal
+  intervals. The card has the learner pick the factor and apply it each step.
+- Exponential growth bias (underestimating compounding) is documented from
+  Wagenaar and Sagaria 1975 and Stango and Zinman 2009, in adult samples; the
+  1975 design is disputed and so is the 2009 interpretation. Doubling-time
+  framing and short interventions reduced it in adult studies. No study of
+  grades 7-10 and no meta-analysis on tables or repeated multiplication was found,
+  so the card's "the last change is bigger than the first" step is a reasoned
+  design, not a tested one.
+- Probability: Fischbein and Schnarch (JRME 1997, grades 5, 7, 9, 11) found some
+  misconceptions fade with age and others persist. Konold 1989 describes the
+  "outcome approach" in 16 undergraduates. Natural frequencies ("out of 20")
+  helped 12-year-olds in Zhu and Gigerenzer 2006, though a 2022 review says the
+  effect is not uniformly replicated. This is why the card asks for COUNTS ("about
+  how many wins in 60 picks") and not a percent. 7.SP.C.6-7 themselves ask for
+  predicting approximate frequencies. Equiprobability bias and part-to-part "odds"
+  were NOT verified at source, so the card does not claim them; it names
+  winners-against-losers as a slip because that is a plain wrong fraction, not
+  because a study says it is common.
+- Rounding in context: Verschaffel, De Corte and Lasure 1994 (Flemish 10-11 year
+  olds) and Silver, Shapiro and Deutsch 1993 (remainder problems) report students
+  giving unrealistic answers; a search summary put realistic responses at about
+  17%, which is not verified at source. MP.4 and 7.EE.B.3 ask students to
+  interpret results in context and judge reasonableness; no CCSS line says "round
+  up" outright and 7.G.B.6 is only about area.
+
+What this does not establish: no study of these three card shapes, nothing
+specific to phones, and no effect sizes. Dot-tapping for a probability, the
+"nearest is never right" rule and the last-change step are design choices.
+
+
+## 24. Read the plan, Slide the point (Dec 19)
+
+Two equation cards (`sf-eqreal.js`, kinds `plan`, `sci`), for 7.G.A.1 and
+8.EE.A.3-4. Notes with sources:
+`docs/daily-question-types/research_notes/Scale cylinders and big numbers/`
+(it also holds a cylinder note for a card that is not built yet).
+
+Scale drawings and area:
+
+- [CCSS 7.G.A.1](https://www.thecorestandards.org/Math/Content/7/G/) asks for
+  actual lengths AND areas from a scale drawing, and for drawing to scale. The
+  card does all three.
+- [De Bock, Verschaffel and Janssens 1997](https://pedagogischestudien.nl/article/download/15009/16458/32404)
+  (in Dutch, page images read): ages 12-13 (n = 120) got 92% of the length
+  items right and 2% of the area items; ages 15-16 (n = 222) 93% and 17%.
+  Almost all the errors scaled the area like a length. That is the slip the
+  card names ("one direction only").
+- Being told to draw, or being given a drawing, did not help significantly in
+  that study, so the card does not rest on the picture: the learner must count
+  its squares, convert BOTH sides before multiplying, and then sees what one
+  square really covers.
+
+Scientific notation:
+
+- 8.EE.A.3 and A.4 read in full. The standard's own example (7 x 10^9 against
+  3 x 10^8) shows why subtracting the powers is not enough; the card names
+  that slip, though no study measuring how common it is was found.
+- [Karadeniz and Caliskan 2023](https://dergipark.org.tr/en/download/article-file/3074200)
+  (40 Turkish 8th graders): 37.5% could pick the number that is NOT in
+  scientific notation (0.3 x 10^8), and the power was moved the wrong way when
+  the front number was fixed. The card keeps the front number and the hops on
+  screen together for that reason.
+- The quantities are rounded figures from NASA, nano.gov, the UN and Cell
+  Biology by the Numbers, listed with links in the note. Two are not in it:
+  once round the Earth (40,000 km) is worked out from NASA's 12,756 km width
+  (× π = 40,074), and the 40,000-seat stadium is an example size, worded as
+  such.
+
+What this does not establish: no trial of scale-drawing practice or of
+scientific notation for ages 11-18 was found, nothing tested these two card
+shapes, and nothing is specific to phones.
+
+## 25. Find the sides, Two cans (Dec 20)
+
+Two equation cards (`sf-eqreal.js`, kinds `sides`, `cans`). Notes with
+sources: `docs/daily-question-types/research_notes/Quadratics with an area box/`
+and, for the cans, `research_notes/Scale cylinders and big numbers/cylinder_volume.md`.
+
+Find the sides (HSA.CED.A.1 and A.3, HSA.REI.B.4b, HSA.SSE.B.3a; standards
+read on thecorestandards.org through a tool that returned them in pieces):
+
+- [Didiş and Erbaş 2015](https://open.metu.edu.tr/bitstream/handle/11511/46867/index%20(6).pdf)
+  (217 Turkish tenth graders, full text read): x² − 5x + 6 = 0 was 80.6%
+  right, an area story about a rectangle 6 m longer than wide 46.1%, an
+  open-box story 3.7%. So writing the equation from the story is graded as
+  its own step, and the perimeter and adding-the-sides equations are named.
+  The paper reports wrong pairs and signs (−6 and 1 for −2 and −3) and lost
+  roots, without counts; the card shows both 8, −5 and −8, 5, because only
+  the sum tells them apart, and asks for the zero of each bracket as a tap.
+- No rate was found for keeping the negative side, using zero-product when
+  the right side is not 0, or giving the bracket's number as the root. The
+  card names them; it does not call them common.
+- Area models and algebra tiles: no randomised study found. A Spanish study
+  (two classes of 15, ages 12-13) was significant midway and not at the end
+  (p = .083); a Thai study of 26 had no comparison group; the WWC algebra
+  guide rates its related advice "minimal" evidence. The area box is
+  scaffolding the card does not claim is proven, and it is never drawn as the
+  rug (its edges are w + 8 and w − 5, and one cell is −40).
+
+Two cans (8.G.C.9): [Işıksal, Koç and Osmanoğlu 2010](https://educationandscience.ted.org.tr/article/download/861/846)
+(271 eighth graders): 60.5% predicted two cylinders made from one sheet hold
+the same and 15.1% worked out both volumes. The card asks for a guess first,
+never marks it, and shows it again beside the answer; evidence that predicting
+first helps at these ages is small and from other topics (Kim and Kasmer 2007,
+two classes; Theobald and Brod 2021, ages 6-9).
+
+What this does not establish: no study tested either card shape, nothing is
+specific to phones, and the real model's own quadratics and cylinder
+questions were not generated this run (only its day titles).
+
+
+## 26. Above and below zero, Does it scale? (Dec 21)
+
+Two equation cards (`sf-eqreal.js`, kinds `net`, `prop`). Notes:
+`docs/daily-question-types/research_notes/Fee plus rate and signed numbers/`.
+**The evidence here is thin and the log says so.** Two researchers ran; the
+study papers (PME, NCTM, Springer, Lirias) were paywalled or came back as
+unreadable binary, so every study figure is marked unverified in the notes and
+is NOT repeated here as a finding.
+
+What WAS read in full, on corestandards.org:
+
+- 7.RP.A.2a: decide proportionality "by testing for equivalent ratios in a
+  table" or a graph through the origin. This is Does it scale?'s first step.
+- 8.F.A.3: y = mx + b is linear; give examples of functions that are not
+  linear. A fee plus a rate is linear but fails the 7.RP test.
+- 7.NS.A.1c: distance between two numbers on the number line is the absolute
+  value of their difference, in real-world contexts; 6.NS.C.5 is signed
+  quantities in real contexts. So "how far from -5 to 7" is a grade 7 task.
+
+Seen only in search snippets (unverified): De Bock, Van Dooren, Verschaffel and
+colleagues call the habit of treating everything as proportional the "illusion
+of linearity" (a ceiling-painting task, "more than 80%" linear answers on a
+bag-counting task, ages and sample not seen); Van Dooren et al. 2004 report ten
+lessons for 8th graders breaking it for most students. No study of a
+y/x-constant table check, and no number-line error rates, were found.
+
+Design, from the standards and the named slips (not from an effect size):
+
+- Above and below zero: four readings (below, above, below, above) so the
+  start and the end are never next to each other, which makes the distance
+  (7 + 9 style, the two pieces added) differ from every change in the story;
+  the first draft had three readings and the answer was always one of the
+  changes, so a learner could guess it. Numbers only: it stays when a
+  teacher's own method is set. Named: down for up, adding sizes without seeing
+  one is below zero, dropping the minus, falling from the start again, taking
+  the signs off the distance.
+- Does it scale?: divide every row (the learner's job, one retry), tap
+  same-or-changes, then predict; a table with a fee takes two more boxes (what
+  each extra adds, the fixed amount). Scaling one row up is never the answer
+  (tested over 3000 tables). Switched off by a teacher's own method, because it
+  teaches one check.
+
+## 27. Two orders, How many fit? (Dec 22)
+
+Two equation cards (`sf-eqreal.js`, kinds `receipts`, `fits`). Notes:
+`docs/daily-question-types/research_notes/Two prices and fraction division/`.
+**No study of either card's shape was found, and no effect size was read.**
+
+**Two orders.** CCSS 8.EE.C.8c asks for real-world problems leading to two
+linear equations in two variables (read through a fetch tool that shortens
+quotes). Booth, Barbieri, Eyer and Pare-Blagoev 2014 (565 Algebra I students,
+symbolic elimination, not word problems) found negative-sign errors most common
+on systems, and name "solving for only one variable", so the card asks both
+prices. Buying one order twice and taking the other away appears in an Open Up
+Resources lesson (a curriculum, not a study). The WWC algebra guide rates
+filling in missing steps as "minimal" evidence. No study of errors in writing
+two equations from a story was read.
+
+**How many fit?** CCSS 6.NS.A.1 names "how many 3/4-cup servings" (read in a
+state copy of the standard). Naming the leftover as part of a cup instead of a
+serving is a documented mistake (Illustrative Mathematics task commentary; no
+rate). Siegler and Lortie-Forgues 2015: 59 US 6th and 8th graders computed
+fraction division 82% correctly but judged the direction of the result 47%
+correctly (operands below 1). The strip comes from the IES 2010 fractions guide
+(panel advice; the recommendation is rated Moderate and rests mostly on decimal
+studies).
+
+## 28. Shadow height, Draw the line (Dec 23)
+
+Two equation cards (`sf-eqreal.js`, kinds `shadow`, `draw`). Notes:
+`docs/daily-question-types/research_notes/Graphing lines and shadow heights/`.
+**No study of either card's shape was found.**
+
+**Shadow height.** CCSS 8.G.A.5 gives the angle-angle criterion and HSG.SRT.B.5
+asks for similarity used to solve problems (the second read through a
+summarising fetch tool, so check the page before quoting it). No measured rate
+was found for the additive or upside-down ratio mistakes on shadow problems;
+one upside-down ratio appears as a worked student example (Wirawong et al.
+2026). Biber 2020 (55 Grade 9 students, one selective school): 92% correct with
+the two triangles apart, 53% overlapped; this card draws them apart. Tapping
+the matching side is a design choice, not a research finding.
+
+**Draw the line.** CCSS 8.F.B.4 (rate and starting value of a linear
+relationship) and HSA.CED.A.2 (graph it, with labels and scales: the card
+draws the axes itself, so it covers only part). Hattikudur et al. 2012 (180
+students, grades 6-8, "$7 to start, $3 a week"): the start plotted at week 1
+14.4%, a wrong intercept 20%, and on a separate item a line from the origin
+33.9%. Both first two are named slips here. No study showing that plotting
+teaches more than reading a graph was found, so the card does not claim it.
+
+## 29. What goes first?, Wrap the box (Dec 25)
+
+Two equation cards (`sf-eqreal.js`, kinds `order`, `wrap`). Notes:
+`docs/daily-question-types/research_notes/Order of operations and nets/`.
+**No controlled study of either card's shape was found** ("choose the next
+operation"; nets for surface area at ages 11-18).
+
+**What goes first?** CCSS 5.OA.A.1 (brackets) and 6.EE.A.2c (evaluate in the
+conventional order); 5.OA.A.2 (write an expression that records a calculation)
+was confirmed from a search summary of state guides only. Tabak 2019 (240 students, grades 6-8, Turkey): 19% got
+6 + 5 × 2 right; 93% got 60 ÷ 4 + 23, where left to right happens to work. So
+an item where left to right gives the right answer tests nothing, and here every
+early tap has to change the answer (checked over 2000 stories, on every route).
+Bye et al. 2024 (837 US seventh graders, observational game data): 47% made at
+least one precedence error, about three times as likely when the leftmost
+operation could not go first; only 5.3% erred on both such problems, so it is
+usually a lapse, which is why the first early tap gets a named hint and a retry.
+Harrison et al. 2020 (2152 students, grades 5-12, randomised): misleading
+spacing hurt (d = 0.34), so the line is spaced evenly. No measured rate was
+found for "multiply always before divide" or for a power on the wrong base; both
+are named slips anyway. The From Here to There! game refuses invalid moves; its
+trials (g = 0.16) support this format by analogy only.
+
+**Wrap the box.** CCSS 6.G.A.4 (nets to find surface area) and 7.G.B.6, read in
+the official PDF. Tan Sisman 2010 (445 sixth graders in Ankara, after the unit;
+not to be quoted as typical of the US): a box's surface area worked out right
+6.3%, as a word problem 3.6%; the edges added 30.5% and the volume 27.1% on the
+word problem; one of each face, not doubled, 3%. All three are named slips, and
+the last is documented but rare, so do not call it the common one. Only 27%
+matched a box to its net. Classroom reports of folding and unfolding are
+encouraging but had no control group (Dogruer & Akyuz, one class of 35).
+
+## 30. Fill the bar, Stand at the angle (Dec 26)
+
+Two equation cards (`sf-eqreal.js`, kinds `bar`, `trig`). Notes:
+`docs/daily-question-types/research_notes/Percent bars and trig ratios/`.
+**No controlled study of either card's shape was found.**
+
+**Fill the bar.** CCSS 6.RP.A.3c names finding a part and finding the whole;
+finding the percent is not named there. The standards page was read through a
+fetch tool, so check it before quoting. Erdem et al. 2018 (218 seventh graders,
+Turkey): 72% had difficulty telling an amount from a percent, 64% finding the
+whole, 35% finding the part. That is why every label carries its unit and an
+amount typed for a percent is named. Baratta et al. 2010 (335 Year 9 students,
+Australia): 39% found 30% of 60. Jitendra et al. 2015 (0.46 SD) tested a six-week
+teaching package whose diagram is not a bar; **do not credit this card with
+it**. **Evidence against a bar:** Pöhler et al. 2017 (308 German seventh graders)
+estimated mastery of finding the whole at 30.5% with a bar and 49.8% as a bare
+calculation, though finding the part went the other way (61.7% and 35.3%); one
+bar item per type. So the card always asks for the whole in words and keeps
+"100%" at the end of the bar. No study read gives a rate for swapping part and
+whole; it is a named slip anyway.
+
+**Stand at the angle.** CCSS HSG.SRT.C.8 (use trigonometric ratios in applied
+right-triangle problems), with C.6 as the idea behind it; C.7 is only in the
+day's plain equations. Kendal & Stacey 1996 (8 randomly allocated Year 10
+classes, 178 students, one school): ratio teaching beat unit-circle teaching at
+finding sides, and the commonest error in both was multiplying instead of
+dividing. Ratio-taught students succeeded on 94% of multiply-only questions and
+77% of those needing division. So about a third of the stories put x on the
+bottom, and that slip is named. The paper gives no effect size and its table
+and F value disagree: do not work one out. Naming the sides first, and turning
+the triangle round, are design choices, not findings.
+
+## 31. Square it up, Make them match (Dec 27)
+
+Two equation cards (`sf-eqreal.js`, kinds `root`, `packs`). Notes:
+`docs/daily-question-types/research_notes/Roots and common multiples/`.
+**No controlled study of either card's shape was found.** Do not call either
+one proven.
+
+**Square it up.** CCSS 8.EE.A.2 (use square and cube root symbols for x² = p
+and x³ = p) and 8.NS.A.2, whose own example squeezes √2 between 1 and 2, then
+1.4 and 1.5. İşleyen & Mercan 2013 (53 Turkish 8th graders): 26.4% placed four
+roots on a line correctly, and some used half the area, or the area, as a
+square's side. So the card starts by picking the equation (4 × s is offered
+and named) and squeezes with each tapped number squared in front of the
+learner. No source was found for "side = area ÷ 4" as a student error.
+The stories ask for a length, so only the positive root applies.
+
+**Make them match.** CCSS 6.NS.B.4, including a + b = g(m + n), which the card
+asks for. The standard does not mention story problems; it limits LCM inputs
+to 12, and so does the card. It is off when the notes show a teacher's method
+(a teacher may use prime factorization or a ladder), and so is the tenths
+squeeze of Square it up. Lestari & Nahdataeni 2022 (59 Indonesian 7th graders) report
+students using the GCF method on LCM stories and the other way, with no count
+of swaps and a table that disagrees with its own text. The card never says
+"GCF" or "LCM" in the story: the learner builds the rows or the bags.
+
+## 32. Leap ahead, Same-size pieces (Dec 28)
+
+Two equation cards (`sf-eqreal.js`, kinds `leap`, `cut`). Notes:
+`docs/daily-question-types/research_notes/Sequences and unlike fractions/`.
+**No study of either card's shape was found.** Standards wording came through a
+fetch tool in pieces: check it before quoting.
+
+**Leap ahead.** CCSS HSF.BF.A.2, HSF.LE.A.2; 8.F.B.4 behind them. "Which term has
+this value" is not named in any of them: it is our step. El Mouhayar & Jurdak 2015
+(1232 students, grades 4-11, Lebanon; shares of coded answers, linear and
+non-linear tasks together, NOT error rates): asked for step 9, 67% went on adding
+one at a time; asked for step 100 (grades 4-8 only, 892 answers), 26% did, 32% went from the
+start by jumps and 26% scaled up an earlier term. So the card asks for a far term, and the start is
+never the change or twice it, or scaling and "one change for every term" would
+come out right. No measured rate was found for the one-step-too-many slip; it is
+named because the arithmetic makes it easy to spot.
+
+**Same-size pieces.** CCSS 5.NF.A.1 and A.2, whose own example of an answer to
+doubt is 2/5 + 1/2 = 3/7, because 3/7 is less than 1/2: that is why the guess
+comes first. In US grades 6 and 8, adding and subtracting was right 80% of the
+time with like denominators and 55% with unlike ones (cited second hand; see the
+notes). Any common denominator is allowed by the standard, so the card takes any.
+Bars: the IES guide recommends pictures (moderate evidence); one grade 3 study
+found circles added nothing over symbols for LIKE denominators; no direct test of
+bars for unlike denominators was found. Do not call the card proven.
+
+## 33. Swap it in, Part of a part (Dec 29)
+
+Two equation cards (`sf-eqreal.js`, kinds `swap`, `part`). Notes:
+`docs/daily-question-types/research_notes/Substitution and fraction multiplication/`.
+**No study of either card's shape was found.** Standards wording and some papers
+came through a fetch tool: check before quoting.
+
+**Swap it in.** CCSS 8.EE.C.8b-c, HSA.REI.C.6 (none of them names substitution; 8b
+says "algebraically"). The IES algebra guide (2015) shows substitution where an
+equation already says "x =", with the brackets kept. No count was found for lost
+brackets, for stopping after one unknown or for checking in only one equation:
+they are named because the arithmetic makes them easy to spot, so **do not call
+them common**. Johari & Shahrill 2020 (30 Year 9 students, Brunei, topic not yet
+taught, not linear pairs): 6 replaced the letter in only one of its two places.
+A tap that added the brackets by itself would hide the step the card is for, so
+the learner taps each thing, and then chooses the line.
+
+**Part of a part.** CCSS 5.NF.B.4 (4b's rectangle), B.5 (compare the product with
+a factor without multiplying: the guess), B.6. Siegler, Thompson & Schneider 2011
+(48 US sixth and eighth graders): 34% of students kept a shared bottom number, and
+equal bottoms were harder than unequal (38% v 54% in grade 6, 67% v 79% in grade
+8; overall difference p < .10). So one of the two stories on a day has equal
+bottoms. Siegler & Lortie-Forgues 2015 (59 US students): 31% right on whether a
+product of two fractions below 1 beats the larger one, though 81% of their
+products were right. That is why the guess is asked; no direct test of asking it
+first was found. The IES fractions guide (2010) describes this picture; its
+"moderate" rating does not rest on trials of it. No controlled study of area
+models for fraction × fraction was found. In a tiny sample only 2 of 5 middle
+school TEACHERS found "2/3 of the shaded part" in a finished drawing, so the card
+cuts only the shaded part first and runs the cuts across afterwards.

@@ -142,7 +142,8 @@
   /* ── FRACTIONS ────────────────────────────────────────────────────────── */
   function fracPair(sameDen) {
     var dens = [2, 3, 4, 5, 6, 8, 10, 12];
-    var b = pick(dens), d = sameDen ? b : pick(dens);
+    var b = pick(dens), d = b;
+    while (!sameDen && d === b) d = pick(dens);
     var a = ri(1, b - 1), c = ri(1, d - 1);
     return { a: a, b: b, c: c, d: d };
   }
@@ -167,11 +168,40 @@
       hint: 'Common bottom first, then subtract the tops.',
       why: 'A common bottom is ' + L + ': ' + (p.a * (L / p.b)) + '/' + L + ' ' + M + ' ' + (p.c * (L / p.d)) + '/' + L + ' = ' + n + '/' + L + (frac(n, L) !== n + '/' + L ? ', which simplifies to ' + frac(n, L) : '') + '.' };
   }
+  /* Dec 28. A day about adding and taking away was padded with "6/10 ÷ 5/6". */
+  function fracWhole() {
+    var b = pick([3, 4, 5, 6, 8]), a = ri(1, b - 1); while (gcd(a, b) > 1) a = ri(1, b - 1);
+    return { q: 'Subtract the fractions', eq: '1 ' + M + ' ' + a + '/' + b, ans: (b - a) + '/' + b,
+      hint: 'How many pieces of that size make 1 whole?', why: '1 whole is ' + b + '/' + b + ', and ' + b + '/' + b + ' ' + M + ' ' + a + '/' + b + ' = ' + (b - a) + '/' + b + '.' };
+  }
   function fracMul() {
     var p = fracPair(false), n = p.a * p.c, d = p.b * p.d;
     return { q: 'Multiply the fractions', eq: p.a + '/' + p.b + ' × ' + p.c + '/' + p.d, ans: frac(n, d),
       hint: 'Multiply the tops, multiply the bottoms, then simplify.',
       why: 'Tops: ' + p.a + ' × ' + p.c + ' = ' + n + '. Bottoms: ' + p.b + ' × ' + p.d + ' = ' + d + '. So ' + n + '/' + d + (frac(n, d) !== n + '/' + d ? ', which simplifies to ' + frac(n, d) : '') + '.' };
+  }
+  /* Dec 29. A multiplying-fractions day was filled with adding and dividing. */
+  function fracMulWhole() {
+    var d = pick([3, 4, 5, 6, 8]), n = ri(1, d - 1), k = ri(2, 9), t = n * k;
+    return { q: 'Multiply', eq: k + ' × ' + n + '/' + d, ans: frac(t, d),
+      hint: 'That is ' + n + '/' + d + ', ' + k + ' times over.',
+      why: k + ' × ' + n + ' = ' + t + ' pieces, each 1/' + d + ', so ' + t + '/' + d + (frac(t, d) !== t + '/' + d ? ' = ' + frac(t, d) : '') + '.' };
+  }
+  function fracPart() {
+    var p = fracPair(false), n = p.a * p.c, d = p.b * p.d;
+    return { q: 'Find the part', eq: p.a + '/' + p.b + ' of ' + p.c + '/' + p.d, ans: frac(n, d),
+      hint: '"Of" means multiply here.',
+      why: p.a + '/' + p.b + ' × ' + p.c + '/' + p.d + ' = ' + n + '/' + d + (frac(n, d) !== n + '/' + d ? ' = ' + frac(n, d) : '') + '.' };
+  }
+  function wpPart() {
+    var b = pick([3, 4, 5]), d = pick([2, 4, 5, 8]); while (b === d) d = pick([2, 4, 5, 8]);
+    var a = ri(1, b - 1), c = ri(1, d - 1), s = pick([['A garden bed is planted with vegetables on ', ' of it. Beans fill ', ' of the vegetable part.', ['bed', 'are beans']], ['A phone battery is ', ' full. A long game uses ', ' of what is there.', ['battery', 'does the game use']], ['A pan has ', ' of a tray of brownies left. Friends eat ', ' of what is left.', ['tray', 'do the friends eat']]]);
+    return { scenario: s[0] + c + '/' + d + s[1] + a + '/' + b + s[2],
+      question: 'Cut the whole ' + s[3][0] + ' into ' + b * d + ' equal pieces. How many of them ' + s[3][1] + '?',
+      steps: [st('Cut the whole into equal pieces: multiply ' + d + ' by ' + b + '.', b * d, 'pieces', 'Each ' + (d === 2 ? 'half' : '1/' + d) + ' is cut into ' + b + '.'),
+              st('Multiply the tops, ' + a + ' by ' + c + ', to count the pieces you want.', a * c, 'pieces', 'Take ' + a + ' out of every ' + b + ', in each of ' + c + ' parts.')],
+      answer: String(a * c), hint: 'It is a part of a part, so it is smaller than ' + c + '/' + d + '.',
+      explanation: a + '/' + b + ' × ' + c + '/' + d + ' = ' + a * c + '/' + b * d + '.' };
   }
   function fracDiv() {
     var p = fracPair(false), n = p.a * p.d, d = p.b * p.c;
@@ -568,6 +598,87 @@
       hint: 'Sum of angles = (sides − 2) × 180°.', why: '(' + n + ' ' + M + ' 2) × 180 = ' + (n - 2) + ' × 180 = ' + ((n - 2) * 180) + '°.' };
   }
 
+  /* ── TRIGONOMETRY (Dec 26) ──────────────────────────────────────────────
+     HSG.SRT.C.6-7. Whole-number triangles, so no calculator is needed: a
+     trigonometry day used to be filled with "x + 7 = 15". */
+  var TRIPLES = [[3, 4, 5], [4, 3, 5], [5, 12, 13], [12, 5, 13], [8, 15, 17], [15, 8, 17], [7, 24, 25], [24, 7, 25]];
+  function tgRatio(fn) {
+    var t = pick(TRIPLES), k = ri(1, 3), top = fn === 'cos' ? t[1] : t[0], bot = fn === 'tan' ? t[1] : t[2];
+    var names = { sin: 'opposite ÷ hypotenuse', cos: 'adjacent ÷ hypotenuse', tan: 'opposite ÷ adjacent' };
+    return { q: 'Find the ratio', eq: 'Right triangle, seen from angle A: opposite ' + t[0] * k + ', adjacent ' + t[1] * k + ', hypotenuse ' + t[2] * k + '. ' + fn + ' A = ?', ans: frac(top * k, bot * k),
+      hint: 'Write it as a fraction in lowest terms: ' + names[fn] + '.', why: fn + ' A = ' + names[fn] + ' = ' + top * k + '/' + bot * k + (k > 1 ? ' = ' + frac(top, bot) : '') + '.' };
+  }
+  function tgSin() { return tgRatio('sin'); }
+  function tgCos() { return tgRatio('cos'); }
+  function tgTan() { return tgRatio('tan'); }
+  function tgSide(fn) {
+    var t = pick(TRIPLES), k = ri(2, 6), L = { sin: ['opposite side', 'hypotenuse'], cos: ['adjacent side', 'hypotenuse'], tan: ['opposite side', 'adjacent side'] }[fn];
+    var a = fn === 'cos' ? t[1] : t[0], b = fn === 'tan' ? t[1] : t[2], down = Math.random() < .5;
+    var known = down ? L[0] : L[1], want = down ? L[1] : L[0], n = down ? a : b, m = down ? b : a;
+    return { q: 'Find the side', eq: fn + ' A = ' + a + '/' + b + '. The ' + known + ' is ' + n * k + '. Find the ' + want + '.', ans: String(m * k),
+      hint: fn + ' A is the ' + L[0] + ' over the ' + L[1] + '.', why: fn + ' A = ' + a + '/' + b + ', and ' + n + ' became ' + n * k + ' (times ' + k + '), so the ' + want + ' is ' + m + ' × ' + k + ' = ' + m * k + '.' };
+  }
+  function tgSideSin() { return tgSide('sin'); }
+  function tgSideCos() { return tgSide('cos'); }
+  function tgSideTan() { return tgSide('tan'); }
+  function tgCo() {
+    var a = ri(10, 80); if (a === 45) a = 40;
+    var s = Math.random() < .5;
+    return { q: 'Solve for x', eq: (s ? 'sin ' : 'cos ') + a + '° = ' + (s ? 'cos ' : 'sin ') + 'x°', ans: String(90 - a),
+      hint: 'The two sharp angles of a right triangle add up to 90°. The side opposite one is adjacent to the other.', why: '90 ' + M + ' ' + a + ' = ' + (90 - a) + '. The side opposite one sharp angle is adjacent to the other, so the sine of one is the cosine of the other.' };
+  }
+
+  /* ── SEQUENCES (Dec 28) ─────────────────────────────────────────────────
+     HSF.BF.A.2, HSF.LE.A.2. A sequences day was filled with "x + 7 = 15". The
+     start is never the change or twice it, or "one change for every term" and
+     "term 20 is twice term 10" would come out right. */
+  function sqA() { var a, d; do { a = ri(2, 30); d = pick([2, 3, 4, 5, 6, 7, 8, 9, -2, -3, -4, -5]); if (d < 0) a += 40; } while (a === d || a === 2 * d); return { a: a, d: d, at: function (n) { return a + d * (n - 1); } }; }
+  function sqG() { var a, r; do { a = ri(1, 7); r = pick([2, 3, 4, 5]); } while (a === r); return { a: a, r: r, at: function (n) { return a * Math.pow(r, n - 1); } }; }
+  function sqList(s, n) { var o = []; for (var i = 1; i <= n; i++) o.push(s.at(i)); return o.join(', '); }
+  function sqBy(d) { return d < 0 ? 'goes down by ' + (-d) : 'goes up by ' + d; }
+  function sqNext() { var s = sqA(); return { q: 'Find the next number', eq: sqList(s, 4) + ', ...', ans: String(s.at(5)), hint: 'How far is it from one number to the next?', why: 'Each number ' + sqBy(s.d) + ', so after ' + s.at(4) + ' comes ' + s.at(5) + '.' }; }
+  function sqGap() { var s = sqA(), k = ri(2, 4), o = []; for (var i = 1; i <= 5; i++) o.push(i === k ? '__' : s.at(i)); return { q: 'Find the missing number', eq: o.join(', '), ans: String(s.at(k)), hint: 'Look at two numbers that are side by side.', why: 'Each number ' + sqBy(s.d) + ', so the missing one is ' + s.at(k) + '.' }; }
+  function sqDiff() { var s = sqA(); return { q: 'Find the common difference', eq: sqList(s, 4) + ', ...', ans: String(s.d), hint: 'Take one number away from the number after it. It can be negative.', why: s.at(2) + ' ' + M + ' ' + s.at(1) + ' = ' + sg(s.d) + '.' }; }
+  function sqNth() { var s = sqA(), n = ri(8, 20); return { q: 'Find term ' + n, eq: sqList(s, 4) + ', ...', ans: String(s.at(n)), hint: 'Term 1 is ' + s.a + '. The change happens ' + (n - 1) + ' times after that.', why: 'From term 1 to term ' + n + ' is ' + (n - 1) + ' steps: ' + s.a + (s.d < 0 ? ' ' + M + ' ' : ' + ') + Math.abs(s.d) + ' × ' + (n - 1) + ' = ' + sg(s.at(n)) + '.' }; }
+  function sqWhich() { var s = sqA(), n = ri(9, 25), v = s.at(n); if (v < 1) { n = 7; v = s.at(n); } return { q: 'Which term is it?', eq: sqList(s, 4) + ', ... Which term is ' + v + '?', ans: String(n), hint: 'How many steps is it from ' + s.a + ' to ' + v + '? Then remember that ' + s.a + ' is term 1.', why: 'From ' + s.a + ' to ' + v + ' is ' + Math.abs(v - s.a) + ', which is ' + (n - 1) + ' steps of ' + Math.abs(s.d) + '. Term 1 comes before any step, so it is term ' + n + '.' }; }
+  function sqRule() { var a = ri(3, 20), d = ri(2, 9), n = ri(5, 20), def = 'a(n) = ' + a + ' + ' + d + '(n ' + M + ' 1). Find a(' + n + ').'; return { same: true, q: def, eq: def, ans: String(a + d * (n - 1)), hint: 'Put the number in place of n. Brackets first.', why: a + ' + ' + d + ' × ' + (n - 1) + ' = ' + (a + d * (n - 1)) + '.' }; }
+  function sgNext() { var s = sqG(); return { q: 'Find the next number', eq: sqList(s, 4) + ', ...', ans: String(s.at(5)), hint: 'What is each number multiplied by to get the next?', why: 'Each number is ' + s.r + ' times the one before: ' + s.at(4) + ' × ' + s.r + ' = ' + s.at(5) + '.' }; }
+  function sgGap() { var s = sqG(), k = ri(2, 4), o = []; for (var i = 1; i <= 5; i++) o.push(i === k ? '__' : s.at(i)); return { q: 'Find the missing number', eq: o.join(', '), ans: String(s.at(k)), hint: 'Look at two numbers side by side. What is the first multiplied by?', why: 'Each number is ' + s.r + ' times the one before, so the missing one is ' + s.at(k) + '.' }; }
+  function sgRatio() { var s = sqG(); return { q: 'Find the common ratio', eq: sqList(s, 4) + ', ...', ans: String(s.r), hint: 'Divide one number by the number before it.', why: s.at(2) + ' ÷ ' + s.at(1) + ' = ' + s.r + '.' }; }
+  function sgNth() { var s = sqG(), n = s.r === 2 ? ri(6, 8) : s.r === 3 ? 6 : 5; return { q: 'Find term ' + n, eq: sqList(s, 3) + ', ...', ans: String(s.at(n)), hint: 'Keep multiplying by the same number until you reach term ' + n + '.', why: s.a + ' × ' + s.r + '^' + (n - 1) + ' = ' + s.at(n) + '.' }; }
+  function sgWhich() { var s = sqG(), n = s.r === 2 ? ri(6, 9) : ri(5, 6); return { q: 'Which term is it?', eq: sqList(s, 3) + ', ... Which term is ' + s.at(n) + '?', ans: String(n), hint: 'Keep going until you reach it, counting the terms.', why: 'Multiplying by ' + s.r + ' again and again from ' + s.a + ' reaches ' + s.at(n) + ' at term ' + n + '.' }; }
+  function sgRule() { var a = ri(2, 6), r = ri(2, 4), n = r === 2 ? ri(4, 7) : ri(3, 5), def = 'a(n) = ' + a + ' * ' + r + '^(n ' + M + ' 1). Find a(' + n + ').'; return { same: true, q: def, eq: def, ans: String(a * Math.pow(r, n - 1)), hint: 'Put the number in place of n. Work out the power before you multiply.', why: r + '^' + (n - 1) + ' = ' + Math.pow(r, n - 1) + ', and ' + a + ' × ' + Math.pow(r, n - 1) + ' = ' + (a * Math.pow(r, n - 1)) + '.' }; }
+  function wpRows() {
+    var a = ri(11, 24), d = ri(2, 5), n = ri(8, 20), t = a + d * (n - 1);
+    return { scenario: 'The front row of a hall has ' + a + ' seats. Each row behind it has ' + d + ' more than the row in front.',
+      question: 'How many seats are in row ' + n + '?',
+      steps: [st('Multiply ' + d + ' by ' + (n - 1) + ', the rows after row 1.', d * (n - 1), 'seats', 'Row 1 has no extra seats yet.'),
+              st('Add {1} and ' + a + '.', t, 'seats', 'Row 1 already had ' + a + '.')],
+      answer: String(t), hint: 'Row 1 has ' + a + '. The extra seats start in row 2.',
+      explanation: 'Row ' + n + ' is ' + (n - 1) + ' rows after row 1: ' + d + ' × ' + (n - 1) + ' = ' + (d * (n - 1)) + ' extra seats, and ' + a + ' + ' + (d * (n - 1)) + ' = ' + t + '.' };
+  }
+  function wpDoubling() {
+    var a = ri(3, 9), t = a * 8;
+    return { scenario: a + ' people hear some news on Monday. Each day after that, twice as many people hear it as the day before.',
+      question: 'How many hear it on Thursday?',
+      steps: [st('Multiply ' + a + ' by 2 for Tuesday.', a * 2, 'people', 'Twice as many as Monday.'), st('Multiply {1} by 2 for Wednesday.', a * 4, 'people', 'Twice as many as Tuesday.'), st('Multiply {2} by 2 for Thursday.', t, 'people', 'Twice as many as Wednesday.')],
+      answer: String(t), hint: 'Go one day at a time.', explanation: 'Monday ' + a + ', Tuesday ' + a * 2 + ', Wednesday ' + a * 4 + ', Thursday ' + t + '.' };
+  }
+
+  /* Adding or taking away unlike fractions, counted in same-size pieces, so
+     every step has a whole-number answer the step boxes can grade. */
+  function wpPieces() {
+    var p = pick([[1, 2, 1, 3, 6, 'sixths'], [3, 4, 2, 3, 12, 'twelfths'], [4, 5, 1, 2, 10, 'tenths'], [2, 3, 3, 5, 15, 'fifteenths'], [3, 4, 2, 5, 20, 'twentieths'], [3, 4, 1, 6, 12, 'twelfths'], [5, 6, 1, 4, 12, 'twelfths'], [3, 4, 5, 8, 8, 'eighths']]);
+    var x = p[0] + '/' + p[1], y = p[2] + '/' + p[3], a = p[0] * p[4] / p[1], b = p[2] * p[4] / p[3], add = Math.random() < .5, t = add ? a + b : a - b, one = p[5];
+    return { scenario: add ? 'A recipe takes ' + x + ' cup of oats and ' + y + ' cup of raisins.' : 'A jar holds ' + x + ' cup of honey. A recipe uses ' + y + ' cup of it.',
+      question: add ? 'How many ' + one + ' of a cup is that in all?' : 'How many ' + one + ' of a cup are left?',
+      steps: [st('Write ' + x + ' as ' + one + '. How many ' + one + ' is it?', a, one, 'One whole cup is ' + p[4] + ' ' + one + '.'),
+              st('Write ' + y + ' as ' + one + '. How many ' + one + ' is it?', b, one, 'One whole cup is ' + p[4] + ' ' + one + '.'),
+              st(add ? 'Add {1} and {2}.' : 'Subtract {2} from {1}.', t, one, 'The pieces are the same size now, so count them.')],
+      answer: String(t), hint: 'You can only count pieces together when they are the same size.',
+      explanation: x + ' = ' + a + '/' + p[4] + ' and ' + y + ' = ' + b + '/' + p[4] + ', so ' + (add ? 'together that is ' : 'what is left is ') + t + '/' + p[4] + ' of a cup.' };
+  }
+
   /* ── DATA AND PROBABILITY ─────────────────────────────────────────────── */
   function list(n, lo, hi) { var a = []; for (var i = 0; i < n; i++) a.push(ri(lo, hi)); return a; }
   function statMean() {
@@ -622,6 +733,50 @@
     return { q: 'Find the probability', eq: 'There are ' + r + ' ' + thing[0] + ' and ' + b + ' ' + thing[1] + ' ' + thing[2] + '. One is picked at random. P(' + (which ? thing[0] : thing[1]) + ')?', ans: frac(n, r + b),
       hint: 'Probability = favourable outcomes ÷ all outcomes. Simplify.',
       why: n + ' of the ' + (r + b) + ' are ' + (which ? thing[0] : thing[1]) + ', so ' + n + '/' + (r + b) + (frac(n, r + b) !== n + '/' + (r + b) ? ' = ' + frac(n, r + b) : '') + '.' };
+  }
+
+  /* Dec 29. Probability had no family: a probability day was filled with means
+     and medians, and a compound-events day with "x + 7 = 15". */
+  var BAGS2 = [['red', 'blue', 'marbles in a bag'], ['green', 'yellow', 'counters in a cup'], ['black', 'white', 'socks in a drawer']];
+  function prNot() {
+    var a = ri(2, 9), b = ri(2, 9), t = pick(BAGS2), n = a + b;
+    return { q: 'Find the probability', eq: 'There are ' + a + ' ' + t[0] + ' and ' + b + ' ' + t[1] + ' ' + t[2] + '. One is picked at random. P(not ' + t[0] + ')?', ans: frac(b, n),
+      hint: 'Count everything that is NOT ' + t[0] + ', out of all of them.',
+      why: b + ' of the ' + n + ' are not ' + t[0] + ', so ' + b + '/' + n + (frac(b, n) !== b + '/' + n ? ' = ' + frac(b, n) : '') + '.' };
+  }
+  function prExpect() {
+    var d = pick([4, 5, 6, 8, 10]), n = ri(1, 3), k = ri(4, 12);
+    if (gcd(n, d) !== 1) n = 1;
+    var s = pick([['of winning a game', 'games', 'wins'], ['of rain on a day', 'days', 'rainy days'], ['of a spinner landing on red', 'tries', 'reds']]);
+    return { q: 'Find how many to expect', eq: 'The chance ' + s[0] + ' is ' + n + '/' + d + '. How many ' + s[2] + ' would you expect in ' + d * k + ' ' + s[1] + '?', ans: String(n * k),
+      hint: 'Take that fraction of ' + d * k + '.', why: n + '/' + d + ' of ' + d * k + ' is ' + d * k + ' ÷ ' + d + ' × ' + n + ' = ' + n * k + '.' };
+  }
+  function prTried() {
+    var n = pick([20, 30, 40, 50, 60]), a = ri(3, n - 5), w = pick(['A dropped cup landed upright', 'A shot went in', 'A bus came late']);
+    return { q: 'Find the probability', eq: w + '. That happened ' + a + ' times in ' + n + ' tries. What is the experimental probability?', ans: frac(a, n),
+      hint: 'How many times it happened, out of all the tries. Simplify.', why: a + ' out of ' + n + ' is ' + a + '/' + n + (frac(a, n) !== a + '/' + n ? ' = ' + frac(a, n) : '') + '.' };
+  }
+  function prCoinCube() {
+    var c = pick(['heads', 'tails']), k = ri(1, 6), g = ri(2, 4), e = pick([['a ' + k, 1], ['an even number', 3], ['an odd number', 3], ['a number greater than ' + g, 6 - g]]);
+    return { q: 'Find the probability', eq: 'You flip a coin and roll a number cube. P(' + c + ' and ' + e[0] + ')?', ans: frac(e[1], 12),
+      hint: 'There are 2 × 6 = 12 equally likely results. How many of them fit?',
+      why: 'There are 2 × 6 = 12 results, and ' + e[1] + (e[1] === 1 ? ' has ' : ' have ') + c + ' and ' + e[0] + ': ' + e[1] + '/12' + (frac(e[1], 12) !== e[1] + '/12' ? ' = ' + frac(e[1], 12) : '') + '.' };
+  }
+  function prCoins() {
+    var e = pick([['two heads', 1], ['two tails', 1], ['one of each', 2], ['at least one head', 3]]);
+    return { q: 'Find the probability', eq: 'Two coins are flipped. P(' + e[0] + ')?', ans: frac(e[1], 4),
+      hint: 'List them: HH, HT, TH, TT. How many fit?', why: 'Of HH, HT, TH and TT, ' + e[1] + (e[1] === 1 ? ' fits' : ' fit') + ', so ' + e[1] + '/4' + (e[1] === 2 ? ' = 1/2' : '') + '.' };
+  }
+  function prBagTwice() {
+    var a = ri(1, 5), b = ri(1, 5), t = pick(BAGS2), n = a + b, x = pick([0, 1]), y = pick([0, 1]), v = [a, b], top = v[x] * v[y];
+    return { q: 'Find the probability', eq: 'A bag has ' + a + ' ' + t[0] + ' and ' + b + ' ' + t[1] + ' counters. One is picked, put back, and one is picked again. P(' + t[x] + ', then ' + t[y] + ')?', ans: frac(top, n * n),
+      hint: 'It is put back, so both picks have the same chances. Multiply them.',
+      why: v[x] + '/' + n + ' × ' + v[y] + '/' + n + ' = ' + top + '/' + n * n + (frac(top, n * n) !== top + '/' + n * n ? ' = ' + frac(top, n * n) : '') + '.' };
+  }
+  function prWays() {
+    var a = ri(2, 6), b = ri(2, 6), c = ri(2, 4), t = pick([['shirts', 'trousers', 'hats', 'outfits', 'You have'], ['breads', 'fillings', 'drinks', 'lunches', 'A cafe has'], ['colours', 'sizes', 'styles', 'bikes', 'A shop has']]), three = Math.random() < .5;
+    return { q: 'Count the outcomes', eq: t[4] + ' ' + a + ' ' + t[0] + (three ? ', ' : ' and ') + b + ' ' + t[1] + (three ? ' and ' + c + ' ' + t[2] : '') + ', and you pick one of each. How many different ' + t[3] + ' are there?', ans: String(a * b * (three ? c : 1)),
+      hint: 'Every choice of one goes with every choice of the next: multiply.', why: a + ' × ' + b + (three ? ' × ' + c : '') + ' = ' + a * b * (three ? c : 1) + '.' };
   }
 
   /* ── NUMBER THEORY AND ROUNDING ───────────────────────────────────────── */
@@ -787,6 +942,26 @@
       answer: String(base * f), hint: 'Find how many times bigger the batch is, then scale the amount.',
       explanation: want + ' ÷ ' + cookies + ' = ' + f + ', so she needs ' + base + ' × ' + f + ' = ' + (base * f) + ' ' + item + '.' };
   }
+  /* Dec 26: the ratio is given, so no calculator is needed. */
+  function wpHill() {
+    var tn = pick([2, 3, 4, 5, 6, 8]) / 10, d = 10 * ri(2, 9), who = pick(['A straight ski run', 'A straight hill path', 'A cable car line']);
+    var h = Math.round(tn * d), base = 10 * ri(2, 9);
+    return { scenario: who + ' rises at an angle whose tangent is ' + tn + '. It starts ' + base + ' m above the sea and goes ' + d + ' m across, measured flat.',
+      question: 'How high above the sea is the top?',
+      steps: [st('Multiply ' + d + ' by ' + tn + '.', h, 'm', 'The tangent is the height gained over the distance across.'),
+              st('Add {1} and ' + base + '.', h + base, 'm', 'It did not start at the sea.')],
+      answer: String(h + base), hint: 'Tangent = height gained ÷ distance across.',
+      explanation: 'It climbs ' + d + ' × ' + tn + ' = ' + h + ' m. It started at ' + base + ' m, so the top is ' + (h + base) + ' m above the sea.' };
+  }
+  function wpKite() {
+    var sn = pick([5, 6, 7, 8, 9]) / 10, L = 10 * ri(2, 9), hand = pick([1, 2]), h = Math.round(sn * L);
+    return { scenario: 'A kite string ' + L + ' m long is pulled straight. It makes an angle with the ground whose sine is ' + sn + '. The hand holding it is ' + hand + ' m above the ground.',
+      question: 'How high above the ground is the kite?',
+      steps: [st('Multiply ' + L + ' by ' + sn + '.', h, 'm', 'The sine is the height over the length of the string.'),
+              st('Add {1} and ' + hand + '.', h + hand, 'm', 'The string starts at the hand, not at the ground.')],
+      answer: String(h + hand), hint: 'Sine = height ÷ length of the string.',
+      explanation: 'The kite is ' + L + ' × ' + sn + ' = ' + h + ' m above the hand, and the hand is ' + hand + ' m up, so the kite is ' + (h + hand) + ' m above the ground.' };
+  }
   function wpConsecutive() {
     var n = ri(5, 40);
     return { scenario: 'Three whole numbers in a row (consecutive numbers) add up to ' + (3 * n) + '.',
@@ -943,6 +1118,7 @@
   var EQ = {
     integers:    [intAdd, intSub, intMul, intDiv, intMix],
     arithmetic:  [opsA, opsB, opsC, opsD, opsE],
+    fracadd:     [fracAddUnlike, fracSub, fracWhole, fracAddUnlike, fracSub],
     fractions:   [fracAddSame, fracAddUnlike, fracSub, fracMul, fracDiv, fracSimplify, fracOf],
     decimals:    [decAdd, decSub, decMul, decDiv],
     percent:     [pctOf, pctWhat, pctChange, pctWhole, pctRate],
@@ -953,6 +1129,13 @@
     lines:       [lnSlope, lnReadSlope, lnYAt, lnXAt, lnMidpoint, lnDistance],
     quadratics:  [quSquare, quFactor, quDiffSq, quSolve, quExpand, quDisc, quLead],
     geometry:    [geoRectArea, geoRectPerim, geoTriArea, geoCircle, geoPythHyp, geoPythLeg, geoVolume, geoTriAngle, geoSupp, geoPolygon],
+    arithseq:    [sqNext, sqGap, sqDiff, sqNth, sqWhich, sqRule],
+    geoseq:      [sgNext, sgGap, sgRatio, sgNth, sgWhich, sgRule],
+    sequences:   [sqNext, sgNext, sqNth, sgGap, sqWhich, sgNth, sqRule, sgRatio],
+    trig:        [tgSin, tgSideSin, tgCos, tgSideCos, tgTan, tgSideTan, tgCo],
+    fracmul:     [fracMul, fracPart, fracOf, fracMulWhole],
+    probability: [statProb, prNot, prExpect, prTried],
+    compound:    [prCoinCube, prBagTwice, prWays, prCoins],
     data:        [statMean, statMedian, statMedianEven, statMode, statRange, statMissing, statProb],
     numbers:     [ntGcf, ntLcm, ntFactors, ntRound, ntRoundWhole],
     multistep:   [msDist, msBoth, msNeg, msDivStep, msTwoDist, evalTwo],
@@ -967,9 +1150,17 @@
     systems:     [wpTickets, wpAge, wpCoins, wpConsecutive, wpChange],
     percent:     [wpTax, wpInterest, wpGrowth, wpReverse, wpDiscountCoupon],
     ratios:      [wpRecipe, wpFractionOf, wpBulk, wpUnits],
+    fracadd:     [wpPieces, wpPieces],
     fractions:   [wpFractionOf, wpRecipe],
+    fracmul:     [wpFractionOf, wpPart],
+    probability: [wpFractionOf],
+    compound:    [wpBulk, wpFractionOf],
     decimals:    [wpChange, wpBulk, wpDiscountCoupon],
     geometry:    [wpGarden, wpSquarePark],
+    arithseq:    [wpRows, wpSavings],
+    geoseq:      [wpDoubling, wpDoubling],
+    sequences:   [wpRows, wpDoubling],
+    trig:        [wpHill, wpHill, wpKite],
     lines:       [wpTrip, wpTwoLegs, wpSavings],
     inequalities:[wpSavings, wpAverage],
     data:        [wpAverage, wpConsecutive],
@@ -985,8 +1176,8 @@
     ['systems',      /system|simultaneous|elimination|two equations|two unknowns|two variables/],
     ['inequalities', /inequalit/],
     ['numbers',      /\bgcf\b|\blcm\b|greatest common|least common|\bprime|multiples|factors and|rounding|round(?:ing)? numbers|place value/],
-    ['quadratics',   /quadratic|polynomial|trinomial|factori[sz]ing|\bfactor\b|parabola|zero.product|completing the square/],
-    ['radicals',     /radical|square root|\bsurd/],
+    ['quadratics',   /quadratic|polynomial|trinomial|factor(?:i[sz])?ing|\bfactor\b|parabola|zero.product|completing the square/],
+    ['radicals',     /radical|square root|cube root|perfect (?:square|cube)s?\b|irrational|\bsurd/],
     ['exponents',    /exponent|\bpowers?\b|indices|index law|scientific notation/],
     ['lines',        /\bslope\b|linear function|\blines?\b|y-intercept|coordinate|midpoint|distance formula|graphing/],
     ['functions',    /function|f\(x\)/],
@@ -996,19 +1187,54 @@
     ['fractions',    /fraction/],
     ['decimals',     /decimal/],
     ['percent',      /percent|%|discount|interest|\btax\b|markup/],
-    ['ratios',       /\bratios?\b|proportion|unit rate|scale drawing|\brates?\b/],
+    ['ratios',       /\bratios?\b|proportion|unit rate|scale (?:drawing|model|factor)|\bblueprints?\b|\bmap scales?\b|\bscales? (?:on|in|of) (?:a )?maps?\b|\brates?\b/],
     ['integers',     /integer|negative number|signed number/],
     ['arithmetic',   /order of operations|pemdas|bodmas|arithmetic|operations with whole/],
   ];
 
   var NOT_SYSTEMS = /\b(?:metric|solar|number|numeral|nervous|digestive|immune|respiratory|circulatory|skeletal|muscular|endocrine|reproductive|excretory|decimal|imperial|customary|binary|base[- ]?\w+|us|english|political|economic|legal|operating|weather)\s+systems?\b|\bsystems? of (?:measure\w*|units|numbers?|numeration|government)\b/g;
+  /* Dec 26. Right-triangle trigonometry. The law of sines, the unit circle,
+     identities, graphs and trigonometric equations are other lessons. */
+  function isTrig(t) {
+    return /trigonometr|soh.?cah.?toa|\bsines?\b|\bcosines?\b|tangent ratio|angles? of (?:elevation|depression)/.test(t) &&
+      !/\blaws? of\b|(?:sine|cosine) (?:rule|law)|unit circle|radian|identit|graph|wave|amplitude|period|function|trigonometric equation|double.angle|half.angle|derivative|integral|special|polar|complex/.test(t);
+  }
+  /* Dec 28. Sequences: not DNA, events or transformations, and a title that
+     also names functions or slope keeps the family it had. */
+  function isSeq(t) {
+    return /\bsequences?\b|(?:number|growing|shape|numerical) patterns?\b|\bnth term\b|common (?:difference|ratio)/.test(t) &&
+      !/\bdna\b|\brna\b|\bgen(?:e|es|etic|ome)\b|protein|amino|event|transform|fibonacci|quadratic|cubic|triangular|converg|infinite|limit|\bseries\b|time|story|plot|code|algorithm|sequences? of|sum of|function|linear|exponential|slope|equation|order of operations/.test(t);
+  }
+  /* Dec 29. "Substitution method" is about two equations; putting a number into
+     an expression, calculus and chemistry are not. */
+  function isSub(t) {
+    return /\bsubstitution\b/.test(t) && /method|system|solv\w*|equations/.test(t) &&
+      !/integra|trig|\bu-?\s?sub|evaluat|expression|formula|reaction|chemi|cipher|check|quadratic/.test(t);
+  }
   function topicFor(title) {
     /* Dec 12: "The metric system" is not a system of equations. Other
        systems (solar, nervous, number...) are dropped before the test. */
     var t = String(title == null ? '' : title).toLowerCase().replace(NOT_SYSTEMS, ' ')
+      /* Dec 19: a "scale factor" is a ratio, not factoring a quadratic */
+      .replace(/scale factors?/g, 'scale drawing')
       /* Dec 14: graphing "on a number line" is not a day about lines */
       .replace(/(?:graph\w* (?:on |with )?(?:a |the )?)?number[- ]lines?/g, ' ');
-    for (var i = 0; i < TOPICS.length; i++) if (TOPICS[i][1].test(t)) return TOPICS[i][0];
+    /* Dec 25: no family here fits these, and a wrong one is worse than none:
+       the plan builder told the model to write twelve order-of-operations
+       problems for "Arithmetic sequences" and twelve slopes for "Transversals". */
+    if (isTrig(t)) return 'trig';
+    if (isSeq(t)) { var gq = /geometric|common ratio/.test(t), aq = /arithmetic|common difference|patterns?\b/.test(t); return gq && !aq ? 'geoseq' : aq && !gq ? 'arithseq' : 'sequences'; }
+    if (/fraction|denominator/.test(t) && /\badd|subtract|\bunlike|different denominators?/.test(t) && !/multipl|divid|mixed|algebraic|rational|equation|decimal|percent/.test(t)) return 'fracadd';
+    /* Dec 29. The narrower families: their titles fell to one that only shares a word. */
+    if (/domain and range|\bdomain\b.*\brange\b/.test(t)) return 'functions';
+    if (isSub(t)) return 'systems';
+    if (!/statistic|\bdata\b|distribution|conditional|binomial|permutation|combinat|normal|\bfamily\b/.test(t)) {
+      if (/compound (?:events?|probab)|independent (?:and dependent )?events?|tree diagrams?|probab\w* (?:of|with) (?:two|multiple|compound|independent)|counting principle/.test(t)) return 'compound';
+      if (/probabilit/.test(t)) return 'probability';
+    }
+    if (/fraction/.test(t) && /multipl|fractions? of (?:a |an )?(?:number|set|amount|quantity|fraction)/.test(t) && !/divid|divis|\badd|subtract|algebraic|rational|equation|decimal|percent|equivalent/.test(t)) return 'fracmul';
+    var odd = /\bsequences?\b|transversal|transformation/.test(t) && !/slope|linear|equation|order of operations/.test(t);
+    for (var i = 0; i < TOPICS.length; i++) if (TOPICS[i][1].test(t)) return odd && /^(?:arithmetic|lines)$/.test(TOPICS[i][0]) ? '' : TOPICS[i][0];
     return '';
   }
   function equations(key) { return EQ[key] ? EQ[key].slice() : null; }
@@ -1024,6 +1250,8 @@
       rule: 'every bigequation is an INEQUALITY to solve: question "Solve the inequality", equation like "3x - 5 > 10", answer written like "x > 5" (use ≤ ≥ or <= >=). Include some that divide by a negative number so the sign flips. Whole numbers only.' },
     quadratics: { forms: rep12(['Factor', 'Expand', 'Solve for x', 'Factor', 'Solve for x', 'Find the discriminant']),
       rule: 'question "Factor": equation "x^2 + 5x + 6", answer "(x + 2)(x + 3)". Question "Expand": equation "(x + 3)(x + 2)", answer "x^2 + 5x + 6". Question "Solve for x": equation "x^2 - 5x + 6 = 0", answer EVERY root, "x = 2 or x = 3". Question "Find the discriminant": equation "x^2 + 3x - 4", answer a number. Whole-number roots.' },
+    fracadd: { forms: rep12(['Add the fractions', 'Subtract the fractions']),
+      rule: 'equation like "2/3 + 1/6" or "3/4 - 1/6": only adding and taking away, mostly with DIFFERENT denominators, every denominator 12 or less; answer a fraction in LOWEST TERMS written "5/6" (or a whole number).' },
     fractions: { forms: rep12(['Add the fractions', 'Subtract the fractions', 'Multiply the fractions', 'Divide the fractions', 'Simplify the fraction', 'Find the amount']),
       rule: 'equation like "2/3 + 1/6", "3/4 × 2/5" or "12/18"; answer a fraction in LOWEST TERMS written "5/6" (or a whole number).' },
     decimals: { forms: rep12(['Evaluate']), rule: 'equation like "3.4 + 2.75" or "4.5 × 0.6"; answer a decimal without trailing zeros.' },
@@ -1041,8 +1269,22 @@
       rule: 'question "Evaluate the function", equation "f(x) = 3x + 2. Find f(4).", answer a number.' },
     geometry: { forms: rep12(['Find the area', 'Find the perimeter', 'Find the hypotenuse', 'Find the volume', 'Find the missing angle']),
       rule: 'the equation field describes the shape in words with its numbers ("Rectangle: length 9 cm, width 4 cm", "Right triangle: legs 6 and 8"); answer a plain number, or "25π" when asked in terms of π.' },
+    arithseq: { forms: rep12(['Find the next number', 'Find the common difference', 'Find term 10', 'Which term is it?', 'Find the missing number', 'Find term 20']),
+      rule: 'every bigequation is about an ARITHMETIC SEQUENCE (the same number added or taken away each time); the equation field lists the first terms: "5, 9, 13, 17, ...". "Find term 20": same list, answer the 20th number (term 1 is the first one listed). "Which term is it?": equation "4, 7, 10, ... Which term is 61?", answer the position, a whole number; the equation MUST say the number asked about. "Find the missing number": equation "6, __, 16, 21", exactly ONE blank. A word problem says what is there at number 1 ("row 1 has 8 seats") and asks about a numbered one ("row 7"), never "after 5 weeks". Work every answer out by counting steps from term 1; whole numbers only.' },
+    geoseq: { forms: rep12(['Find the next number', 'Find the common ratio', 'Find term 6', 'Which term is it?', 'Find the missing number', 'Find term 5']),
+      rule: 'every bigequation is about a GEOMETRIC SEQUENCE (multiplied by the same whole number each time); the equation field lists the first terms: "3, 6, 12, 24, ...". "Find term 6": same list, answer the 6th number (term 1 is the first one listed). "Which term is it?": equation "2, 6, 18, ... Which term is 486?", answer the position; the equation MUST say the number asked about. "Find the missing number": equation "5, __, 20, 40", exactly ONE blank. A word problem says what is there at number 1 ("day 1 has 5 cells") and asks about a numbered one ("day 5"), never "after 5 days". Keep every answer under 5000; whole numbers only.' },
+    sequences: { forms: rep12(['Find the next number', 'Find the common difference', 'Find the common ratio', 'Find term 10', 'Which term is it?', 'Find the missing number']),
+      rule: 'every bigequation is about a SEQUENCE; the equation field lists the first terms: "5, 9, 13, 17, ..." (adds the same number) or "3, 6, 12, 24, ..." (multiplies by the same number). Mix both kinds; use "Find term 10" only for the adding kind. Term 1 is the first one listed. "Which term is it?": equation "4, 7, 10, ... Which term is 61?", answer the position; the equation MUST say the number asked about. "Find the missing number" has exactly ONE blank. A word problem says what is there at number 1 ("row 1 has 8 seats") and asks about a numbered one ("row 7"), never "after 5 weeks". Whole numbers only.' },
+    trig: { forms: rep12(['Find the ratio', 'Find the side', 'Find the side', 'Solve for x']),
+      rule: 'right triangles only, and the learner has NO calculator. "Find the ratio": equation "Right triangle, seen from angle A: opposite 3, adjacent 4, hypotenuse 5. sin A = ?", answer a fraction in LOWEST TERMS, "3/5". "Find the side": equation "sin A = 3/5. The hypotenuse is 20. Find the opposite side.", answer a whole number, "12". "Solve for x": equation "sin 35° = cos x°", answer "55". Only sine with cosine there, never tangent. The three sides must really make a right triangle (3-4-5, 5-12-13, 8-15-17, 7-24-25 or a multiple). Never ask for the sine of an angle in degrees without giving its value.' },
     data: { forms: rep12(['Find the mean', 'Find the median', 'Find the mode', 'Find the range']),
       rule: 'equation is the list "4, 8, 6, 10, 12"; answer a number. Make the mean a whole number and the mode unique.' },
+    fracmul: { forms: rep12(['Multiply the fractions', 'Find the part', 'Find the amount', 'Multiply']),
+      rule: 'every bigequation is about MULTIPLYING fractions. "Multiply the fractions": equation "3/4 × 2/5"; "Find the part": equation "2/3 of 3/4"; "Find the amount": equation "3/5 of 20"; "Multiply": equation "6 × 2/3". No adding, no dividing. Answer a fraction in LOWEST TERMS written "3/10", or a whole number.' },
+    probability: { forms: rep12(['Find the probability', 'Find how many to expect', 'Find the probability']),
+      rule: 'every bigequation is about the chance of ONE event. "Find the probability": the equation field says what is there and what is asked, "A bag has 3 red and 5 blue marbles. P(red)?" or "P(not red)?", answer a fraction in LOWEST TERMS written "3/8". "Find how many to expect": "The chance of winning is 1/4. How many wins in 20 games?", answer a whole number.' },
+    compound: { forms: rep12(['Find the probability', 'Count the outcomes', 'Find the probability']),
+      rule: 'every bigequation is about TWO events. "Find the probability": the equation field says both events, "You flip a coin and roll a number cube. P(heads and a 5)?", and when something is picked twice it says whether it is put back; answer a fraction in LOWEST TERMS written "1/12". "Count the outcomes": "3 shirts and 4 trousers, one of each. How many outfits?", answer a whole number.' },
     numbers: { forms: rep12(['Greatest common factor', 'Least common multiple', 'Round the number']),
       rule: 'equation like "Greatest common factor of 24 and 36" or "Round 4.867 to the nearest tenth"; answer a number.' },
     integers: { forms: rep12(['Evaluate']), rule: 'equation like "-7 + (-5)", "(-8) × 6" or "-56 ÷ 8" with negative numbers; answer an integer.' },

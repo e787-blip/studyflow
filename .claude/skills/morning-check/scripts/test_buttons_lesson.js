@@ -19,6 +19,14 @@ let fails = 0; const assert = (c, m) => { if (!c) { fails++; process.exitCode = 
     if (await p.evaluate(() => cardIndex >= sessionCards.length - 1)) break;
     await p.evaluate(() => showNextCard());
   }
+  // The chart and table cards are not in this walk, and sf-data.js once gave their Check
+  // its own style that beat the shared one (a black 46px pill). Probe it directly.
+  const probe = await p.evaluate(() => {
+    const d = document.createElement('div'); d.style.width = '360px';
+    d.innerHTML = '<button class="btn btn-primary sfd-check">Check</button>'; document.body.appendChild(d);
+    const b = d.firstChild, cs = getComputedStyle(b), r = { h: b.offsetHeight, rad: cs.borderTopLeftRadius, bg: cs.backgroundColor }; d.remove(); return r;
+  });
+  assert(probe.h === 48 && probe.rad === '12px' && probe.bg === 'rgb(53, 103, 224)', 'the chart card Check is the shared button (' + probe.h + 'px ' + probe.rad + ' ' + probe.bg + ')');
   const all = Object.keys(seen).map(k => seen[k]);
   assert(cards >= 12, 'walked ' + cards + ' cards');
   const has = c => all.some(r => r.cls.indexOf(c) > -1);
