@@ -203,8 +203,10 @@ const ok = (c, m) => { console.log((c ? 'ok   ' : 'FAIL ') + m); if (!c) fails++
     return i;
   }, want);
   p = await open('lesson.html');
+  await p.evaluate(() => { localStorage.setItem('studyflow_tr_ko', JSON.stringify({ 'Not scored': 'OLD BLUNT' })); localStorage.setItem('studyflow_tr_es', JSON.stringify({ a: 'b' })); });
   await p.click('#fx-menu-btn'); await p.click('#translate-btn'); await pick(p, 'ko');
   ok(p.asked[0] && p.asked[0].lang === 'ko', 'asked for Korean');
+  ok(await p.evaluate(() => !localStorage.getItem('studyflow_tr_ko') && !!localStorage.getItem('studyflow_tr_es')), 'Korean saved in the old mixed voice is thrown away, Spanish is kept');
   await toCard(p, 'write');
   const fy = await p.evaluate(() => ({
     chips: [...document.querySelectorAll('#session-card .q-meta span')].map(e => e.textContent),
@@ -301,6 +303,9 @@ const ok = (c, m) => { console.log((c ? 'ok   ' : 'FAIL ') + m); if (!c) fails++
   ok(res.code === 200 && res.body.texts[0] === 'hola' && /Spanish/.test(prompt.system), 'endpoint: translates');
   ok(allowKind === 'translate', 'endpoint: counts on its own daily allowance, not the plan builder\'s (' + allowKind + ')');
   ok(!/language lesson/.test(prompt.system), 'endpoint: an ordinary page gets no language-lesson rule');
+  ok(!/해요체/.test(prompt.system), 'endpoint: Spanish gets no Korean rule');
+  res = await call({ lang: 'ko', texts: ['hello', 'bye'] });
+  ok(res.code === 200 && /해요체/.test(prompt.system), 'endpoint: Korean is asked for in one polite voice');
   res = await call({ lang: 'ko', texts: ['hello', 'bye'], studying: 'English: greetings <b>\n' + 'x'.repeat(300) });
   ok(res.code === 200 && /language lesson/.test(prompt.system) && /English: greetings/.test(prompt.system) && !/<b>|\n/.test(prompt.system.split('named ')[1].split(' (a name')[0]) && prompt.system.length < 2400,
     'endpoint: a language lesson keeps the studied words, its name cleaned and capped');
