@@ -73,15 +73,19 @@
   var lastNote = 0;
   var cache = {};
 
+  /* Korean saved before Dec 29 mixes polite and blunt sentences. */
+  var SAVED_AS = { ko: 'ko2' };
+  function cacheKey() { return 'studyflow_tr_' + (SAVED_AS[lang] || lang); }
   function loadCache() {
     cache = {};
     if (!lang) return;
-    try { cache = JSON.parse(store('studyflow_tr_' + lang) || '{}') || {}; } catch (e) { cache = {}; }
+    if (SAVED_AS[lang]) try { localStorage.removeItem('studyflow_tr_' + lang); } catch (e) { /* private mode */ }
+    try { cache = JSON.parse(store(cacheKey()) || '{}') || {}; } catch (e) { cache = {}; }
   }
   function saveCache() {
     var keys = Object.keys(cache);
     for (var i = 0; i < keys.length - CACHE_MAX; i++) delete cache[keys[i]];
-    store('studyflow_tr_' + lang, JSON.stringify(cache));
+    store(cacheKey(), JSON.stringify(cache));
   }
 
   /* ── what on the page is text ─────────────────────────────────────── */
