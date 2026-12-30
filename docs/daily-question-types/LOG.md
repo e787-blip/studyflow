@@ -40,11 +40,11 @@ Branch `daily-question-types`. Nothing here is live until the owner says merge.
 **Research (deep-research skill, two researchers, report-writer step skipped):**
 `question-design.md` 34. No study of either card's shape.
 
-**Real model (8 Haiku calls, 2 one-day plans, run twice):** after the fix, every
-equation shows its numbers, and the area and volume keys I worked out were right.
-Both plans set no `plan.method`, so both got the full cards. Still wrong:
-one find-the-mistake whose only "mistake" is cm for cm², which is not the card's
-idea of a mistake.
+**Real model (12 Haiku calls):** cone, sphere, triangle and trapezoid one-day
+plans. On the final prompt ("Volume of spheres", "Area of trapezoids") each got
+only its own shape, every equation showed its numbers, and every equation key
+I worked out was right. All plans set no `plan.method`, so all got the full cards.
+Still wrong: one earlier find-the-mistake whose only "mistake" was cm for cm².
 
 **Artifact:** `scheduled.js` updated (version 1798647830-2116), checksum identical;
 both entries answered in headless Chrome first, with one wrong try each, 375 light
@@ -60,7 +60,9 @@ table name that overwrote the circle card's (`ROUND`, now `SOLIDS`).
 `test_math_titles.js` has the new titles. Full suite on the final code, port
 8801, `SF_JOBS=4`: 95 passed, 2 failed. `translate` fails the same way on a clean
 copy of origin/main. `eq_bar_trig` missed one drag at 320px under load, as on Dec
-27 and 29; it passes alone.
+27 and 29; it passes alone. That full run came before the last small change (the headers
+offered for a one-shape lesson); `eq_area_round`, `math_families`,
+`math_titles`, `math_day` and the parse check were run after it and pass.
 
 **Still needs work:** neither card is in the teacher builder; not seen on a real
 phone; motion (the pour) looked at in stills only. **Next ideas:** exponent rules (8.EE.A.1),
