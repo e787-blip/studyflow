@@ -1302,9 +1302,13 @@
     return got.length ? got : all;
   }
   function shaped(key, title, i) { return [].concat.apply([], named(key, title).map(function (k) { return SHAPED[key][k][i]; })); }
+  var SHAPE_FORMS = {
+    areas: { tri: ['Find the area', 'Find the area', 'Find the height', 'Find the base'], para: ['Find the area', 'Find the area', 'Find the height', 'Find the base'], trap: ['Find the area', 'Find the area', 'Find the height', 'Find the missing side'] },
+    roundsolids: { cone: ['Find the volume', 'Find the volume', 'Find the height'], sphere: ['Find the volume', 'Find the volume', 'Find the radius'], cyl: ['Find the volume', 'Find the volume', 'Find the height'] }
+  };
   var SHAPE_RULE = {
-    areas: ['area', { tri: '"Triangle: base 8 m, height 5 m" (answer 20), "Triangle: area 24 m², base 6 m. Height?" (answer 8)', para: '"Parallelogram: base 9 cm, slanted side 6 cm, height 4 cm" (answer 36), "Parallelogram: area 36 cm², base 9 cm. Height?" (answer 4)', trap: '"Trapezoid: parallel sides 5 cm and 9 cm, height 4 cm" (answer 28), "Trapezoid: area 28 cm², parallel sides 5 cm and 9 cm. Height?" (answer 4)' }, ' Answer a plain number.'],
-    roundsolids: ['volume', { cone: '"Cone: radius 3 cm, height 7 cm. Leave π in." (answer "21π"), "Cone: volume 21π cm³, radius 3 cm. Height?" (answer "7")', sphere: '"Sphere: radius 3 cm. Leave π in." (answer "36π"); a sphere radius is 3, 6 or 9 only', cyl: '"Cylinder: radius 2 cm, height 5 cm. Leave π in." (answer "20π")' }, ' The number in front of π is always whole.']
+    areas: ['area', { tri: '"Triangle: base 8 m, height 5 m" (answer 20), "Triangle: area 24 m², base 6 m. Height?" (answer 8), "Triangle: area 30 cm², height 10 cm. Base?" (answer 6)', para: '"Parallelogram: base 9 cm, slanted side 6 cm, height 4 cm" (answer 36), "Parallelogram: area 36 cm², base 9 cm. Height?" (answer 4), "Parallelogram: area 40 m², height 5 m. Base?" (answer 8)', trap: '"Trapezoid: parallel sides 5 cm and 9 cm, height 4 cm" (answer 28), "Trapezoid: area 28 cm², parallel sides 5 cm and 9 cm. Height?" (answer 4), "Trapezoid: area 28 cm², one parallel side 5 cm, height 4 cm. Base?" (answer 9)' }, ' Answer a plain number.'],
+    roundsolids: ['volume', { cone: '"Cone: radius 3 cm, height 7 cm. Leave π in." (answer "21π"), "Cone: volume 21π cm³, radius 3 cm. Height?" (answer "7")', sphere: '"Sphere: radius 3 cm. Leave π in." (answer "36π"), "Sphere: volume 36π cm³. Radius?" (answer "3"); a sphere radius is 3, 6 or 9 only', cyl: '"Cylinder: radius 2 cm, height 5 cm. Leave π in." (answer "20π"), "Cylinder: volume 20π cm³, radius 2 cm. Height?" (answer "5")' }, ' The number in front of π is always whole.']
   };
   function shapeRule(key, title) {
     var r = SHAPE_RULE[key];
@@ -1469,7 +1473,11 @@
   };
   function promptFor(key, title) {
     var p = PROMPTS[key] || null;
-    return p && SHAPED[key] ? { forms: p.forms, rule: shapeRule(key, title) } : p;
+    if (!p || !SHAPED[key]) return p;
+    /* The headers follow the shapes too: a sphere has no height to find. */
+    var shapes = named(key, title), headers = [].concat.apply([], shapes.map(function (k) { return SHAPE_FORMS[key][k]; })), forms = [];
+    for (var i = 0; i < 12; i++) forms.push(headers[i % headers.length]);
+    return { forms: forms, rule: shapeRule(key, title) };
   }
 
   window.SFMathGen = {

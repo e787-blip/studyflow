@@ -113,6 +113,13 @@ for (const [title, fam, only, words] of [['Area of triangles', 'areas', /^Triang
   for (const k in named) if (!only.test(k) && rule.includes('"' + k + ':')) off.push('the rule offers ' + k);
   ok(gens.length >= 2 && wp.length && !off.length, title + ': equations, word problem and rule on its own shapes (' + Object.keys(seen) + ')' + (off.length ? ': ' + off.slice(0, 2).join(' | ') : ''));
 }
+// every header offered for a title has a matching example in that title's rule
+const EXAMPLE = { 'Find the volume': /radius \d+ cm(?:, height \d+ cm)?\. Leave π in/, 'Find the area': /(?:base|sides)[^"]*height \d+ (?:m|cm)"/, 'Find the height': /area [^"]*Height\?"|volume [^"]*Height\?"/, 'Find the radius': /volume [^"]*Radius\?"/, 'Find the base': /(?:Triangle|Parallelogram): area [^"]*Base\?"/, 'Find the missing side': /Trapezoid: area [^"]*one parallel side[^"]*Base\?"/ };
+for (const [fam, title] of [['areas', 'Area of triangles'], ['areas', 'Area of trapezoids'], ['areas', 'Area of parallelograms'], ['areas', 'Areas of triangles and trapezoids'], ['roundsolids', 'Volume of spheres'], ['roundsolids', 'Volume of cones'], ['roundsolids', 'Volume of cylinders, cones and spheres']]) {
+  const p = M.promptFor(fam, title), missing = [...new Set(p.forms.filter(f => !EXAMPLE[f] || !EXAMPLE[f].test(p.rule)))];
+  ok(p.forms.length === 12 && !missing.length, title + ': 12 headers, each with an example (' + [...new Set(p.forms)] + ')' + (missing.length ? ' MISSING ' + missing : ''));
+}
+ok(!M.promptFor('roundsolids', 'Volume of spheres').forms.includes('Find the height'), 'a sphere day never asks for a height');
 ok(M.equations('roundsolids', 'Volume of cylinders, cones and spheres').some(g => /^Cylinder/.test(g().eq)), 'a cylinder day has cylinders');
 // ── stories fit their pictures ──
 let silly = [];
