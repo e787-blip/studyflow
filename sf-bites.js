@@ -208,9 +208,10 @@
   }
   /* Rights: with only the topic typed, two real lessons said a principal can
      never stop a student's article (Dec 31). Courts have said they often can. */
+  var RIGHTS = /amendment|bill of rights|free(?:dom of)? speech|freedom of the press|civil (?:rights|liberties)|constitutional right/i, SCHOOL = /\b(?:schools?|principals?|teachers?|students?|classrooms?)\b/i;
   function caution(c) {
-    return /amendment|bill of rights|free(?:dom of)? speech|freedom of the press|civil (?:rights|liberties)|constitutional right/i.test(s(c.subject) + ' ' + String(c.notes || '').slice(0, 3000) + ' ' + s(c.part)) && !/school|student/i.test(String(c.notes || ''))
-      ? 'CAREFUL: these rights limit the GOVERNMENT, not shops, websites or parents. Never use a school, a principal or a school newspaper as the case: schools have rules of their own, so what is said about them is usually wrong. Use a mayor, the police or a law. Never say something is the "only" limit or that there are no limits.\n' : '';
+    return RIGHTS.test(s(c.subject) + ' ' + String(c.notes || '').slice(0, 3000) + ' ' + s(c.part)) && !SCHOOL.test(String(c.notes || ''))
+      ? 'CAREFUL: these rights limit the GOVERNMENT: use a mayor, the police or a law as the one who may not do it, and a shop, a website or a parent as the one the rule does not cover. Do not mention schools, principals, teachers or students anywhere. The First Amendment has FIVE freedoms: religion, speech, the press, assembly, petition. Never say something is the "only" limit or that there are no limits.\n' : '';
   }
   function source(c) {
     return 'SUBJECT: ' + s(c.subject) + '\n' +
@@ -466,7 +467,8 @@
   function wrongStep(l) {
     var m = /\b(add|subtract|take away|multiply|divide)\b(?:\s+(-?\d+(?:\.\d+)?)\s+(?:to|from)\s+(?:both|each) sides?|\s+(?:both|each) sides?\s+by\s+(-?\d+(?:\.\d+)?))/i.exec(plain(s(l.move)));
     var a = /=\s*(-?\d+(?:\.\d+)?)\s*$/.exec(plain(s(l.from))), z = /=\s*(-?\d+(?:\.\d+)?)\s*$/.exec(plain(s(l.to)));
-    if (!m || !a || !z) return null;
+    /* two moves in one step, or "3/2" and "2x": not one of the simple ones */
+    var mv = plain(s(l.move)); if (!m || !a || !z || (mv.match(/\b(?:add|subtract|take away|multiply|divide|then|and)\b/gi) || []).length > 1 || /^\s*[\/a-z(]/i.test(mv.slice(m.index + m[0].length)) && !m[2] || m[2] && new RegExp(m[2].replace('.', '\\.') + '[\\/a-z]', 'i').test(mv)) return null;
     var n = +(m[2] || m[3]), v = +a[1], w = m[1].toLowerCase(), r = w === 'add' ? v + n : w === 'multiply' ? v * n : w === 'divide' ? v / n : v - n;
     return Math.abs(r - z[1]) < 1e-6 ? null : Math.round(r * 1000) / 1000;
   }
@@ -498,6 +500,7 @@
       if (!b.look) h('"look" is missing or not one of the shapes');
       if (!b.head || !b.say) h('"head" or "say" is empty');
       if (!q.ask) h('there is no question');
+      if (c && caution(c) && SCHOOL.test(all(b) + ' ' + q.yes + ' ' + q.no)) h('it uses a school, a teacher or a student: use a mayor, the police or a law, and a shop, website or parent, and do not mention schools');
       if (op.length !== 3) h('there must be exactly 3 options, not ' + op.length);
       if (op.some(function (x, k) { return !x || op.indexOf(x) !== k; })) h('two options are the same, or one is empty');
       if (q.right < 0) h('"answer" is not one of the options');
@@ -507,8 +510,8 @@
         if (a !== null && z !== null && Math.abs(a - z) > 1e-6) h('"' + b.look.to + '" does not follow from "' + b.look.from + '"');
         var ws = wrongStep(b.look);
         if (ws !== null) h('the step "' + b.look.move + '" is wrong: it would give ' + ws + ', not "' + b.look.to + '"');
-        var fl = plain(b.look.from).toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim(), tl = plain(b.look.to).toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
-        if (fl.length > 5 && (tl === fl || tl.slice(-fl.length - 1) === ' ' + fl)) h('"from" already shows the line that "to" should bring');
+        var fl = plain(b.look.from).toLowerCase().replace(/\s+/g, ' ').trim(), tl = plain(b.look.to).toLowerCase().replace(/\s+/g, ' ').trim();
+        if (fl.length > 5 && (tl === fl || tl.slice(-fl.length - 1) === ' ' + fl || tl.slice(-fl.length - 2) === ': ' + fl)) h('"from" already shows the line that "to" should bring');
       }
       if (asked.indexOf(same(q.ask)) > -1) mend.push({ n: n, why: 'an earlier day already asked "' + q.ask + '": use another word, number or case', mend: true });
       if (rowsOf(b.look).filter(function (r) { return r.some(function (x) { return shown.indexOf(x) > -1; }); }).length > 2) mend.push({ n: n, why: 'an earlier day already showed this table: show new cases, not the same rows', mend: true });
@@ -525,6 +528,7 @@
       var vis = [b.head].concat(b.look ? lookText(b.look).filter(function (x) { return x !== cov; }) : []).join(' ');
       if (ans && has(vis, ans) && op.filter(function (x) { return has(vis, x); }).length === 1) f('the answer is printed above');
     });
+    if (L.myth && c && caution(c) && SCHOOL.test([L.myth.think, L.myth.actually, L.myth.because].join(' '))) hard.push({ n: 0, why: 'do not mention schools or students' });
     if (L.myth) [L.myth.think, L.myth.actually, L.myth.because].forEach(function (t, k) { if (k) falseSums(t).forEach(function (x) { hard.push({ n: 0, why: 'this sum is wrong: ' + x }); }); });
     return { hard: hard, mend: mend, soft: soft };
   }
@@ -739,15 +743,21 @@
     if (o.subject !== 'math' || !b.look || !SH) return '';
     var looks = arr(o.before).concat([b.look]).map(function (l) { return plain(lookText(l).join('. ')); });
     var about = (s(o.title) + ' ' + b.head + ' ' + looks[looks.length - 1]).toLowerCase(), N = '(\\d+(?:\\.\\d+)?)', U = '\\s*(cm|mm|km|m|in|ft)?\\b';
-    function size(name, letter) {
+    /* Both sizes come from ONE look, the latest that gives either: a new
+       problem with only "base 10" must not borrow the old height. */
+    function find(t, name, letter) {
+      var m = new RegExp('\\b' + name + '\\s*(?:=|:|of|is)?\\s*' + N + U, 'i').exec(t) || new RegExp('\\b' + letter + '\\s*=\\s*' + N + U).exec(t);
+      return m ? { v: +m[1], u: m[2] || '' } : null;
+    }
+    function sizes(want) {
       for (var i = looks.length - 1; i >= 0; i--) {
-        var m = new RegExp('\\b' + name + '\\s*(?:=|:|of|is)?\\s*' + N + U, 'i').exec(looks[i]) || new RegExp('\\b' + letter + '\\s*=\\s*' + N + U).exec(looks[i]);
-        if (m) return { v: +m[1], u: m[2] || '' };
+        var got = want.map(function (w) { return find(looks[i], w[0], w[1]); });
+        if (got.some(Boolean)) return got;
       }
-      return null;
+      return [];
     }
     var kind = /\bcircle/.test(about) ? 'c' : /\btriangle/.test(about) ? 't' : /\brectang/.test(about) ? 'r' : '';
-    var p = kind === 't' ? [size('base', 'b'), size('height', 'h')] : kind === 'r' ? [size('length', 'l'), size('width', 'w')] : kind === 'c' ? [size('radius', 'r')] : [];
+    var p = kind === 't' ? sizes([['base', 'b'], ['height', 'h']]) : kind === 'r' ? sizes([['length', 'l'], ['width', 'w']]) : kind === 'c' ? sizes([['radius', 'r']]) : [];
     if (!p.length || p.some(function (x) { return !x; })) return '';
     var ask = (b.check.options[b.check.right] || '').match(/\d+(?:\.\d+)?/g) || [];
     if (!st.done && p.some(function (x) { return ask.indexOf(String(x.v)) > -1; })) return '';

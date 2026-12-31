@@ -4770,7 +4770,7 @@
       }
       /* The second look and the repair. Neither may cost the plan anything: a
          failure, a slow answer or junk is the same as "no problems found". */
-      function askSide(text, job) {
+      function askSide(text, job, ms) {
         var ctrl = (typeof AbortController !== 'undefined') ? new AbortController() : null, t;
         return Promise.race([
           (window.SFAuth ? SFAuth.apiFetch : fetch)('api/generate', { method: 'POST', headers: { 'Content-Type': 'application/json' },
@@ -4779,8 +4779,24 @@
             .then(function (d) { var w = String(d && (d.result || d.plan) || ''), a = w.indexOf('{'), z = w.lastIndexOf('}'); if (!(a > -1 && z > a)) return null;
               var o = null; try { o = JSON.parse(w.slice(a, z + 1)); } catch (e) { /* a bracket out of place: gather picks the pieces up */ }
               return SFBites.gather(w, o, repairJSON); }),
-          new Promise(function (ok) { t = setTimeout(function () { if (ctrl) ctrl.abort(); ok(null); }, window.SF_SIDE_MS || 25000); })
+          new Promise(function (ok) { t = setTimeout(function () { if (ctrl) ctrl.abort(); ok(null); }, window.SF_SIDE_MS || ms || 25000); })
         ]).then(function (o) { clearTimeout(t); return o; }, function () { clearTimeout(t); return null; });
+      }
+      /* The repair, at most 3 bites a call and the calls side by side: Haiku 5.5
+         writes truer repairs than 4.5 (its Calvin cycle no longer "breaks
+         carbon dioxide into pieces"), but six bites in one call took 52s. */
+      function askFix(c, L, found) {
+        var ns = [], groups = [];
+        found.forEach(function (x) { if (ns.indexOf(x.n) < 0) ns.push(x.n); });
+        ns.sort(function (a, b) { return a - b; });
+        for (var i = 0; i < ns.length; i += 3) groups.push(ns.slice(i, i + 3));
+        return Promise.all(groups.map(function (g) {
+          return askSide(SFBites.fixPrompt(c, L, found.filter(function (x) { return g.indexOf(x.n) > -1; })), 'check', 40000);
+        })).then(function (r) {
+          r = r.filter(Boolean);
+          return !r.length ? null : { bites: r.reduce(function (o, x) { return o.concat(Array.isArray(x.bites) ? x.bites : []); }, []),
+                                      myth: r.reduce(function (m, x) { return m || x.myth || null; }, null) };
+        });
       }
       /* A checked lesson with the old fields filled in, or null when what is
          left is too little to teach with. */
@@ -4790,7 +4806,7 @@
           var seen = SFBites.readLook(o, L);
           found = found.concat(seen);
           if (!found.length) return { L: L, left: [] };
-          return askSide(SFBites.fixPrompt(c, L, found)).then(function (fx) {
+          return askFix(c, L, found).then(function (fx) {
             var N = fx ? SFBites.applyFix(L, fx, { myth: found.some(function (x) { return x.n === 0; }) }) : L, fixed = N.fixed || [];
             console.log('[gen] day ' + dayNum + ' lesson: ' + found.length + ' problem(s), ' + fixed.length + ' rewritten');
             return { L: N, left: SFBites.faults(N, c).hard.concat(seen.filter(function (x) { return fixed.indexOf(x.n) < 0; })) };

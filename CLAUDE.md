@@ -5003,7 +5003,8 @@ practice. Why, with the evidence and the order for each kind of subject:
   (`settle`), never shown. The second look and the repair are `askSide`: 25s
   (`window.SF_SIDE_MS`), every failure means "nothing found", and they never
   touch `limitHit`, `signInLost` or `short`. They count toward the daily cap.
-- **A day is 3 calls, 4 with a repair**, one after the other.
+- **A day is 3 calls, 4 with a repair** (5 when more than 3 bites need one:
+  `askFix` splits it in two, side by side), otherwise one after the other.
 - `derive` fills the old fields (`content`, `steps`, `concepts`, `keyTerms`)
   from the bites, so the tutor, teach-it-back, the results and an older page
   still work. **A reply or saved plan with no bites is an ordinary lesson**, as
@@ -5014,8 +5015,8 @@ practice. Why, with the evidence and the order for each kind of subject:
 - **"I read best in"** (grade and review screens): `studyflow_user.readsIn` and
   Translate's own `studyflow_translate`. `READS` in `app.html` is a copy of
   `LANGS` in `sf-translate.js`; `test_reads_in.js` fails if they differ.
-- **The second look runs on Haiku 5.5** (`job:'check'` -> `api/generate.js`,
-  low effort, 6-16s; falls back to 4.5). Asked in four different ways, 4.5
+- **The second look and the repair run on Haiku 5.5** (`job:'check'` -> `api/generate.js`,
+  low effort, 6-16s; falls back to 4.5). Asked in three different ways, 4.5
   passed "nosotros: caminan" and "the revenue goes out" as correct even while
   writing the right answer beside it. Everything else still runs on 4.5.
 - **`gather` picks up a reply with a bracket out of place** (6 of 11 real
@@ -5023,7 +5024,8 @@ practice. Why, with the evidence and the order for each kind of subject:
   leaves one bite. Before it, each cost a second 15s lesson.
 - `wrongStep` (the named step does not give the next line), a question or table
   an earlier day already used (`taughtFrom` `asks` / `rows`), and `caution` (a
-  lesson on rights never uses a school as its case) are code, not requests.
+  lesson on rights asks for a mayor or a law, and `faults` sends back a step that
+  names a school) are checked by code, not only asked for.
 - `shapeOf` draws the triangle, rectangle or circle of a geometry bite with
   `sf-shapes.js`, never when its side is the answer.
 - A real 5-day plan took 256s, so the review says 50s a day.

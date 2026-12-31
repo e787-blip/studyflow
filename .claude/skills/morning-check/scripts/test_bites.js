@@ -111,7 +111,7 @@ const hardOf = (d, c) => B.faults(d, c || {}).hard.map(x => x.n + ' ' + x.why);
 ok(hardOf(bad.step).some(x => /^1 .*would give 22/.test(x)), '"4x - 5 = 27, subtract 5" -> 4x = 32 is a wrong step');
 ok(hardOf(bad.step).length === 1, 'and the right steps in the same lesson are left alone ' + hardOf(bad.step).slice(1));
 ok(hardOf(bad.debit).some(x => /^4 .*already shows/.test(x)), 'a step whose start already shows its result');
-[['2x + 3 = 11', 'subtract 3 from both sides', '2x = 8', 0], ['x/2 = 4', 'multiply both sides by 2', 'x = 8', 0], ['3x = 15', 'divide each side by 3', 'x = 5', 0], ['3x = 15', 'divide both sides by 3', 'x = 12', 1], ['x = 4', 'put 4 back into the equation', '2(4) + 3 = 11', 0], ['2x + 1 = 7', 'subtract 1 from both sides', '2x + 1 - 1 = 7 - 1', 0]].forEach(r => {
+[['2x + 3 = 11', 'subtract 3 from both sides', '2x = 8', 0], ['x/2 = 4', 'multiply both sides by 2', 'x = 8', 0], ['3x = 15', 'divide each side by 3', 'x = 5', 0], ['3x = 15', 'divide both sides by 3', 'x = 12', 1], ['x = 4', 'put 4 back into the equation', '2(4) + 3 = 11', 0], ['2x + 1 = 7', 'subtract 1 from both sides', '2x + 1 - 1 = 7 - 1', 0], ['2x + 3 = 11', 'subtract 3 from both sides, then divide both sides by 2', 'x = 4', 0], ['2x/3 = 4', 'multiply both sides by 3/2', 'x = 6', 0], ['x - (-7) = 12', 'two minus signs make a plus', 'x + 7 = 12', 0], ['I was tired, I slept.', 'use a semicolon', 'I was tired; I slept.', 0], ['4x = 20', 'subtract 3 from both sides', '4x = 20', 1]].forEach(r => {
   const d = copy(bad.step); d.bites = [d.bites[1]]; d.bites[0].look = { is: 'lines', from: r[0], move: r[1], to: r[2] };
   ok((hardOf(d).length > 0) === !!r[3], r.slice(0, 3).join(' | ') + (r[3] ? ' is caught' : ' is fine') + ' ' + hardOf(d)); });
 const again = B.faults(bad.spanish2, { taught: B.taughtFrom([bad.spanish1]) }).mend.map(x => x.n + ' ' + x.why);
@@ -133,5 +133,9 @@ new Function('window', fs.readFileSync(path.join(repo, 'sf-shapes.js'), 'utf8'))
 const tri = bad.triangle.bites, figs = tri.map((b, n) => /<svg/.test(H(b, {}, { subject: 'math', title: bad.triangle.title, n, before: tri.slice(0, n).map(x => x.look) })));
 ok(figs.slice(1).every(Boolean), 'every step after the story draws the triangle ' + figs);
 ok(!/20/.test((H(tri[4], {}, { subject: 'math', title: bad.triangle.title, before: tri.slice(0, 4).map(x => x.look) }).match(/<svg.*?<\/svg>/) || [''])[0].replace(/="[^"]*"/g, '')), 'and the drawing never says the area');
+const only = copy(tri[1]); only.look = { is: 'scene', text: 'A new triangle has a base of 10 cm.' };
+ok(!/<svg class="sf-shape/.test(H(only, {}, { subject: 'math', title: 'Triangles', before: tri.slice(0, 4).map(x => x.look) })), 'a new problem never borrows the old height');
+const fa = { subject: 'The First Amendment', notes: 'The First Amendment', topicOnly: true, family: 'history' }, sc = copy(real.revolution); sc.bites = B.clean(sc).bites; sc.bites[0].say = 'Shops and schools can make their own rules.';
+ok(B.faults(B.clean(copy(real.revolution)), fa).hard.every(x => !/school/.test(x.why)) && B.faults(sc, fa).hard.some(x => x.n === 1 && /school/.test(x.why)) && !B.faults(sc, { subject: 'The French Revolution', notes: 'x' }).hard.some(x => /school/.test(x.why)), 'on a rights lesson a step that names a school is sent back');
 ok(!/<svg class="sf-shape/.test(H(tri[1], {}, { subject: 'history', title: 'The Bermuda Triangle' })), 'only on a maths day');
 console.log(fails ? fails + ' FAILED' : 'BITES OK');

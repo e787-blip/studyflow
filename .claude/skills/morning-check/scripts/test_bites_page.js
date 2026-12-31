@@ -99,5 +99,12 @@ async function open(plan, o) {
   b0.head = b0.say = b0.check.ask = b0.check.yes = b0.check.no = x + ' ok'; b0.look.text = x + ' long enough'; b0.check.options = [x + 1, x + 2, x + 3]; evil.days[0].myth = { think: x, actually: x + 2, because: x }; evil.days[0].recap = [x, x];
   e = await open(evil); await e.go('welcome'); await e.go('lesson'); await e.next(); await e.pick(0);
   ok(await e.page.evaluate(() => !window.PWNED && !document.querySelector('#session-card img')), 'nothing the model writes becomes a tag'); await e.browser.close();
+  /* the triangle lesson: tall steps, so the verdict must end up above the footer */
+  const tp = D.plan('twostep'), t = require('./bites_bad/dec31.json').triangle; Object.assign(tp.days[0], { title: t.title, microTopic: t.microTopic, bites: t.bites });
+  e = await open(tp, { width: 375 }); await e.go('lesson'); await wait(600); const hid = [], drew = [];
+  for (let i = 0; i < 4; i++) { v = await e.look(); await e.page.click('#session-card .card-footer .btn-next'); await wait(400); await e.page.click('#bt-box .bt-opt:nth-child(' + (v.right + 1) + ')'); await wait(1500);
+    const r = await e.page.evaluate(() => [document.querySelector('.bt-fb').getBoundingClientRect().bottom - document.querySelector('#session-card .card-footer').getBoundingClientRect().top, !!document.querySelector('.bt-fig svg')]);
+    if (r[0] > 0) hid.push(i + 1 + ':' + Math.round(r[0])); drew.push(r[1]); await e.page.click('#session-card .card-footer .btn-next'); await wait(700); }
+  ok(!hid.length, 'on a phone the answer box is never left under the bottom bar ' + hid); ok(drew.slice(1).every(Boolean), 'and the triangle is on screen ' + drew); await e.browser.close();
   console.log(fails ? fails + ' FAILED' : 'BITES PAGE OK');
 })().catch(err => { console.log('FAIL ' + err.stack); process.exitCode = 1; });

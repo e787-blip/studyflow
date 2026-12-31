@@ -60,7 +60,7 @@ module.exports = async function handler(req, res) {
 
   const t0 = Date.now();
   try {
-    /* The second look at a lesson (app.html checkBites) goes to Haiku 5.5: on
+    /* The second look at a lesson and its repair (app.html checkBites) go to Haiku 5.5: on
        lessons with known mistakes (Dec 31) 4.5 found none of the wrong facts
        and 5.5 at low effort found most, in 6-9s, for less money. It thinks
        first, so its answer is the first TEXT block, not content[0]. */
@@ -90,7 +90,7 @@ module.exports = async function handler(req, res) {
     }, ms);
 
     let response = await ask(FETCH_TIMEOUT_MS);
-    if (checking && !response.ok) { checking = false; response = await ask(FETCH_TIMEOUT_MS - (Date.now() - t0)); }
+    if (checking && !response.ok) { console.warn('[generate.js] the check model answered', response.status, '- using the usual one'); checking = false; response = await ask(FETCH_TIMEOUT_MS - (Date.now() - t0)); }
 
     /* Anthropic's per-minute limits (429) and its overload answer (529) are
        not errors a learner can fix, and a day is two long calls back to back.

@@ -9281,7 +9281,17 @@ window.SF_TRANSLATE_AHEAD = (function () {
     if (!fb) { sfLessonScrollUp(); return; }
     fb.setAttribute('tabindex', '-1');
     try { fb.focus({ preventScroll: true }); } catch (e) { /* old browser */ }
-    try { fb.scrollIntoView({ block: 'nearest', behavior: window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' }); } catch (e2) { /* it is on screen or a scroll away */ }
+var still = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+    /* The footer sticks over the bottom of the page, so "in view" means above
+       it. Measured, not a fixed margin, and again once the box has settled:
+       the page may still be growing when the first scroll starts. */
+    function clear() {
+      var f = document.querySelector('#session-card .card-footer');
+      if (!f || !document.body.contains(fb)) return;
+      var over = fb.getBoundingClientRect().bottom + 12 - f.getBoundingClientRect().top;
+      if (over > 1) window.scrollBy({ top: over, behavior: still ? 'auto' : 'smooth' });
+    }
+    clear(); setTimeout(clear, 420); setTimeout(clear, 900);
   }
   function numbersPane(dataM) {
     return { label: 'See the numbers',
