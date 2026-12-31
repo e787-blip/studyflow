@@ -1791,6 +1791,8 @@
 
   function model(q) {
     if (!q || !q.realSeed) return null;
+    if (q.realKind === 'bill') return bill(q.realSeed);
+    if (q.realKind === 'unfold') return unfold(q.realSeed);
     if (q.realKind === 'area') return area(q.realSeed);
     if (q.realKind === 'round') return round(q.realSeed);
     if (q.realKind === 'bar') return bar(q.realSeed);
@@ -2819,6 +2821,142 @@
     return rad + '4/3 × π × ' + t.r + ' × ' + t.r + ' × ' + t.r + ' = ' + t.answer + 'π ' + u + ', two thirds of the can it just fits in.' + back;
   }
 
+  /* ── Same bill? (Dec 31) ───────────────────────────────────────────────
+     A real order written as an expression, 4(p + 3) + 2p, and a friend's shorter
+     line. Try prices for p until you can say whether the two always agree: the
+     usual wrong line, 18p, agrees at exactly p = 1, where the dial starts. Then
+     type the short line, then find p from a total. CCSS 6.EE.A.3-4, 7.EE.A.1,
+     7.EE.B.4a; question-design 35. The letter is always a NUMBER (a price, a
+     width). Every note is numbers put in for the letter, so it stays with a
+     teacher's method. */
+  var BILLS = [
+    { id: 'lunch', v: 'p', say: function (N, c, M) { return 'A sandwich costs p dollars and a drink $' + c + '. ' + N + ' friends each buy both, then share ' + M + ' more sandwiches.'; }, last: 'What does one sandwich cost?' },
+    { id: 'coupon', v: 'p', neg: true, say: function (N, c, M) { return 'A movie ticket costs p dollars. Coupons take $' + c + ' off each of ' + N + ' tickets. You buy ' + M + ' more without one.'; }, last: 'What does one ticket cost with no coupon?' },
+    { id: 'shirts', v: 'p', say: function (N, c, M) { return 'A shirt costs p dollars and a printed name $' + c + '. ' + N + ' players get both. ' + M + ' helpers get a plain shirt.'; }, last: 'What does a plain shirt cost?' },
+    { id: 'fence', v: 'w', unit: 'ft', say: function (N, c) { return 'A dog run is w feet wide, and it is ' + c + ' feet longer than it is wide. A fence goes all the way round.'; }, last: 'How wide is the dog run?' },
+    { id: 'bowling', v: 'p', say: function (N, c, M) { return 'Bowling costs p dollars a game and $' + c + ' for shoes. ' + N + ' friends each pay for both, then buy ' + M + ' more games.'; }, last: 'What does one game cost?' }
+  ];
+  function billLine(a, v, b) { return (a === 1 ? '' : a) + v + (b ? (b < 0 ? ' − ' : ' + ') + Math.abs(b) : ''); }
+  function bill(seed) {
+    var pin = /\|(join|first|once|same)$/.exec(seed), bare = String(seed).replace(/\|(join|first|once|same)$/, ''), nc = nthCard(bare), g0 = rng(hash('bill|' + nc.base)), g = rng(hash('bill|' + bare));
+    var s = BILLS[(g0(BILLS.length) + nc.n * 2) % BILLS.length], ver = pin ? pin[1] : ['join', 'same', 'first', 'once', 'same'][g(5)];
+    if (s.neg && ver === 'join') s = BILLS[0].id === s.id ? BILLS[2] : nc.n ? BILLS[4] : BILLS[2];
+    for (var i = 0; i < 300; i++) {
+      var ft = s.id === 'fence', N = ft ? 2 : 3 + g(3), M = ft ? 2 : 2 + g(3), c = (ft ? 3 + g(7) : 2 + g(4)) * (s.neg ? -1 : 1), A = N + M, B = N * c, p = 6 + g(9), T = A * p + B, v = s.v;
+      if (N === M && !ft || p === Math.abs(c) || p === N || p === M || p === 10 || p === A) continue;
+      var u = s.unit ? function (x) { return x + ' ft'; } : function (x) { return '$' + x; };
+      return { id: s.id, v: v, unit: s.unit || '', N: N, M: M, c: c, A: A, B: B, ver: ver, same: ver === 'same', text: s.say(N, Math.abs(c), M), order: N + '(' + billLine(1, v, c) + ') + ' + M + v, key: billLine(A, v, B),
+        short: ver === 'join' ? (A + B) + v : ver === 'first' ? billLine(A, v, c) : ver === 'once' ? billLine(M + 1, v, B) : N + v + (B < 0 ? ' − ' : ' + ') + Math.abs(B) + ' + ' + M + v,
+        low: s.neg ? Math.abs(c) : 1, answer: p, total: T, later: (ft ? 'The fence took ' : 'The bill came to ') + u(T) + '. ' + s.last };
+    }
+    return null;
+  }
+  function billAt(e, t, x) {
+    var P = window.SFMathGen.parse(e), k; if (!P) return NaN;
+    var sum = 0; for (k in P) { if (k && k !== t.v + '1') return NaN; sum += P[k] * (k ? x : 1); }
+    return sum;
+  }
+  function billAmt(t, n) { n = Math.round(n * 100) / 100; return t.unit ? n + ' ft' : (n < 0 ? '−' : '') + '$' + Math.abs(n); }
+  function judgeBill(raw, t) { var r = window.SFMathGen.exprGrade(raw, t.key, t.order, 'Simplify'); return !!(r && r.ok); }
+  function billSlip(raw, t) {
+    var r = window.SFMathGen.exprGrade(raw, t.key, t.order, 'Simplify');
+    if (r && r.ok) return '';
+    if (r && r.equal) return 'That is the same bill, but it can be shorter.';
+    var x = 10, y = billAt(raw, t, x), z = t.A * x + t.B;
+    if (isNaN(y)) return 'Type it with the letter ' + t.v + ' and numbers.';
+    if (y === z) { x = 7; y = billAt(raw, t, x); z = t.A * x + t.B; }
+    return 'Try ' + t.v + ' = ' + x + ': the order is ' + billAmt(t, z) + ', and yours says ' + billAmt(t, y) + '.';
+  }
+  function whyBill(t, plain) {
+    t = Object.assign({}, t, { key: t.key.replace(/ /g, '\u00a0') });
+    var B = Math.abs(t.B), end = ' At ' + billAmt(t, t.answer) + ' that is ' + billAmt(t, t.total) + '.';
+    if (plain) return 'The short line is ' + t.key + '. It gives the same total as the order for every ' + (t.unit ? 'width' : 'price') + '.' + end;
+    return 'The ' + t.N + ' goes with both things in the brackets: ' + t.N + t.v + (t.B < 0 ? ' − ' : ' + ') + B + '. With ' + t.M + t.v + ' more that is ' + t.key + '.' + (t.ver === 'join' ? ' It is not ' + t.short + ': the ' + B + ' does not change with the ' + (t.unit ? 'width' : 'price') + '.' : '') + end;
+  }
+
+  /* ── Unfold the powers (Dec 31) ────────────────────────────────────────
+     Two small powers are written out as factors with a tap (and crossed out in
+     pairs when one divides the other), counted, and then the same thing is done
+     to powers too big to write out. Last: a zero or negative power that means
+     something (one fits; an eighth of a second), or the missing power. CCSS
+     8.EE.A.1; question-design 35. With a teacher's method (q.realPlain) nothing
+     is unfolded: only the two answers. */
+  function many(b) { return b === 2 ? 'twos' : 'tens'; }
+  function pw(b, e) { return b + sup(e); }
+  var POWERS = {
+    div: [
+      { id: 'card', b: 2, x: [33, 5], y: [21, 3], say: function (X, Y) { return 'A memory card holds ' + X + ' bytes. One photo takes ' + Y + ' bytes. How many photos fit?'; },
+        zero: function (X) { return 'One file is exactly as big as the card: ' + X + ' ÷ ' + X + ' = 2⁰. How many of it fit?'; }, neg: function (x, n) { return 'A video is bigger than the card: ' + pw(2, x) + ' ÷ ' + pw(2, x + n) + ' = ' + pw(2, -n) + '. What part of the video fits?'; } },
+      { id: 'download', b: 2, x: [31, 4], y: [22, 3], say: function (X, Y) { return 'A movie is ' + X + ' bytes. Your phone downloads ' + Y + ' bytes every second. How many seconds does it take?'; }, second: true,
+        zero: function (X, Y) { return 'Next is a file of ' + Y + ' bytes: ' + Y + ' ÷ ' + Y + ' = 2⁰. How many seconds does it take?'; }, neg: function (x, n, y) { return 'Next is a photo: ' + pw(2, y - n) + ' ÷ ' + pw(2, y) + ' = ' + pw(2, -n) + '. What part of a second does it take?'; } },
+      { id: 'screws', b: 10, x: [8, 3], y: [3, 1], say: function (X, Y) { return 'A factory makes ' + X + ' screws and packs ' + Y + ' in every box. How many boxes is that?'; }, box: true,
+        zero: function (X, Y) { return 'A small order is ' + Y + ' screws: ' + Y + ' ÷ ' + Y + ' = 10⁰. How many boxes is that?'; }, neg: function (x, n, y) { return 'A small order is ' + pw(10, y - n) + ' screws: ' + pw(10, y - n) + ' ÷ ' + pw(10, y) + ' = ' + pw(10, -n) + '. What part of a box is that?'; } }],
+    mul: [
+      { id: 'songs', b: 2, x: [5, 4], y: [21, 3], say: function (X, Y) { return 'A folder has ' + X + ' songs. Each song is ' + Y + ' bytes. How many bytes is the folder?'; }, back: function (X, Z) { return 'Another folder is ' + Z + ' bytes, and it has ' + X + ' songs of the same size. How big is each song?'; } },
+      { id: 'bacteria', b: 2, x: [7, 4], y: [12, 5], say: function (X, Y) { return 'A dish has ' + X + ' bacteria. Later there are ' + Y + ' times as many. How many is that?'; }, back: function (X, Z) { return 'Another dish goes from ' + X + ' bacteria to ' + Z + '. How many times as many is that?'; } },
+      { id: 'boxes', b: 10, x: [3, 1], y: [5, 3], say: function (X, Y) { return 'A box holds ' + X + ' screws. A ship carries ' + Y + ' boxes. How many screws is that?'; }, back: function (X, Z) { return 'Another ship has ' + Z + ' screws, ' + X + ' in every box. How many boxes is that?'; } }],
+    pow: [
+      { id: 'sqkm', b: 10, x: [5, 1], y: 2, say: function () { return 'A kilometre is 10⁵ centimetres. A square park is one kilometre on each side. How many square centimetres is it?'; } },
+      { id: 'cukm', b: 10, x: [6, 1], y: 3, say: function () { return 'A kilometre is 10⁶ millimetres. Picture a cube one kilometre each way. How many cubic millimetres is it?'; } },
+      { id: 'bytes', b: 2, x: [10, 1], y: 3, say: function () { return 'A computer counts memory in steps of 2¹⁰. A gibibyte is 2¹⁰ × 2¹⁰ × 2¹⁰ bytes. How many bytes is that?'; } }]
+  };
+  function unfold(seed) {
+    var pin = /\|(div|mul|pow)(0|n)?$/.exec(seed), bare = String(seed).replace(/\|(div|mul|pow)(0|n)?$/, ''), nc = nthCard(bare), g0 = rng(hash('unfold|' + nc.base)), g = rng(hash('unfold|' + bare));
+    var v = pin ? pin[1] : ['div', 'mul', 'pow', 'div'][g(4)], s = POWERS[v][(g0(3) + nc.n) % 3], b = s.b, i, x, y, n, small, big;
+    var calc = function (x, y) { return v === 'mul' ? x + y : v === 'div' ? x - y : x * y; };
+    var one = function (x, y) { var r = calc(x, y); return [x + y, x - y, x * y, x / y].filter(function (o) { return o === r; }).length === 1 && r > 1; };
+    var show = function (x, y) { return v === 'pow' ? '(' + pw(b, x) + ')' + sup(y) : pw(b, x) + (v === 'mul' ? ' × ' : ' ÷ ') + pw(b, y); };
+    for (i = 0; i < 300 && !small; i++) { x = v === 'div' ? 5 + g(2) : 2 + g(v === 'mul' ? 3 : 2); y = 2 + g(v === 'mul' ? 3 : 2); if (one(x, y) && x !== y) small = { x: x, y: y, n: calc(x, y), show: show(x, y) }; }
+    for (i = 0; i < 300 && !big; i++) { x = s.x[0] + g(s.x[1]); y = v === 'pow' ? s.y : s.y[0] + g(s.y[1]); if (one(x, y)) big = { x: x, y: y, n: calc(x, y), show: show(x, y) }; }
+    if (!small || !big) return null;
+    var tw, X = pw(b, big.x), Y = pw(b, big.y);
+    if (v === 'div') {
+      n = b === 10 ? 1 + g(2) : 2 + g(3);
+      tw = (pin && pin[2] ? pin[2] === '0' : g(2) === 0) ? { kind: 'zero', answer: '1', text: s.zero(X, Y), unit: s.second ? 'second' : s.box ? 'box' : 'file' } : { kind: 'neg', n: n, answer: '1/' + Math.pow(b, n), text: s.neg(big.x, n, big.y), unit: s.second ? 'of a second' : s.box ? 'of a box' : 'of it' };
+    } else if (v === 'mul') { n = big.y + (g(2) ? 2 : -2); tw = { kind: 'back', from: big.x, to: big.x + n, answer: String(n), text: s.back(X, pw(b, big.x + n)), show: X + ' × ' + b + '^? = ' + pw(b, big.x + n) };
+    } else { x = 3 + g(3); n = 4 + g(3); tw = { kind: 'back', from: x, to: x * n, answer: String(n), text: 'Which power of ' + pw(b, x) + ' makes ' + pw(b, x * n) + '?', show: '(' + pw(b, x) + ')^? = ' + pw(b, x * n) }; }
+    tw.text = tw.text.replace(/ ([÷=]) /g, '\u00a0$1\u00a0');
+    return { v: v, id: s.id, b: b, small: small, big: big, tw: tw, text: s.say(X, Y), answer: pw(b, big.n) };
+  }
+  /* "13", "2^13" and 2¹³ are one answer here; 4^13 is not. */
+  function powNum(raw, b) {
+    var s = String(raw == null ? '' : raw).replace(/[⁻⁰¹²³⁴⁵⁶⁷⁸⁹]+/g, function (m) { return '^' + m.replace(/⁻/g, '-').replace(/./g, function (c) { var k = '⁰¹²³⁴⁵⁶⁷⁸⁹'.indexOf(c); return k < 0 ? c : k; }); }).replace(/[−–]/g, '-').replace(/[\s,()]/g, '');
+    var m = /^(\d+)\^(-?\d+)$/.exec(s); if (m) return +m[1] === b ? +m[2] : NaN;
+    return /^-?\d+(\.\d+)?$/.test(s) ? parseFloat(s) : NaN;
+  }
+  function partNum(raw) {
+    var s = String(raw == null ? '' : raw).replace(/[−–]/g, '-').replace(/\s/g, ''), m = /^(-?\d+)\/(\d+)(?:\^(\d+))?$/.exec(s);
+    if (m) return +m[2] ? +m[1] / Math.pow(+m[2], m[3] ? +m[3] : 1) : NaN;
+    return /^-?\d*\.?\d+$/.test(s) ? parseFloat(s) : NaN;
+  }
+  function judgeUnfold(stage, raw, t) {
+    if (stage !== 'twist') return powNum(raw, t.b) === t[stage].n;
+    if (t.tw.kind === 'neg') return Math.abs(partNum(raw) - Math.pow(t.b, -t.tw.n)) < 1e-9;
+    return (t.tw.kind === 'back' ? powNum(raw, t.b) : partNum(raw)) === +t.tw.answer;
+  }
+  function unfoldSlip(stage, raw, t, plain) {
+    if (judgeUnfold(stage, raw, t)) return '';
+    var n = stage === 'twist' && t.tw.kind !== 'back' ? partNum(raw) : powNum(raw, t.b);
+    if (stage === 'twist' && t.tw.kind !== 'back') {
+      if (/\^|[⁰-⁹⁻¹²³]/.test(String(raw))) return 'That is still a power. Write it as a ' + (t.tw.kind === 'neg' ? 'fraction.' : 'plain number.');
+      if (isNaN(n)) return t.tw.kind === 'neg' ? 'Type a fraction, like 1/3.' : 'Type a number.';
+      if (t.tw.kind === 'zero') return n === 0 ? 'Not zero: it is exactly the right size, so it does go in.' : 'They are the same size. How many times does one go into the other?';
+      return n < 0 ? 'A part of something is never below zero. A negative power is not a negative number.' : n >= 1 ? 'That is ' + n + ' whole ones. It has to be less than one.' : 'It is less than one, but not that part.';
+    }
+    if (isNaN(n)) return 'Type only the little number on top of the ' + t.b + '.';
+    if (stage === 'twist') return 'Try it: does ' + (t.v === 'mul' ? pw(t.b, t.tw.from) + ' × ' + pw(t.b, Math.round(n)) : '(' + pw(t.b, t.tw.from) + ')' + sup(Math.round(n))) + ' make ' + pw(t.b, t.tw.to) + '?';
+    if (stage === 'small') return 'Not ' + n + '. Count the ' + many(t.b) + ' that are ' + (t.v === 'div' ? 'left.' : 'in the row.');
+    if (plain) return 'Not yet. Test your way on small powers you can work out in full.';
+    var S = t.small, B = t.big, ops = [[B.x * B.y, S.x * S.y], [B.x + B.y, S.x + S.y], [B.x - B.y, S.x - S.y], [B.x / B.y, S.x / S.y]].filter(function (o) { return o[0] === n && o[1] === Math.round(o[1]); })[0];
+    return ops ? 'Do that to the small one and you get ' + pw(t.b, ops[1]) + '. You counted ' + pw(t.b, S.n) + '.' : 'Not yet. How did ' + S.x + ' and ' + S.y + ' turn into ' + S.n + ' on the small one?';
+  }
+  function whyUnfold(t, plain) {
+    var w = t.tw, B = t.big, end = w.kind === 'zero' ? ' ' + t.b + '⁰ is 1: something goes into itself once.' : w.kind === 'neg' ? ' ' + pw(t.b, -w.n) + ' is ' + w.answer + ', a part, not a number below zero.' : ' And ' + w.show.replace(/\^\?/, sup(w.answer)) + '.';
+    if (plain) return B.show + ' = ' + pw(t.b, B.n) + '.' + end;
+    var m = many(t.b), how = t.v === 'mul' ? B.x + ' ' + m + ' and ' + B.y + ' more: ' + B.x + ' + ' + B.y + ' = ' + B.n + ' ' + m : t.v === 'div' ? B.x + ' ' + m + ' on top and ' + B.y + ' cancel: ' + B.x + ' − ' + B.y + ' = ' + B.n + ' ' + m + ' left' : B.y + ' groups of ' + B.x + ' ' + m + ': ' + B.x + ' × ' + B.y + ' = ' + B.n + ' ' + m;
+    return how + ', so ' + pw(t.b, B.n) + '.' + end;
+  }
+
   function kindsFor(title) {
     title = String(title || '').toLowerCase();
     var topic = (typeof window !== 'undefined' && window.SFMathGen && window.SFMathGen.topicFor) ? window.SFMathGen.topicFor(title) : '';
@@ -2980,6 +3118,11 @@
     drop(/(?:two|2|pair of) (?:dice|coins|spinners|number cubes)|coins? and (?:a )?(?:die|dice|number cube)|(?:die|dice) and (?:a )?coins?/, ['chance']);
     if (topic === 'areas') out = ['area'];
     if (topic === 'roundsolids') out = out.filter(function (k) { return k === 'cans'; }).concat('round');
+    /* Dec 31. Like terms and brackets; the rules of exponents (not a power as a
+       function, a root, ten to a power or a derivative). */
+    if (topic === 'expressions') out = /factor/.test(title) && !/distribut|like terms|equivalent/.test(title) ? [] : ['bill'];
+    if (topic === 'exponents' && /exponent|\bpowers\b/.test(title) && /\brules?\b|\blaws?\b|propert|product|quotient|power of a|multiply|divid|same base|\bzero\b|negative|integer exponents/.test(title) &&
+        !/rational|fraction|exponential|function|growth|decay|scientific|notation|logarithm|derivative|equation|polynomial|binomial|radical|operations|powers? of (?:10|ten)|separation|square root/.test(title)) out = ['unfold'];
     if (topic === 'trig') out = /(?:find|solv|miss|unknown)\w*(?: \w+)? angles?(?! of)|inverse|\barc/.test(title) ? [] : ['trig'];
     return out;
   }
@@ -3001,7 +3144,7 @@
     var found = kindsFor(opts.title);
     if (!found.length && opts.microTopic) found = kindsFor(String(opts.microTopic).split(/\s*[>›]\s*/).slice(-2).join(' '));
     /* The two that ask only for numbers (or for the plan's own formula) stay. */
-    var kinds = found.filter(function (k) { return !opts.method || k === 'alone' || k === 'rule' || k === 'net' || k === 'shadow' || k === 'draw' || k === 'order' || k === 'bar' || k === 'root' || k === 'leap' || k === 'swap' || k === 'part' || k === 'area' || k === 'round'; });
+    var kinds = found.filter(function (k) { return !opts.method || k === 'alone' || k === 'rule' || k === 'net' || k === 'shadow' || k === 'draw' || k === 'order' || k === 'bar' || k === 'root' || k === 'leap' || k === 'swap' || k === 'part' || k === 'area' || k === 'round' || k === 'bill' || k === 'unfold'; });
     /* With a method: no tenths squeeze either, it is one way of estimating. */
     if (opts.method && /estimat|approximat|irrational/i.test(String(opts.title || '') + ' ' + String(opts.microTopic || '')) && !/cube/i.test(String(opts.title || ''))) kinds = kinds.filter(function (k) { return k !== 'root'; });
     if (!kinds.length) return 0;
@@ -3053,6 +3196,30 @@
             hint: 'Cut each bar into smaller pieces. Stop when a piece of one is as wide as a piece of the other.',
             explanation: whyCut(ct) };
         }
+      } else if (kind === 'bill' || kind === 'unfold') {
+        var nm = String(kindsFor(opts.title).length ? opts.title : opts.microTopic || '').toLowerCase(), flip = hash(String(opts.title || '') + '|' + (opts.dayIndex || 0));
+        seed = String(opts.title || '') + '|' + (opts.dayIndex || 0) + '|b' + done;
+        if (kind === 'bill') {
+          /* One of the day's two is the same bill, or neither: never a pattern to learn. */
+          var br1 = /distribut|expand|bracket|parenthes/.test(nm) && !/like terms/.test(nm), wrongs = br1 ? ['first', 'once'] : ['join', 'first'];
+          seed += '|' + ((flip % 4) === done ? 'same' : wrongs[((flip >> 3) + done) % 2]);
+          if (flip % 4 === 2 && done === 1) seed = seed.replace(/\|\w+$/, '|same');
+          var bl = bill(seed); if (!bl) return;
+          q = { type: 'bigequation', question: 'Same bill?', equation: bl.text, answer: bl.key + ', then ' + billAmt(bl, bl.answer), difficulty: 'Medium',
+            realKind: 'bill', realSeed: seed, _generated: true,
+            hint: 'One price that agrees is not enough. Try a few, and try a big one.',
+            explanation: whyBill(bl, !!opts.method) };
+        } else {
+          var only = /quotient|divid/.test(nm) && !/product|multiply/.test(nm) ? ['div', 'div'] : /product|multiply/.test(nm) && !/quotient|divid|power of a/.test(nm) ? ['mul', 'mul'] : /power of a/.test(nm) && !/product|quotient/.test(nm) ? ['pow', 'pow'] : [['div', 'mul'], ['mul', 'div'], ['div', 'pow'], ['pow', 'div']][flip % 4];
+          if (/zero|negative/.test(nm)) only = flip % 2 ? ['div0', 'divn'] : ['divn', 'div0'];
+          seed += '|' + only[done];
+          var uf = unfold(seed); if (!uf) return;
+          q = { type: 'bigequation', question: 'Unfold the powers', equation: uf.text, answer: uf.answer + ', then ' + uf.tw.answer, difficulty: 'Hard',
+            realKind: 'unfold', realSeed: seed, _generated: true,
+            hint: 'A power says how many of the same number are in the product. The big number underneath stays the same.',
+            explanation: whyUnfold(uf, !!opts.method) };
+        }
+        if (opts.method) q.realPlain = true;
       } else if (kind === 'area' || kind === 'round') {
         seed = String(opts.title || '') + '|' + (opts.dayIndex || 0) + '|b' + done;
         /* A day that names one shape or one solid gets only that one. */
@@ -3352,7 +3519,9 @@
     return done;
   }
 
-  var api = { area: area, areaMarks: areaMarks, areaPickSlip: areaPickSlip, judgeArea: judgeArea, areaSlip: areaSlip, whyArea: whyArea,
+  var api = { bill: bill, billAt: billAt, billAmt: billAmt, judgeBill: judgeBill, billSlip: billSlip, whyBill: whyBill,
+    unfold: unfold, judgeUnfold: judgeUnfold, unfoldSlip: unfoldSlip, whyUnfold: whyUnfold,
+    area: area, areaMarks: areaMarks, areaPickSlip: areaPickSlip, judgeArea: judgeArea, areaSlip: areaSlip, whyArea: whyArea,
     round: round, judgeRound: judgeRound, roundSlip: roundSlip, whyRound: whyRound, piNum: piNum,
     swap: swap, judgeSwap: judgeSwap, swapAmt: swapAmt, swapTidy: swapTidy, swapRelMiss: swapRelMiss, swapSlip: swapSlip, swapTry: swapTry, whySwap: whySwap,
     part: part, judgePart: judgePart, partSlip: partSlip, whyPart: whyPart, PART_ROWS: PART_ROWS, leap: leap, leapAt: leapAt, leapRule: leapRule, leapRuleMiss: leapRuleMiss, judgeLeap: judgeLeap, leapNum: leapNum, leapAmt: leapAmt, leapSlip: leapSlip, whyLeap: whyLeap,
