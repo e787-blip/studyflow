@@ -4404,6 +4404,31 @@ Not done: the day prompt in `app.html` does not get the weak-spot line (a
 plan is built before anything is answered), and nobody has read lint
 results on real model output yet.
 
+## Same bill? and Unfold the powers (Dec 31, branch `daily-question-types`, not merged)
+
+Two equation cards (`sf-eqreal.js` kinds `bill`, `unfold`; screens in
+`lesson.html`, `renderBill` / `renderUnfold`). `test_eq_bill_unfold.js`; evidence
+in `docs/question-design.md` §35.
+
+- **`bill`**: a real order as 3(p + 5) + 4p and a friend's shorter line. Try prices
+  until you can say whether they always match (the joined line, 22p, matches at
+  exactly $1, where the dial starts), type the short line, find p from a total.
+  One match is refused with the same words whether the lines are equal or not.
+- **`unfold`**: write out two small powers, cross out pairs, count; then powers too
+  big to write; then a zero, negative or missing power. Both stay with
+  `plan.method`; `unfold` then drops the writing out.
+- **An answer with letters is graded as an expression** (`SFMathGen.exprGrade`,
+  called in `answerFill`; `test_expr_grade.js`). It was graded on its digits: 4x + 6
+  was right for 4x - 6, 9 for 9x, 7x for x^7, and 6 - 2x was wrong for -2x + 6. The
+  typed answer must be equal AND finished (2x + 3x is not 5x yet; the card says so).
+  It returns null for numbers, words, units, systems, inequalities, π and roots, and
+  the older graders run.
+- New filler family `expressions` (like terms, brackets, taking a number out);
+  "rules of exponents" days practise the rules; a geometry lesson that names one
+  thing gets that thing (`geoOnly`; a volume day had nonagons). "Distributive
+  property" and "Simplifying expressions" were filed as general, with no equations.
+- `nbUnits` keeps a number and its unit on one line on the everyday cards.
+
 ## Find the height and Pour it in (Dec 30, live: the owner said "Merge them now")
 
 Two equation cards (`sf-eqreal.js` kinds `area`, `round`; screens in

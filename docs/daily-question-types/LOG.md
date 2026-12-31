@@ -11,7 +11,63 @@
 
 Branch `daily-question-types`. Nothing here is live until the owner says merge.
 
-## Waiting to be merged: nothing. The owner said "Merge them now" on Dec 30: `area` and `round` went to main that day.
+## Waiting to be merged (2 types, plus fixes): `bill` and `unfold` from Dec 31.
+
+## 2026-12-31
+
+**2 new types, both equations students must learn** (kinds `bill`, `unfold`):
+
+- `bill`, "Same bill?" (6.EE.A.3-4, 7.EE.A.1; group orders, coupons, shirts, a
+  fence, bowling): a real order as 3(p + 5) + 4p and a friend's shorter line. Try
+  prices until you know if they always match, type the short line, find p from a
+  total. The joined line (22p) matches at exactly $1, where the dial starts. Named:
+  one match taken as proof, a wrong line (in dollars: "yours says $220"), right but not
+  short enough, a wrong price.
+- `unfold`, "Unfold the powers" (8.EE.A.1; phone storage, downloads, metric units):
+  tap two small powers to write them out, cross out pairs, count; do the same to
+  2³¹ ÷ 2²⁴; then a zero, negative or missing power that means something. Named: the
+  little numbers multiplied, added or divided (tried on your small one), a negative
+  answer for a negative power.
+
+Both stay with `plan.method`; `unfold` then has no writing out.
+
+**Improved first (these bugs are LIVE on main):**
+
+- **An answer with letters was graded on its digits.** 4x + 6 was right for 4x - 6,
+  9 for 9x, 7x for x^7, 27 for 2^7, and 6 - 2x was wrong for -2x + 6. New `exprGrade`:
+  equal and finished. The question typed back is "equal, but not finished".
+- "Distributive property", "Simplifying expressions", "Expanding brackets" and "Like
+  terms" were filed as general: no equations at all. Maths now, with their own family.
+- A real "Volume of rectangular prisms" day was topped up with nonagons, angles and
+  circles. A geometry title that names one thing now gets that thing.
+- Every equation family's rule now says which field holds the problem (left open on
+  Dec 30).
+- Find the height: the slanted edge's label sat on the dashed line. A number and its
+  unit no longer split across lines on the everyday cards.
+
+**Picked by measurement:** `kindsFor` over about 90 titles: like terms, brackets and
+exponent rules got nothing.
+
+**Research (deep-research skill, two researchers, report-writer step skipped):**
+`question-design.md` 35. No study of either card's shape.
+
+**Real model (15 Haiku calls, 5 one-day plans):** all four titles reach the cards.
+All 60 of the model's equation keys were worked out again by code: none wrong. The
+first two word problems were bad, one of them false ("the number triples, so the
+exponent multiplies by 3"); the rule was changed and the next two were right. **All
+five plans set `plan.method`**, so Unfold the powers was plain in both exponent plans:
+its write-it-out part was seen only in tests.
+
+**Artifact:** `scheduled.js` updated (version 1798734496-5916), checksum identical;
+both entries answered right and wrong in headless Chrome first, 375 light, 1280 dark.
+
+SUITE_LINE
+
+**Still needs work:** neither card is in the teacher builder; not seen on a real phone;
+motion looked at in stills only; a taking-a-number-out day (factoring) gets no card;
+"(2 + x)(x + 5)" is still refused for "(x + 5)(x + 2)"; the owner's `plan.method` question from
+Dec 19 decides whether the write-it-out part of Unfold the powers is ever seen.
+**Next ideas:** polygon angles, box plots, percent error, density and speed.
 
 ## 2026-12-30
 

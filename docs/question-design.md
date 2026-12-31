@@ -1358,3 +1358,30 @@ support (Brod 2021; one study of 25 children against example-making). Animation
 beats a still picture a little on average (d or g about 0.23 to 0.37, three
 meta-analyses, read second hand). So the guess is never marked, and it is asked
 once a session for each solid: a second guess at a known fact is not a guess.
+
+## 35. Same bill?, Unfold the powers (Dec 31)
+
+Two equation cards (`sf-eqreal.js`, kinds `bill`, `unfold`). Notes:
+`docs/daily-question-types/research_notes/Like terms and exponent laws/`.
+**No study of either card's shape was found**, and no trial of number-checking,
+factor write-outs or crossing out for these skills.
+
+**Same bill?** CCSS 6.EE.A.3, 6.EE.A.4 (two expressions are equivalent when they
+name the same number "regardless of which value is substituted"), 7.EE.A.1.
+Küchemann 1978 (England, about 3,000 pupils; figures for mean age 14.3): "add 4 onto
+3n" got 7n from 31%; "multiply n + 5 by 4" got n + 20 from 31% and the right
+answer from 17%; 39% read 4c + 3b (prices) as "4 cakes and 3 buns". Joining unlike
+terms ranges from under 10% (MacGregor & Stacey 1997) to 47-57% (Lesotho, 2022):
+**never quote one rate**. One tested number can mislead (Küchemann again), and the
+joined line is equal at exactly 1. So the dial starts at $1, one match is never
+accepted, the wrong lines offered are those two, and the letter is always a price
+or a width, never a thing. No rate was found for 3(x + 4) = 3x + 4 itself.
+
+**Unfold the powers.** CCSS 8.EE.A.1. Ulusoy 2019 (165 Turkish eighth graders,
+written answers): 24.8% right on 5^-2 × 5^4, 8.4% multiplied the exponents; 24.2%
+right on 2^-4, with -16 from 23.6%. Every item there has a negative exponent, so
+there is **no rate for 2^3 × 2^4 or a power of a power**. Weber 2002: 6 of 15
+college students simplified b^x · b^y, none could say why a rule works. So the
+factors come first, a wrong rule is tried on the learner's own small example, and
+a negative power is a part of something real, not a pattern going down (a falling
+pattern does not convince everyone: Rabin 2013, cited in Ulusoy, not opened).
