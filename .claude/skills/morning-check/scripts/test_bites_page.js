@@ -100,7 +100,7 @@ async function open(plan, o) {
   e = await open(evil); await e.go('welcome'); await e.go('lesson'); await e.next(); await e.pick(0);
   ok(await e.page.evaluate(() => !window.PWNED && !document.querySelector('#session-card img')), 'nothing the model writes becomes a tag'); await e.browser.close();
   /* the triangle lesson: tall steps, so the verdict must end up above the footer */
-  const tp = D.plan('twostep'), t = require('./bites_bad/dec31.json').triangle; Object.assign(tp.days[0], { title: t.title, microTopic: t.microTopic, bites: t.bites });
+  const tp = D.plan('twostep'), tri = require('./bites_bad/dec31.json').triangle; Object.assign(tp.days[0], { title: tri.title, microTopic: tri.microTopic, bites: tri.bites });
   e = await open(tp, { width: 375 }); await e.go('lesson'); await wait(600); const hid = [], drew = [];
   for (let i = 0; i < 4; i++) { v = await e.look(); await e.page.click('#session-card .card-footer .btn-next'); await wait(400); await e.page.click('#bt-box .bt-opt:nth-child(' + (v.right + 1) + ')'); await wait(1500);
     const r = await e.page.evaluate(() => [document.querySelector('.bt-fb').getBoundingClientRect().bottom - document.querySelector('#session-card .card-footer').getBoundingClientRect().top, !!document.querySelector('.bt-fig svg')]);
