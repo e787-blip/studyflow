@@ -340,6 +340,32 @@ const ok = (c, m) => { console.log((c ? 'ok   ' : 'FAIL ') + m); if (!c) fails++
   ok(p.asked.every(b => b.grammar === true && /Comma splices/.test(b.studying)), 'a lesson about English says so in every call');
   ok(!sent(p).some(t => /I was tired/.test(t)) && sent(p).includes('Dogs'), 'its quoted examples are never sent, its choices are (a choice may be a rule)');
 
+  /* a reading day in a plan that also has grammar is an ordinary lesson */
+  const mixed = JSON.parse(JSON.stringify(dogs)); mixed.subject = 'Reading and grammar';
+  p = await open('lesson.html', { plan: mixed });
+  ok(await p.evaluate(() => SF_TRANSLATE_HOLD() === false && (day.title = 'Reading news articles', SF_TRANSLATE_HOLD() === false) && (day.title = 'Verb tenses', SF_TRANSLATE_HOLD() === 'grammar')), 'a reading day in a reading-and-grammar plan is translated whole, a verb day keeps its examples');
+  /* a sentence the model sends back in English is asked for once more, and the page is busy while anything on it is on its way */
+  p = await open('lesson.html', { plan: mixed });
+  let echoes = 0;
+  p.reply = (r, b) => r.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ texts: b.texts.map(t => t === 'A dog plays all day' ? (echoes++ ? '개는 하루 종일 놀아요' : t) : say[t] || '«' + t + '»') }) });
+  await p.click('#fx-menu-btn'); await p.click('#translate-btn'); await pick(p, 'ko');
+  const ec = await dogCard();
+  ok(echoes === 2 && ec.texts.some(t => /놀아요$/.test(t.trim())), 'a sentence sent back in English is asked for once more (' + echoes + ')');
+  p = await open('lesson.html', { plan: mixed });
+  p.reply = async (r, b) => { if (!b.means) await new Promise(z => setTimeout(z, 1500)); inKorean(r, b).catch(() => {}); };
+  await p.evaluate(() => SFTranslate.set('ko')); await p.waitForTimeout(3200);
+  const flag = await p.evaluate(async () => {
+    cardIndex = sessionCards.findIndex(c => c.q && c.q.options && c.q.options.indexOf('Dogs') > -1); showNextCard();
+    let bad = 0, seen = 0;
+    for (let i = 0; i < 60; i++) {
+      await new Promise(r => setTimeout(r, 100));
+      const left = [...document.querySelectorAll('#session-card .q-text, #session-card .q-option')].some(e => !/[«가-힣]/.test(e.textContent));
+      if (i > 2 && left) { seen++; if (document.documentElement.getAttribute('data-sft') !== 'busy') bad++; }
+    }
+    return { bad, seen, end: document.documentElement.getAttribute('data-sft') };
+  });
+  ok(!flag.bad && flag.end === 'on', 'the page says it is working while anything on it is still in English ' + JSON.stringify(flag));
+
   /* ── phone and zoomed: the list stays on screen ── */
   for (const [w, h] of [[375, 700], [853, 433]]) {
     p = await open('dashboard.html', { w, h });

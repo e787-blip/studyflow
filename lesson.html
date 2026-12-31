@@ -3401,7 +3401,7 @@
   html[data-sft][lang="ar"] .bt-box { direction:rtl; text-align:right; }
   html[data-sft][lang="ar"] .bt-box :is(.bt-from, .bt-to, .bt-tape, .bt-bars, .bt-code, .bt-past, .sft-keep) { direction:ltr; }
   html[data-sft][lang="ar"] .bt-box :is(.bt-opt, .bt-table th, .bt-table td) { text-align:right; }
-  html[data-sft][lang="ar"] .bt-box :is(p, h3, li, td, th, b, span) { unicode-bidi:plaintext; }
+  html[data-sft][lang="ar"] .bt-box :is(p:not(.bt-word), h3, li, td, th, .bt-half > *, .bt-opt > span) { unicode-bidi:plaintext; }
   html[data-sft][lang="ar"] .bt-arrow { transform:scaleX(-1); }
   html[data-sft][lang="ar"] .bt-again { margin:8px 0 0; }
   html[data-sft][lang="ar"] .bt-recap { direction:rtl; } html[data-sft][lang="ar"] .bt-recap li { padding:13px 34px 13px 0; } html[data-sft][lang="ar"] .bt-recap li::before { left:auto; right:4px; }
@@ -3593,13 +3593,14 @@
 <script data-sf-boot>
 /* true on a language lesson, 'grammar' on an English lesson about English
    itself (comma splices, tenses, spelling): translated, its examples would no
-   longer show what they are there to show. */
+   longer show what they are there to show. Decided by the DAY: one plan may
+   hold reading days, whose passages must be translated. */
 window.SF_TRANSLATE_HOLD = function () {
   if (typeof resolveSubjectType !== 'function' || !plan || !day) return false;
   var t = resolveSubjectType(plan, day), s = day.subtopic || {};
   if (t === 'language') return true;
-  return t === 'english' && /\b(grammar|punctuat\w*|commas?|semicolons?|colons?|apostrophes?|quotation marks|run-?ons?|run on|fragments?|splices?|nouns?|pronouns?|verbs?|adverbs?|adjectives?|prepositions?|conjunctions?|articles|tenses?|clauses?|capitali[sz]\w*|spelling|vocabulary|homophones?|prefix(es)?|suffix(es)?|parts of speech|sentence (structure|types?|combining)|parallel structure|modifiers?)\b/i
-    .test([day.title, day.microTopic, s.name, s.parent, plan.subject].map(fmStr).join(' ')) ? 'grammar' : false;
+  return t === 'english' && /\b(grammar|punctuat\w*|commas?|semicolons?|colons?|apostrophes?|quotation marks|run-?ons?|run on|fragments?|splices?|nouns?|pronouns?|verbs?|adverbs?|adjectives?|prepositions?|conjunctions?|tenses?|clauses?|capitali[sz]\w*|spelling|homophones?|prefix(es)?|suffix(es)?|parts of speech|sentence (structure|types?|combining)|parallel structure|modifiers?)\b/i
+    .test([day.title, day.microTopic, s.name].map(fmStr).join(' ').trim() || fmStr(plan.subject)) ? 'grammar' : false;
 };
 /* The lesson's key words with their meanings, for one translation each. */
 window.SF_TRANSLATE_TERMS = function () {

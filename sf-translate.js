@@ -78,6 +78,7 @@
      translation off for the rest of the page. Only "sign in again" and the
      daily limit stop it. (Dec 22: one failed call left every later card of a
      Korean lesson in English, with only the menu translated.) */
+  var echoed = {};                // came back in English once: asked for again
   var dead = {};                  // gave up on, for now: text -> when
   var DEAD_MS = 45000;
   var slowUntil = 0;              // the model said it was busy: one call at a time
@@ -166,7 +167,7 @@
     }
     b.state = 'busy';
     busy(true);
-    bookTimer = setTimeout(function () { done('off'); }, BOOK_MS);
+    if (!b.again) bookTimer = setTimeout(function () { b.state = 'busy'; done('off'); }, BOOK_MS);
     ask(b.list.map(function (t) { return t.term; }), b.list.map(function (t) { return t.means || t.term; })).then(function (out) {
       if (mine !== generation || b.state !== 'busy') return;
       worked = true;
@@ -185,7 +186,7 @@
       if (e && (e.status === 401 || e.status === 429)) { clearTimeout(bookTimer); b.state = ''; stop(e.status); return; }
       /* A reply of the wrong shape is asked for once more; the timer still
          ends it, and the lesson goes on without. */
-      if (b.state === 'busy' && !b.again) { b.again = true; b.state = ''; clearTimeout(bookTimer); schedule(0); return; }
+      if (b.state === 'busy' && !b.again) { b.again = true; b.state = ''; schedule(0); return; }
       done('off');
     });
     return true;
@@ -497,7 +498,13 @@
   function keep(batch, out) {
     /* A sentence sent without tags sometimes comes back with some, copied
        from the instructions, and they would show on the page. */
-    batch.forEach(function (s, i) { cache[ck(s)] = /<\/?\d+\/?>/.test(s) ? out[i] : out[i].replace(/<\/?\d+\/?>/g, ''); delete pending[s]; });
+    batch.forEach(function (s, i) {
+      /* A whole sentence sent back in English is asked for once more. (A
+         lesson that teaches a language keeps some on purpose.) */
+      if (out[i] === s && !held() && !echoed[s] && s.split(' ').length > 3) { echoed[s] = 1; delete pending[s]; return; }
+      cache[ck(s)] = /<\/?\d+\/?>/.test(s) ? out[i] : out[i].replace(/<\/?\d+\/?>/g, '');
+      delete pending[s];
+    });
     saveCache();
   }
 
@@ -518,7 +525,7 @@
           keep(batch, out);
           paintSaved();
           if (queue.length) pump();
-          else if (!active) { busy(false); readAhead(); }
+          else if (!active) { schedule(0); }
         }).catch(function (e) {
           if (mine !== generation) return;
           active--;
@@ -606,7 +613,7 @@
       worked = true;
       keep(batch, out);
       paintSaved();
-      readAhead();
+      schedule(0);
     }).catch(function () {
       if (mine !== generation) return;
       /* Quiet: the page on screen asks for itself. Reading ahead waits for
@@ -619,9 +626,11 @@
 
   function run() {
     if (!lang || !document.body) return;
-    var need = paintSaved().filter(function (s) { return !pending[s] && !isDead(s); });
+    var left = paintSaved(), coming = left.some(function (s) { return pending[s]; });
+    var need = left.filter(function (s) { return !pending[s] && !isDead(s); });
     if (failed) return;
-    if (!need.length) { busy(!!(active || queue.length)); readAhead(); return; }
+    if (!need.length) {       /* What is on screen may be in the quiet call: still on its way. */
+      busy(coming || !!(active || queue.length)); readAhead(); return; }
     if (bookFirst()) return;
     need.forEach(function (s) { pending[s] = 1; });
     queue = queue.concat(batches(need, 30, 1800));
@@ -776,7 +785,7 @@
     generation++;
     clearTimeout(bookTimer);
     failed = false; aheadOff = false; aheadBusy = false;
-    pending = {}; queue = []; active = 0; worked = false; dead = {}; slowUntil = 0;
+    pending = {}; queue = []; active = 0; worked = false; dead = {}; echoed = {}; slowUntil = 0;
     clearTimeout(timer);
     hideNote();
     if (observer) observer.disconnect();
