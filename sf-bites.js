@@ -20,7 +20,8 @@
   function s(v) { return typeof v === 'string' || typeof v === 'number' ? String(v).replace(/\s+/g, ' ').trim() : ''; }
   function arr(v) { return Object.prototype.toString.call(v) === '[object Array]' ? v : []; }
   function esc(t) {
-    return s(t).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; });
+    /* "-o" is an ending: a plain hyphen lets the line break after it */
+    return s(t).replace(/(^|\s)-(?=[a-z\u00c0-\u024f])/gi, '$1\u2011').replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; });
   }
   function words(t) { return s(t).toLowerCase().replace(/[^a-z0-9\u00c0-\uffff]+/g, ' ').trim(); }
   function has(hay, term) { return (' ' + words(hay) + ' ').indexOf(' ' + words(term) + ' ') > -1; }
@@ -596,6 +597,7 @@
      functions: sfBite('open'|'back'), sfBitePick(i). */
   function ico(t, o) {
     var I = root.SFIcons, n = '';
+    if (o && o.subject === 'math') return '';   // an "=" beside a sentence about an equation says nothing
     try { n = I ? I.match(t, o && o.subject) || '' : ''; } catch (e) { n = ''; }
     return n ? '<svg class="bt-ico" width="40" height="40" viewBox="0 0 40 40" aria-hidden="true">' + I.markup(n, 20, 20, 38, '#2a52d4', '#c9d8fb') + '</svg>' : '';
   }
@@ -668,7 +670,7 @@
   var TICK = '<svg class="bt-mark" width="20" height="20" viewBox="0 0 20 20" aria-hidden="true"><path d="M4 10.5l4 4 8-9" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>';
   function html(b, st, o) {
     o = o || {};
-    var q = b.check, asking = st.open && !st.back, out = '<div class="bt-look bt-' + b.look.is + '">' + DRAW[b.look.is](b.look, st, o) + '</div>';
+    var q = b.check, asking = st.open && !st.back, out = '<div class="bt-look is-' + b.look.is + '">' + DRAW[b.look.is](b.look, st, o) + '</div>';
     if (!asking) {
       return out + (st.miss.length && !st.done ? '<div class="bt-fb"><p>Not that one. Read this, then try again.</p></div>' : '') + '<h3 class="bt-head">' + esc(b.head) + '</h3><p class="bt-say">' + esc(b.say) + '</p>' +
         (b.word ? '<p class="bt-word"><small>New word</small><b>' + esc(b.word.term) + '</b><span>' + esc(b.word.means) + '</span></p>' : '');
