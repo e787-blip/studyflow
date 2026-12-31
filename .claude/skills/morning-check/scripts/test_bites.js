@@ -94,7 +94,7 @@ ok(B.context(d).includes(d.bites[0].check.ask) && /Do not ask them again/.test(B
 /* ── drawing ── */
 const st = (o) => Object.assign({ open: false, back: false, miss: [], done: false }, o), H = (b, s, o) => B.html(b, st(s), o || {});
 const eq = B.clean(base()).bites.find(b => b.look.is === 'lines' && b.look.to);
-ok(!H(eq).includes('bt-to" translate') && !H(eq, { open: true }).includes('>' + eq.look.to + '</p>') && H(eq, { open: true, done: true }).includes('>' + eq.look.to + '</p>'), 'the next line stays covered until it is answered');
+ok(!H(eq).includes('>' + eq.look.to + '</p>') && !H(eq, { open: true }).includes('>' + eq.look.to + '</p>') && H(eq, { open: true, done: true }).includes('>' + eq.look.to + '</p>'), 'the next line stays covered until it is answered');
 const ev = '"><img src=x onerror=alert(1)><script>', evil = { look: null, head: ev, say: ev, word: { term: ev, means: ev }, check: { ask: ev, options: [ev, ev + 1, ev + 2], right: 0, yes: ev, no: ev } };
 const shapes = { scene: { text: ev }, pair: { left: { label: ev, text: ev }, right: { label: ev, text: ev } }, flow: { in: [ev], out: [ev] }, event: { date: ev, who: ev, did: ev }, lines: { from: ev, move: ev, to: ev }, bars: { bars: [{ label: ev, parts: 4, filled: 1 }] }, text: { text: ev + ev, marks: [ev] }, talk: { lines: [{ said: ev, means: ev }] }, table: { cols: [ev, ev], rows: [[ev, ev]] }, code: { code: [ev], prints: ev } };
 ok(Object.keys(shapes).length === Object.keys(B.LOOKS).length, 'all ten shapes are tried');

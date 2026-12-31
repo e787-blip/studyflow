@@ -610,6 +610,11 @@
     if (b) top += '<i class="bt-n" style="flex:' + b + ' 1 0">' + b + '</i>';
     return '<div class="bt-tape" aria-hidden="true"><div>' + top + '</div><div><i class="bt-t">' + m[4] + '</i></div></div>';
   }
+  /* "3x = 12" is never translated; "Cash sale: $200" is words. */
+  function numLine(cls, t) {
+    var w = /[a-z\u00c0-\uffff]{3,}/i.test(t);
+    return '<p class="' + cls + (w || t.length > 26 ? ' is-words"' : '"') + (w ? '' : ' translate="no"') + '>' + esc(t) + '</p>';
+  }
   var DRAW = {
     scene: function (l, st, o) { return ico(l.text, o) + '<p class="bt-scene">' + esc(l.text) + '</p>'; },
     pair: function (l, st, o) {
@@ -627,8 +632,8 @@
         : (l.date ? '<b class="bt-date">' + esc(l.date) + '</b>' : '')) + (l.who ? '<span class="bt-who">' + esc(l.who) + '</span>' : '') + '<p class="bt-scene">' + esc(l.did) + '</p>';
     },
     lines: function (l, st) {
-      return '<p class="bt-from" translate="no">' + esc(l.from) + '</p>' + tape(l.from) + (l.move ? '<p class="bt-move">' + esc(l.move) + '</p>' : '') +
-        (l.to ? (st.done ? '<p class="bt-to" translate="no">' + esc(l.to) + '</p>' : '<p class="bt-to is-cov"><span aria-hidden="true">?</span><span class="bt-sr">The next line is covered until you answer.</span></p>') : '');
+      return numLine('bt-from', l.from) + tape(l.from) + (l.move ? '<p class="bt-move">' + esc(l.move) + '</p>' : '') +
+        (l.to ? (st.done ? numLine('bt-to', l.to) : '<p class="bt-to is-cov"><span aria-hidden="true">?</span><span class="bt-sr">The next line is covered until you answer.</span></p>') : '');
     },
     bars: function (l) {
       return l.bars.map(function (b) {
@@ -665,7 +670,7 @@
     o = o || {};
     var q = b.check, asking = st.open && !st.back, out = '<div class="bt-look bt-' + b.look.is + '">' + DRAW[b.look.is](b.look, st, o) + '</div>';
     if (!asking) {
-      return out + '<h3 class="bt-head">' + esc(b.head) + '</h3><p class="bt-say">' + esc(b.say) + '</p>' +
+      return out + (st.miss.length && !st.done ? '<div class="bt-fb"><p>Not that one. Read this, then try again.</p></div>' : '') + '<h3 class="bt-head">' + esc(b.head) + '</h3><p class="bt-say">' + esc(b.say) + '</p>' +
         (b.word ? '<p class="bt-word"><small>New word</small><b>' + esc(b.word.term) + '</b><span>' + esc(b.word.means) + '</span></p>' : '');
     }
     /* On a language day the choices are the thing being learned, except a
@@ -677,10 +682,10 @@
         var good = st.done && i === q.right, bad = st.miss.indexOf(i) > -1;
         return '<button type="button" class="bt-opt' + (good ? ' is-right' : bad ? ' is-wrong' : '') + (keep ? ' sft-keep' : '') + '"' + (keep ? ' lang="' + esc(o.lang) + '"' : '') +
           (st.done || bad ? ' disabled' : '') + ' onclick="sfBitePick(' + i + ')"><span>' + esc(t) + '</span>' + (good ? TICK : '') + '</button>';
-      }).join('') + '</div><div class="bt-live" aria-live="polite">' +
+      }).join('') + '</div>' +
       (st.done ? '<div class="bt-fb is-yes">' + (st.miss.length > 1 ? '<p>The answer is <b' + (keep ? ' class="sft-keep"' : '') + '>' + esc(q.options[q.right]) + '</b>.</p>' + (b.say ? '<p>' + esc(b.say) + '</p>' : '') : '<p>' + esc(q.yes || 'Yes.') + '</p>') + '</div>'
         : st.miss.length ? '<div class="bt-fb"><p>' + esc(q.no || 'Look at it once more.') + '</p><p>Try again.</p></div>' : '') +
-      '</div><button type="button" class="btn btn-text btn-sm bt-again" onclick="sfBite(\'back\')">' + (o.first ? 'Show me' : 'Read it again') + '</button></div>';
+      '<button type="button" class="btn btn-text btn-sm bt-again" onclick="sfBite(\'back\')">' + (o.first ? 'Show me' : 'Read it again') + '</button></div>';
     return out;
   }
   function mythHtml(m) {
