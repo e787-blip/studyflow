@@ -566,6 +566,7 @@
 <script src="/sf-questions.js"></script>
 <script src="/sf-request.js"></script>
 <script src="/sf-method.js"></script>
+<script src="/sf-bites.js"></script>
 <script src="/sf-teacherway.js"></script>
 <script src="/sf-mathgen.js"></script>
 <script src="/sf-data.js"></script>
@@ -4250,6 +4251,18 @@
           .replace('12 solvable equations', nEq + ' solvable equations');
       }
 
+      var dataRule =
+        (window.SFData && SFData.allowed(subjectType) && !topicOnly ?
+        '10. data: ONLY if the notes give at least 3 rows of real numbers (a table, measurements, prices, amounts over time).\n' +
+        '   Copy the numbers EXACTLY from the notes; never invent, estimate or round. Otherwise "data": null.\n' +
+        '   {"title":"","cols":[{"name":"","unit":""},{"name":"","unit":""}],"rows":[["","",""]],"chart":"line|bars|donut|scatter|none",\n' +
+        '    "takeaway":"one sentence: what the numbers show","notice":"one sentence: the thing to notice in them",\n' +
+        '    "rule":{"col":2,"op":"divide","a":1,"b":0}}\n' +
+        '   First column names each row (or is the number along the bottom); the other columns are numbers only.\n' +
+        '   chart: line = a number that changes along a number; bars = named things compared; donut = parts of one\n' +
+        '   whole adding to 100%; scatter = 5+ pairs to look for a pattern; none = a table is clearer.\n' +
+        '   rule: ONLY when one column is worked out from two others on every row (col = a OP b; op is divide, multiply,\n' +
+        '   add, subtract or percent; numbers are column positions from 0). Otherwise leave "rule" out.\n' : '');
       var promptHead =
         'You are a careful teacher preparing a study day for a ' + (strategy.label||'General') + ' student.\n' +
         'Your job is to test what the notes actually say, at the level the notes are written.\n\n' +
@@ -4541,17 +4554,7 @@
            subjects that get data cards, and only when the notes hold real
            figures: the code builds the chart and every data question's answer
            key from this table, so a made-up row would teach a made-up fact. */
-        (window.SFData && SFData.allowed(subjectType) && !topicOnly ?
-        '10. data: ONLY if the notes give at least 3 rows of real numbers (a table, measurements, prices, amounts over time).\n' +
-        '   Copy the numbers EXACTLY from the notes; never invent, estimate or round. Otherwise "data": null.\n' +
-        '   {"title":"","cols":[{"name":"","unit":""},{"name":"","unit":""}],"rows":[["","",""]],"chart":"line|bars|donut|scatter|none",\n' +
-        '    "takeaway":"one sentence: what the numbers show","notice":"one sentence: the thing to notice in them",\n' +
-        '    "rule":{"col":2,"op":"divide","a":1,"b":0}}\n' +
-        '   First column names each row (or is the number along the bottom); the other columns are numbers only.\n' +
-        '   chart: line = a number that changes along a number; bars = named things compared; donut = parts of one\n' +
-        '   whole adding to 100%; scatter = 5+ pairs to look for a pattern; none = a table is clearer.\n' +
-        '   rule: ONLY when one column is worked out from two others on every row (col = a OP b; op is divide, multiply,\n' +
-        '   add, subtract or percent; numbers are column positions from 0). Otherwise leave "rule" out.\n' : '') +
+        dataRule +
         questionInstructions +
         /* The line above names the exact types this subject wants, but only as
            a tally ("3 MCQ, 2 True/False..."), and the model reads that as a
@@ -4706,6 +4709,75 @@
       var lessonPrompt = promptHead +
         '\nTHIS CALL WRITES THE LESSON ONLY. Do NOT write any questions: they are written in a second call that is shown this lesson.\n' +
         OUT_LINE + lessonShape;
+      /* A LESSON IN BITES (Dec 2026, sf-bites.js): the lesson call has its own
+         short prompt. What the day is goes in; the order its bites are taught
+         in, the rules and the checks are that file's. Without the file the
+         prompt above is used, and a reply with no bites is an ordinary lesson. */
+      function bitesFor() {
+        var built = (results || []).slice(0, dayNum - 1), seen = false;
+        built.forEach(function (d, i) { if (d && (subs.length < 2 || i % subs.length === (dayNum - 1) % subs.length)) seen = true; });
+        built = built.filter(Boolean);
+        return {
+          family: subjectType, sub: sub && !sub.dynamic ? sub.key : '', like: sub && sub.like, kind: sub && sub.kind, material: sub && sub.material,
+          topic: subjectType === 'math' ? (sysDay ? 'systems' : famKey || '') : '',
+          subject: subject, notes: notesForPrompt, topicOnly: topicOnly, day: dayNum, days: totalDays, partSeen: seen,
+          part: sub && subs.length > 1 && (dayNum <= subs.length || !isLast) ? (sub.dynamic ? sub.focus : sub.label) : '',
+          brief: learnerBrief,
+          extra: (window.SFRequest ? SFRequest.lines(edits) : '') + (window.SFMethod ? SFMethod.lines(planMethod) : ''),
+          taught: SFBites.taughtFrom(built), dataRule: dataRule
+        };
+      }
+      /* The second look and the repair. Neither may cost the plan anything: a
+         failure, a slow answer or junk is the same as "no problems found". */
+      function askSide(text) {
+        var ctrl = (typeof AbortController !== 'undefined') ? new AbortController() : null, t;
+        return Promise.race([
+          (window.SFAuth ? SFAuth.apiFetch : fetch)('api/generate', { method: 'POST', headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ prompt: text }), signal: ctrl ? ctrl.signal : undefined })
+            .then(function (res) { return res.ok ? res.json() : null; })
+            .then(function (d) { var w = String(d && (d.result || d.plan) || ''), a = w.indexOf('{'), z = w.lastIndexOf('}'); return a > -1 && z > a ? JSON.parse(w.slice(a, z + 1)) : null; }),
+          new Promise(function (ok) { t = setTimeout(function () { if (ctrl) ctrl.abort(); ok(null); }, window.SF_SIDE_MS || 25000); })
+        ]).then(function (o) { clearTimeout(t); return o; }, function () { clearTimeout(t); return null; });
+      }
+      /* A checked lesson with the old fields filled in, or null when what is
+         left is too little to teach with. */
+      function checkBites(c, L) {
+        var order = SFBites.orderFor(c), first = SFBites.faults(L, c), found = first.hard.concat(first.mend);
+        return askSide(SFBites.lookPrompt(c, L)).then(function (o) {
+          var seen = SFBites.readLook(o, L);
+          found = found.concat(seen);
+          if (!found.length) return { L: L, left: [] };
+          return askSide(SFBites.fixPrompt(c, L, found)).then(function (fx) {
+            var N = fx ? SFBites.applyFix(L, fx, { myth: found.some(function (x) { return x.n === 0; }) }) : L, fixed = N.fixed || [];
+            console.log('[gen] day ' + dayNum + ' lesson: ' + found.length + ' problem(s), ' + fixed.length + ' rewritten');
+            return { L: N, left: SFBites.faults(N, c).hard.concat(seen.filter(function (x) { return fixed.indexOf(x.n) < 0; })) };
+          });
+        }).then(function (x) {
+          var out = SFBites.settle(x.L, x.left, order), plain = null;
+          if (!out && attempt >= MAX_RETRIES) {
+            /* the last try: an ordinary lesson page from the good ones */
+            plain = x.L.bites.filter(function (b, i) { return !x.left.some(function (p) { return p.n === i + 1 && !p.mend; }); });
+            if (!plain.length) return null;
+            out = { title: x.L.title, microTopic: x.L.microTopic, briefing: x.L.briefing, bites: plain, myth: null, recap: plain.map(function (b) { return b.head; }), data: x.L.data };
+          }
+          if (!out) return null;
+          SFBites.derive(out, order);
+          if (plain) delete out.bites;
+          return out;
+        });
+      }
+      function writeLesson() {
+        if (!window.SFBites) return askPart('lesson', lessonPrompt);
+        var c = bitesFor();
+        return askPart('lesson', SFBites.prompt(c)).then(function (o) {
+          var L = SFBites.clean(o, { taught: c.taught });
+          if (!L) return o;
+          buildDayTitle(dayNum, L.title);
+          say('lesson check');
+          return checkBites(c, L).then(function (d) { return d || {}; });
+        });
+      }
+
       function questionsPrompt(lesson) {
         var names = [];
         (lesson.keyTerms || []).slice(0, 8).forEach(function (k) { names.push(String(k && (k.term || k) || '').slice(0, 60)); });
@@ -4720,6 +4792,7 @@
            here and rotated by day: sf-questions.js VERSIONS. Questions call only. */
         var versions = window.SFQuestions && SFQuestions.versionPlan
           ? SFQuestions.versionPlan(sub ? sub.types : questionSchema, dayNum, subjectType) : '';
+        if (lesson.bites && window.SFBites) ctx += SFBites.context(lesson);
         return promptHead + ctx + versions +
           '\nTHIS CALL WRITES THE QUESTIONS ONLY. Return exactly this shape and nothing else - no lesson fields:\n' +
           OUT_LINE + '{"questions":[' + questionSchema + ']}';
@@ -4736,6 +4809,10 @@
         'every field and every question, but SHORT: each explanation, hint, why and definition one\n' +
         'sentence under 120 characters; content 3 sentences; workedExample 3 steps; at most 3\n' +
         'concepts; leave out every optional "visual" field.\n\n';
+
+      var SHORT_BITES =
+        'LENGTH LIMIT - the last attempt at this lesson ran out of time. Return the SAME JSON with 4 bites,\n' +
+        'not 6, and every sentence as short as it can be. Leave "data" null.\n\n';
 
       /* Each half is asked for until it works; a half that worked is kept
          across attempts. `short` is set for a half that timed out, so its
@@ -4757,7 +4834,7 @@
         return (window.SFAuth ? SFAuth.apiFetch : fetch)('api/generate', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ prompt: (short[which] ? SHORT_RETRY : '') + text }),
+          body: JSON.stringify({ prompt: (short[which] ? (which === 'lesson' && window.SFBites ? SHORT_BITES : SHORT_RETRY) : '') + text }),
           signal: ctrl ? ctrl.signal : undefined,
           keepalive: true  // tells browser to keep this fetch alive even if tab goes background
         })
@@ -4797,21 +4874,21 @@
         });
       }
 
+      function say(part) {
+        buildDayPart(dayNum, part, attempt, MAX_RETRIES);
+        setProgress(
+          attempt > 1
+            ? 'Trying day ' + dayNum + ' again (attempt ' + attempt + ' of ' + MAX_RETRIES + ')'
+            : (part === 'lesson check' ? 'Checking the lesson' : 'Writing the ' + part) + ' for day ' + dayNum + ' of ' + totalDays
+        );
+      }
+
       function tryFetch() {
         attempt++;
-        var label = 'day ' + dayNum + ' of ' + totalDays;
-        function say(part) {
-          buildDayPart(dayNum, part, attempt, MAX_RETRIES);
-          setProgress(
-            attempt > 1
-              ? 'Trying day ' + dayNum + ' again (attempt ' + attempt + ' of ' + MAX_RETRIES + ')'
-              : 'Writing the ' + part + ' for ' + label
-          );
-        }
         var chain = Promise.resolve();
         if (!partLesson) {
           say('lesson');
-          chain = askPart('lesson', lessonPrompt).then(function (o) {
+          chain = writeLesson().then(function (o) {
             /* repairJSON's last resort returns a day with a made-up title and
                no lesson. That is not a lesson; ask again. */
             if (!String(o.content || '').trim() && !(Array.isArray(o.concepts) && o.concepts.length) && !(Array.isArray(o.steps) && o.steps.length))
@@ -5101,6 +5178,8 @@
             day.subtopic = { key: sub.key, name: sub.name, parent: sub.parent,
                              covers: sub.covers, guide: sub.guide };
           }
+          /* An equation the lesson has already worked is not practice (invariant 7). */
+          if (day.bites && window.SFBites && Array.isArray(day.questions)) day.questions = day.questions.filter(function (q) { return !(q && q.equation && SFBites.clash(day, q.equation)); });
           sanitizeDayQuestions(day);
           /* A reply that parsed but kept almost no questions is a broken day,
              not a short one: repairJSON's last resort keeps the title and
@@ -5172,7 +5251,7 @@
     /* Serial now, so the ceiling is per-day rather than per-wave, plus room
        for retries. A 14-day plan is allowed ~11 minutes before this fires and
        saves whatever has arrived. */
-    var globalMs = Math.max(330000, 60000 * Math.ceil(numDays / WAVE_SIZE) + 150000);
+    var globalMs = Math.max(330000, 85000 * Math.ceil(numDays / WAVE_SIZE) + 150000);
     var timeoutId = setTimeout(function() { finish(true); }, globalMs);
 
     /* ── Generation runs in WAVES, and a lost day does not lose the plan ──
@@ -5616,7 +5695,7 @@
     var el = buildRow(dayNum);
     var s = el && el.querySelector('.bd-state');
     if (el && part === 'questions' && attempt === 1) { el.setAttribute('data-half', '1'); updateBar(document.querySelectorAll('#build-days .build-day')); }
-    if (s) s.textContent = attempt > 1 ? 'Trying again (' + attempt + ' of ' + max + ')\u2026' : 'Writing the ' + part + '\u2026';
+    if (s) s.textContent = attempt > 1 ? 'Trying again (' + attempt + ' of ' + max + ')\u2026' : part === 'lesson check' ? 'Checking the lesson\u2026' : 'Writing the ' + part + '\u2026';
   }
   function buildDayTitle(dayNum, title) {
     var el = buildRow(dayNum);
