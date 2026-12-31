@@ -67,7 +67,7 @@ const one = async (title, kind, [width, height, dark, touch, reduced]) => {
   const wide = () => page.evaluate(() => Math.max(document.documentElement.scrollWidth - innerWidth, ...[...document.querySelectorAll('.sp-card .bl-tab > div, .sp-card .uf-eq, .sp-card .em-op, .sp-card .uf-ans')].filter(e => e.offsetParent).map(e => e.scrollWidth - e.clientWidth)));
   let t, b, st;
   if (kind === 'bill') {
-    for (const id of ['lunch', 'coupon', 'shirts', 'fence', 'bowling']) { await show(seedFor('bill', t => t.id === id)); ok(await clear('.bl-say') && await wide() <= 1, tag + ' ' + id + ': story, table, dial and both answers above the footer, nothing cut (' + await wide() + ')'); await shot('0' + id); }
+    for (const id of ['lunch', 'coupon', 'shirts', 'fence', 'bowling']) { await show(seedFor('bill', t => t.id === id)); ok(await clear('.bl-say') && await wide() <= 1, tag + ' ' + id + ': story, table, dial and both answers above the footer, nothing cut (' + await wide() + ')'); ok(id !== 'fence' || !/order|price/i.test(await page.evaluate(() => document.querySelector('.sp-card').textContent)), tag + ': a fence is not an order'); await shot('0' + id); }
     await show(seedFor('bill', t => t.ver === 'join' && t.id === 'lunch')); t = await model(); b = await score();
     ok(await page.isDisabled('#bl-yes'), tag + ': no answer before one price is tried');
     ok(!(await page.evaluate(() => document.querySelector('.sp-card').textContent)).includes(t.key), tag + ': the short line is not on the card');

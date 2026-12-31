@@ -1511,13 +1511,17 @@
     var a = ri(2, 11);
     return { q: 'Find the surface area', eq: 'Cube: every edge is ' + a + ' cm', ans: String(6 * a * a), hint: 'Six faces, all the same.', why: '6 × ' + a + ' × ' + a + ' = ' + 6 * a * a + ' cm².' };
   }
+  function geoCircleD() {
+    var r = ri(2, 15), area = Math.random() < 0.5;
+    return { q: area ? 'Find the area' : 'Find the circumference', eq: 'Circle: ' + 2 * r + ' cm across. Leave your answer in terms of π.', ans: area ? r * r + 'π' : 2 * r + 'π', hint: area ? 'The radius is half the distance across.' : 'Circumference = π × the distance across.',
+      why: area ? 'The radius is ' + r + ', and π × ' + r + ' × ' + r + ' = ' + r * r + 'π cm².' : 'π × ' + 2 * r + ' = ' + 2 * r + 'π cm.' };
+  }
   function geoOnly(title) {
     var t = String(title || '').toLowerCase(), has = function (re) { return re.test(t); };
     if (has(/similar|congruen|transform|proof|theorem.*circle|sector|\barcs?\b|composite|coordinate/)) return null;
     var out = [], put = function (re, g) { if (has(re)) out = out.concat(g); };
-    put(/surface area|\bnets?\b/, [geoSurface, geoSurfaceCube]);
-    if (!has(/cylinder|cone|sphere|pyramid|triangular/)) put(/volume/, [geoVolume, geoVolumeH, geoCubeV]);
-    put(/circumference|\bcircles?\b/, [geoCircle]);
+    if (!has(/cylinder|cone|sphere|pyramid|triangular/)) { put(/surface area|\bnets?\b/, [geoSurface, geoSurfaceCube]); put(/volume/, [geoVolume, geoVolumeH, geoCubeV]); }
+    put(/circumference|\bcircles?\b/, [geoCircle, geoCircleD]);
     put(/pythag|hypotenuse|right triangles?/, [geoPythHyp, geoPythLeg]);
     put(/polygon/, [geoPolygon, geoTriAngle]);
     if (!has(/polygon/)) put(/\bangles?\b/, [geoTriAngle, geoSupp]);
@@ -1667,6 +1671,12 @@
     }
     var pre = /^([a-z]|[fgh]\([a-z]\))=/.exec(c), body = pre ? c.slice(pre[0].length) : c;
     if (body.indexOf('=') >= 0 || !/[a-z]/.test(body) || /[a-z]{3}/.test(body)) return null;
+    /* "60 in" for "5 ft to in", "15 m²" for "5 m × 3 m": a number with its unit. A
+       lone letter is a unit only where the problem writes it apart from its
+       number ("5 m"), so 5m + 2m is still an expression. */
+    var un = /^-?[\d.\/]+([a-z]{1,2})(?:\^\(?[23]\)?)?$/.exec(body);
+    if (un && /^(?:mm|cm|km|in|ft|yd|mi|mg|kg|lb|oz|ml)$/.test(un[1])) return null;
+    if (un && un[1].length === 1 && /[mgshlc]/.test(un[1]) && (new RegExp('\\d\\s+' + un[1] + '\\b').test(raw) || /\d\s*(?:mm|cm|km|in|ft|yd|mi|mg|kg|lb|oz|ml)\b/.test(raw))) return null;
     var poly = exParse(body), letters = (body.match(/[a-z]/g) || []).filter(function (x, i, a) { return a.indexOf(x) === i; });
     /* "12 m" is a length and "x7" is not a power: a single term is read this way
        only when its letters are the ones in a problem made of symbols. */

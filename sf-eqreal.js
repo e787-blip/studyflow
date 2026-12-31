@@ -2861,16 +2861,16 @@
   function billSlip(raw, t) {
     var r = window.SFMathGen.exprGrade(raw, t.key, t.order, 'Simplify');
     if (r && r.ok) return '';
-    if (r && r.equal) return 'That is the same bill, but it can be shorter.';
+    if (r && r.equal) return 'That is the same total, but it can be shorter.';
     var x = 10, y = billAt(raw, t, x), z = t.A * x + t.B;
     if (isNaN(y)) return 'Type it with the letter ' + t.v + ' and numbers.';
     if (y === z) { x = 7; y = billAt(raw, t, x); z = t.A * x + t.B; }
-    return 'Try ' + t.v + ' = ' + x + ': the order is ' + billAmt(t, z) + ', and yours says ' + billAmt(t, y) + '.';
+    return 'Try ' + t.v + ' = ' + x + ': the ' + (t.unit ? 'fence' : 'order') + ' is ' + billAmt(t, z) + ', and yours says ' + billAmt(t, y) + '.';
   }
   function whyBill(t, plain) {
     t = Object.assign({}, t, { key: t.key.replace(/ /g, '\u00a0') });
     var B = Math.abs(t.B), end = ' At ' + billAmt(t, t.answer) + ' that is ' + billAmt(t, t.total) + '.';
-    if (plain) return 'The short line is ' + t.key + '. It gives the same total as the order for every ' + (t.unit ? 'width' : 'price') + '.' + end;
+    if (plain) return 'The short line is ' + t.key + '. It gives the same total as the long line for every ' + (t.unit ? 'width' : 'price') + '.' + end;
     return 'The ' + t.N + ' goes with both things in the brackets: ' + t.N + t.v + (t.B < 0 ? ' − ' : ' + ') + B + '. With ' + t.M + t.v + ' more that is ' + t.key + '.' + (t.ver === 'join' ? ' It is not ' + t.short + ': the ' + B + ' does not change with the ' + (t.unit ? 'width' : 'price') + '.' : '') + end;
   }
 
@@ -3207,7 +3207,7 @@
           var bl = bill(seed); if (!bl) return;
           q = { type: 'bigequation', question: 'Same bill?', equation: bl.text, answer: bl.key + ', then ' + billAmt(bl, bl.answer), difficulty: 'Medium',
             realKind: 'bill', realSeed: seed, _generated: true,
-            hint: 'One price that agrees is not enough. Try a few, and try a big one.',
+            hint: 'One ' + (bl.unit ? 'width' : 'price') + ' that agrees is not enough. Try a few, and try a big one.',
             explanation: whyBill(bl, !!opts.method) };
         } else {
           var only = /quotient|divid/.test(nm) && !/product|multiply/.test(nm) ? ['div', 'div'] : /product|multiply/.test(nm) && !/quotient|divid|power of a/.test(nm) ? ['mul', 'mul'] : /power of a/.test(nm) && !/product|quotient/.test(nm) ? ['pow', 'pow'] : [['div', 'mul'], ['mul', 'div'], ['div', 'pow'], ['pow', 'div']][flip % 4];

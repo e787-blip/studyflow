@@ -18958,7 +18958,7 @@ window.SF_TRANSLATE_AHEAD = (function () {
      teacher's method changes only the explanation. In Unfold the powers
      q.realPlain drops the unfolding. */
   function blHead(t) {
-    return '<div class="bl-h"><small>' + (t.unit ? 'Width' : 'Price') + '</small>' + t.v + '</div><div class="bl-h"><small>The order</small>' + escHtml(t.order.replace(/ /g, '\u00a0')) + '</div><div class="bl-h"></div><div class="bl-h"><small>Kai\u2019s way</small>' + escHtml(t.short.replace(/ /g, '\u00a0')) + '</div>';
+    return '<div class="bl-h"><small>' + (t.unit ? 'Width' : 'Price') + '</small>' + t.v + '</div><div class="bl-h"><small>' + (t.unit ? 'The fence' : 'The order') + '</small>' + escHtml(t.order.replace(/ /g, '\u00a0')) + '</div><div class="bl-h"></div><div class="bl-h"><small>Kai\u2019s way</small>' + escHtml(t.short.replace(/ /g, '\u00a0')) + '</div>';
   }
   function blRows() {
     var st = window._blState, t = st.t, out = '', rows = st.rows.slice(-3), i;
@@ -19025,8 +19025,8 @@ window.SF_TRANSLATE_AHEAD = (function () {
     pick.classList.add(right ? 'sel-right' : 'sel-wrong');
     if (!t.same && !differ.length) { var x = 10; st.rows.push(x); st.fresh = true; blRows(); differ = [x]; }
     st.step = 'key'; st.tries = 0;
-    document.getElementById('bl-let').textContent = (t.same ? (right ? 'Yes, it always matches' : 'It does match, every time') + ', but it can be shorter still.' : (right ? 'Right' : 'They differ') + ': at ' + SFEqReal.billAmt(t, differ[0]) + ' they are not the same.') + ' Write the order as short as it goes.';
-    document.getElementById('bl-in').innerHTML = '<div class="em-row"><label class="ew-x" for="bl-k">Total =</label><input class="em-amt" id="bl-k" type="text" maxlength="24" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" data-sf-enter="self" aria-label="The order, as short as it goes" onkeydown="if(event.key===\'Enter\'){event.preventDefault();blKey();}">' +
+    document.getElementById('bl-let').textContent = (t.same ? (right ? 'Yes, it always matches' : 'It does match, every time') + ', but it can be shorter still.' : (right ? 'Right' : 'They differ') + ': at ' + SFEqReal.billAmt(t, differ[0]) + ' they are not the same.') + ' Write ' + (t.unit ? 'the fence' : 'the order') + ' as short as it goes.';
+    document.getElementById('bl-in').innerHTML = '<div class="em-row"><label class="ew-x" for="bl-k">Total =</label><input class="em-amt" id="bl-k" type="text" maxlength="24" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" data-sf-enter="self" aria-label="The total, as short as it goes" onkeydown="if(event.key===\'Enter\'){event.preventDefault();blKey();}">' +
       '<button type="button" class="btn btn-primary" id="bl-go" onclick="blKey()">Check</button></div>';
     note.textContent = '';
     document.getElementById('bl-k').focus({ preventScroll: true });
@@ -21465,7 +21465,7 @@ window.SF_TRANSLATE_AHEAD = (function () {
       else if (q.realKind === 'net' && window._ntState && window._ntState.q === q) sc.question = 'Above and below zero: ' + window._ntState.t.text + ' ' + window._ntState.t.ask + ' Find the reading after each change, then count from the start up to zero and on to the end and add the two pieces.';
       else if (q.realKind === 'prop' && window._prState && window._prState.q === q) sc.question = 'Does it scale? ' + window._prState.t.text + ' Divide every row to get the cost for one; if it is not the same every row, a fixed amount is paid once.';
       else if (q.realKind === 'sides' && window._qsState && window._qsState.q === q) sc.question = 'Find the sides: ' + window._qsState.t.text + ' Write the area as an equation, make one side 0, find two numbers that multiply to the last number and add to the middle one, read a zero off each bracket, then keep the side that is not negative.';
-      else if (q.realKind === 'bill' && window._blState && window._blState.q === q) sc.question = 'Same bill? ' + window._blState.t.text + ' The order is ' + window._blState.t.order + ' and Kai writes ' + window._blState.t.short + '. Try prices to see whether the two always agree, write the order as short as it goes, then: ' + window._blState.t.later;
+      else if (q.realKind === 'bill' && window._blState && window._blState.q === q) sc.question = 'Same bill? ' + window._blState.t.text + ' The total is ' + window._blState.t.order + ' and Kai writes ' + window._blState.t.short + '. Try prices to see whether the two always agree, write the total as short as it goes, then: ' + window._blState.t.later;
       else if (q.realKind === 'unfold' && window._ufState && window._ufState.q === q) sc.question = 'Unfold the powers: ' + window._ufState.t.text + ' Work out ' + window._ufState.t.big.show + ' as one power, then: ' + window._ufState.t.tw.text;
       else if (q.realKind === 'area' && window._ahState && window._ahState.q === q) sc.question = 'Find the height: ' + window._ahState.t.text + ' Tap the lengths the area needs, type the area, then work backwards from a new area to the height.';
       else if (q.realKind === 'round' && window._poState && window._poState.q === q) sc.question = 'Pour it in: ' + window._poState.t.text + (window._poState.plain ? '' : ' Guess how much of a can it fills,') + ' give the volume as a number times pi, then find how many a bigger amount fills.';

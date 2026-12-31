@@ -41,7 +41,10 @@ Both stay with `plan.method`; `unfold` then has no writing out.
 - A real "Volume of rectangular prisms" day was topped up with nonagons, angles and
   circles. A geometry title that names one thing now gets that thing.
 - Every equation family's rule now says which field holds the problem (left open on
-  Dec 30).
+  Dec 30). Seen working on the real model for boxes, like terms, brackets and powers
+  only.
+- A review caught my first grader refusing "60" for "60 in" (5 ft to in); a unit is
+  not a letter now, with tests.
 - Find the height: the slanted edge's label sat on the dashed line. A number and its
   unit no longer split across lines on the everyday cards.
 

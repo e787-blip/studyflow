@@ -20,6 +20,8 @@ ok(!wrong.length, T.length + ' answers with letters graded as expressions' + (wr
 ok(G('3x + 2x + 12', '5x + 12', '3x + 2x + 12', 'Simplify') && G('3x + 2x + 12', '5x + 12', '3x + 2x + 12', 'Simplify').equal, 'equal but unfinished is known to be equal');
 // not this grader's business: numbers, words, units, systems, inequalities, roots, π
 for (const [k, e] of [['12', 'x + 3 = 15'], ['12 m', 'Rectangle: length 4 m, width 3 m'], ['5 m^2', 'Area of a mat 5 m by 1 m'], ['8 s', 'A lap takes 8 s'], ['mitochondria', ''], ['x = 5', '2x = 10'], ['x = 3, y = 2', 'x + y = 5; x - y = 1'], ['x > 5', '2x > 10'], ['25π', 'Circle: radius 5'], ['5√2', '√50'], ['5/6', '1/2 + 1/3'], ['x = 3 or x = -3', 'x^2 = 9'], ['$12', ''], ['3:4', '18 : 24'], ['H2O', '']]) ok(G('7', k, e, '') === null, 'left to the other graders: ' + k);
+for (const [k, v, e] of [['60 in', '60', '5 ft to in'], ['3000 g', '3000', '3 kg = ? g'], ['36 cm', '36', '9 cm × 4 cm'], ['15 m²', '15', '5 m × 3 m'], ['20 ft', '20', '4 ft × 5']]) ok(G(v, k, e, 'Convert') === null, 'a unit is not a letter: ' + v + ' for ' + k);
+for (const [k, v, e, w] of [['7m', '7m', '5m + 2m', true], ['7m', '7', '5m + 2m', false], ['7g', '7', '9g - 2g', false], ['7ab', '7', '5ab + 2ab', false]]) ok(G(v, k, e, 'Simplify').ok === w, 'm, g and ab are letters in an expression: ' + v + ' for ' + k);
 // every generated key passes; a flipped sign, a dropped letter, and the question typed back do not
 let n = 0, off = [];
 for (const fam of Object.keys(M.families())) for (const g of M.equations(fam)) for (let i = 0; i < 150; i++) {
