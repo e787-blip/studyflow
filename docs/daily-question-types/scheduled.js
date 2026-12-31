@@ -8,6 +8,84 @@
    optionsHtml, wireOptions, shuffle, insertAt, reduced. */
 window.SF_SCHEDULED = [
   {
+    date: '2026-12-30', id: 'areaheight', name: 'Find the height',
+    what: 'A real shape (a sail, a lawn, a parking bay) with more lengths marked than you need. Tap only the lengths the area needs, type the area, then work backwards: a new area is given and you find the height.',
+    graded: 'On the phone, every number made by the app. Tapping the slanted edge, leaving out one of the two parallel sides, forgetting the half and halving a parallelogram are each named. Sometimes the height is drawn outside the shape.',
+    subjects: 'Maths days on areas of triangles, parallelograms and trapezoids (6.G.A.1). Everyday use: cloth, turf, boards, paint. No study has tested this exact card.',
+    sample: { chip: 'Find the height', lesson: 'Area of trapezoids', diff: 'Medium',
+      stem: 'A deck is a trapezoid. How many square feet of boards cover it?',
+      hint: 'The height meets the base at a right angle. A slanted edge is not the height.',
+      why: 'The height is the dashed 3 ft, not the slanted 5 ft. Area: half of (13 + 7) × 3 = 30 ft². Backwards: 2 × 66 ÷ (7 + 4) = 12 ft.' },
+    draw: function (card, s, t) {
+      var all = true, on = {}, tries = 0;
+      var css = '.ahx svg{display:block;width:100%;max-width:340px;height:auto;margin:0 0 10px}.ahx svg text{font:500 14px var(--sans);fill:var(--ink)}.ahx-m{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;max-width:360px;margin-bottom:8px}.ahx-m .tile{min-height:52px}.ahx-m .tile[aria-pressed=true]{border-color:#3567e0;box-shadow:inset 0 0 0 1px #3567e0}.ahx-m .tile.g{border-color:#17a673;box-shadow:inset 0 0 0 1px #17a673}.ahx-m small{display:block;font-size:12px;opacity:.7}.ahx-r{display:flex;gap:8px;align-items:center}.ahx-r .input{width:100px}';
+      var pic = function (b, top, h, side) { return '<svg viewBox="0 0 320 150" role="img" aria-label="Trapezoid: bottom ' + b + ', top ' + top + ', height ' + h + '"><polygon points="40,120 280,120 215,40 100,40" fill="none" stroke="var(--ink)" stroke-width="2"/><line x1="100" y1="40" x2="100" y2="120" stroke="var(--ink)" stroke-width="2" stroke-dasharray="6 5"/><polyline points="109,120 109,111 100,111" fill="none" stroke="var(--ink)"/><text x="160" y="140" text-anchor="middle">' + b + ' ft</text><text x="157" y="31" text-anchor="middle">' + top + ' ft</text><text x="108" y="84">' + h + (h === '?' ? '' : ' ft') + '</text>' + (side ? '<text x="62" y="76" text-anchor="end">' + side + ' ft</text>' : '') + '</svg>'; };
+      card.body.innerHTML = '<style>' + css + '</style><div class="ahx"><div class="ahx-p">' + pic(13, 7, 3, 5) + '</div><p class="sub ahx-q">Tap only the lengths the area needs.</p><div class="ahx-in"></div><p class="sub ahx-n" role="status"></p></div>';
+      var $ = function (c) { return card.body.querySelector(c); }, Q = $('.ahx-q'), I = $('.ahx-in'), M = $('.ahx-n');
+      var marks = [['top', '7 ft', 'top', 1], ['h', '3 ft', 'dashed line', 1], ['s', '5 ft', 'slanted edge', 0], ['b', '13 ft', 'bottom', 1]];
+      var box = function (label, unit, want, slip, next) {
+        tries = 0; I.innerHTML = '<div class="ahx-r"><b>' + label + ' =</b><input class="input" inputmode="decimal" maxlength="5" autocomplete="off" aria-label="' + label + '"><span>' + unit + '</span><button type="button" class="tile">Check</button></div>';
+        var b = I.querySelector('.input'), go = function () {
+          if (!b.value.trim()) return; var x = Number(b.value.replace(/[^0-9.]/g, ''));
+          if (x !== want && !tries++) { M.textContent = slip(x); b.select(); return; }
+          if (x !== want) all = false; M.textContent = x === want ? '' : label + ' is ' + want + ' ' + unit + '.'; b.disabled = I.querySelector('.tile').disabled = true; next();
+        };
+        I.querySelector('.tile').onclick = go; b.onkeydown = function (e) { if (e.key === 'Enter') { e.preventDefault(); go(); } }; b.focus({ preventScroll: true });
+      };
+      I.innerHTML = '<div class="ahx-m">' + marks.map(function (m) { return '<button type="button" class="tile" data-k="' + m[0] + '" aria-pressed="false">' + m[1] + '<small>' + m[2] + '</small></button>'; }).join('') + '</div><button type="button" class="tile ahx-go">Check</button>';
+      t.$all('.ahx-m .tile', I).forEach(function (b) { b.onclick = function () { var k = b.getAttribute('data-k'); on[k] = !on[k]; b.setAttribute('aria-pressed', String(on[k])); M.textContent = ''; }; });
+      $('.ahx-go').onclick = function () {
+        if (!marks.some(function (m) { return on[m[0]]; })) return;
+        var right = marks.every(function (m) { return !!on[m[0]] === !!m[3]; });
+        if (!right && !tries++) { M.textContent = on.s ? 'The slanted edge leans. The height goes straight across from the base, at a right angle to it.' : !on.h ? 'You also need how tall the shape is.' : 'This shape has two parallel sides, and they are different lengths. Both matter.'; return; }
+        if (!right) all = false;
+        t.$all('.ahx-m .tile', I).forEach(function (b, i) { b.disabled = true; b.setAttribute('aria-pressed', 'false'); if (marks[i][3]) b.classList.add('g'); });
+        $('.ahx-go').remove(); var keep = I.innerHTML; M.textContent = right ? '' : 'The green ones are the ones the area needs.';
+        Q.textContent = 'Now the area.'; var holder = document.createElement('div'); I.appendChild(holder); I = holder;
+        box('Area', 'ft²', 30, function (x) { return x === 50 ? 'That uses the slanted edge. Use the dashed line.' : x === 60 ? 'That is the whole box. Halve it.' : 'Not yet. Both parallel sides and the dashed line.'; }, function () {
+          I = $('.ahx-in'); card.body.querySelector('.ahx-p').innerHTML = pic(7, 4, '?', 0);
+          Q.textContent = 'Another deck has an area of 66 ft², and its two parallel sides are 7 ft and 4 ft. How far apart are they? (Not to scale.)';
+          box('Height', 'ft', 12, function (x) { return x === 6 ? 'That forgets the half: with that height the area is only 33.' : 'Try your height: does it give 66?'; }, function () { card.grade(all, '30 ft², then 12 ft', s.why); });
+        });
+      };
+    }
+  },
+  {
+    date: '2026-12-30', id: 'pourin', name: 'Pour it in',
+    what: 'A cone or a ball beside the can it just fits in. Guess how much of the can it fills, watch it pour, write the volume as a number times π, then work backwards: how many does a bigger amount fill?',
+    graded: 'On the phone, every number made by the app. The guess is never marked. Forgetting the third, using the width as the radius and using the slanted side as the depth are named. 3.14 is accepted. With your teacher\'s own method in your notes there is no guess and no pour.',
+    subjects: 'Maths days on volumes of cones and spheres (8.G.C.9). Everyday use: cups, scoops, piles of sand. No study has tested this exact card.',
+    sample: { chip: 'Pour it in', lesson: 'Volume of cones', diff: 'Hard',
+      stem: 'A paper cup is a cone, 4 cm across and 9 cm deep. What is its volume?',
+      hint: 'Check whether the number you are given is the radius or the width.',
+      why: 'The radius is half of 4, so 2. A third of π × 2 × 2 × 9 = 12π cm³, a third of the can. 120π ÷ 12π = 10 cups.' },
+    draw: function (card, s, t) {
+      var all = true, tries = 0;
+      var css = '.pox svg{display:block;width:100%;max-width:340px;height:auto;margin:0 0 10px}.pox svg text{font:500 14px var(--sans);fill:var(--ink)}.pox-l{fill:#7ea2f7;opacity:0;transform:scaleY(0);transform-origin:230px 150px;transition:transform .7s cubic-bezier(.77,0,.175,1),opacity .15s ease}.pox-l.on{opacity:1;transform:scaleY(1)}@media (prefers-reduced-motion:reduce){.pox-l{transition:opacity .2s ease}}.pox-g{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;max-width:360px}.pox-g .tile{min-height:52px;font-size:22px}.pox-r{display:flex;gap:8px;align-items:center}.pox-r .input{width:100px}';
+      card.body.innerHTML = '<style>' + css + '</style><div class="pox"><svg viewBox="0 0 320 182" role="img" aria-label="A cone, 4 cm across and 9 cm deep, beside a can the same size"><path d="M70 46 L96 150 L122 46" fill="none" stroke="var(--ink)" stroke-width="2"/><ellipse cx="96" cy="46" rx="26" ry="6" fill="none" stroke="var(--ink)" stroke-width="2"/><line x1="96" y1="46" x2="96" y2="150" stroke="var(--ink)" stroke-dasharray="6 5"/><text x="96" y="32" text-anchor="middle">4 cm</text><text x="62" y="103" text-anchor="end">9 cm</text><rect class="pox-l" x="204" y="115.3" width="52" height="34.7"/><path d="M204 46 V150 M256 46 V150" stroke="var(--muted, #888)" stroke-dasharray="5 4" fill="none"/><ellipse cx="230" cy="46" rx="26" ry="6" fill="none" stroke="var(--muted, #888)" stroke-dasharray="5 4"/><ellipse cx="230" cy="150" rx="26" ry="6" fill="none" stroke="var(--muted, #888)" stroke-dasharray="5 4"/><text x="230" y="176" text-anchor="middle">a can this size</text></svg><p class="sub pox-q">Guess first: pour the full cone into the can. How much of the can does it fill?</p><div class="pox-in"></div><p class="sub pox-n" role="status"></p></div>';
+      var $ = function (c) { return card.body.querySelector(c); }, Q = $('.pox-q'), I = $('.pox-in'), M = $('.pox-n');
+      var names = ['a third', 'half', 'two thirds'];
+      var box = function (label, unit, want, slip, next) {
+        tries = 0; I.innerHTML = '<div class="pox-r"><b>' + label + ' =</b><input class="input" inputmode="decimal" maxlength="7" autocomplete="off" aria-label="' + label + '"><span>' + unit + '</span><button type="button" class="tile">Check</button></div>';
+        var b = I.querySelector('.input'), go = function () {
+          if (!b.value.trim()) return; var x = Number(b.value.replace(/[^0-9.]/g, '')), ok = x === want || (label === 'V' && Math.abs(x - 3.14 * want) < .2);
+          if (!ok && !tries++) { M.textContent = slip(x); b.select(); return; }
+          if (!ok) all = false; M.textContent = ok ? '' : 'It is ' + want + ' ' + unit + '.'; b.disabled = I.querySelector('.tile').disabled = true; next();
+        };
+        I.querySelector('.tile').onclick = go; b.onkeydown = function (e) { if (e.key === 'Enter') { e.preventDefault(); go(); } }; b.focus({ preventScroll: true });
+      };
+      I.innerHTML = '<div class="pox-g">' + ['⅓', '½', '⅔'].map(function (x, i) { return '<button type="button" class="tile" aria-label="' + names[i] + '">' + x + '</button>'; }).join('') + '</div>';
+      t.$all('.pox-g .tile', I).forEach(function (b, i) { b.onclick = function () {
+        $('.pox-l').classList.add('on'); Q.textContent = 'Volume, as a number times π.';
+        box('V', 'π cm³', 12, function (x) { return x === 36 ? 'That is the whole can. The cone fills a third of it.' : x === 48 ? 'That uses the width. The radius is half of it.' : 'Not yet. Check the radius and what goes with it.'; }, function () {
+          Q.textContent = 'A jug holds 120π cm³ of water. How many cups can it fill to the top?';
+          box('Count', 'cups', 10, function () { return 'How many lots of 12π make 120π?'; }, function () { card.grade(all, '12π cm³, then 10 cups', s.why); });
+        });
+        M.textContent = 'It fills a third of the can' + (i === 0 ? ', as you said.' : '. You said ' + names[i] + '.');
+      }; });
+    }
+  },
+  {
     date: '2026-12-29', id: 'swap', name: 'Swap it in',
     what: 'Two prices you do not know. One sentence says how they compare, the other gives a total. Pick the line that says the first sentence, then tap every dearer thing to swap it for what it is worth. Say which line the tiles show (watch the brackets), find one price, then the other.',
     graded: 'On the phone, every number made by the app. A line the wrong way round is tried on a real price so you see it break. Losing the brackets, stopping after one price and mixing the two up are all named. If your notes show your teacher\'s own method, you just find both numbers and the app tries them in both sentences.',

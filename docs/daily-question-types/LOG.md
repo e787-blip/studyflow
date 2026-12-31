@@ -11,7 +11,62 @@
 
 Branch `daily-question-types`. Nothing here is live until the owner says merge.
 
-## Waiting to be merged: nothing. The owner said "Merge it now" on Dec 29: all 27 types built from Dec 16 to Dec 29 went to main that day (Dec 9 to Dec 15 were already live).
+## Waiting to be merged: nothing. The owner said "Merge them now" on Dec 30: `area` and `round` went to main that day.
+
+## 2026-12-30
+
+**2 new types, both equations students must learn** (kinds `area`, `round`):
+
+- `area`, "Find the height" (6.G.A.1; sails, lawns, decks, parking bays): tap only
+  the lengths the area needs, type the area, then work backwards from a new area
+  to the height. Named: slanted edge as height, one parallel side missed, half
+  forgotten, a parallelogram halved.
+- `round`, "Pour it in" (8.G.C.9; cups, cones, scoops, sand): guess a third, half
+  or two thirds of the can, watch it pour, type the volume in π, then how many a
+  bigger amount fills. Named: no third, width as radius, slant as depth, r² for r³.
+
+**Improved first (these bugs are LIVE on main):**
+
+- Area of triangle/trapezoid and cone/sphere days were filled with random
+  rectangles, angles and boxes; new families. "Volume of a cone", "Area of
+  trapezoids" and the like were filed as general (no equations at all).
+- "Triangle inequality" got the number-line inequality card; "Probability with two
+  dice" got the one-event card.
+- A real model day put the problem in `question` and only a formula in
+  `equation`, so the card had no numbers. Caused by today's first prompt rule;
+  fixed in the rule and guarded on the card. **The other families' rules have not
+  been checked for the same thing.**
+
+**Research (deep-research skill, two researchers, report-writer step skipped):**
+`question-design.md` 34. No study of either card's shape.
+
+**Real model (12 Haiku calls):** cone, sphere, triangle and trapezoid one-day
+plans. On the final prompt ("Volume of spheres", "Area of trapezoids") each got
+only its own shape, every equation showed its numbers, and every equation key
+I worked out was right. All plans set no `plan.method`, so all got the full cards.
+Still wrong: one earlier find-the-mistake whose only "mistake" was cm for cm².
+
+**Artifact:** `scheduled.js` updated (version 1798647830-2116), checksum identical;
+both entries answered in headless Chrome first, with one wrong try each, 375 light
+and 1280 dark.
+
+**After review, fixed:** a new guard that could have hidden a real `v = 3t + 2`
+equation; single-shape days filled with other shapes; a flat paper cup and a
+leaning roof end; retry notes that taught a route under a teacher's method; a
+table name that overwrote the circle card's (`ROUND`, now `SOLIDS`).
+`swap` and `part` were replayed at 375px dark: nothing to fix.
+
+**Tests:** `test_eq_area_round.js` (failed first), in `run_all.sh`;
+`test_math_titles.js` has the new titles. Full suite on the final code, port
+8801, `SF_JOBS=4`: 95 passed, 2 failed. `translate` fails the same way on a clean
+copy of origin/main. `eq_bar_trig` missed one drag at 320px under load, as on Dec
+27 and 29; it passes alone. That full run came before the last small change (the headers
+offered for a one-shape lesson); `eq_area_round`, `math_families`,
+`math_titles`, `math_day` and the parse check were run after it and pass.
+
+**Still needs work:** neither card is in the teacher builder; not seen on a real
+phone; motion (the pour) looked at in stills only. **Next ideas:** exponent rules (8.EE.A.1),
+interior angles of polygons, box plots.
 
 ## 2026-12-29
 

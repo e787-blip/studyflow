@@ -1791,6 +1791,8 @@
 
   function model(q) {
     if (!q || !q.realSeed) return null;
+    if (q.realKind === 'area') return area(q.realSeed);
+    if (q.realKind === 'round') return round(q.realSeed);
     if (q.realKind === 'bar') return bar(q.realSeed);
     if (q.realKind === 'trig') return trig(q.realSeed);
     if (q.realKind === 'root') return root(q.realSeed);
@@ -2646,6 +2648,177 @@
     return 'Cut the ' + t.whole + ' ' + d + ' ways one way and ' + b + ' ways the other: ' + b + ' × ' + d + ' = ' + b * d + ' equal pieces. The part you want is ' + a + ' × ' + c + ' = ' + a * c + ' of them. So ' + t.A.join('/') + ' × ' + t.B.join('/') + ' = ' + a * c + '/' + b * d + (t.ans[1] === b * d ? '' : ' = ' + ans) + '.';
   }
 
+  /* ── Find the height (Dec 30) ──────────────────────────────────────────
+     A triangle, a parallelogram or a trapezoid with more lengths marked than
+     the area needs. Tap the ones it needs (the slanted side is the trap), type
+     the area, then work backwards from a new area to the height. CCSS 6.G.A.1;
+     question-design 34. The height is sometimes outside the shape. No route is
+     shown, so it stays with a teacher's method (q.realPlain only changes the
+     words). No usual slip may give the right number. */
+  var LEAN = [[3, 4, 5], [4, 3, 5], [6, 8, 10], [8, 6, 10], [5, 12, 13], [9, 12, 15], [8, 15, 17]];
+  var AREAS = {
+    tri: [
+      { id: 'sail', unit: 'm', what: 'cloth', say: 'A sail is a triangle. How much cloth is it, in square metres?', next: 'sail', last: 'How tall is it, straight up from its base?' },
+      { id: 'gable', unit: 'ft', what: 'siding', say: 'The end of a roof is a triangle that needs new siding. How many square feet is it?', next: 'roof end', last: 'How high is it, straight up from its base?' },
+      { id: 'flag', unit: 'in', what: 'felt', say: 'A team flag is a triangle cut from felt. How many square inches of felt is it?', next: 'flag', last: 'How far is its tip from the base, straight across?' }],
+    para: [
+      { id: 'bed', unit: 'ft', what: 'soil', say: 'A slanted flower bed is a parallelogram. How many square feet does it cover?', next: 'flower bed', last: 'How far is that base from the side across from it, measured straight?' },
+      { id: 'bay', unit: 'm', what: 'paint', say: 'A slanted parking bay is a parallelogram. How many square metres is it?', next: 'parking bay', last: 'How far is that base from the side across from it, measured straight?' },
+      { id: 'tile', unit: 'cm', what: 'glaze', say: 'A wall tile is a parallelogram. How many square centimetres of glaze cover its face?', next: 'tile', last: 'How tall is it, straight up from its base?' }],
+    trap: [
+      { id: 'lawn', unit: 'm', what: 'grass', say: 'A lawn is a trapezoid. How many square metres of grass is it?', next: 'lawn', last: 'How far apart are those two sides, measured straight across?' },
+      { id: 'deck', unit: 'ft', what: 'boards', say: 'A deck is a trapezoid. How many square feet of boards cover it?', next: 'deck', last: 'How far apart are those two sides, measured straight across?' },
+      { id: 'sign', unit: 'cm', what: 'card', say: 'A sign is a trapezoid cut from card. How many square centimetres of card is it?', next: 'sign', last: 'How tall is it, straight up between those two sides?' }]
+  };
+  function sq(unit) { return unit + '²'; }
+  function area(seed) {
+    var fixed = /\|(tri|para|trap)$/.exec(seed), at = nthCard(String(seed).replace(/\|(tri|para|trap)$/, '')), g0 = rng(hash('area|' + at.base)), g = rng(hash('area|' + seed));
+    var shape = fixed ? fixed[1] : ['tri', 'trap', 'para'][(g0(3) + at.n) % 3], c = AREAS[shape][(g0(3) + at.n) % 3];
+    for (var i = 0; i < 600; i++) {
+      var L = LEAN[g(LEAN.length)], off = L[0], h = L[1], s = L[2], b = off + (shape === 'tri' ? 5 : 2) + g(9), top = 0, out = shape !== 'trap' && c.id !== 'gable' && g(10) < 3;
+      if (shape === 'trap') { b = off + 6 + g(9); top = 3 + g(Math.max(1, b - off - 4)); if (off + top >= b) continue; }
+      /* room for the slanted edge's label when the height is outside */
+      if (out && shape === 'tri' && off < 6) continue;
+      var sum = shape === 'trap' ? b + top : b, A = shape === 'para' ? b * h : sum * h / 2;
+      if (A !== Math.round(A) || A > 300 || b === h || [b, top, h].indexOf(s) >= 0 || b === top || top === h) continue;
+      var slips = shape === 'para' ? [b * s, A / 2, b * s / 2] : [sum * s / 2, sum * h, b * s / 2];
+      if (shape === 'trap') slips.push(b * h / 2, b * h, top * h / 2);
+      if (slips.indexOf(A) >= 0 || A === 2 * sum + 2 * s) continue;
+      var k = null;
+      for (var j = 0; j < 200 && !k; j++) {
+        var kh = 3 + g(10), kb = 4 + g(11), kt = shape === 'trap' ? 2 + g(kb - 3) : 0, ks = shape === 'trap' ? kb + kt : kb, kA = shape === 'para' ? kb * kh : ks * kh / 2;
+        if (kA !== Math.round(kA) || kA > 220 || kh === h || kh === kb || kh === kt || kh === kA || kb === kt) continue;
+        if (shape !== 'para' && (kA / ks === kh || 2 * kA === kh)) continue;
+        var u = ' ' + c.unit;
+        k = { b: kb, top: kt, h: kh, A: kA, text: 'Another ' + c.next + ' has an area of ' + kA + ' ' + sq(c.unit) +
+          (shape === 'trap' ? ', and its two parallel sides are ' + kb + u + ' and ' + kt + u + '. ' : ' and a base of ' + kb + u + '. ') + c.last };
+      }
+      if (!k) continue;
+      var t = { shape: shape, id: c.id, unit: c.unit, b: b, h: h, s: s, off: out ? -off : off, answer: A, text: c.say, later: k };
+      if (shape === 'trap') t.top = top;
+      return t;
+    }
+    return null;
+  }
+  /* The marked lengths, in the order they are offered, and which ones the area needs. */
+  function areaMarks(t, seed) {
+    var u = ' ' + t.unit, m = [{ k: 'b', txt: t.b + u, say: 'bottom', need: true }, { k: 's', txt: t.s + u, say: 'slanted edge', need: false }, { k: 'h', txt: t.h + u, say: 'dashed line', need: true }];
+    if (t.shape === 'trap') m.push({ k: 'top', txt: t.top + u, say: 'top', need: true });
+    return m.map(function (o, i) { o.r = hash(String(seed) + '#' + i + o.k); return o; }).sort(function (x, y) { return x.r - y.r; });
+  }
+  function areaPickSlip(picked, t) {
+    var has = function (k) { return picked.indexOf(k) >= 0; };
+    if (has('s')) return 'The slanted edge leans. The height goes straight across from the base, at a right angle to it.';
+    if (!has('h')) return 'You also need how tall the shape is.';
+    if (t.shape === 'trap' && !(has('b') && has('top'))) return 'This shape has two parallel sides, and they are different lengths. Both matter.';
+    return has('b') ? '' : 'You also need the side the dashed line meets at a right angle.';
+  }
+  function judgeArea(raw, want) { return typedNumber(raw) === want; }
+  function areaSlip(stage, raw, t, plain) {
+    var n = typedNumber(raw), k = t.later;
+    if (isNaN(n)) return 'Type a number.';
+    if (stage === 'area') {
+      var sum = t.shape === 'trap' ? t.b + t.top : t.b;
+      if (n === t.answer) return '';
+      if (plain && n !== t.b * t.s && n !== sum * t.s / 2) return n === t.answer / 2 || n === sum * t.h ? 'Not yet. Check which kind of shape this is, then work it out again.' : 'Not yet. Check the lengths you used.';
+      if (n === t.b * t.s || n === sum * t.s / 2) return 'That uses the slanted edge. Use the dashed line.';
+      if (t.shape === 'para') return n === t.answer / 2 ? (plain ? 'That is half of it. Is this a triangle or a parallelogram?' : 'That is half. A parallelogram is not halved: it is a whole rectangle pushed sideways.') : 'Not yet. Check which two lengths you multiplied.';
+      if (n === sum * t.h) return plain ? 'That is twice as big as this shape.' : 'That is the whole box. Halve it.';
+      if (t.shape === 'trap' && (n === t.b * t.h / 2 || n === t.b * t.h || n === t.top * t.h / 2 || n === t.top * t.h)) return 'Only one of the parallel sides got counted.';
+      return 'Not yet. Check your numbers again.';
+    }
+    var ksum = t.shape === 'trap' ? k.b + k.top : k.b;
+    if (n === k.h) return '';
+    if (plain) return 'Try your height in the shape: does it give an area of ' + k.A + '?';
+    if (t.shape === 'para') return n === 2 * k.h ? 'That doubles it. A parallelogram is not half of anything here.' : n === k.A - k.b ? 'Area is not the base plus the height. What times ' + k.b + ' makes ' + k.A + '?' : 'Try your height: does it give ' + k.A + '?';
+    if (Math.abs(n - k.A / ksum) < 0.051) return 'That forgets the half: with that height the area is only ' + k.A / 2 + '.';
+    if (n === k.A - ksum) return 'Area is not found by adding. Try your height: does it give ' + k.A + '?';
+    return 'Try your height: does it give ' + k.A + '?';
+  }
+  function whyArea(t, plain) {
+    var k = t.later, u = t.unit, A = sq(u);
+    var one = t.shape === 'para' ? t.b + ' × ' + t.h + ' = ' + t.answer : t.shape === 'tri' ? '½ × ' + t.b + ' × ' + t.h + ' = ' + t.answer : '½ × (' + t.b + ' + ' + t.top + ') × ' + t.h + ' = ' + t.answer;
+    var two = t.shape === 'para' ? k.A + ' ÷ ' + k.b + ' = ' + k.h : '2 × ' + k.A + ' ÷ ' + (t.shape === 'trap' ? '(' + k.b + ' + ' + k.top + ')' : k.b) + ' = ' + k.h;
+    var h = 'The height is the dashed ' + t.h + ' ' + u + ', not the slanted ' + t.s + ' ' + u + '.';
+    if (plain) return h + ' The area is ' + t.answer + ' ' + A + ', and the second height is ' + k.h + ' ' + u + ' because it gives ' + k.A + ' ' + A + '.';
+    return h + ' Area: ' + one + ' ' + A + '. Backwards: ' + two + ' ' + u + '.';
+  }
+
+  /* ── Pour it in (Dec 30) ───────────────────────────────────────────────
+     A cone or a ball and the can it just fits in. Guess how much of the can it
+     fills, watch it pour, write the volume in π, then work backwards: how many
+     does a bigger amount fill? CCSS 8.G.C.9; question-design 34. The pour is
+     the relationship itself (a third, two thirds), so a teacher's method
+     switches it off (q.realPlain) and leaves the two numbers. */
+  var SOLIDS = {
+    cone: [
+      { id: 'cup', unit: 'cm', a: 'A paper cup is a cone', many: 'cups', more: function (T) { return 'A jug holds ' + T + ' of water. How many cups can it fill to the top?'; } },
+      { id: 'icecream', unit: 'cm', a: 'An ice cream cone', many: 'cones', more: function (T) { return 'A tub holds ' + T + ' of ice cream. How many cones can it fill level with the top?'; } },
+      { id: 'sand', unit: 'm', a: 'A pile of sand is a cone', many: 'piles', more: function (T) { return 'A builder has ' + T + ' of sand. How many piles this size is that?'; } },
+      { id: 'mould', unit: 'cm', a: 'A candle mould is a cone', many: 'candles', more: function (T) { return 'A pot holds ' + T + ' of melted wax. How many of these candles can it make?'; } }],
+    sphere: [
+      { id: 'scoop', unit: 'cm', a: 'A scoop of ice cream is a ball', many: 'scoops', more: function (T) { return 'A tub holds ' + T + ' of ice cream. How many scoops like this come out of it?'; } },
+      { id: 'clay', unit: 'cm', a: 'A clay ball', many: 'balls', more: function (T) { return 'A block of clay is ' + T + '. How many balls this size can you roll from it?'; } },
+      { id: 'soap', unit: 'cm', a: 'A bath bomb is a ball', many: 'bath bombs', more: function (T) { return 'A batch of mix is ' + T + '. How many bath bombs this size does it make?'; } }]
+  };
+  var CONES = [[2, 6], [2, 9], [3, 5], [3, 7], [3, 8], [3, 10], [3, 4], [4, 6], [4, 9], [4, 12], [5, 12], [5, 15], [5, 6], [5, 9], [6, 4], [6, 8], [6, 10], [6, 14], [6, 16]];
+  function round(seed) {
+    var fixed = /\|(cone|sphere)$/.exec(seed), at = nthCard(String(seed).replace(/\|(cone|sphere)$/, '')), g0 = rng(hash('round|' + at.base)), g = rng(hash('round|' + seed));
+    var v = fixed ? fixed[1] : (g0(3) + at.n) % 3 === 2 ? 'sphere' : 'cone', c = SOLIDS[v][(g0(SOLIDS[v].length) + at.n) % SOLIDS[v].length];
+    /* a cup, an ice cream cone or a mould is deeper than it is wide */
+    var fit = c.id === 'sand' ? CONES : CONES.filter(function (z) { return z[1] > 2 * z[0]; });
+    var P = v === 'cone' ? fit[g(fit.length)] : null, r = P ? P[0] : 3 * (1 + g(3)), h = P ? P[1] : 2 * r;
+    var V = P ? r * r * h / 3 : 4 * r * r * r / 3, givenD = g(2) === 0, sl = 0;
+    if (P && g(2) === 0) { var x = Math.sqrt(r * r + h * h); if (x === Math.round(x)) sl = x; }
+    var n = 4 + g(9), u = ' ' + c.unit;
+    var across = givenD ? (2 * r) + u + ' across' : 'a radius of ' + r + u;
+    var t = { v: v, id: c.id, unit: c.unit, cu: c.unit + '³', r: r, h: h, sl: sl, givenD: givenD, many: c.many, answer: V,
+      text: c.a + (givenD ? ', ' + across : ' with ' + across) + (P ? ' and ' + h + u + ' deep' : '') + '. What is its volume?',
+      later: { n: n, total: n * V, text: c.more(n * V + 'π ' + c.unit + '³') } };
+    if (c.id === 'sand') t.text = c.a + (givenD ? ', ' + across : ' with ' + across) + ' and ' + h + u + ' high. What is its volume?';
+    return t;
+  }
+  function piNum(raw) {
+    var s = String(raw == null ? '' : raw).replace(/(?:cubic )?(?:cm|in|ft|m)\s*(?:³|\^?3)\s*$/i, '').replace(/[,\s]/g, ''), pi = /π|pi$/i.test(s);
+    s = s.replace(/(?:\*|×)?(?:π|pi)$/i, '');
+    var f = /^(\d+)\/(\d+)$/.exec(s);
+    return { n: f ? (+f[2] ? f[1] / f[2] : NaN) : /^\d+(\.\d+)?$/.test(s) ? parseFloat(s) : NaN, pi: pi };
+  }
+  /* "36", "36π" and 3.14 x 36 all count. */
+  function judgeRound(raw, t) {
+    var x = piNum(raw), V = t.answer;
+    return { ok: Math.abs(x.n - V) < 1e-9 || (!x.pi && x.n >= 3.14 * V - 0.51 && x.n <= Math.PI * V + 0.51) };
+  }
+  function roundSlip(stage, raw, t, plain) {
+    var x = piNum(raw), n = x.n, V = t.answer, near = function (w) { return w && (Math.abs(n - w) < 0.051 || (!x.pi && Math.abs(n - 3.14 * w) < 0.6)); };
+    if (isNaN(n)) return 'Type a number.';
+    if (stage === 'count') {
+      if (n === t.later.n) return '';
+      if (Math.abs(n - t.later.n / 3) < 0.34) return 'That is the number of whole cans, not ' + t.many + '. One holds ' + V + 'π.';
+      return plain ? 'Not yet. One holds ' + V + 'π and there is ' + t.later.total + 'π.' : 'How many lots of ' + V + 'π make ' + t.later.total + 'π?';
+    }
+    if (judgeRound(raw, t).ok) return '';
+    if (plain) return near(t.v === 'cone' ? 4 * V : 8 * V) ? 'Check whether you were given the radius or the width.' : 'Not yet. Check the numbers you used and try again.';
+    if (t.v === 'cone') {
+      if (near(3 * V)) return plain ? 'That is as big as a whole can of the same width and height.' : 'That is the whole can. The cone fills a third of it.';
+      if (near(4 * V)) return 'That uses the width. The radius is half of it.';
+      if (t.sl && near(t.r * t.r * t.sl / 3)) return 'The slanted side is longer than the cone is deep. Use the depth, ' + t.h + '.';
+      if (near(t.r * t.h / 3)) return 'The radius is multiplied by itself: ' + t.r + ' × ' + t.r + '.';
+    } else {
+      if (near(8 * V)) return 'That uses the width. The radius is half of it.';
+      if (near(4 * t.r * t.r / 3) || near(4 * t.r * t.r)) return 'For a volume the radius goes in three times, not two.';
+      if (near(t.r * t.r * t.r)) return plain ? 'Not yet. Check the numbers in front of the radius.' : 'Still to do: times 4, divided by 3.';
+    }
+    return 'Not yet. Check the radius and what goes with it.';
+  }
+  function whyRound(t, plain) {
+    var u = t.unit + '³', back = ' Backwards: ' + t.later.total + 'π ÷ ' + t.answer + 'π = ' + t.later.n + ' ' + t.many + '.';
+    var rad = t.givenD ? 'The radius is half of ' + 2 * t.r + ', so ' + t.r + '. ' : '';
+    if (plain) return rad + 'The volume is ' + t.answer + 'π ' + u + ', and ' + t.later.total + 'π holds ' + t.later.n + ' of those.';
+    if (t.v === 'cone') return rad + '⅓ × π × ' + t.r + ' × ' + t.r + ' × ' + t.h + ' = ' + t.answer + 'π ' + u + ', a third of the can.' + back;
+    return rad + '4/3 × π × ' + t.r + ' × ' + t.r + ' × ' + t.r + ' = ' + t.answer + 'π ' + u + ', two thirds of the can it just fits in.' + back;
+  }
+
   function kindsFor(title) {
     title = String(title || '').toLowerCase();
     var topic = (typeof window !== 'undefined' && window.SFMathGen && window.SFMathGen.topicFor) ? window.SFMathGen.topicFor(title) : '';
@@ -2802,6 +2975,11 @@
     /* A day on substitution alone, and a day on multiplying two fractions. */
     if (topic === 'systems' && /\bsubstitut/.test(title) && !/eliminat|graph|inequalit|three|quadratic|matri|non-?linear/.test(title)) out = ['swap'];
     if (topic === 'fracmul' && /multipl/.test(title) && !/whole number|fractions? of (?:a |an )?(?:number|set|amount|quantity)/.test(title)) out = ['part'];
+    /* Dec 30. Two wrong cards, then the two new ones. */
+    drop(/triangle inequalit/, ['shade']);
+    drop(/(?:two|2|pair of) (?:dice|coins|spinners|number cubes)|coins? and (?:a )?(?:die|dice|number cube)|(?:die|dice) and (?:a )?coins?/, ['chance']);
+    if (topic === 'areas') out = ['area'];
+    if (topic === 'roundsolids') out = out.filter(function (k) { return k === 'cans'; }).concat('round');
     if (topic === 'trig') out = /(?:find|solv|miss|unknown)\w*(?: \w+)? angles?(?! of)|inverse|\barc/.test(title) ? [] : ['trig'];
     return out;
   }
@@ -2823,7 +3001,7 @@
     var found = kindsFor(opts.title);
     if (!found.length && opts.microTopic) found = kindsFor(String(opts.microTopic).split(/\s*[>›]\s*/).slice(-2).join(' '));
     /* The two that ask only for numbers (or for the plan's own formula) stay. */
-    var kinds = found.filter(function (k) { return !opts.method || k === 'alone' || k === 'rule' || k === 'net' || k === 'shadow' || k === 'draw' || k === 'order' || k === 'bar' || k === 'root' || k === 'leap' || k === 'swap' || k === 'part'; });
+    var kinds = found.filter(function (k) { return !opts.method || k === 'alone' || k === 'rule' || k === 'net' || k === 'shadow' || k === 'draw' || k === 'order' || k === 'bar' || k === 'root' || k === 'leap' || k === 'swap' || k === 'part' || k === 'area' || k === 'round'; });
     /* With a method: no tenths squeeze either, it is one way of estimating. */
     if (opts.method && /estimat|approximat|irrational/i.test(String(opts.title || '') + ' ' + String(opts.microTopic || '')) && !/cube/i.test(String(opts.title || ''))) kinds = kinds.filter(function (k) { return k !== 'root'; });
     if (!kinds.length) return 0;
@@ -2875,6 +3053,27 @@
             hint: 'Cut each bar into smaller pieces. Stop when a piece of one is as wide as a piece of the other.',
             explanation: whyCut(ct) };
         }
+      } else if (kind === 'area' || kind === 'round') {
+        seed = String(opts.title || '') + '|' + (opts.dayIndex || 0) + '|b' + done;
+        /* A day that names one shape or one solid gets only that one. */
+        var named = String(kindsFor(opts.title).length ? opts.title : opts.microTopic || '').toLowerCase();
+        var shapes = kind === 'area' ? [['tri', /triang/], ['para', /parallelogram/], ['trap', /trapez/]] : [['cone', /\bcones?\b/], ['sphere', /\bspheres?\b/]];
+        shapes = shapes.filter(function (z) { return z[1].test(named); });
+        if (shapes.length === 1) seed += '|' + shapes[0][0];
+        if (kind === 'area') {
+          var ar = area(seed); if (!ar) return;
+          q = { type: 'bigequation', question: 'Find the height', equation: ar.text, answer: ar.answer + ' ' + sq(ar.unit) + ', then ' + ar.later.h + ' ' + ar.unit, difficulty: 'Medium',
+            realKind: 'area', realSeed: seed, _generated: true,
+            hint: 'The height meets the base at a right angle. A slanted edge is not the height.',
+            explanation: whyArea(ar, !!opts.method) };
+        } else {
+          var rd = round(seed); if (!rd) return;
+          q = { type: 'bigequation', question: 'Pour it in', equation: rd.text, answer: rd.answer + 'π ' + rd.cu + ', then ' + rd.later.n, difficulty: 'Hard',
+            realKind: 'round', realSeed: seed, _generated: true,
+            hint: 'Check whether the number you are given is the radius or the width.',
+            explanation: whyRound(rd, !!opts.method) };
+        }
+        if (opts.method) q.realPlain = true;
       } else if (kind === 'swap' || kind === 'part') {
         /* With the teacher's method: the story and the answer, no route. */
         seed = String(opts.title || '') + '|' + (opts.dayIndex || 0) + '|b' + done;
@@ -3153,7 +3352,9 @@
     return done;
   }
 
-  var api = { swap: swap, judgeSwap: judgeSwap, swapAmt: swapAmt, swapTidy: swapTidy, swapRelMiss: swapRelMiss, swapSlip: swapSlip, swapTry: swapTry, whySwap: whySwap,
+  var api = { area: area, areaMarks: areaMarks, areaPickSlip: areaPickSlip, judgeArea: judgeArea, areaSlip: areaSlip, whyArea: whyArea,
+    round: round, judgeRound: judgeRound, roundSlip: roundSlip, whyRound: whyRound, piNum: piNum,
+    swap: swap, judgeSwap: judgeSwap, swapAmt: swapAmt, swapTidy: swapTidy, swapRelMiss: swapRelMiss, swapSlip: swapSlip, swapTry: swapTry, whySwap: whySwap,
     part: part, judgePart: judgePart, partSlip: partSlip, whyPart: whyPart, PART_ROWS: PART_ROWS, leap: leap, leapAt: leapAt, leapRule: leapRule, leapRuleMiss: leapRuleMiss, judgeLeap: judgeLeap, leapNum: leapNum, leapAmt: leapAmt, leapSlip: leapSlip, whyLeap: whyLeap,
     cut: cut, cutSame: cutSame, judgeCut: judgeCut, cutSlip: cutSlip, whyCut: whyCut, CUT_MAX: CUT_MAX, root: root, rootPow: rootPow, rootShow: rootShow, whyRoot: whyRoot, packs: packs, bagTry: bagTry, judgeBags: judgeBags, whyPacks: whyPacks, bar: bar, barAmt: barAmt, barSlots: barSlots, judgeBar: judgeBar, barSlip: barSlip, whyBar: whyBar, commas4: commas4,
     trig: trig, trigOpts: trigOpts, judgeTrig: judgeTrig, trigSlip: trigSlip, whyTrig: whyTrig, ROLE: ROLE,
