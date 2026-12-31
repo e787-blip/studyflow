@@ -105,3 +105,15 @@
 - [ ] Add `sf-bites.js` to the parse list and the new tests to `run_all.sh`; full suite; compare any failure with a copy of `origin/main`.
 - [ ] Real plans through the real page with the real model, one per order: read every word, English and Korean, 375 and 320px.
 - [ ] Update `CLAUDE.md`, `docs/question-design.md` §6 (Barbieri 2023). Show the owner.
+
+## Where it stands (2026-12-30, end of session)
+
+Tasks 1-5 done. The two bug fixes are live (f4796cc). Nothing else of this branch is pushed.
+Real lessons read in English: photosynthesis, revolution, opportunity cost, main idea, Spanish x2 days, comma splices, bones, first aid, Python loops, two-step equations x3 days. Good after the fixes committed here.
+
+Left for Task 6:
+- [ ] Korean, seen on the main-idea lesson: (1) one school word came out three ways (주요 아이디어, 주된 생각, 핵심 아이디어); (2) options "A dog" and "Dogs" both became 개, so two choices looked the same; (3) Korean words break in the middle of a line (`word-break: keep-all` on the bite text). The other lessons are not checked in Korean, nor at 320px.
+- [ ] Rerun Spanish 2 days: "do not reteach" and the used-equations list were changed after the last real run.
+- [ ] Triangles, First Amendment and debits were not read.
+- [ ] Commit 5e0c271 (maths titles) fixes a bug that is also live: "Solving two-step equations" with notes gets no equations. It may ship alone after the suite.
+- [ ] Full suite on this branch; time a real plan on a preview deployment; slop-check; advisor; show the owner.

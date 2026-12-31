@@ -572,7 +572,7 @@
     return 'The lesson taught, one small step at a time:\n' + B.map(function (b, i) {
       return (i + 1) + '. ' + b.head + (b.word ? ' (new word: ' + b.word.term + ' = ' + b.word.means + ')' : ''); }).join('\n') + '\n' +
       'It already asked these quick checks. Do not ask them again; ask what they make possible:\n' +
-      B.map(function (b) { return '- ' + b.check.ask; }).join('\n') + '\n' +
+      B.map(function (b) { return '- ' + b.check.ask + (b.look && b.look.code ? ' [' + arr(b.look.code).join(' ; ').slice(0, 160) + ']' : ''); }).join('\n') + '\n' +
       (ls.length ? 'Worked in the lesson, so never use these as questions: ' + ls.join('; ').slice(0, 500) + '\n' : '') +
       'Use the words the lesson used. A school word it did not explain must not be needed to answer.\n';
   }
