@@ -104,4 +104,34 @@ const sp = B.clean(copy(real.spanish)), tk = sp.bites.findIndex(b => b.look.is =
 ok(!B.usable({}).length && !B.usable({ bites: [{}, null, 4] }).length && !B.usable({ bites: 'x' }).length, 'a damaged saved plan has no usable bites');
 const used = B.taughtFrom([{ day: 1, title: 'T', keyTerms: [], bites: [{ head: 'a', look: { is: 'lines', from: '2x + 3 = 11', to: '2x = 8' } }, { head: 'b', look: { is: 'table', cols: ['Equation'], rows: [['3x - 4 = 11']] } }, { head: 'c', look: { is: 'scene', text: 'Written as: 5x + 1 = 21. He saw it was 3 = 3.' } }] }]).text;
 ok(/2x \+ 3 = 11/.test(used) && /3x - 4 = 11/.test(used) && /5x \+ 1 = 21/.test(used), 'problems in lines, tables and stories all count as used: ' + used);
+
+/* ── mistakes real lessons shipped with on Dec 31 ── */
+const bad = JSON.parse(fs.readFileSync(__dirname + '/bites_bad/dec31.json', 'utf8'));
+const hardOf = (d, c) => B.faults(d, c || {}).hard.map(x => x.n + ' ' + x.why);
+ok(hardOf(bad.step).some(x => /^1 .*would give 22/.test(x)), '"4x - 5 = 27, subtract 5" -> 4x = 32 is a wrong step');
+ok(hardOf(bad.step).length === 1, 'and the right steps in the same lesson are left alone ' + hardOf(bad.step).slice(1));
+ok(hardOf(bad.debit).some(x => /^4 .*already shows/.test(x)), 'a step whose start already shows its result');
+[['2x + 3 = 11', 'subtract 3 from both sides', '2x = 8', 0], ['x/2 = 4', 'multiply both sides by 2', 'x = 8', 0], ['3x = 15', 'divide each side by 3', 'x = 5', 0], ['3x = 15', 'divide both sides by 3', 'x = 12', 1], ['x = 4', 'put 4 back into the equation', '2(4) + 3 = 11', 0], ['2x + 1 = 7', 'subtract 1 from both sides', '2x + 1 - 1 = 7 - 1', 0]].forEach(r => {
+  const d = copy(bad.step); d.bites = [d.bites[1]]; d.bites[0].look = { is: 'lines', from: r[0], move: r[1], to: r[2] };
+  ok((hardOf(d).length > 0) === !!r[3], r.slice(0, 3).join(' | ') + (r[3] ? ' is caught' : ' is fine') + ' ' + hardOf(d)); });
+const again = B.faults(bad.spanish2, { taught: B.taughtFrom([bad.spanish1]) }).mend.map(x => x.n + ' ' + x.why);
+ok(again.some(x => /^5 .*already asked/.test(x)), 'day 2 asking day 1\'s question is sent back');
+ok(again.some(x => /^3 .*this table/.test(x)), 'day 2 showing day 1\'s table is sent back ' + again.length);
+/* real replies with a bracket out of place: nothing is asked for again */
+const Qs = {}; new Function('window', fs.readFileSync(path.join(repo, 'sf-questions.js'), 'utf8'))(Qs); const rj = Qs.SFQuestions.repairJSON;
+const br = JSON.parse(fs.readFileSync(__dirname + '/bites_bad/brackets.json', 'utf8'));
+Object.keys(br).forEach(k => { const n = (br[k].match(/"look"\s*:/g) || []).length, was = ((rj(br[k]) || {}).bites || []).length, g = B.gather(br[k], rj(br[k]), rj), L = B.clean(g);
+  ok(was < n && L && L.bites.length === n && n >= 4 && L.title && L.title !== 'Study Session' && L.myth && L.recap.length >= 2 && L.bites.every(b => b.look && b.head && b.check.right > -1), k + ': all ' + n + ' steps kept (the page alone kept ' + was + ')'); });
+const sound = copy(real.photo); ok(B.gather(JSON.stringify(sound), sound, rj) === sound, 'a sound reply is left exactly as it came');
+ok(B.gather('no lesson here', null, rj) === null && B.gather('{"title":"x"', { title: 'x' }, rj).title === 'x', 'and with nothing to pick up, nothing changes');
+const rp = B.gather(JSON.parse(fs.readFileSync(__dirname + '/bites_bad/repair.json', 'utf8')).reply, null, rj);
+ok(rp && rp.bites.map(b => b.n).join() === '2,5' && /except in a few cases/.test(rp.myth.actually), 'a repair with a bracket out of place is still used, myth and all');
+const rights = c => /CAREFUL: these rights/.test(B.prompt(Object.assign({ family: 'history', day: 1, days: 1 }, c)) + '') && /CAREFUL: these rights/.test(B.lookPrompt(c, { bites: [] }));
+ok(rights({ subject: 'The First Amendment', notes: 'The First Amendment', topicOnly: true }) && !rights({ subject: 'The French Revolution', notes: 'The Estates met.' }) && !rights({ subject: 'Free speech', notes: 'Tinker: a student wore an armband at school.' }), 'a lesson on rights is warned about schools, writer and checker, unless the notes teach that case');
+/* the triangle lesson draws its triangle */
+new Function('window', fs.readFileSync(path.join(repo, 'sf-shapes.js'), 'utf8'))(global);
+const tri = bad.triangle.bites, figs = tri.map((b, n) => /<svg/.test(H(b, {}, { subject: 'math', title: bad.triangle.title, n, before: tri.slice(0, n).map(x => x.look) })));
+ok(figs.slice(1).every(Boolean), 'every step after the story draws the triangle ' + figs);
+ok(!/20/.test((H(tri[4], {}, { subject: 'math', title: bad.triangle.title, before: tri.slice(0, 4).map(x => x.look) }).match(/<svg.*?<\/svg>/) || [''])[0].replace(/="[^"]*"/g, '')), 'and the drawing never says the area');
+ok(!/<svg class="sf-shape/.test(H(tri[1], {}, { subject: 'history', title: 'The Bermuda Triangle' })), 'only on a maths day');
 console.log(fails ? fails + ' FAILED' : 'BITES OK');

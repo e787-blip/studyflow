@@ -111,9 +111,10 @@
 Tasks 1-5 done. The two bug fixes are live (f4796cc). Nothing else of this branch is pushed.
 Real lessons read in English: photosynthesis, revolution, opportunity cost, main idea, Spanish x2 days, comma splices, bones, first aid, Python loops, two-step equations x3 days. Good after the fixes committed here.
 
-Left for Task 6:
-- [ ] Korean, seen on the main-idea lesson: (1) one school word came out three ways (주요 아이디어, 주된 생각, 핵심 아이디어); (2) options "A dog" and "Dogs" both became 개, so two choices looked the same; (3) Korean words break in the middle of a line (`word-break: keep-all` on the bite text). The other lessons are not checked in Korean, nor at 320px.
-- [ ] Rerun Spanish 2 days: "do not reteach" and the used-equations list were changed after the last real run.
-- [ ] Triangles, First Amendment and debits were not read.
-- [ ] Commit 5e0c271 (maths titles) fixes a bug that is also live: "Solving two-step equations" with notes gets no equations. It may ship alone after the suite.
-- [ ] Full suite on this branch; time a real plan on a preview deployment; slop-check; advisor; show the owner.
+Update 2026-12-31: Korean and the other languages are fixed and live (689f5e0). Triangles, First Amendment, debits, Spanish 2 days, equations 2 days and a 5-day photosynthesis plan were read; what was wrong is fixed in code with tests (`scripts/bites_bad/`). A 5-day plan took 256s through the local `claude` command. slop-check: 0 tells but the pager's dots; contrast fixed.
+
+Left:
+- [ ] The owner's yes, then merge to main.
+- [ ] After it is live: one real plan signed in (timing, and that `job:'check'` reaches Haiku 5.5 - look for `"job":"check"` in the Vercel logs).
+- [ ] Practice QUESTIONS get no second look (one photosynthesis question asked which of two steps is faster, which the notes do not say). Same as the live site today.
+- [ ] Commit 5e0c271 (maths titles) fixes a live bug and can ship alone.

@@ -44,7 +44,7 @@ module.exports = async function handler(req, res) {
      still let one account run the model all day. 429 daily_limit. */
   if (!(await allow(res, user, 'ai'))) return;
 
-  const { prompt } = req.body || {};
+  const { prompt, job } = req.body || {};
   if (!prompt || typeof prompt !== 'string' || !prompt.trim())
     return res.status(400).json({ error: 'prompt must be a non-empty string' });
 
@@ -60,6 +60,11 @@ module.exports = async function handler(req, res) {
 
   const t0 = Date.now();
   try {
+    /* The second look at a lesson (app.html checkBites) goes to Haiku 5.5: on
+       lessons with known mistakes (Dec 31) 4.5 found none of the wrong facts
+       and 5.5 at low effort found most, in 6-9s, for less money. It thinks
+       first, so its answer is the first TEXT block, not content[0]. */
+    let checking = job === 'check';
     const ask = (ms) => fetchWithTimeout('https://api.anthropic.com/v1/messages', {
       method: 'POST',
       headers: {
@@ -68,7 +73,8 @@ module.exports = async function handler(req, res) {
         'anthropic-version': '2023-06-01'
       },
       body: JSON.stringify({
-        model: 'claude-haiku-4-5-20251001',
+        model: checking ? 'claude-haiku-5-5' : 'claude-haiku-4-5-20251001',
+        ...(checking ? { output_config: { effort: 'low' } } : {}),
         max_tokens: 8096,
         system: [
           'You are a study plan generator. STRICT RULES:',
@@ -84,6 +90,7 @@ module.exports = async function handler(req, res) {
     }, ms);
 
     let response = await ask(FETCH_TIMEOUT_MS);
+    if (checking && !response.ok) { checking = false; response = await ask(FETCH_TIMEOUT_MS - (Date.now() - t0)); }
 
     /* Anthropic's per-minute limits (429) and its overload answer (529) are
        not errors a learner can fix, and a day is two long calls back to back.
@@ -114,12 +121,13 @@ module.exports = async function handler(req, res) {
     }
 
     const data = await response.json();
-    if (!data.content || !data.content[0] || !data.content[0].text) {
+    const said = (data.content || []).find((b) => b && b.text);
+    if (!said || data.stop_reason === 'refusal') {
       return res.status(500).json({ error: 'No response from AI' });
     }
 
     const stopReason = data.stop_reason || '';
-    const text = data.content[0].text;
+    const text = said.text;
 
     // Log truncations for monitoring
     if (stopReason === 'max_tokens') {
@@ -133,7 +141,7 @@ module.exports = async function handler(req, res) {
     const h = (n) => response.headers.get('anthropic-ratelimit-' + n) || '';
     console.log('[generate.js] ' + JSON.stringify({
       ms: Date.now() - t0, in: usage.input_tokens, out: usage.output_tokens, stop: stopReason,
-      chars: trimmedPrompt.length,
+      chars: trimmedPrompt.length, job: checking ? 'check' : '',
       limits: {
         requests: h('requests-remaining') + '/' + h('requests-limit'),
         inputTokens: h('input-tokens-remaining') + '/' + h('input-tokens-limit'),

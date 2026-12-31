@@ -1252,7 +1252,7 @@
     try { showMethod(); } catch (e) { console.warn('[method]', e && e.message); }
     var btn = document.getElementById('build-btn');
     btn.textContent = d === null ? 'Build my study plan' : 'Build my ' + n + '-day plan';
-    var mins = Math.max(1, Math.round(n * 40 / 60));
+    var mins = Math.max(1, Math.round(n * 50 / 60));
     var note = 'Takes about ' + mins + ' minute' + (mins === 1 ? '' : 's') + '. Keep this tab open while it builds.';
     if (notes.length > NOTES_PROMPT_CAP) note += ' Your notes are long, so the first ~' + Math.round(NOTES_PROMPT_CAP / 6.2).toLocaleString() + ' words shape the plan.';
     document.getElementById('review-note').textContent = note;
@@ -4770,13 +4770,15 @@
       }
       /* The second look and the repair. Neither may cost the plan anything: a
          failure, a slow answer or junk is the same as "no problems found". */
-      function askSide(text) {
+      function askSide(text, job) {
         var ctrl = (typeof AbortController !== 'undefined') ? new AbortController() : null, t;
         return Promise.race([
           (window.SFAuth ? SFAuth.apiFetch : fetch)('api/generate', { method: 'POST', headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ prompt: text }), signal: ctrl ? ctrl.signal : undefined })
+            body: JSON.stringify(job ? { prompt: text, job: job } : { prompt: text }), signal: ctrl ? ctrl.signal : undefined })
             .then(function (res) { return res.ok ? res.json() : null; })
-            .then(function (d) { var w = String(d && (d.result || d.plan) || ''), a = w.indexOf('{'), z = w.lastIndexOf('}'); return a > -1 && z > a ? JSON.parse(w.slice(a, z + 1)) : null; }),
+            .then(function (d) { var w = String(d && (d.result || d.plan) || ''), a = w.indexOf('{'), z = w.lastIndexOf('}'); if (!(a > -1 && z > a)) return null;
+              var o = null; try { o = JSON.parse(w.slice(a, z + 1)); } catch (e) { /* a bracket out of place: gather picks the pieces up */ }
+              return SFBites.gather(w, o, repairJSON); }),
           new Promise(function (ok) { t = setTimeout(function () { if (ctrl) ctrl.abort(); ok(null); }, window.SF_SIDE_MS || 25000); })
         ]).then(function (o) { clearTimeout(t); return o; }, function () { clearTimeout(t); return null; });
       }
@@ -4784,7 +4786,7 @@
          left is too little to teach with. */
       function checkBites(c, L) {
         var order = SFBites.orderFor(c), first = SFBites.faults(L, c), found = first.hard.concat(first.mend);
-        return askSide(SFBites.lookPrompt(c, L)).then(function (o) {
+        return askSide(SFBites.lookPrompt(c, L), 'check').then(function (o) {
           var seen = SFBites.readLook(o, L);
           found = found.concat(seen);
           if (!found.length) return { L: L, left: [] };
@@ -4899,6 +4901,7 @@
           var raw = data.result || data.plan || '';
           if (!raw || raw.trim().length < 10) throw new Error('Empty API response');
           var obj = repairJSON(raw);
+          if (which === 'lesson' && window.SFBites) obj = SFBites.gather(raw, obj, repairJSON);
           if (!obj || typeof obj !== 'object') throw new Error('JSON unrecoverable');
           console.log('[gen] day ' + dayNum + ' ' + which + ': ' + Math.round((Date.now() - t0) / 1000) + 's' +
                       (data.out ? ', ' + data.out + ' tokens' : '') + (data.truncated ? ', TRUNCATED' : ''));
@@ -5278,8 +5281,9 @@
        Waves of two were tried in between and did not help, because two
        concurrent day calls is already one too many.
 
-       The cost is honest and it is real: a day takes ~40s, so a 3-day plan
-       is about two minutes and a 14-day plan about nine. That is the price
+       The cost is honest and it is real: a day takes ~50s (lesson, check,
+       repair, questions: a real 5-day plan took 256s, Dec 31), so a 3-day plan
+       is about 2.5 minutes and a 14-day plan about twelve. That is the price
        of a plan that arrives at all, and it is worth revisiting if the
        endpoint ever gets faster - but do NOT raise this without measuring
        long calls specifically. Short ones will always look fine. */

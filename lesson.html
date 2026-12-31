@@ -336,6 +336,8 @@
   /* Shapes and graphs keep a paper ground (.art-paper) in dark mode too. */
   .sf-shape-box { margin:.1rem 0 1rem; padding:.6rem .5rem; }
   .sf-shape-box[hidden] { display:none; }
+  .bt-fig { margin:0 0 .75rem; padding:.5rem; border-radius:12px; }
+  .bt-fig svg { display:block; width:100%; max-width:290px !important; height:auto; margin:0 auto; }
   .sf-shape-box svg { display:block; width:100%; height:auto; margin:0 auto; }
   @media (max-width:480px) {
     .mx-panel { padding:1.2rem .85rem 1.1rem; }
@@ -3035,6 +3037,7 @@
      no label under 12px, no tracked all-caps label, every control 44px tall.
      The part rail stays a 4px line but is a 28px target. */
   #session-card .lp-label { font-size:12.5px; text-transform:none; letter-spacing:0; }
+  body:not(.dark) #session-card .lp-label:not([style*=color]) { color:#3567e0; }   /* the brand blue is 3.8:1 on white */
   #session-card .lp-count, #session-card .lp-hint, #session-card .rch-src, #session-card .rc-n { font-size:12px; }
   #session-card .lp-seg { height:28px; padding:12px 0; margin:-12px 0; box-sizing:border-box; background-clip:content-box; }
   #session-card .cl-source-k, #session-card .cl-label, #session-card .rch-part { font-size:12.5px; letter-spacing:0; text-transform:none; }
@@ -3368,7 +3371,7 @@
   .bt-who { display:block; color:var(--bt-quiet); font-size:16px; margin-top:2px; } .bt-look.is-event .bt-scene { margin-top:4px; }
   .bt-look.is-lines { text-align:center; }
   .bt-from, .bt-to { font-size:28px; line-height:1.25; font-weight:660; font-variant-numeric:tabular-nums; letter-spacing:.005em; }
-  .bt-from.is-words, .bt-to.is-words { font-size:20px; font-weight:600; letter-spacing:0; }
+  .bt-from.is-words, .bt-to.is-words { text-wrap:balance; font-size:20px; font-weight:600; letter-spacing:0; }
   .bt-move { text-align:center; color:var(--bt-deep); font-weight:640; font-size:16px; margin:10px 0 !important; }
   .bt-to { animation:btShow .32s cubic-bezier(.2,.8,.2,1) backwards; }
   .bt-to.is-cov { animation:none; width:min(200px, 70%); margin:0 auto; border-radius:10px; background:var(--bt-pale); color:var(--bt-deep); }
@@ -9201,7 +9204,7 @@ window.SF_TRANSLATE_AHEAD = (function () {
   }
   function biteOpts(i) {
     var B = biteDay(), L = targetLang();
-    return { subject: resolveSubjectType(plan, day), lang: L ? (L.code || 'und') : '', english: window.SF_TRANSLATE_HOLD() === 'grammar', n: i, first: !!(plan && plan.known === 'Easy'),
+    return { subject: resolveSubjectType(plan, day), title: day.title || '', lang: L ? (L.code || 'und') : '', english: window.SF_TRANSLATE_HOLD() === 'grammar', n: i, first: !!(plan && plan.known === 'Easy'),
              before: B.slice(0, i).map(function (b) { return b.look; }) };
   }
   function livePane(label, draw, more) {

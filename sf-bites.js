@@ -84,7 +84,7 @@
     'english/reading': ['reading', 'four sentences to read', 'being told to find the main idea without being shown how'],
     'english/grammar': ['grammar', 'two sentences, one that works', 'rule names with no sentence to see them in'],
     'english/literature': ['reading', 'one striking line', 'a list of device names'],
-    'history/civics': ['idea', 'one person\'s case, or a rule being used', 'big words such as "representation" with no example'],
+    'history/civics': ['idea', 'one person\'s case, or a rule being used', 'big words such as "representation" with no example, and a school as the case: a public school is a special, mixed case, so use a mayor, the police or a law, and a shop or a parent as the one the rule does not cover'],
     'history/social': ['story', 'one family or one worker', '"the economy" doing things by itself'],
     'history/era': ['story', 'who wanted what', 'a list of dates with no because'],
     'geography/physical': ['works', 'one real place that shows it', 'everyday meanings of technical words'],
@@ -206,10 +206,16 @@
       '\nWORDS: everyday words. Before you finish, read every sentence as a beginner: each school word or short form (like letters that stand for something) must be explained by a "word" in that bite or an earlier one. If a bite would need two, leave one out and say the thing in everyday words. A detail that needs three new words does not belong in this lesson. Name the thing again; do not write "it" or "this" when the name is clearer. No idioms, no wordplay. Sentences must translate cleanly.\n' +
       'TRUE: every fact comes from the notes. Do not make up real events, votes, laws or figures. A made-up person in an everyday case is fine. Work out every sum and check it.\n';
   }
+  /* Rights: with only the topic typed, two real lessons said a principal can
+     never stop a student's article (Dec 31). Courts have said they often can. */
+  function caution(c) {
+    return /amendment|bill of rights|free(?:dom of)? speech|freedom of the press|civil (?:rights|liberties)|constitutional right/i.test(s(c.subject) + ' ' + String(c.notes || '').slice(0, 3000) + ' ' + s(c.part)) && !/school|student/i.test(String(c.notes || ''))
+      ? 'CAREFUL: these rights limit the GOVERNMENT, not shops, websites or parents. Never use a school, a principal or a school newspaper as the case: schools have rules of their own, so what is said about them is usually wrong. Use a mayor, the police or a law. Never say something is the "only" limit or that there are no limits.\n' : '';
+  }
   function source(c) {
     return 'SUBJECT: ' + s(c.subject) + '\n' +
       (c.topicOnly ? 'TOPIC (they typed only this; there are no notes): ' : 'THEIR NOTES (teach only what is here):\n') + String(c.notes || '') + '\n' +
-      (c.topicOnly ? 'There are no notes, so keep to what every textbook on this topic agrees on. No figures or dates you are not sure of.\n' : '');
+      (c.topicOnly ? 'There are no notes, so keep to what every textbook on this topic agrees on. No figures or dates you are not sure of.\n' : '') + caution(c);
   }
   function taughtLine(c) {
     return c.taught && c.taught.text
@@ -351,6 +357,33 @@
     });
   }
   /* o: {taught:{words:[]}, rnd}. null when the reply holds no bites at all. */
+  /* A lesson reply with a bracket in the wrong place. Measured on 11 real
+     replies (Dec 31): six had one - "bites" closed after every bite and opened
+     again (it PARSES, and only the last bite is left), or one } too many - and
+     each cost a whole new 15s lesson. Every piece inside is sound, so pick the
+     pieces up. `parse` is the page's repairJSON. Used only when it finds more
+     bites than the ordinary parse did. */
+  function gather(rawText, got, parse) {
+    var t = String(rawText || '').replace(/\]\s*,\s*(?="(?:look|n)"\s*:)/g, ',{'), B = [];   // `}],"look":` where `},{"look":` was meant
+    function piece(at) {   // the balanced {...} or [...] that starts at `at`
+      var d = 0, q = false, i, ch;
+      for (i = at; i < t.length; i++) {
+        ch = t[i];
+        if (q) { if (ch === '\\') i++; else if (ch === '"') q = false; }
+        else if (ch === '"') q = true;
+        else if (ch === '{' || ch === '[') d++;
+        else if ((ch === '}' || ch === ']') && --d === 0) return t.slice(at, i + 1);
+      }
+      return '';
+    }
+    function read(x) { try { return JSON.parse(x); } catch (e) { try { return x[0] === '{' ? parse(x) : null; } catch (e2) { return null; } } }
+    function named(key, open) { var m = new RegExp('"' + key + '"\\s*:\\s*(?=\\' + open + ')').exec(t); return m ? read(piece(m.index + m[0].length)) : null; }
+    var re = /\{\s*(?:"n"\s*:\s*\d+\s*,\s*)?"look"\s*:/g, m, b;
+    while ((m = re.exec(t))) { b = read(piece(m.index)); if (b && b.look && b.check) B.push(b); }
+    if (B.length <= arr(got && got.bites).length) return got;
+    var str = function (k) { var x = new RegExp('"' + k + '"\\s*:\\s*("(?:[^"\\\\]|\\\\.)*")').exec(t); return x ? s(read(x[1])) : ''; };
+    return { title: str('title'), microTopic: str('microTopic'), briefing: str('briefing'), bites: B, myth: named('myth', '{'), recap: named('recap', '['), data: named('data', '{') };
+  }
   function clean(L, o) {
     o = o || {};
     if (!L || typeof L !== 'object' || !arr(L.bites).length) return null;
@@ -427,6 +460,17 @@
     return -a / (b - a);
   }
 
+  /* "4x - 5 = 27, subtract 5 from both sides, 4x = 32": the lines are right and
+     the step between them is not. The result the named step really gives, or
+     null when the step is not one of these or it is right. */
+  function wrongStep(l) {
+    var m = /\b(add|subtract|take away|multiply|divide)\b(?:\s+(-?\d+(?:\.\d+)?)\s+(?:to|from)\s+(?:both|each) sides?|\s+(?:both|each) sides?\s+by\s+(-?\d+(?:\.\d+)?))/i.exec(plain(s(l.move)));
+    var a = /=\s*(-?\d+(?:\.\d+)?)\s*$/.exec(plain(s(l.from))), z = /=\s*(-?\d+(?:\.\d+)?)\s*$/.exec(plain(s(l.to)));
+    if (!m || !a || !z) return null;
+    var n = +(m[2] || m[3]), v = +a[1], w = m[1].toLowerCase(), r = w === 'add' ? v + n : w === 'multiply' ? v * n : w === 'divide' ? v / n : v - n;
+    return Math.abs(r - z[1]) < 1e-6 ? null : Math.round(r * 1000) / 1000;
+  }
+
   /* Letters that stand for something, used before they are explained. The
      second look misses these about half the time; a pattern does not. */
   var KNOWN = /^(US|USA|UK|EU|UN|TV|PM|AM|OK|ID|PC|BC|BCE|CE|AD|GPS|NASA|ATM|PE|DJ|DVD|USB|WWI|WWII|AND|OR|NOT|IF|NO|YES|ALL|THE|IS|IN|TO|ON|IT|A|I)$/;
@@ -445,6 +489,7 @@
      losing the bite. soft: for the tests only. c: the prompt's context. */
   function faults(L, c) {
     var hard = [], mend = [], soft = [], seen = [], known = c && c.taught ? arr(c.taught.words) : [];
+    var asked = c && c.taught ? arr(c.taught.asks) : [], shown = c && c.taught ? arr(c.taught.rows) : [];
     if (L.bites.length < WRITE_MIN) soft.push({ n: 0, why: 'only ' + L.bites.length + ' bites' });
     L.bites.forEach(function (b, i) {
       var n = i + 1, q = b.check, op = q.options, txt = [b.head, b.say, q.ask, q.yes, q.no].concat(op, b.look ? lookText(b.look) : []);
@@ -460,7 +505,13 @@
       if (b.look && b.look.is === 'lines' && b.look.to) {
         var a = solve(b.look.from), z = solve(b.look.to);
         if (a !== null && z !== null && Math.abs(a - z) > 1e-6) h('"' + b.look.to + '" does not follow from "' + b.look.from + '"');
+        var ws = wrongStep(b.look);
+        if (ws !== null) h('the step "' + b.look.move + '" is wrong: it would give ' + ws + ', not "' + b.look.to + '"');
+        var fl = plain(b.look.from).toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim(), tl = plain(b.look.to).toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
+        if (fl.length > 5 && (tl === fl || tl.slice(-fl.length - 1) === ' ' + fl)) h('"from" already shows the line that "to" should bring');
       }
+      if (asked.indexOf(same(q.ask)) > -1) mend.push({ n: n, why: 'an earlier day already asked "' + q.ask + '": use another word, number or case', mend: true });
+      if (rowsOf(b.look).filter(function (r) { return r.some(function (x) { return shown.indexOf(x) > -1; }); }).length > 2) mend.push({ n: n, why: 'an earlier day already showed this table: show new cases, not the same rows', mend: true });
       if (b.word) seen.push(b.word.term + ' ' + b.word.means);
       shortForms(b, c).forEach(function (w) {
         if (!has(seen.join(' '), w) && !has(known.join(' '), w)) mend.push({ n: n, why: 'a beginner does not know what ' + w + ' stands for: explain it, or say the thing in everyday words', mend: true });
@@ -563,7 +614,10 @@
       text.push(('- Day ' + (d.day || text.length + 1) + ', ' + s(d.title) + ': ' + (heads.join(' ') || s(d.content))).slice(0, 380) +
         (kt.length ? ' Words: ' + kt.join(', ').slice(0, 160) + '.' : '') + (ls.length ? ' Problems: ' + ls.join('; ').slice(0, 160) + '.' : ''));
     });
-    return { text: text.slice(-10).join('\n'), words: list };
+    var B = []; arr(days).forEach(function (d) { B = B.concat(arr(d && d.bites)); });
+    return { text: text.slice(-10).join('\n'), words: list,
+             asks: B.map(function (b) { return same(b && b.check && b.check.ask); }).filter(Boolean),
+             rows: B.reduce(function (o, b) { return o.concat.apply(o, rowsOf(b && b.look)); }, []) };
   }
   /* For the call that writes the practice questions. */
   function context(d) {
@@ -576,6 +630,8 @@
       (ls.length ? 'Worked in the lesson, so never use these as questions: ' + ls.join('; ').slice(0, 500) + '\n' : '') +
       'Use the words the lesson used. A school word it did not explain must not be needed to answer.\n';
   }
+  /* A table's rows as " yo|o yo|hablo ", to tell when a later day shows the same one. */
+  function rowsOf(l) { return l && l.is === 'table' ? arr(l.rows).map(function (r) { return arr(r).slice(1).map(function (x) { return same(arr(r)[0]) + '|' + same(x); }); }) : []; }
   function same(t) { return plain(s(t)).replace(/\s+/g, '').toLowerCase(); }
   /* A practice equation the lesson has already worked (invariant 7). */
   function clash(d, eq) {
@@ -675,9 +731,38 @@
   function esc2(t) { return String(t).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;'); }
 
   var TICK = '<svg class="bt-mark" width="20" height="20" viewBox="0 0 20 20" aria-hidden="true"><path d="M4 10.5l4 4 8-9" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+  /* A geometry bite shows the shape it is about, drawn to size by
+     sf-shapes.js from the numbers the bites have given so far. Never one whose
+     side is the answer being asked for. */
+  function shapeOf(b, st, o) {
+    var SH = typeof window !== 'undefined' ? window.SFShapes : root.SFShapes;
+    if (o.subject !== 'math' || !b.look || !SH) return '';
+    var looks = arr(o.before).concat([b.look]).map(function (l) { return plain(lookText(l).join('. ')); });
+    var about = (s(o.title) + ' ' + b.head + ' ' + looks[looks.length - 1]).toLowerCase(), N = '(\\d+(?:\\.\\d+)?)', U = '\\s*(cm|mm|km|m|in|ft)?\\b';
+    function size(name, letter) {
+      for (var i = looks.length - 1; i >= 0; i--) {
+        var m = new RegExp('\\b' + name + '\\s*(?:=|:|of|is)?\\s*' + N + U, 'i').exec(looks[i]) || new RegExp('\\b' + letter + '\\s*=\\s*' + N + U).exec(looks[i]);
+        if (m) return { v: +m[1], u: m[2] || '' };
+      }
+      return null;
+    }
+    var kind = /\bcircle/.test(about) ? 'c' : /\btriangle/.test(about) ? 't' : /\brectang/.test(about) ? 'r' : '';
+    var p = kind === 't' ? [size('base', 'b'), size('height', 'h')] : kind === 'r' ? [size('length', 'l'), size('width', 'w')] : kind === 'c' ? [size('radius', 'r')] : [];
+    if (!p.length || p.some(function (x) { return !x; })) return '';
+    var ask = (b.check.options[b.check.right] || '').match(/\d+(?:\.\d+)?/g) || [];
+    if (!st.done && p.some(function (x) { return ask.indexOf(String(x.v)) > -1; })) return '';
+    var a = p[0].v, h = p[1] && p[1].v, u = ' ' + (p[0].u || p[1] && p[1].u || 'cm');
+    try {
+      return kind === 't' ? SH.figure('Triangle: base ' + a + u + ', height ' + h + u, { head: 'Area', answer: String(a * h / 2) })
+        : kind === 'r' ? SH.figure('Rectangle: length ' + a + u + ', width ' + h + u, { head: 'Area', answer: String(a * h) })
+        : SH.figure('Circle: radius ' + a + u, { head: 'Area', answer: Math.round(a * a * 1000) / 1000 + '\u03c0' });
+    } catch (e) { return ''; }
+  }
+
   function html(b, st, o) {
     o = o || {};
-    var q = b.check, asking = st.open && !st.back, out = '<div class="bt-look is-' + b.look.is + '">' + DRAW[b.look.is](b.look, st, o) + '</div>';
+    var fig = shapeOf(b, st, o);
+    var q = b.check, asking = st.open && !st.back, out = (fig ? '<div class="bt-fig art-paper">' + fig + '</div>' : '') + '<div class="bt-look is-' + b.look.is + '">' + DRAW[b.look.is](b.look, st, o) + '</div>';
     if (!asking) {
       return out + (st.miss.length && !st.done ? '<div class="bt-fb"><p>Not that one. Read this, then try again.</p></div>' : '') + '<h3 class="bt-head">' + esc(b.head) + '</h3><p class="bt-say">' + esc(b.say) + '</p>' +
         (b.word ? '<p class="bt-word"><small>New word</small><b>' + esc(b.word.term) + '</b><span>' + esc(b.word.means) + '</span></p>' : '');
@@ -704,7 +789,7 @@
   function wholeHtml(r) { return '<ol class="bt-recap">' + arr(r).map(function (x) { return '<li>' + esc(x) + '</li>'; }).join('') + '</ol>'; }
 
   var api = { orderFor: orderFor, passFor: passFor, planFor: planFor, prompt: prompt, lookPrompt: lookPrompt, readLook: readLook, fixPrompt: fixPrompt,
-    clean: clean, faults: faults, applyFix: applyFix, settle: settle, derive: derive, taughtFrom: taughtFrom, context: context, clash: clash,
+    clean: clean, gather: gather, faults: faults, applyFix: applyFix, settle: settle, derive: derive, taughtFrom: taughtFrom, context: context, clash: clash,
     usable: usable, html: html, mythHtml: mythHtml, wholeHtml: wholeHtml, solve: solve, falseSums: falseSums, linesOf: linesOf, lookText: lookText,
     ORDERS: ORDERS, ROWS: ROWS, MATH: MATH, LOOKS: LOOKS };
   root.SFBites = api;

@@ -96,7 +96,7 @@ function world(env) {
         return reply(200, { url: 'https://checkout.stripe.test/s' });
       }
     }
-    if (u.host === 'api.anthropic.com') { W.calls.anthropic++; try { W.calls.lastAI = JSON.parse(String(opts.body)); } catch (e) {} return reply(200, { content: [{ text: '{"ok":1}' }], stop_reason: 'end_turn' }); }
+    if (u.host === 'api.anthropic.com') { W.calls.anthropic++; try { W.calls.lastAI = JSON.parse(String(opts.body)); } catch (e) {} if (W.badCheck && /haiku-5/.test(W.calls.lastAI.model)) return reply(400, { error: { type: 'invalid_request_error' } }); return reply(200, { content: (/haiku-5/.test((W.calls.lastAI || {}).model) ? [{ type: 'thinking', thinking: '' }] : []).concat([{ type: 'text', text: '{"ok":1}' }]), stop_reason: 'end_turn' }); }
     throw new Error('unexpected fetch ' + url);
   }
   const procEnv = Object.assign({ ANTHROPIC_API_KEY: 'k', FIREBASE_API_KEY: 'web',
@@ -127,6 +127,11 @@ async function serverHalf() {
   let W = world();
   const gen = o => W.call('generate', Object.assign({ body: { prompt: 'hello' } }, o));
 
+  // 0. Only the lesson check goes to the newer model; it falls back if that fails.
+  { const W0 = world(), g = b => W0.call('generate', { tok: 'tok-free', body: b });
+    let x = await g({ prompt: 'x' }); ok(/haiku-4-5/.test(W0.calls.lastAI.model) && !W0.calls.lastAI.output_config, 'generate: an ordinary call keeps its model');
+    x = await g({ prompt: 'x', job: 'check' }); ok(W0.calls.lastAI.model === 'claude-haiku-5-5' && W0.calls.lastAI.output_config.effort === 'low' && x.body.result === '{"ok":1}', 'generate: the lesson check goes to Haiku 5.5, read past its thinking block');
+    W0.badCheck = true; x = await g({ prompt: 'x', job: 'check' }); ok(x.status === 200 && x.body.result === '{"ok":1}' && /haiku-4-5/.test(W0.calls.lastAI.model), 'generate: and falls back to the usual model when that call fails'); }
   // 1. api/generate answers signed-in callers only.
   let r = await gen({});
   ok(r.status === 401 && r.body.error === 'sign_in_required' && W.calls.anthropic === 0, 'generate: no token is 401 and the model is never called (' + r.status + ')');

@@ -5014,7 +5014,20 @@ practice. Why, with the evidence and the order for each kind of subject:
 - **"I read best in"** (grade and review screens): `studyflow_user.readsIn` and
   Translate's own `studyflow_translate`. `READS` in `app.html` is a copy of
   `LANGS` in `sf-translate.js`; `test_reads_in.js` fails if they differ.
-- Tests: `test_bites.js` (rules), `test_bites_page.js` (lesson page, real saved
+- **The second look runs on Haiku 5.5** (`job:'check'` -> `api/generate.js`,
+  low effort, 6-16s; falls back to 4.5). Asked in four different ways, 4.5
+  passed "nosotros: caminan" and "the revenue goes out" as correct even while
+  writing the right answer beside it. Everything else still runs on 4.5.
+- **`gather` picks up a reply with a bracket out of place** (6 of 11 real
+  lesson replies, and a repair): `"bites":[{..}],"bites":[{..}]` PARSES and
+  leaves one bite. Before it, each cost a second 15s lesson.
+- `wrongStep` (the named step does not give the next line), a question or table
+  an earlier day already used (`taughtFrom` `asks` / `rows`), and `caution` (a
+  lesson on rights never uses a school as its case) are code, not requests.
+- `shapeOf` draws the triangle, rectangle or circle of a geometry bite with
+  `sf-shapes.js`, never when its side is the answer.
+- A real 5-day plan took 256s, so the review says 50s a day.
+- Tests: `test_bites.js` (rules; `scripts/bites_bad/` holds real mistakes), `test_bites_page.js` (lesson page, real saved
   replies in `scripts/bites/`), `test_bites_build.js` (plan builder).
 
 ## Pictures to watch, learn and find (`sf-explore.js`, `pictures/`)
@@ -5585,5 +5598,4 @@ sheet or dialog should use `SFBack`.
 
 **Dec 23 (the owner: "when it's dark the other screens should go dark as well").** This REPLACES every "keeps a paper ground in dark mode" rule above. In dark mode a picture's panel is dark and its SVG is `filter:invert(.92) hue-rotate(180deg)` (block "DARK PICTURES" at the end of the stylesheet); HTML inside a panel is coloured by hand, never inverted, and nothing may be inverted twice. A new panel class that holds a drawing joins that selector list. A light tint therefore reads as a darker well. The pages outside the app (Home, Our story, Plans, Help, Terms, Privacy, both sign-ins) follow `studyflow_dark` through `sf-dark.css`.
 
-**Translate, Dec 31 (Korean and the 12 other languages, `sf-translate.js` + `api/translate.js`).** Each call sees only its own strings, so one Korean lesson had three words for "main idea" and the choices "A dog" and "Dogs" were both 개. Now: (1) **the lesson's key words go first** in one small call (`SF_TRANSLATE_TERMS`: term + its meaning here) and travel with every later call that uses them; sentences using one are saved under that lesson's id, because "period" is a full stop in one lesson and a stretch of time in the next. No answer = translated without them. (2) **`tellApart()`**: two choices that come out the same get the English beside each (`犬 (A dog)`), checked on the page because choices can come from different calls. (3) **`<html lang>` follows the language** and Korean gets `word-break: keep-all` (never Chinese or Japanese: no spaces); German and Russian hyphenate; Arabic lines start from the right. (4) `VOICE` gives every language one way of speaking to the learner. (5) **A lesson about English itself** (`SF_TRANSLATE_HOLD` returns `'grammar'`) keeps its examples in English: a translated comma splice is not one. **A change to the prompt needs a new number in `SAVED`.** Seen with the real model in ko, ja, zh-Hans, es, de, ru, hi, ar; fr, pt, vi, fil, zh-Hant only for key words.
 
