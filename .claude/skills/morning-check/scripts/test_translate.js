@@ -394,7 +394,7 @@ const ok = (c, m) => { console.log((c ? 'ok   ' : 'FAIL ') + m); if (!c) fails++
   res = await call({ lang: 'ko', texts: ['hello', 'bye'] });
   ok(res.code === 200 && /해요체/.test(prompt.system), 'endpoint: Korean is asked for in one polite voice');
   res = await call({ lang: 'ko', texts: ['hello', 'bye'], studying: 'English: greetings <b>\n' + 'x'.repeat(300) });
-  ok(res.code === 200 && /language lesson/.test(prompt.system) && /English: greetings/.test(prompt.system) && !/<b>|\n/.test(prompt.system.split('named ')[1].split(' (a name')[0]) && prompt.system.length < 3000,
+  ok(res.code === 200 && /language lesson/.test(prompt.system) && /English: greetings/.test(prompt.system) && !/<b>|\n/.test(prompt.system.split('named ')[1].split(' (a name')[0]) && prompt.system.length < 3200,
     'endpoint: a language lesson keeps the studied words, its name cleaned and capped');
   res = await call({ lang: 'de', texts: ['main idea', 'topic'], means: ['what it is\n<b>about</b>', 'who'] });
   ok(res.code === 200 && /key words of one school lesson/.test(prompt.system) && /what it is b about/.test(prompt.system) && !/<b>/.test(prompt.system.split('in order:')[1]), 'endpoint: key words are asked for with their meanings, cleaned');
