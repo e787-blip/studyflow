@@ -2074,6 +2074,7 @@
   .ah-fig { padding:.35rem; }
   .ah-svg { display:block; width:100%; max-width:360px; height:auto; margin:0 auto; overflow:visible; }
   .ah-svg text { font:500 14px var(--sans); fill:#1a1d2e; font-variant-numeric:tabular-nums; paint-order:stroke; stroke:#f7f9fe; stroke-width:4px; stroke-linejoin:round; }
+  .ah-svg .ah-in { stroke:#e1e9fd; }
   .ah-shape { fill:#e1e9fd; stroke:#1a1d2e; stroke-width:2; stroke-linejoin:round; }
   .ah-ext { stroke:#8a93ad; stroke-width:1.5; stroke-dasharray:3 4; fill:none; }
   .ah-dash { stroke:#1a1d2e; stroke-width:2; stroke-dasharray:6 5; fill:none; }
@@ -18985,8 +18986,12 @@ window.SF_TRANSLATE_AHEAD = (function () {
     /* Beside the dashed line, on the side away from the slanted edge. */
     var hl = tri && out;
     s += text(X(hx) + (hl ? -8 : 8), Y(h / 2) + (trap ? -4 : 5), hl ? 'end' : 'start', lab.h === '?' ? '?' : lab.h + u);
-    /* An outside height: the label sits low, between the dashed line and the slanted edge. */
-    if (lab.slant) s += tri && out ? text(X(hx) + 5, Y(0) - 5, 'start', lab.slant + u) : text(X(ax / 2) - 8, Y(h / 2) - 2, 'end', lab.slant + u);
+    /* An outside height: the slanted edge's label goes INSIDE the triangle, against that edge, as
+       near its middle as fits before the long edge. In the gap outside it sat on the right-angle
+       mark and read as the length of the dotted ground line. */
+    var up = h * k * .45, wide = (lab.slant + u).length * 7.6 + 14;
+    while (tri && out && up > 7 && (b + o) * k * (1 - (up + 12) / (h * k)) - o * k * (1 - up / (h * k)) < wide) up--;
+    if (lab.slant) s += tri && out ? text(X(ax * up / (h * k)) + 8, G - up, 'start', lab.slant + u).replace('<text', '<text class="ah-in"') : text(X(ax / 2) - 8, Y(h / 2) - 2, 'end', lab.slant + u);
     if (trap) s += text(X(o + t.top / 2), Y(h) - 9, 'middle', lab.top + u);
     var name = tri ? 'triangle' : trap ? 'trapezoid' : 'parallelogram';
     var say = 'A ' + name + '. Bottom ' + lab.b + u + '. A dashed line at a right angle to the bottom, ' + (lab.h === '?' ? 'length unknown' : lab.h + u) + (lab.slant ? '. A slanted edge ' + lab.slant + u : '') + (trap ? '. Top ' + lab.top + u : '') + '.';

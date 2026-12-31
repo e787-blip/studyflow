@@ -39,9 +39,22 @@ Top first. One item per morning. Tick it when done and say which run did it.
 
 (Anything a run found but did not get to. The next run starts here.)
 
-- Nothing open. (`claude/morning` shares history with `main` again.)
+- "Pour it in": the poured blue has a flat bottom while the can's bottom is round,
+  so a thin empty sliver shows under it (`po-liq` in lesson.html). Small.
 
 ## Runs
+
+### 2026-12-31 - morning run
+Merged 8 commits of `main`, no conflicts. Suite: 0 failed before. Live site blocked
+(000). No `add_repo` tool; repo was already attached, push check passed.
+No bugs to fix.
+Visual (better than the two open backlog items, which need model drawings the
+owner switched off): in "Find the height", a triangle whose height is outside
+had the slanted edge's length printed on top of the right-angle mark, where it
+read as the dotted ground line's length. All 43 such triangles did it. Now it
+is inside the triangle against its own edge. Looked at, 375 dark and 320 light.
+New check in `test_eq_area_round.js`, fails 43 of 43 on the code before.
+Rerun after the change: 0 failed.
 
 ### 2026-12-30 - morning run
 Merged 58 commits of `main` (conflicts in `run_all.sh` and one lesson CSS line).

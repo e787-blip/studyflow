@@ -162,6 +162,22 @@ const one = async (title, kind, [width, height, dark, touch, reduced]) => {
     for (const [name, pred] of [['tri', t => t.shape === 'tri' && t.off > 0], ['triout', t => t.shape === 'tri' && t.off < 0], ['para', t => t.shape === 'para' && t.off > 0], ['paraout', t => t.shape === 'para' && t.off < 0], ['trap', t => t.shape === 'trap']]) {
       await show(seedFor('area', pred)); const bad = await labels(); ok(!bad, tag + ' ' + name + ': labels clear (' + bad + ')'); await shot('0' + name);
     }
+    /* every triangle with its height outside: the slanted edge's label touches no line and not the
+       right-angle mark, and that edge is the line nearest to it (Dec 31: it sat on the mark) */
+    const lost = await page.evaluate(() => {
+      const box = document.createElement('div'), bad = [], seen = {}; box.style.cssText = 'position:absolute;left:0;top:0;width:320px'; document.body.appendChild(box);
+      for (let i = 0; i < 3000; i++) {
+        const t = SFEqReal.area('s' + i), id = [t.b, t.off, t.h, t.s, t.unit].join(); if (t.shape !== 'tri' || t.off > 0 || seen[id]) continue; seen[id] = 1;
+        box.innerHTML = ahSvg(t, { b: t.b, h: t.h, slant: t.s });
+        const T = [...box.querySelectorAll('text')].find(e => e.textContent === t.s + ' ' + t.unit).getBBox(), near = {};
+        const L = T.x, R = T.x + T.width, U = T.y + 3, D = T.y + T.height - 3;
+        const gap = el => { let m = 1e9; const n = el.getTotalLength(); for (let j = 0; j <= 200; j++) { const p = el.getPointAtLength(n * j / 200); m = Math.min(m, Math.hypot(Math.max(L - p.x, 0, p.x - R), Math.max(U - p.y, 0, p.y - D))); } return m; };
+        const slant = gap(box.querySelector('[data-k="s"]')); near.dash = gap(box.querySelector('.ah-dash')); near.mark = gap(box.querySelector('.ah-sq')); near.ground = gap(box.querySelector('.ah-ext')); near.shape = gap(box.querySelector('.ah-shape'));
+        if (slant < 2 || near.shape < 2 || slant > 12 || near.dash <= slant || near.mark <= slant || near.ground <= slant) bad.push(id + ' slant ' + slant.toFixed(1) + ' ' + JSON.stringify(near));
+      }
+      box.remove(); return { n: Object.keys(seen).length, bad };
+    });
+    ok(lost.n > 20 && !lost.bad.length, tag + ': the slanted edge label is beside its own edge on ' + lost.n + ' triangles' + (lost.bad.length ? ': ' + lost.bad.length + ' bad, ' + lost.bad.slice(0, 3).join(' | ') : ''));
     await show(seedFor('area', t => t.shape === 'trap')); t = await model(); b = await score();
     ok(await clear('#ah-go') && await wide() <= 1, tag + ': story, picture, lengths and Check above the footer'); await shot('1start');
     await page.click('#ah-go'); ok(/first/.test(await text('ah-note')), tag + ': nothing tapped');
