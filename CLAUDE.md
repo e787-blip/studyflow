@@ -179,7 +179,11 @@ the fonts or the no-build-step stack.
   (they send everyone else to sign-in, so a plain load would measure the
   sign-in page and pass for the wrong reason); it measures their own markup
   with the scripts stripped. Buttons their scripts write later are covered
-  by the stray-rule check only.
+  by the stray-rule check only. It also fails on any pill-shaped button or
+  boxed link, with the class or without (chips, tabs, segmented controls and
+  round icon buttons excepted). **A script's own style on a `.btn` beats
+  `sf-buttons.css`** (same weight, added later): the chart cards' Check was a
+  black pill that way, so give such a rule a place only, never a look.
 - Card hover: blue border only. **No pop/scale transform** — this was a deliberate
   decision, don't reintroduce it.
 - **The streak mark is monochrome**, sized and shaped like the score pill beside

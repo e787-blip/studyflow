@@ -656,9 +656,8 @@
     'body.dark .sfd-in{background:#1e2336;border-color:#2a3150}' +
     '.sfd-in.sel-right,.sfd-in.sel-wrong{text-decoration-thickness:1.5px}.sfd-in.sel-wrong{text-decoration:line-through}' +
     '.sfd-fix{font-size:.78rem;font-weight:700;color:#065f46;animation:sfdFade .4s ease both}body.dark .sfd-fix{color:#6ee7b7}' +
-    ".sfd-check{margin-top:.85rem;width:100%;min-height:46px;border:0;border-radius:999px;background:var(--ink,#1a1d2e);color:#fff;font:600 .9rem 'DM Sans',system-ui,sans-serif;cursor:pointer;transition:transform var(--spring-fast-ms,340ms) var(--spring-fast,ease),opacity .2s}" +
-    'body.dark .sfd-check{background:#e9eeff;color:#141925}' +
-    '.sfd-check:active:not(:disabled){transform:scale(.97);transition-duration:80ms}.sfd-check:disabled{opacity:.35;cursor:default}' +
+    /* Look: sf-buttons.css (.btn .btn-primary). Only the place is set here. */
+    '.sfd-check{margin-top:.85rem;width:100%}' +
     /* drawing on: once, every time a chart is shown - CSS only */
     '.sfd-svg .sfd-line{stroke-dasharray:1;stroke-dashoffset:1;animation:sfdTrace .9s .12s cubic-bezier(.33,0,.15,1) forwards}' +
     '.sfd-svg .sfd-dot{transform-box:fill-box;transform-origin:center;animation:sfdPop .42s cubic-bezier(.34,1.5,.64,1) backwards}' +

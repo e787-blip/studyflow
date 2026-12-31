@@ -1030,7 +1030,7 @@
 
   /* END SESSION */
   /* Quiet, because it is the one control here that ends something. */
-  .end-btn { display:block; margin:1.3rem auto 0; background:none; border:0; color:var(--muted); padding:.6rem 1.1rem; border-radius:999px; font-family:var(--sans); font-size:0.84rem; font-weight:500; cursor:pointer; }
+  .end-btn { display:block; margin:1.3rem auto 0; background:none; border:0; color:var(--muted); padding:.6rem 1.1rem; border-radius:10px; font-family:var(--sans); font-size:0.84rem; font-weight:500; cursor:pointer; }
   .end-btn:hover { color:var(--red); background:rgba(239,68,68,.07); }
 
   /* AI TUTOR (VIP) - redesigned Oct 2026 (apple-design, animate).
@@ -1200,7 +1200,7 @@
   .chat-send:disabled { background:rgba(26,29,46,.14); cursor:default; transform:scale(.88); }
   .chat-send:focus-visible { outline:2px solid var(--blue); outline-offset:2px; }
 
-  body.dark .chat-panel { background:rgba(20,25,37,.86); border-color:rgba(255,255,255,.08);
+  body.dark .chat-panel { background:#141925; border-color:rgba(255,255,255,.08);
     box-shadow:inset 0 1px 0 rgba(255,255,255,.06), 0 28px 70px rgba(0,0,0,.5); }
   body.dark .chat-msg.ai { background:rgba(255,255,255,.06); }
   body.dark .chat-icon-btn { background:rgba(255,255,255,.08); }
@@ -9288,14 +9288,15 @@ window.SF_TRANSLATE_AHEAD = (function () {
          there is nothing else to show. */
       var tdSteps = [], tdGoals = [];
       (day.steps || []).forEach(function (st) { if (st && st.action && tdSteps.length < 4) tdSteps.push(String(st.action)); });
-      (day.concepts || []).forEach(function (c) { if (c && c.name && tdGoals.length < 3) tdGoals.push('Explain ' + c.name); });
-      if (!tdGoals.length) (day.keyTerms || []).forEach(function (k) { var t = k && (k.term || k.name); if (t && tdGoals.length < 3) tdGoals.push('Use the word ' + t + ' correctly'); });
+      (day.concepts || []).forEach(function (c) { if (c && c.name && tdGoals.length < 3) tdGoals.push(String(c.name)); });
+      var tdCan = tdGoals.length ? 'By the end you can explain' : 'By the end you can use these words';
+      if (!tdGoals.length) (day.keyTerms || []).forEach(function (k) { var t = k && (k.term || k.name); if (t && tdGoals.length < 3) tdGoals.push(String(t)); });
       var tdHtml = '';
       if (tdSteps.length >= 2 || tdGoals.length) {
         tdHtml = '<div class="td-grid' + ((tdSteps.length >= 2 && tdGoals.length) ? '' : ' td-one') + '">' +
           (tdSteps.length >= 2 ? '<section class="td-card"><h3>The big picture</h3><ol class="td-track">' + tdSteps.map(function (t, i) {
             return '<li><span class="td-n">' + (i + 1) + '</span><span>' + escHtml(t) + '</span></li>'; }).join('') + '</ol></section>' : '') +
-          (tdGoals.length ? '<section class="td-card"><h3>By the end you can</h3><ul class="td-goals">' + tdGoals.map(function (t) { return '<li>' + escHtml(t) + '</li>'; }).join('') + '</ul></section>' : '') + '</div>';
+          (tdGoals.length ? '<section class="td-card"><h3>' + tdCan + '</h3><ul class="td-goals">' + tdGoals.map(function (t) { return '<li>' + escHtml(t) + '</li>'; }).join('') + '</ul></section>' : '') + '</div>';
       }
       /* The steps and the ideas are named in words nobody has been taught yet. */
       var btN = biteDay().length;
@@ -30337,7 +30338,7 @@ var SFBoard = (function () {
      left hanging at the start of its line. Side by side they are spaced;
      narrow, the second takes its own line. */
   '.sfwb-guide{margin-left:1.4rem;}' +
-  '@media (max-width:520px){.sfwb-guide{display:flex;width:max-content;margin-left:0;}}' +
+  '@media (max-width:520px){body .sfwb-explain.sfwb-guide{display:flex;width:max-content;margin-left:0;}}' +
   '.sfwb-explain:focus-visible{outline:2px solid ' + ACCENT + ';outline-offset:3px;border-radius:4px;}' +
   '.sfwb-explain:disabled{color:' + MUTED + ';cursor:default;border-bottom-color:transparent;' +
     'transform:none;opacity:.7;}' +
@@ -30481,15 +30482,7 @@ var SFBoard = (function () {
     '.sfb .sfb-b.sfb-wp.is-past{transform:none;}}' +
 
   '.sfb-bar{display:flex;align-items:center;gap:8px;margin-top:10px;}' +
-  '.sfb-btn{appearance:none;border:1px solid ' + RULE + ';background:#fff;color:' + INK + ';' +
-    'border-radius:9px;height:34px;min-width:34px;padding:0 11px;font:inherit;font-size:13px;' +
-    'font-weight:600;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;' +
-    'gap:6px;transition:background .15s ease,border-color .15s ease;}' +
-  '.sfb-btn:hover:not(:disabled){background:' + FAINT + ';border-color:#c7cedb;}' +
-  '.sfb-btn:disabled{opacity:.38;cursor:default;}' +
-  '.sfb-btn.is-primary{background:' + ACCENT + ';border-color:' + ACCENT + ';color:#fff;}' +
-  '.sfb-btn.is-primary:hover:not(:disabled){background:#2560dd;}' +
-  '.sfb-btn:focus-visible{outline:2px solid ' + ACCENT + ';outline-offset:2px;}' +
+  /* The Back / Next / Got it look is sf-buttons.css (.btn .btn-sm). */
 
   '.sfb-dots{display:flex;gap:6px;margin:0 auto;}' +
   '.sfb-dot{width:22px;height:5px;border-radius:3px;background:' + RULE + ';border:0;padding:0;' +
@@ -30558,9 +30551,9 @@ var SFBoard = (function () {
       '<div class="whiteboard-preview">' + scene.svg + '</div>' +
       (scene.html ? '<div class="sfb-prose">' + scene.html + '</div>' : '') +
       '<div class="sfb-bar">' +
-        '<button type="button" class="sfb-btn" data-sfb-prev aria-label="Previous step">&#8592;<span>Back</span></button>' +
+        '<button type="button" class="btn btn-sm btn-secondary sfb-btn" data-sfb-prev aria-label="Previous step">&#8592;<span>Back</span></button>' +
         '<div class="sfb-dots" role="tablist">' + dots + '</div>' +
-        '<button type="button" class="sfb-btn is-primary" data-sfb-next aria-label="Next step"><span>Next</span>&#8594;</button>' +
+        '<button type="button" class="btn btn-sm btn-primary sfb-btn is-primary" data-sfb-next aria-label="Next step"><span>Next</span>&#8594;</button>' +
       '</div>';
 
     mount.appendChild(wrapEl);
@@ -32160,7 +32153,7 @@ var SFBoard = (function () {
       if (bar) {
         var done = doc.createElement('button');
         done.type = 'button';
-        done.className = 'sfb-btn';
+        done.className = 'btn btn-sm btn-secondary sfb-btn';
         done.style.marginLeft = '8px';
         done.innerHTML = 'Got it';
         done.onclick = function () { try { onDone(); } catch (e) {} };
