@@ -1384,7 +1384,7 @@
   var EXPR_RULE = { like: '"Simplify": equation "7x + 5 - 2x + 3" (answer "5x + 8"), "4a + 3b + 2a" (answer "6a + 3b"), "x + 6x - 4" (answer "7x - 4")',
     open: '"Expand": equation "4(x - 3)" (answer "4x - 12"), "-2(x + 5)" (answer "-2x - 10"); "Expand and simplify": equation "3(2x + 1) + 4x" (answer "10x + 3")', out: '"Factor": equation "6x + 15" (answer "3(2x + 5)"), "8x - 8" (answer "8(x - 1)")' };
   function shapeRule(key, title) {
-    if (key === 'expressions') return 'every bigequation is an EXPRESSION to rewrite, never an equation to solve: no equals sign in it. The "equation" field IS the problem, only the expression, no words. Use ONLY these kinds: ' + named(key, title).map(function (k) { return EXPR_RULE[k]; }).join('; ') + '. The answer is the finished expression. The wordproblem has one number for an answer.';
+    if (key === 'expressions') return 'every bigequation is an EXPRESSION to rewrite, never an equation to solve: no equals sign in it. The "equation" field IS the problem, only the expression, no words. Use ONLY these kinds: ' + named(key, title).map(function (k) { return EXPR_RULE[k]; }).join('; ') + '. The answer is the finished expression. The wordproblem is one real order with every number given and no letters ("5 friends each buy a $7 sandwich and a $3 drink, then 2 more sandwiches"): every step and the answer are plain numbers.';
     var r = SHAPE_RULE[key];
     return 'every bigequation is about ' + r[0] + '. Keep "question" as the short header given. The "equation" field IS the problem: the shape in words with its numbers, never a formula or any working. Use ONLY these kinds: ' + named(key, title).map(function (k) { return r[1][k]; }).join('; ') + '.' + r[2];
   }
@@ -1493,9 +1493,40 @@
     for (var i = 0; i < TOPICS.length; i++) if (TOPICS[i][1].test(t)) return odd && /^(?:arithmetic|lines)$/.test(TOPICS[i][0]) ? '' : TOPICS[i][0];
     return '';
   }
+  /* Dec 31. A lesson that names ONE thing in geometry gets that thing: a real
+     "Volume of rectangular prisms" day was topped up with nonagons and circles. */
+  function geoVolumeH() {
+    var l = ri(2, 9), w = ri(2, 8), h = ri(2, 10);
+    return { q: 'Find the height', eq: 'Box: volume ' + l * w * h + ' cm³, length ' + l + ' cm, width ' + w + ' cm. Height?', ans: String(h), hint: 'Find one layer first, then how many layers.', why: l + ' × ' + w + ' = ' + l * w + ', and ' + l * w * h + ' ÷ ' + l * w + ' = ' + h + ' cm.' };
+  }
+  function geoCubeV() {
+    var a = ri(2, 12);
+    return { q: 'Find the volume', eq: 'Cube: every edge is ' + a + ' cm', ans: String(a * a * a), hint: 'All three lengths are the same.', why: a + ' × ' + a + ' × ' + a + ' = ' + a * a * a + ' cm³.' };
+  }
+  function geoSurface() {
+    var l = ri(2, 9), w = ri(2, 8), h = ri(2, 9), S = 2 * (l * w + l * h + w * h);
+    return { q: 'Find the surface area', eq: 'Box: length ' + l + ' cm, width ' + w + ' cm, height ' + h + ' cm', ans: String(S), hint: 'Six faces, in three matching pairs.', why: '2 × (' + l * w + ' + ' + l * h + ' + ' + w * h + ') = ' + S + ' cm².' };
+  }
+  function geoSurfaceCube() {
+    var a = ri(2, 11);
+    return { q: 'Find the surface area', eq: 'Cube: every edge is ' + a + ' cm', ans: String(6 * a * a), hint: 'Six faces, all the same.', why: '6 × ' + a + ' × ' + a + ' = ' + 6 * a * a + ' cm².' };
+  }
+  function geoOnly(title) {
+    var t = String(title || '').toLowerCase(), has = function (re) { return re.test(t); };
+    if (has(/similar|congruen|transform|proof|theorem.*circle|sector|\barcs?\b|composite|coordinate/)) return null;
+    var out = [], put = function (re, g) { if (has(re)) out = out.concat(g); };
+    put(/surface area|\bnets?\b/, [geoSurface, geoSurfaceCube]);
+    if (!has(/cylinder|cone|sphere|pyramid|triangular/)) put(/volume/, [geoVolume, geoVolumeH, geoCubeV]);
+    put(/circumference|\bcircles?\b/, [geoCircle]);
+    put(/pythag|hypotenuse|right triangles?/, [geoPythHyp, geoPythLeg]);
+    put(/polygon/, [geoPolygon, geoTriAngle]);
+    if (!has(/polygon/)) put(/\bangles?\b/, [geoTriAngle, geoSupp]);
+    if (!has(/triang|surface|circle|circumference|volume|polygon/)) { put(/perimeter/, [geoRectPerim]); put(/\bareas?\b/, [geoRectArea]); }
+    return out.length ? out : null;
+  }
   /* A day on the RULES of exponents practises the rules, not 3^2 + 4^2. */
   function expRules(key, title) { return key === 'exponents' && /rules?\b|laws?\b|propert|product|quotient|power of a|multiply|divid|same base/i.test(String(title || '')); }
-  function equations(key, title) { if (expRules(key, title)) return [expNumProduct, expProduct, expNumQuot, expQuot, expPower, expCoef, expNeg, expSpecial]; return SHAPED[key] ? shaped(key, title, 1) : EQ[key] ? EQ[key].slice() : null; }
+  function equations(key, title) { if (expRules(key, title)) return [expNumProduct, expProduct, expNumQuot, expQuot, expPower, expCoef, expNeg, expSpecial]; var one = key === 'geometry' && geoOnly(title); if (one) return one; return SHAPED[key] ? shaped(key, title, 1) : EQ[key] ? EQ[key].slice() : null; }
   function wordFor(key, title) { return SHAPED[key] ? shaped(key, title, 2) : (WP[key] || WP.all).slice(); }
 
   /* What the plan builder asks the model for on a lesson of this family: the card's
@@ -1563,7 +1594,7 @@
   function promptOf(key, title) {
     var p = PROMPTS[key] || null;
     if (expRules(key, title)) return { forms: rep12(['Write as one power', 'Simplify', 'Simplify', 'Evaluate']),
-      rule: 'every bigequation uses a RULE OF EXPONENTS. The "equation" field IS the problem, only symbols, powers written with ^. "Write as one power": equation "2^3 × 2^4" (answer "2^7") or "5^9 ÷ 5^2" (answer "5^7"); "Simplify": equation "x^3 × x^4" (answer "x^7"), "x^9 ÷ x^4" (answer "x^5"), "(x^2)^3" (answer "x^6") or "3x^2 × 4x^5" (answer "12x^7"); "Evaluate": equation "4^0" (answer "1"), "2^-3" (answer "1/8") or "3^5 ÷ 3^3" (answer "9"). Mix the rules so the learner has to choose. No sums of powers.' };
+      rule: 'every bigequation uses a RULE OF EXPONENTS. The "equation" field IS the problem, only symbols, powers written with ^. "Write as one power": equation "2^3 × 2^4" (answer "2^7") or "5^9 ÷ 5^2" (answer "5^7"); "Simplify": equation "x^3 × x^4" (answer "x^7"), "x^9 ÷ x^4" (answer "x^5"), "(x^2)^3" (answer "x^6") or "3x^2 × 4x^5" (answer "12x^7"); "Evaluate": equation "4^0" (answer "1"), "2^-3" (answer "1/8") or "3^5 ÷ 3^3" (answer "9"). Mix the rules so the learner has to choose. No sums of powers. The wordproblem multiplies or divides two real amounts written as powers ("A box holds 10^3 clips and a truck carries 10^2 boxes"); every step and the answer are plain numbers up to 100000. Never say an amount that doubles or triples multiplies its exponent: that is false.' };
     if (!p || !SHAPED[key]) return p;
     /* The headers follow the shapes too: a sphere has no height to find. */
     var shapes = named(key, title), headers = [].concat.apply([], shapes.map(function (k) { return SHAPE_FORMS[key][k]; })), forms = [];
