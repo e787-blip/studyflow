@@ -196,7 +196,7 @@
 
   function biteRules(looks) {
     return 'EVERY BITE HAS:\n' +
-      '- "look": the concrete thing they see BEFORE anything is explained. Facts only, the app draws it. Never a definition. Exactly one of these shapes:\n    ' +
+      '- "look": the concrete thing they see BEFORE anything is explained. Facts only, the app draws it. Never a definition. It SHOWS the thing itself: if they must read, count or compare something, its real words are here (never "Alex reads four sentences" without the four sentences). Exactly one of these shapes:\n    ' +
       looks.map(function (k) { return LOOKS[k]; }).join('\n    ') + '\n' +
       '- "head": the one new thing, as a plain sentence of at most 9 words. It says something; it is never just a term.\n' +
       '- "say": 1 or 2 sentences, at most 15 words each, about what is in "look". It ADDS the why. It never repeats what "look" already says.\n' +
