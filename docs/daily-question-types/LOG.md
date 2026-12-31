@@ -11,7 +11,7 @@
 
 Branch `daily-question-types`. Nothing here is live until the owner says merge.
 
-## Waiting to be merged: 2 (`area`, `round`, Dec 30). Everything built from Dec 16 to Dec 29 went to main on Dec 29 ("Merge it now"; Dec 9 to Dec 15 were already live).
+## Waiting to be merged: nothing. The owner said "Merge them now" on Dec 30: `area` and `round` went to main that day.
 
 ## 2026-12-30
 

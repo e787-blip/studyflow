@@ -4404,7 +4404,7 @@ Not done: the day prompt in `app.html` does not get the weak-spot line (a
 plan is built before anything is answered), and nobody has read lint
 results on real model output yet.
 
-## Find the height and Pour it in (Dec 30, branch `daily-question-types`, not merged)
+## Find the height and Pour it in (Dec 30, live: the owner said "Merge them now")
 
 Two equation cards (`sf-eqreal.js` kinds `area`, `round`; screens in
 `lesson.html`, `renderArea` / `renderRound`). `test_eq_area_round.js`; evidence in
