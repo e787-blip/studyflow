@@ -253,7 +253,7 @@
       '\nTHE LESSON:\n' + JSON.stringify({ bites: L.bites.map(function (b, i) { return raw(b, i + 1); }), myth: L.myth }) +
       '\n\nFor each bite, work it out for yourself: answer the check from the bite alone, redo any sum, count any votes or items, and compare every fact with ' + (c.topicOnly ? 'what every textbook says' : 'the notes') + '.\n' +
       'Report a bite ONLY for one of these:\n' +
-      '- "false": it states something untrue, a sum is wrong, or two parts of the bite contradict each other\n' +
+      '- "false": it states something untrue, names the wrong cause or source of something, a sum is wrong, or two parts of the bite contradict each other\n' +
       '- "key": the marked answer is not right, or another option is also right\n' +
       (c.topicOnly ? '' : '- "added": it says a rule, law, date, number or real event that the notes do NOT say, and it could be wrong or change the answer. (Made-up everyday people, prices and small stories are fine.) For each bite list to yourself what it adds to the notes, then ask: is that always true?\n') +
       '- "word": a school word or a short form (letters like ATP) that a beginner would not know is used in "look", "head", "say" or the options, and no "word" in this bite or an earlier one explains it, the ALREADY TAUGHT list does not name it, and the sentence does not explain it either. Name the word in "why". Everyday words are never a problem.\n' +

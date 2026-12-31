@@ -147,6 +147,11 @@ last two — is the evidence-backed way to hand the work back as skill grows.
 Both would change this board from something you read into something you do.
 Neither is built.
 
+**Correction (Dec 2026).** "Reliably" was too strong. In the maths meta-analysis by
+[Barbieri et al. 2023](https://doi.org/10.1007/s10648-023-09745-1), worked examples
+helped, but adding self-explanation prompts to them made them LESS effective. So
+lessons in bites (`teaching-design.md`) ask for the next move, not for an essay.
+
 ## 7. What each subject should ask — measured, then checked against the evidence
 
 ### First, what the palettes actually do now

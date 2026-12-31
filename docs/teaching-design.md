@@ -4,8 +4,8 @@
 that, subject by subject. Written 2026-12-29, after a Korean-speaking adult used
 the app through the translator and said the teaching part was confusing.
 
-**Nothing here is built yet.** It is the research behind the "lesson in bites"
-proposal.
+It is the research behind lessons in bites, which `sf-bites.js` writes and
+checks (see "Lessons in bites" in `CLAUDE.md`).
 
 ## 1. What the lesson does today
 

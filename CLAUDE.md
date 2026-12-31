@@ -4980,6 +4980,41 @@ to building cards from `concepts` outright. Tested against five shapes:
 objects, strings-with-matching-concepts, strings-without, concepts-only, and
 genuinely nothing.
 
+## Lessons in bites (`sf-bites.js`, Dec 2026)
+
+Every new plan day is taught in 4-6 **bites**: something to look at, two short
+sentences, one easy question with a reason for either answer. Then "Many people
+think... / Actually...", the whole idea in three sentences, the words deck, and
+practice. Why, with the evidence and the order for each kind of subject:
+`docs/teaching-design.md`; the design: `docs/superpowers/specs/2026-12-29-lesson-in-bites-design.md`.
+
+- **`sf-bites.js` owns the lesson**: the prompt, the nine orders (`ORDERS`,
+  picked by what the material IS, `orderFor`), the checks, the drawing.
+  `app.html` and `lesson.html` only call it. To change how a kind of lesson is
+  taught, change its `order` text there and nothing else.
+- **The lesson call no longer uses `promptHead`.** It is ~6k characters, not
+  ~32k. The questions call still uses it, plus `SFBites.context(day)`: what the
+  lesson asked and worked, so practice does not ask it again.
+- **Three checks before a learner sees it** (`writeLesson` / `checkBites`):
+  `faults` (code: sums, answers, missing parts), a second model call that looks
+  for mistakes, one repair call at most. What is still wrong is left out
+  (`settle`), never shown. The second look and the repair are `askSide`: 25s
+  (`window.SF_SIDE_MS`), every failure means "nothing found", and they never
+  touch `limitHit`, `signInLost` or `short`. They count toward the daily cap.
+- **A day is 3 calls, 4 with a repair**, one after the other.
+- `derive` fills the old fields (`content`, `steps`, `concepts`, `keyTerms`)
+  from the bites, so the tutor, teach-it-back, the results and an older page
+  still work. **A reply or saved plan with no bites is an ordinary lesson**, as
+  before; assignments and `teacher-build.html` never have bites.
+- On a bite day there is no pre-test and no explain-first card (nothing has
+  been taught yet), the bite questions are not scored, and the lesson's pager
+  shows one bite at a time (`sfBite`).
+- **"I read best in"** (grade and review screens): `studyflow_user.readsIn` and
+  Translate's own `studyflow_translate`. `READS` in `app.html` is a copy of
+  `LANGS` in `sf-translate.js`; `test_reads_in.js` fails if they differ.
+- Tests: `test_bites.js` (rules), `test_bites_page.js` (lesson page, real saved
+  replies in `scripts/bites/`), `test_bites_build.js` (plan builder).
+
 ## Pictures to watch, learn and find (`sf-explore.js`, `pictures/`)
 
 Six hand-drawn pictures (water cycle, solar system, black hole, volcano,
