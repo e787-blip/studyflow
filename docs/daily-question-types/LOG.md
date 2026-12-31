@@ -64,7 +64,12 @@ its write-it-out part was seen only in tests.
 **Artifact:** `scheduled.js` updated (version 1798734496-5916), checksum identical;
 both entries answered right and wrong in headless Chrome first, 375 light, 1280 dark.
 
-SUITE_LINE
+**Tests:** `test_eq_bill_unfold.js` (failed first) and `test_expr_grade.js`, both in
+`run_all.sh`; `test_math_families.js` and `test_math_titles.js` have the new cases. Full
+suite on the final code (commit 605a7d6), port 8801, `SF_JOBS=5`: 99 passed, 1 failed.
+`translate` fails the same way on a clean copy of origin/main. `edges` (the sequence
+chip) is a flaky check: run alone six times on each, it failed twice on the branch and
+twice on clean main.
 
 **Still needs work:** neither card is in the teacher builder; not seen on a real phone;
 motion looked at in stills only; a taking-a-number-out day (factoring) gets no card;
