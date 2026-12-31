@@ -654,7 +654,9 @@
       l.marks.forEach(function (m) { at = t.indexOf(m); if (at > -1) cuts.push([at, at + m.length]); });
       cuts.sort(function (a, b) { return a[0] - b[0]; });
       for (i = 0; i < cuts.length; i++) if (cuts[i][0] >= p) { html += esc2(t.slice(p, cuts[i][0])) + '<mark>' + esc2(t.slice(cuts[i][0], cuts[i][1])) + '</mark>'; p = cuts[i][1]; }
-      return '<p class="bt-text">' + html + esc2(t.slice(p)) + '</p>';
+      /* On a lesson about English the passage is the example: "I was tired, I
+         went to bed" translated is no longer a comma splice. */
+      return '<p class="bt-text' + (o && o.english ? ' sft-keep' : '') + '">' + html + esc2(t.slice(p)) + '</p>';
     },
     talk: function (l, st, o) {
       return l.lines.map(function (x) { return '<div class="bt-ln"><p class="bt-said"><span' + studied(o) + '>' + esc(x.said) + '</span></p>' + (x.means ? '<p class="bt-means">' + esc(x.means) + '</p>' : '') + '</div>'; }).join('');

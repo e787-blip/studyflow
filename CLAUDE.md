@@ -4980,6 +4980,8 @@ to building cards from `concepts` outright. Tested against five shapes:
 objects, strings-with-matching-concepts, strings-without, concepts-only, and
 genuinely nothing.
 
+**Translate, Dec 31 (Korean and the 12 other languages, `sf-translate.js` + `api/translate.js`).** Each call sees only its own strings, so one Korean lesson had three words for "main idea" and the choices "A dog" and "Dogs" were both 개. Now: (1) **the lesson's key words go first** in one small call (`SF_TRANSLATE_TERMS`: term + its meaning here) and travel with every later call that uses them; sentences using one are saved under that lesson's id, because "period" is a full stop in one lesson and a stretch of time in the next. No answer = translated without them. (2) **`tellApart()`**: two choices that come out the same get the English beside each (`犬 (A dog)`), checked on the page because choices can come from different calls. (3) **`<html lang>` follows the language** and Korean gets `word-break: keep-all` (never Chinese or Japanese: no spaces); German and Russian hyphenate; Arabic bites are laid out from the right. (4) `VOICE` gives every language one way of speaking to the learner. (5) **A lesson about English itself** (`SF_TRANSLATE_HOLD` returns `'grammar'`) keeps its examples in English: a translated comma splice is not one. **A change to the prompt needs a new number in `SAVED`.** Seen with the real model in ko, ja, zh-Hans, es, de, ru, hi, ar; fr, pt, vi, fil, zh-Hant only for key words.
+
 ## Lessons in bites (`sf-bites.js`, Dec 2026)
 
 Every new plan day is taught in 4-6 **bites**: something to look at, two short

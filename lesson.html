@@ -3389,7 +3389,7 @@
   .bt-opt:disabled { cursor:default; color:var(--bt-quiet); }
   .bt-opt.is-right { border-color:var(--bt-ok); background:var(--bt-okbg); color:var(--bt-okink); font-weight:620; }
   .bt-opt.is-wrong { border-color:var(--bt-no); background:var(--bt-nobg); }
-  .bt-mark { margin-left:auto; flex:none; color:var(--bt-ok); }
+  .bt-mark { margin-inline-start:auto; flex:none; color:var(--bt-ok); }
   .bt-fb { margin:4px 0 0; padding:13px 16px; border-radius:12px; background:var(--bt-panel); font-size:17px; line-height:1.5; color:var(--ink); scroll-margin-bottom:110px; animation:btShow .25s ease-out backwards; } .bt-fb p + p { margin-top:4px; }
   .bt-fb.is-yes { background:var(--bt-okbg); color:var(--bt-okink); } .bt-box > .bt-fb { margin:0 0 16px; }
   .bt-try { animation:btShow .3s cubic-bezier(.2,.8,.2,1) backwards; } .bt-try.is-still { animation:none; }
@@ -3397,6 +3397,14 @@
   .bt-myth > div { padding:18px 0; } .bt-myth > div + div { border-top:1px solid var(--bt-line); } .bt-myth small { display:block; font-size:15px; font-weight:600; color:var(--bt-quiet); margin-bottom:3px; }
   .bt-myth p { font-size:21px; line-height:1.35; font-weight:620; color:var(--ink); } .bt-myth .is-bad p { color:var(--bt-quiet); text-decoration:line-through; text-decoration-color:#c9827a; text-decoration-thickness:2px; } .bt-myth .is-how p { font-size:18px; font-weight:400; line-height:1.5; color:var(--bt-body); }
   .bt-recap { list-style:none; counter-reset:bt; margin:0; padding:0; } .bt-recap li { counter-increment:bt; position:relative; padding:13px 0 13px 34px; font-size:19px; line-height:1.45; color:var(--ink); } .bt-recap li + li { border-top:1px solid var(--bt-line); } .bt-recap li::before { content:counter(bt); position:absolute; left:4px; color:var(--bt-deep); font-weight:690; font-variant-numeric:tabular-nums; }
+  /* Arabic: a bite is laid out from the right. Sums, code and bars are not. */
+  html[data-sft][lang="ar"] .bt-box { direction:rtl; text-align:right; }
+  html[data-sft][lang="ar"] .bt-box :is(.bt-from, .bt-to, .bt-tape, .bt-bars, .bt-code, .bt-past, .sft-keep) { direction:ltr; }
+  html[data-sft][lang="ar"] .bt-box :is(.bt-opt, .bt-table th, .bt-table td) { text-align:right; }
+  html[data-sft][lang="ar"] .bt-box :is(p, h3, li, td, th, b, span) { unicode-bidi:plaintext; }
+  html[data-sft][lang="ar"] .bt-arrow { transform:scaleX(-1); }
+  html[data-sft][lang="ar"] .bt-again { margin:8px 0 0; }
+  html[data-sft][lang="ar"] .bt-recap { direction:rtl; } html[data-sft][lang="ar"] .bt-recap li { padding:13px 34px 13px 0; } html[data-sft][lang="ar"] .bt-recap li::before { left:auto; right:4px; }
   .bt-count { margin-top:14px !important; font-weight:620; color:var(--ink); }
   #lesson-art[hidden] { display:none; }
   @keyframes btShow { from { opacity:0; translate:0 8px; } }
@@ -3582,7 +3590,29 @@
      sf-translate.js translates the words around it and keeps the answer
      choices, word tiles, quoted phrases and .sft-keep text as written, and
      tells the model which language is studied (SF_TRANSLATE_STUDYING). -->
-<script data-sf-boot>window.SF_TRANSLATE_HOLD = function () { return typeof resolveSubjectType === 'function' && !!plan && !!day && resolveSubjectType(plan, day) === 'language'; };
+<script data-sf-boot>
+/* true on a language lesson, 'grammar' on an English lesson about English
+   itself (comma splices, tenses, spelling): translated, its examples would no
+   longer show what they are there to show. */
+window.SF_TRANSLATE_HOLD = function () {
+  if (typeof resolveSubjectType !== 'function' || !plan || !day) return false;
+  var t = resolveSubjectType(plan, day), s = day.subtopic || {};
+  if (t === 'language') return true;
+  return t === 'english' && /\b(grammar|punctuat\w*|commas?|semicolons?|colons?|apostrophes?|quotation marks|run-?ons?|run on|fragments?|splices?|nouns?|pronouns?|verbs?|adverbs?|adjectives?|prepositions?|conjunctions?|articles|tenses?|clauses?|capitali[sz]\w*|spelling|vocabulary|homophones?|prefix(es)?|suffix(es)?|parts of speech|sentence (structure|types?|combining)|parallel structure|modifiers?)\b/i
+    .test([day.title, day.microTopic, s.name, s.parent, plan.subject].map(fmStr).join(' ')) ? 'grammar' : false;
+};
+/* The lesson's key words with their meanings, for one translation each. */
+window.SF_TRANSLATE_TERMS = function () {
+  if (typeof day === 'undefined' || !day) return [];
+  var out = [], ideas = day.concepts || [];
+  (day.bites || []).forEach(function (b) { if (b && b.word) out.push({ term: b.word.term, means: b.word.means }); });
+  (day.keyTerms || []).forEach(function (t) {
+    if (typeof t !== 'string') { if (t) out.push({ term: t.term, means: t.definition }); return; }
+    var c = ideas.filter(function (x) { return x && String(x.name).toLowerCase() === t.toLowerCase(); })[0];
+    out.push({ term: t, means: c && c.definition });
+  });
+  return out;
+};
 window.SF_TRANSLATE_STUDYING = function () { return window.SF_TRANSLATE_HOLD() ? [fmStr(plan.subject), fmStr(day.title)].filter(Boolean).join(': ') : ''; };</script>
 <script data-sf-boot>
 /* What the learner is about to see, for sf-translate.js to translate before
@@ -9170,7 +9200,7 @@ window.SF_TRANSLATE_AHEAD = (function () {
   }
   function biteOpts(i) {
     var B = biteDay(), L = targetLang();
-    return { subject: resolveSubjectType(plan, day), lang: L ? (L.code || 'und') : '', n: i, first: !!(plan && plan.known === 'Easy'),
+    return { subject: resolveSubjectType(plan, day), lang: L ? (L.code || 'und') : '', english: window.SF_TRANSLATE_HOLD() === 'grammar', n: i, first: !!(plan && plan.known === 'Easy'),
              before: B.slice(0, i).map(function (b) { return b.look; }) };
   }
   function livePane(label, draw, more) {
