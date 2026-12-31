@@ -102,4 +102,6 @@ Object.keys(shapes).forEach(k => { const b = B.usable({ bites: [1, 2, 3].map(() 
 ok(!/<img/.test(B.mythHtml({ think: ev, actually: ev, because: ev }) + B.wholeHtml([ev])), 'nor in the myth or the recap');
 const sp = B.clean(copy(real.spanish)), tk = sp.bites.findIndex(b => b.look.is === 'talk'); ok(/lang="es"[^>]*>/.test(H(sp.bites[tk], {}, { lang: 'es', n: tk })) && /translate="no"/.test(H(sp.bites[tk], {}, { lang: 'es', n: tk })), 'the language being learned is never translated');
 ok(!B.usable({}).length && !B.usable({ bites: [{}, null, 4] }).length && !B.usable({ bites: 'x' }).length, 'a damaged saved plan has no usable bites');
+const used = B.taughtFrom([{ day: 1, title: 'T', keyTerms: [], bites: [{ head: 'a', look: { is: 'lines', from: '2x + 3 = 11', to: '2x = 8' } }, { head: 'b', look: { is: 'table', cols: ['Equation'], rows: [['3x - 4 = 11']] } }, { head: 'c', look: { is: 'scene', text: 'Written as: 5x + 1 = 21. He saw it was 3 = 3.' } }] }]).text;
+ok(/2x \+ 3 = 11/.test(used) && /3x - 4 = 11/.test(used) && /5x \+ 1 = 21/.test(used), 'problems in lines, tables and stories all count as used: ' + used);
 console.log(fails ? fails + ' FAILED' : 'BITES OK');

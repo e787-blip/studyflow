@@ -225,7 +225,7 @@
       (c.brief || '') + (c.extra || '') + taughtLine(c) +
       (later ? (c.family === 'math'
         ? 'Today uses the NEXT form of the problem (a minus, a fraction, brackets, bigger numbers), never the first form again.\n'
-        : 'Teach the next thing in the notes that this list does not name.\n') : '') +
+        : 'Teach the next thing in the notes that this list does not name. At most ONE bite may remind them of an earlier day: never show the same full table, list or example again, and never reuse one of its sentences. Follow the order below for the NEW thing only. Where the notes hold little that is new, use new cases: other words, a mistake to put right, something missing.\n') : '') +
       '\nWrite the lesson as 5 or 6 small BITES. Each bite teaches ONE new thing, then checks it.\n' +
       'THIS TOPIC IS ' + (pass || o).name + '. ' + (pass || o).order + '\n' +
       (p.first && !pass ? 'Look at first: ' + p.first + '\n' : '') +
@@ -543,7 +543,12 @@
 
   function linesOf(d) {
     var o = [];
-    arr(d && d.bites).forEach(function (b) { if (b && b.look && b.look.is === 'lines') { o.push(b.look.from); if (b.look.to) o.push(b.look.to); } });
+    arr(d && d.bites).forEach(function (b) { if (b && b.look && b.look.is === 'lines') { o.push(b.look.from); if (b.look.to) o.push(b.look.to); }
+      /* an equation in a table or a story is just as used up */
+      else if (b && b.look) lookText(b.look).forEach(function (t) {
+        String(t).replace(/(?:^|[^A-Za-z\d])((?:\d*[a-z](?![A-Za-z])|[\d.\s()+\u2212*\u00d7\/\u00f7-])+=\s*-?[\d.\/]*\d)/g, function (m, eq) { if (/[a-z]/.test(eq) && /[^a-z\s]/.test(eq.split('=')[0])) o.push(s(eq)); return m; });
+      });
+    });
     return o;
   }
   /* days: the ones already built. */
@@ -554,7 +559,7 @@
       var kt = arr(d.keyTerms).map(function (k) { return s(k && (k.term || k.name) || k); }).filter(Boolean);
       kt.forEach(function (k) { list.push(words(k)); });
       var heads = arr(d.bites).map(function (b) { return s(b && b.head); }).filter(Boolean);
-      var ls = linesOf(d).filter(function (x, i) { return i % 2 === 0; }).slice(0, 6);
+      var ls = linesOf(d).filter(function (x, i, a) { return a.indexOf(x) === i && !/^\s*[a-z]\s*=/.test(x); }).slice(0, 8);
       text.push(('- Day ' + (d.day || text.length + 1) + ', ' + s(d.title) + ': ' + (heads.join(' ') || s(d.content))).slice(0, 380) +
         (kt.length ? ' Words: ' + kt.join(', ').slice(0, 160) + '.' : '') + (ls.length ? ' Problems: ' + ls.join('; ').slice(0, 160) + '.' : ''));
     });
