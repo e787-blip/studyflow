@@ -24,7 +24,9 @@ async function open(plan, o) {
 }
 (async () => {
   /* 1. Every kind of lesson, start to finish, on a phone and on the smallest phone. */
-  for (const w of [390, 320]) for (const name of D.names) {
+  /* BITES_PART: 390, 320 or rest runs that part alone; unset runs all of it. */
+  const PART = process.env.BITES_PART || '';
+  for (const w of [390, 320]) if (!PART || PART === String(w)) for (const name of D.names) {
     const plan = D.plan(name), n = plan.days[0].bites.length, e = await open(plan, { width: w, dark: w === 320 }), bad = [];
     const chk = (c, m) => { if (!c) bad.push(m); };
     await e.go('lesson'); let v = await e.look(), i = 0, asked = 0, pages = 0;
@@ -53,6 +55,8 @@ async function open(plan, o) {
     ok(!bad.length, w + 'px ' + name + ': ' + asked + ' bites, ' + pages + ' pages' + (bad.length ? ' — ' + bad.join('; ') : ''));
     await e.browser.close();
   }
+
+  if (PART && PART !== 'rest') { console.log(fails ? fails + ' FAILED' : 'BITES PAGE OK'); return; }
 
   /* 2. Wrong answers, going back, the keyboard. */
   let e = await open(D.plan('twostep')), p = e.page, v;

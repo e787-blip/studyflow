@@ -153,7 +153,9 @@ check topics_page  "TOPICS PAGE OK"        node "$HERE/test_topics.js"
 check e2e_cards    "E2E CARDS OK"          node "$HERE/test_e2e_cards.js"
 # Lessons in bites (sf-bites.js): the rules, the lesson page, the plan builder, the reading language.
 check bites        "BITES OK"              node "$HERE/test_bites.js"
-check bites_page   "BITES PAGE OK"         node "$HERE/test_bites_page.js"
+check bites_page   "BITES PAGE OK"         env BITES_PART=rest node "$HERE/test_bites_page.js"
+check bites_390    "BITES PAGE OK"         env BITES_PART=390 node "$HERE/test_bites_page.js"
+check bites_320    "BITES PAGE OK"         env BITES_PART=320 node "$HERE/test_bites_page.js"
 check bites_build  "BITES BUILD OK"        node "$HERE/test_bites_build.js"
 check reads_in     "READS IN OK"           node "$HERE/test_reads_in.js"
 }
