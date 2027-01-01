@@ -1,5 +1,9 @@
 # Pictures for lesson steps: research (Dec 31, 2026)
 
+**Decided Jan 1, 2027: free pictures only** (the owner). Built as `api/photos.js` from the
+main pictures of Wikipedia articles, which fit far better than the photo searches below.
+The recommendation to pay for made pictures was not taken; it is kept as the record.
+
 Asked: cheap but very good pictures, only where a lesson needs one.
 
 ## What was found

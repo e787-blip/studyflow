@@ -5041,7 +5041,24 @@ practice. Why, with the evidence and the order for each kind of subject:
   names a school) are checked by code, not only asked for.
 - `shapeOf` draws the triangle, rectangle or circle of a geometry bite with
   `sf-shapes.js`, never when its side is the answer.
-- A real 5-day plan took 256s, so the review says 50s a day.
+- A real 5-day plan took 304s with the question check, so the review says
+  one minute a day plus one.
+- **Real photos on a step** (`api/photos.js`, `SFBites.askPhotos`, Jan 2027;
+  the owner: free pictures only, where one truly fits, and many steps with
+  none). The source is **the main picture of a Wikipedia article**; keyword
+  photo search fitted about 4 steps in 10. Haiku 5.5 names at most 3 steps and
+  their articles, Wikipedia gives the files, Haiku 5.5 LOOKS at each, and the
+  code keeps one only when `same`, `teaches`, `right`, `clear` and `safe` are
+  all true and it carries 3 printed words or fewer. About 20 real lessons were
+  looked at by eye: after the rule about actions (an onion already cut another
+  way) none kept was wrong. The same lesson can get photos once and none the
+  next time. Never maths, language, English or cs. Kept on the day as
+  `stepPhotos`, by the step's sentence; `[]` is remembered, a failure is not.
+  Shown while a step teaches, **gone while it asks**, and settled at a step's
+  first showing so a late one never moves the words. The files come through our
+  address (a picture loaded from Wikimedia gives it the learner's IP), signed
+  with `PHOTO_KEY` or else the Anthropic key. Do not add a picture maker: the
+  owner chose free only. `test_photos_api.js`, `test_photos_page.js`.
 - Tests: `test_bites.js` (rules; `scripts/bites_bad/` holds real mistakes), `test_bites_page.js` (lesson page, real saved
   replies in `scripts/bites/`), `test_bites_build.js` (plan builder).
 
