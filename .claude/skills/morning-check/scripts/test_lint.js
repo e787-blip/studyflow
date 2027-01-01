@@ -92,4 +92,22 @@ r = run([{ type: 'bigequation', question: 'Solve for x', equation: '2x = 8', ans
 ok(r.length === 1 && r[0].answer === '3', 'a question whose explanation stops to recalculate is dropped; an ordinary "wait" is not');
 ok(Q.lintQuestion({ type: 'fill', question: 'a ___ b', answer: 'c', explanation: 'Hmm, let me re-check that. It is d.' }) === false, 'and in the top-up too');
 
+
+// Dec 31: keys the code can prove wrong, every card a real reply.
+(function () {
+  function one(q) { q.explanation = q.explanation || 'x'; return run([q])[0]; }
+  var q = one({ type: 'sentence', question: 'Arrange these words to make a true statement about comma splices.', words: ['error', 'an', 'is', 'splice', 'comma', 'A'], translation: 'A comma splice is an error.' });
+  q = one({ type: 'sentence', question: 'Build the sentence: I study Spanish every day.', words: ['Estudio', 'español', 'todos'], translation: 'Estudio español todos los días.' });
+  ok(q && q.words.length === 5 && q.words[4] === 'días.' && !q.translation, 'left-out words get their tiles');
+  ok(!one({ type: 'sentence', question: 'Build a sentence: Maria does not study here.', words: ['habla', 'estudia', 'aquí'], translation: 'María no ________ aquí.' }), 'a fill-in in a sentence card is dropped');
+  q = one({ type: 'sentence', question: 'Build the sentence.', words: ['Ayer', 'comí', 'pan'], translation: 'Yesterday I ate bread' });
+  ok(q && q.words.join(' ') === 'Ayer comí pan' && q.translation === 'Yesterday I ate bread', 'a good sentence card is untouched');
+  q = one({ type: 'sentence', question: 'Build the sentence.', words: ['学生', '我', '是'], translation: '我是学生。' });
+  ok(q && q.words.join('') === '我是学生', 'Chinese tiles are put in order');
+  q = Q.sanitizeDayQuestions({ questions: [{ type: 'sentence', question: 'x y z', words: ['b', 'a', 'c'], translation: 'a b c' }] }, { edit: true }).questions[0];
+  ok(q && q.words[0] === 'b', "a teacher's own edit is left alone");
+  q = one({ type: 'sentence', question: 'Put these in order.', words: ['¿', 'Trabajas', 'mucho', 'aquí', '?'], translation: 'Do you work here a lot?' });
+  ok(q && q.words.join('|') === '¿Trabajas|mucho|aquí?', 'a punctuation mark is not a tile of its own');
+  ok(!one({ type: 'sentence', question: 'Put these in order.', words: ['Estudio', 'español', '.'], translation: 'I study Spanish.' }), 'two words are not a sentence to build');
+})();
 out(fails ? fails + ' FAILED' : 'LINT OK');

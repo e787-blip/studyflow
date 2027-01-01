@@ -3518,7 +3518,30 @@
      sf-translate.js translates the words around it and keeps the answer
      choices, word tiles, quoted phrases and .sft-keep text as written, and
      tells the model which language is studied (SF_TRANSLATE_STUDYING). -->
-<script data-sf-boot>window.SF_TRANSLATE_HOLD = function () { return typeof resolveSubjectType === 'function' && !!plan && !!day && resolveSubjectType(plan, day) === 'language'; };
+<script data-sf-boot>
+/* true on a language lesson, 'grammar' on an English lesson about English
+   itself (comma splices, tenses, spelling): translated, its examples would no
+   longer show what they are there to show. Decided by the DAY: one plan may
+   hold reading days, whose passages must be translated. */
+window.SF_TRANSLATE_HOLD = function () {
+  if (typeof resolveSubjectType !== 'function' || !plan || !day) return false;
+  var t = resolveSubjectType(plan, day), s = day.subtopic || {};
+  if (t === 'language') return true;
+  return t === 'english' && /\b(grammar|punctuat\w*|commas?|semicolons?|colons?|apostrophes?|quotation marks|run-?ons?|run on|fragments?|splices?|nouns?|pronouns?|verbs?|adverbs?|adjectives?|prepositions?|conjunctions?|tenses?|clauses?|capitali[sz]\w*|spelling|homophones?|prefix(es)?|suffix(es)?|parts of speech|sentence (structure|types?|combining)|parallel structure|modifiers?)\b/i
+    .test([day.title, day.microTopic, s.name].map(fmStr).join(' ').trim() || fmStr(plan.subject)) ? 'grammar' : false;
+};
+/* The lesson's key words with their meanings, for one translation each. */
+window.SF_TRANSLATE_TERMS = function () {
+  if (typeof day === 'undefined' || !day) return [];
+  var out = [], ideas = day.concepts || [];
+  (day.bites || []).forEach(function (b) { if (b && b.word) out.push({ term: b.word.term, means: b.word.means }); });
+  (day.keyTerms || []).forEach(function (t) {
+    if (typeof t !== 'string') { if (t) out.push({ term: t.term, means: t.definition }); return; }
+    var c = ideas.filter(function (x) { return x && String(x.name).toLowerCase() === t.toLowerCase(); })[0];
+    out.push({ term: t, means: c && c.definition });
+  });
+  return out;
+};
 window.SF_TRANSLATE_STUDYING = function () { return window.SF_TRANSLATE_HOLD() ? [fmStr(plan.subject), fmStr(day.title)].filter(Boolean).join(': ') : ''; };</script>
 <script data-sf-boot>
 /* What the learner is about to see, for sf-translate.js to translate before
