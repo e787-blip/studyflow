@@ -117,6 +117,8 @@ ok(Q.lintQuestion({ type: 'fill', question: 'a ___ b', answer: 'c', explanation:
   ok(q && q.explanation === 'The seed breaks down stored starch.', 'an explanation does not name a letter that moves');
   q = one({ type: 'whosright', question: 'Why does it store starch?', claims: [{ says: 'To save food for the night.', right: true, why: 'Yes, it has no light then.' }, { says: 'Because starch is sweet to taste.', right: false, why: 'It is not sweet at all.' }, { says: 'Because glucose is a poison.', right: false, why: 'Glucose is its food.' }], explanation: 'The second student is right. Plants need food at night.' });
   ok(q && /^Plants need/.test(q.explanation), 'nor a student by place');
+  q = one({ type: 'whosright', question: 'Why does it store starch?', claims: [{ says: 'To save food for the night.', right: true, why: 'Yes, it has no light then.' }, { says: 'Because starch is sweet to taste.', right: false, why: 'It is not sweet at all.' }, { says: 'Because glucose is a poison.', right: false, why: 'Glucose is its food.' }], explanation: 'The answer is: the first student is right. plants need food at night.' });
+  ok(q && /^Plants need/.test(q.explanation), 'however it is put');
   window.SFBites = { solve: function (e) { return e === '4x + 2 = 10' ? 2 : null; } };
   ok(!one({ type: 'bigequation', question: 'Solve for x', equation: '4x + 2 = 10', answer: '3' }), 'a wrong answer to an equation is dropped');
   ok(one({ type: 'bigequation', question: 'Solve for x', equation: '4x + 2 = 10', answer: 'x = 2' }), 'a right one stays');

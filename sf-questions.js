@@ -948,14 +948,16 @@
     }
     /* "The correct answer is A. Starch is...": options are moved after this was
        written, so a short sentence that only names a place is taken out. */
-    var PLACED = /^\s*(?:so,?\s+)?the\s+(?:(?:correct|right|best)\s+(?:answer|option|choice|claim|one)\s+is|(?:first|second|third|fourth|last)\s+(?:student|one|claim|option|answer|statement|choice)\s+is\s+(?:right|correct))\s*(?:(?:option|answer|choice|claim|student)?\s*\(?[A-D]\)?|(?:the\s+)?(?:first|second|third|fourth|last)\s+(?:student|one|claim|option|answer|statement|choice))?\s*[.:;]\s+(?=\S)/;
+    var PLACED = /^\s*(?:so,?\s+|the answer is:?\s+)?the\s+(?:(?:correct|right|best)\s+(?:answer|option|choice|claim|one)\s+is|(?:first|second|third|fourth|last)\s+(?:student|one|claim|option|answer|statement|choice)\s+is\s+(?:right|correct))\s*(?:(?:option|answer|choice|claim|student)?\s*\(?[A-D]\)?|(?:the\s+)?(?:first|second|third|fourth|last)\s+(?:student|one|claim|option|answer|statement|choice))?\s*[.:;]\s+(?=\S)/;
     function unplace(q) {
       if (!/^(?:mcq|scenario|passage|twopart|whosright|corroborate)$/.test(q.type) || typeof q.explanation !== 'string') return;
       q.explanation = q.explanation.replace(new RegExp(PLACED.source, 'i'), '');
+      q.explanation = q.explanation.charAt(0).toUpperCase() + q.explanation.slice(1);
     }
     /* Every check above, for both callers. True = the card cannot stand. */
     function badKey(q) {
       unplace(q);
+      if (q.type === 'fairtest' && typeof q.explanation === 'string') q.explanation = q.explanation.replace(/\s*\((?:factor|variable|index) \d\)/gi, '');
       /* "Listen and type the missing word. Sentence: Ella habla..." prints it */
       if (q.type === 'dictation' && flatWord(q.blank) && flatWord(q.question).indexOf(flatWord(q.text)) > -1) q.question = 'Listen and type the missing word.';
       return (q.type === 'sentence' && !keySentence(q)) || printsAnswer(q) || wrongSolve(q);
