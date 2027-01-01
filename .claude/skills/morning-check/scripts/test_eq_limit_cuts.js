@@ -63,6 +63,15 @@ for (const t of ['Polygon angles', 'Interior angles of polygons']) {
   const eqs = M.equations(M.topicFor(t), t), out = eqs.map(g => g());
   ok(eqs.length >= 3 && out.every(c => !/area|perimeter|triangle has|supplement/i.test(c.eq)), 'polygon filler is about polygons: ' + out.map(c => c.eq).slice(0, 3).join(' / '));
 }
+// the rest of a percent-error day practises percent error, every key worked again
+let peBad = [];
+const peGens = M.equations(M.topicFor('Percent error'), 'Percent error');
+for (let i = 0; i < 600 && peBad.length < 4; i++) {
+  const c = peGens[i % peGens.length](), n = (c.eq.match(/\d+(?:\.\d+)?/g) || []).map(Number);
+  const want = /may be off by/.test(c.eq) ? n[0] * n[1] / 100 : Math.abs(n[0] - n[1]) * 100 / n[1];
+  if (!/percent error|may be off/i.test(c.q + ' ' + c.eq) || Math.abs(want - parseFloat(c.ans)) > 1e-9) peBad.push(c.eq + ' = ' + c.ans);
+}
+ok(peGens.length >= 2 && !peBad.length, 'percent-error filler: ' + peBad.join(' | '));
 const day = () => Array.from({ length: 20 }, (_, i) => ({ type: 'bigequation', q: { question: 'Solve for x', equation: 'x + ' + i + ' = 9', answer: '4', _generated: i >= 8 } }));
 for (const [title, kind] of [['Percent error', 'limit'], ['Polygon angles', 'cuts'], ['Interior angles of a hexagon (polygons)', 'cuts']]) for (const method of [false, true]) {
   let off = '';

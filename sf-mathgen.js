@@ -603,13 +603,28 @@
     var n = ri(4, 6), name = { 4: 'quadrilateral', 5: 'pentagon', 6: 'hexagon' }[n], sum = (n - 2) * 180, base = Math.round(sum / n), a = [], left = sum, i;
     for (i = 0; i < n - 1; i++) { var v = base + ri(-18, 18); a.push(v); left -= v; }
     if (left < 40 || left > 175) return geoPolyMissing();
-    return { q: 'Find the missing angle', eq: 'A ' + name + ' has angles ' + a.join('°, ') + '° and x°.', ans: String(left),
+    return { q: 'Find the missing angle', eq: 'A ' + name + ' (' + n + ' sides) has angles ' + a.join('°, ') + '° and x°.', ans: String(left),
       hint: 'First find what all the angles of a ' + name + ' add up to.', why: 'All ' + n + ' add to ' + sum + '°, so x = ' + sum + ' ' + M + ' ' + (sum - left) + ' = ' + left + '°.' };
   }
   function geoRegular() {
     var n = [5, 6, 8, 9, 10, 12][ri(0, 5)], name = { 5: 'pentagon', 6: 'hexagon', 8: 'octagon', 9: 'nonagon', 10: 'decagon', 12: 'dodecagon' }[n], each = (n - 2) * 180 / n;
-    return { q: 'Find each angle', eq: 'A regular ' + name + ' has ' + n + ' equal angles. How big is one?', ans: String(each),
+    return { q: 'Find each angle', eq: 'A regular ' + name + ' has ' + n + ' equal sides. How big is one angle?', ans: String(each),
       hint: 'Find the total of all the angles, then share it equally.', why: '(' + n + ' ' + M + ' 2) × 180 = ' + ((n - 2) * 180) + '°, and ' + ((n - 2) * 180) + ' ÷ ' + n + ' = ' + each + '°.' };
+  }
+
+  /* Percent error, whole-number percents of the true amount (Jan 1). */
+  function peCase() {
+    for (;;) { var t = [20, 25, 40, 50, 80, 200, 250, 400, 500][ri(0, 8)], p = [2, 4, 5, 8, 10, 20][ri(0, 5)], d = t * p / 100; if (d === Math.round(d) && d !== p) return { t: t, p: p, d: d, m: Math.random() < 0.5 ? t + d : t - d }; }
+  }
+  function peFind() {
+    var c = peCase();
+    return { q: 'Find the percent error', eq: 'Measured ' + c.m + ', true value ' + c.t + '.', ans: String(c.p),
+      hint: 'Compare how far off it is with the true value.', why: 'It is ' + c.d + ' off, and ' + c.d + ' ÷ ' + c.t + ' = ' + (c.p / 100) + ', so the percent error is ' + c.p + '%.' };
+  }
+  function peBand() {
+    var c = peCase();
+    return { q: 'How far off is allowed?', eq: 'A ' + c.t + ' g packet may be off by ' + c.p + '%. How many grams is that?', ans: String(c.d),
+      hint: 'Take the percent of the amount on the packet.', why: c.p + '% of ' + c.t + ' = ' + c.d + ' g.' };
   }
 
   /* ── TRIGONOMETRY (Dec 26) ──────────────────────────────────────────────
@@ -1544,7 +1559,7 @@
   }
   /* A day on the RULES of exponents practises the rules, not 3^2 + 4^2. */
   function expRules(key, title) { return key === 'exponents' && /rules?\b|laws?\b|propert|product|quotient|power of a|multiply|divid|same base/i.test(String(title || '')); }
-  function equations(key, title) { if (expRules(key, title)) return [expNumProduct, expProduct, expNumQuot, expQuot, expPower, expCoef, expNeg, expSpecial]; var one = key === 'geometry' && geoOnly(title); if (one) return one; return SHAPED[key] ? shaped(key, title, 1) : EQ[key] ? EQ[key].slice() : null; }
+  function equations(key, title) { if (expRules(key, title)) return [expNumProduct, expProduct, expNumQuot, expQuot, expPower, expCoef, expNeg, expSpecial]; var one = key === 'geometry' && geoOnly(title); if (one) return one; if (key === 'percent' && /percent(?:age)? errors?/i.test(String(title || ''))) return [peFind, peFind, peBand]; return SHAPED[key] ? shaped(key, title, 1) : EQ[key] ? EQ[key].slice() : null; }
   function wordFor(key, title) { return SHAPED[key] ? shaped(key, title, 2) : (WP[key] || WP.all).slice(); }
 
   /* What the plan builder asks the model for on a lesson of this family: the card's
