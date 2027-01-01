@@ -47,7 +47,17 @@ both entries answered in headless Chrome first, 375 light and 1280 dark.
 
 **Tests:** `test_eq_limit_cuts.js` (failed first), in `run_all.sh`; new cases in
 `test_expr_grade.js`, `test_math_titles.js`, `test_errorfix.js`.
-SUITE_LINE
+Two full runs of `run_all.sh` (port 8801, `SF_JOBS=4`). The first had one failure
+that was this run's own (`eq_circle_change`: a mixed "percent change and percent
+error" unit lost its other cards; fixed in ff51828). The second, on ff51828, had
+one: `eq_limit_cuts` at 375px reduced motion found no card on the day. That case
+then passed 4 times alone and twice with the whole file, so it is treated as load
+(all other checks passed). Not compared with origin/main: nothing failed that way.
+
+**Also from review:** "Interior and exterior angles of polygons" got no card, and
+both first boxes of Pass or fail? ran off a 320px phone; both fixed with tests.
+Last run's `bill` and `unfold` were looked at again at 320 and 375 dark: nothing
+more to change.
 
 **Still needs work:** neither card is in the teacher builder; not seen on a real
 phone; motion (the cut lines, the band) checked only by test and stills; the
