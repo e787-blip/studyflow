@@ -598,6 +598,20 @@
       hint: 'Sum of angles = (sides − 2) × 180°.', why: '(' + n + ' ' + M + ' 2) × 180 = ' + (n - 2) + ' × 180 = ' + ((n - 2) * 180) + '°.' };
   }
 
+  /* A missing angle inside a polygon, and one corner of a regular one. */
+  function geoPolyMissing() {
+    var n = ri(4, 6), name = { 4: 'quadrilateral', 5: 'pentagon', 6: 'hexagon' }[n], sum = (n - 2) * 180, base = Math.round(sum / n), a = [], left = sum, i;
+    for (i = 0; i < n - 1; i++) { var v = base + ri(-18, 18); a.push(v); left -= v; }
+    if (left < 40 || left > 175) return geoPolyMissing();
+    return { q: 'Find the missing angle', eq: 'A ' + name + ' has angles ' + a.join('°, ') + '° and x°.', ans: String(left),
+      hint: 'First find what all the angles of a ' + name + ' add up to.', why: 'All ' + n + ' add to ' + sum + '°, so x = ' + sum + ' ' + M + ' ' + (sum - left) + ' = ' + left + '°.' };
+  }
+  function geoRegular() {
+    var n = [5, 6, 8, 9, 10, 12][ri(0, 5)], name = { 5: 'pentagon', 6: 'hexagon', 8: 'octagon', 9: 'nonagon', 10: 'decagon', 12: 'dodecagon' }[n], each = (n - 2) * 180 / n;
+    return { q: 'Find each angle', eq: 'A regular ' + name + ' has ' + n + ' equal angles. How big is one?', ans: String(each),
+      hint: 'Find the total of all the angles, then share it equally.', why: '(' + n + ' ' + M + ' 2) × 180 = ' + ((n - 2) * 180) + '°, and ' + ((n - 2) * 180) + ' ÷ ' + n + ' = ' + each + '°.' };
+  }
+
   /* ── TRIGONOMETRY (Dec 26) ──────────────────────────────────────────────
      HSG.SRT.C.6-7. Whole-number triangles, so no calculator is needed: a
      trigonometry day used to be filled with "x + 7 = 15". */
@@ -1523,7 +1537,7 @@
     if (!has(/cylinder|cone|sphere|pyramid|triangular/)) { put(/surface area|\bnets?\b/, [geoSurface, geoSurfaceCube]); put(/volume/, [geoVolume, geoVolumeH, geoCubeV]); }
     put(/circumference|\bcircles?\b/, [geoCircle, geoCircleD]);
     put(/pythag|hypotenuse|right triangles?/, [geoPythHyp, geoPythLeg]);
-    put(/polygon/, [geoPolygon, geoTriAngle]);
+    put(/polygon/, has(/\bangles?\b|interior/) && !has(/area|perimeter|exterior/) ? [geoPolygon, geoPolyMissing, geoRegular] : [geoPolygon, geoTriAngle]);
     if (!has(/polygon/)) put(/\bangles?\b/, [geoTriAngle, geoSupp]);
     if (!has(/triang|surface|circle|circumference|volume|polygon/)) { put(/perimeter/, [geoRectPerim]); put(/\bareas?\b/, [geoRectArea]); }
     return out.length ? out : null;

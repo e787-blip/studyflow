@@ -2248,6 +2248,25 @@
   .sp-name { min-width:44px; font-weight:600; color:var(--blue); }
   .sp-dim { white-space:nowrap; font-variant-numeric:tabular-nums; color:var(--ink); }
   .sp-row .em-amt { flex:0 1 140px; min-width:64px; }
+  /* Pass or fail? and Cut into triangles (Jan 1) */
+  .lm-fig, .ct-fig { max-width:420px; margin:0 0 .5rem; } .lm-fig svg, .ct-fig svg { display:block; width:100%; height:auto; overflow:visible; }
+  .lm-ax { stroke:var(--muted); stroke-width:1.5; } .lm-lab-t { font:600 13px var(--sans); fill:var(--ink); font-variant-numeric:tabular-nums; } .lm-lab-t.is-got { fill:#2452bd; font-weight:700; }
+  .lm-band { fill:rgba(53,103,224,.3); transform-box:fill-box; transform-origin:center; animation:lmBandIn .3s cubic-bezier(.23,1,.32,1); }
+  .lm-dot circle { fill:#3567e0; } .lm-dot { animation:lmDotIn .3s cubic-bezier(.23,1,.32,1) .12s backwards; }
+  @keyframes lmBandIn { from { transform:scaleX(0); } }
+  @keyframes lmDotIn { from { opacity:0; translate:0 -8px; } }
+  .sp-card .lm-lab { min-width:5.2em; } .sp-card #lm-a, .sp-card #lm-pc { min-width:64px; } #kx-in > .em-row { margin-bottom:.5rem; }
+  .lm-two { display:grid; grid-template-columns:1fr 1fr; gap:.5rem; max-width:360px; margin-bottom:.6rem; } .sp-card .lm-two .em-op { min-height:52px; font-size:1.05rem; font-variant-numeric:tabular-nums; } .lm-two small { display:block; font-size:.78rem; font-weight:500; opacity:.8; }
+  .ct-shape { fill:none; stroke:var(--ink); stroke-width:2; stroke-linejoin:round; }
+  .ct-cut { fill:none; stroke:#3567e0; stroke-width:2; stroke-linecap:round; } .ct-cut.is-new { stroke-dasharray:1; animation:ctCutIn .28s cubic-bezier(.23,1,.32,1); }
+  @keyframes ctCutIn { from { stroke-dashoffset:1; } to { stroke-dashoffset:0; } }
+  .ct-tri { stroke:none; animation:fadeIn .25s ease-out; } .ct-t0 { fill:rgba(53,103,224,.16); } .ct-t1 { fill:rgba(53,103,224,.07); }
+  body.dark .ct-lab.is-x, body.dark .lm-lab-t.is-got { fill:#9db9ff; }
+  .ct-lab { font:600 13.5px var(--sans); fill:var(--ink); paint-order:stroke; stroke:var(--white, #fff); stroke-width:3.5px; stroke-linejoin:round; font-variant-numeric:tabular-nums; } .ct-lab.is-x { fill:#2452bd; font-weight:700; font-size:16px; }
+  .ct-from { fill:#3567e0; }
+  .ct-pt { cursor:pointer; outline:none; } .ct-hit { fill:transparent; } .ct-dot { fill:var(--white, #fff); stroke:#3567e0; stroke-width:2.5; transition:transform .16s cubic-bezier(.23,1,.32,1); transform-box:fill-box; transform-origin:center; }
+  .ct-pt:active .ct-dot { transform:scale(1.35); } .ct-pt:focus-visible .ct-dot { stroke-width:4; transform:scale(1.35); } .ct-pt.is-done { cursor:default; } .ct-pt.is-done .ct-dot { fill:#3567e0; }
+  @media (prefers-reduced-motion: reduce) { .lm-band, .lm-dot, .ct-cut.is-new, .ct-tri { animation:none; } .ct-dot { transition:none; } }
   .sp-card .em-amt { max-width:180px; }
   .sp-tot { padding-top:.45rem; border-top:1px solid var(--border); }
   .sp-cuts .em-op[aria-pressed="true"] { border-color:var(--blue); background:var(--blue-light); }
@@ -9393,6 +9412,7 @@ window.SF_TRANSLATE_AHEAD = (function () {
       html = (card.q && card.q.realKind && window.SFEqReal)
         ? (card.q.realKind === 'bar' ? renderBar(card.q, card) : card.q.realKind === 'trig' ? renderTrig(card.q, card)
           : card.q.realKind === 'root' ? renderRoot(card.q, card) : card.q.realKind === 'packs' ? renderPacks(card.q, card)
+          : card.q.realKind === 'limit' ? renderPassFail(card.q, card) : card.q.realKind === 'cuts' ? renderCuts(card.q, card)
           : card.q.realKind === 'bill' ? renderBill(card.q, card) : card.q.realKind === 'unfold' ? renderUnfold(card.q, card)
           : card.q.realKind === 'area' ? renderArea(card.q, card) : card.q.realKind === 'round' ? renderRound(card.q, card)
           : card.q.realKind === 'swap' ? renderSwap(card.q, card) : card.q.realKind === 'part' ? renderPart(card.q, card)
@@ -19091,6 +19111,223 @@ window.SF_TRANSLATE_AHEAD = (function () {
     dtFinish(st.allOk, SFEqReal.whyBill(t, st.plain), st.said.length ? st.said.join('; ') : t.key + ', then ' + SFEqReal.billAmt(t, t.answer));
   }
 
+  /* ── PASS OR FAIL? and CUT INTO TRIANGLES (Jan 1) ───────────────────────
+     Both grade from sf-eqreal.js keys (limit, cuts). One slip is forgiven
+     with a note; a second shows the number and the card scores as missed.
+     q.realPlain (a teacher's method) keeps only the answers, never a route. */
+  function kxTry(st, boxes, ok, slip) {
+    if (ok) return true;
+    if (st.tries < 1) {
+      st.tries++;
+      document.getElementById('kx-note').textContent = slip;
+      boxes[0].select();
+      return false;
+    }
+    st.allOk = false;
+    return true;
+  }
+  function kxShut(boxes, right) {
+    boxes.forEach(function (b, i) { b.disabled = true; b.classList.add(right[i] ? 'sel-right' : 'sel-wrong'); });
+  }
+  function kxNext(let_, html, focus, go) {
+    document.getElementById('kx-let').textContent = let_;
+    document.getElementById('kx-in').innerHTML = html;
+    var f = focus && document.getElementById(focus);
+    if (f) f.focus({ preventScroll: true });
+    if (go) dtReveal(go);
+  }
+
+  function lmLine(st) {
+    var t = st.t, W = 320, reach = Math.max(t.allow * 2, t.d * 1.35), x = function (v) { return 20 + (v - (t.T - reach)) / (2 * reach) * (W - 40); };
+    var lab = function (v, y, txt, cls) { return '<text class="lm-lab-t' + (cls ? ' ' + cls : '') + '" x="' + x(v).toFixed(1) + '" y="' + y + '" text-anchor="middle">' + txt + '</text>'; };
+    var tick = function (v) { return '<line class="lm-ax" x1="' + x(v).toFixed(1) + '" y1="36" x2="' + x(v).toFixed(1) + '" y2="52"/>'; };
+    var g = '<line class="lm-ax" x1="8" y1="44" x2="' + (W - 8) + '" y2="44"/>' + tick(t.T) + lab(t.T, 70, t.T + ' ' + t.unit);
+    if (st.band) g += '<rect class="lm-band" x="' + x(t.lo).toFixed(1) + '" y="38" width="' + (x(t.hi) - x(t.lo)).toFixed(1) + '" height="12" rx="3"/>' + tick(t.lo) + tick(t.hi) + tick(t.T) + lab(t.lo, 70, t.lo) + lab(t.hi, 70, t.hi);
+    if (st.dot) g += '<g class="lm-dot"><circle cx="' + x(t.got).toFixed(1) + '" cy="44" r="7"/>' + lab(t.got, 24, t.got, 'is-got') + '</g>';
+    return '<svg viewBox="0 0 ' + W + ' 78" role="img" aria-label="A number line. The label says ' + t.T + ' ' + t.unit + '.' +
+      (st.band ? ' Passing is ' + t.lo + ' to ' + t.hi + '.' : '') + (st.dot ? ' This one is ' + t.got + '.' : '') + '">' + g + '</svg>';
+  }
+  function lmDraw() { var st = window._lmState; document.getElementById('lm-fig').innerHTML = lmLine(st); }
+  function lmBandHtml() {
+    var t = window._lmState.t, box = function (id, label) {
+      return '<div class="em-row"><label class="ew-x lm-lab" for="' + id + '">' + label + '</label><input class="em-amt" id="' + id + '" type="text" inputmode="decimal" maxlength="7" autocomplete="off" data-sf-enter="self" onkeydown="if(event.key===\'Enter\'){event.preventDefault();lmBand();}"><span class="ga-unit">' + t.unit + '</span></div>';
+    };
+    return box('lm-lo', 'Smallest') + box('lm-hi', 'Biggest') + '<button type="button" class="btn btn-primary" id="lm-go" onclick="lmBand()">Check</button>';
+  }
+  function renderPassFail(q, card) {
+    var t = SFEqReal.model(q);
+    if (!t) return renderBigEquation(q);
+    var plain = !!q.realPlain;
+    window._lmState = { q: q, t: t, plain: plain, step: plain ? 'band' : 'allow', band: false, dot: false, tries: 0, allOk: true, done: false, said: [] };
+    setTimeout(function () {
+      var st = window._lmState;
+      if (st && st.q === q && document.getElementById('lm-fig')) { lmDraw(); if (plain) document.getElementById('kx-in').innerHTML = lmBandHtml(); }
+    }, 0);
+    var body = nfMeta('Pass or fail?', q) +
+      '<div class="sp-card">' +
+      '<div class="q-text">' + escHtml(nbUnits(t.text)) + '</div>' +
+      '<div class="lm-fig" id="lm-fig"></div>' +
+      '<p class="ew-let" id="kx-let" role="status">' + (plain ? 'What are the smallest and biggest that still pass?' : 'First: how far off may it be?') + '</p>' +
+      '<div id="kx-in">' + (plain ? '' : grBox('lm-a', t.p + '% of ' + t.T + ' ' + t.unit + ' =', '', t.unit, 'lmAllow', 'lm-go', 'Allowed amount')) + '</div>' +
+      '<p class="em-note" id="kx-note" role="status"></p>' +
+      '</div>' +
+      '<div class="feedback-box" id="feedback-box"></div>';
+    return nfShell('Equation', body, card);
+  }
+  function lmAllow() {
+    var st = window._lmState, box = document.getElementById('lm-a');
+    if (!st || st.step !== 'allow' || currentAnswered || !box || !box.value.trim()) return;
+    var t = st.t, ok = SFEqReal.judgeLimit('allow', box.value, t);
+    if (!kxTry(st, [box], ok, SFEqReal.limitSlip('allow', box.value, t))) return;
+    if (!ok) st.said.push(box.value.trim());
+    kxShut([box], [ok]);
+    st.step = 'band'; st.tries = 0;
+    document.getElementById('kx-note').textContent = '';
+    kxNext('It may be ' + t.allow + ' ' + t.unit + ' off either way. What are the smallest and biggest that still pass?', lmBandHtml(), 'lm-lo', 'lm-go');
+  }
+  function lmBand() {
+    var st = window._lmState, a = document.getElementById('lm-lo'), b = document.getElementById('lm-hi');
+    if (!st || st.step !== 'band' || currentAnswered || !a || !b) return;
+    if (!a.value.trim()) { a.focus(); return; }
+    if (!b.value.trim()) { b.focus(); return; }
+    var t = st.t, okA = SFEqReal.judgeLimit('lo', a.value, t), okB = SFEqReal.judgeLimit('hi', b.value, t), bad = okA ? b : a;
+    if (!kxTry(st, [bad], okA && okB, SFEqReal.limitSlip(okA ? 'hi' : 'lo', bad.value, t, st.plain))) return;
+    if (!okA || !okB) st.said.push(a.value.trim() + ' to ' + b.value.trim());
+    kxShut([a, b], [okA, okB]);
+    st.step = 'base'; st.tries = 0; st.band = true; st.dot = true;
+    document.getElementById('kx-note').textContent = '';
+    lmDraw();
+    var head = 'Passing is ' + t.lo + ' to ' + t.hi + ' ' + t.unit + '. ' + t.bag;
+    if (st.plain) { st.step = 'pct'; kxNext(head + ' What is its percent error?', grBox('lm-pc', 'Percent error =', '', '%', 'lmPct', 'lm-go', 'Percent error'), 'lm-pc', 'lm-go'); return; }
+    kxNext(head + ' Its percent error is measured against which number?',
+      '<div class="lm-two" role="group" aria-label="Measured against"><button type="button" class="em-op" id="lm-b0" onclick="lmBase(0)">' + t.T + ' ' + t.unit + '<small>what it says</small></button>' +
+      '<button type="button" class="em-op" id="lm-b1" onclick="lmBase(1)">' + t.got + ' ' + t.unit + '<small>this one</small></button></div>', '', 'lm-b1');
+  }
+  function lmBase(i) {
+    var st = window._lmState;
+    if (!st || st.step !== 'base' || currentAnswered) return;
+    var t = st.t;
+    st.step = 'pct'; st.tries = 0;
+    if (i) { st.allOk = false; st.said.push('measured against ' + t.got); }
+    document.getElementById('lm-b0').classList.add('sel-right');
+    if (i) document.getElementById('lm-b1').classList.add('sel-wrong');
+    document.getElementById('lm-b0').disabled = document.getElementById('lm-b1').disabled = true;
+    document.getElementById('kx-let').textContent = (i ? 'Not that one.' : 'Yes.') + ' It is compared with what it should be, ' + t.T + ' ' + t.unit + '. What is its percent error?';
+    document.getElementById('kx-in').insertAdjacentHTML('beforeend', grBox('lm-pc', 'Percent error =', '', '%', 'lmPct', 'lm-go', 'Percent error'));
+    document.getElementById('lm-pc').focus({ preventScroll: true });
+    dtReveal('lm-go');
+  }
+  function lmPct() {
+    var st = window._lmState, box = document.getElementById('lm-pc');
+    if (!st || st.step !== 'pct' || currentAnswered || !box || !box.value.trim()) return;
+    var t = st.t, ok = SFEqReal.judgeLimit('pct', box.value, t);
+    if (!kxTry(st, [box], ok, SFEqReal.limitSlip('pct', box.value, t, st.plain))) return;
+    if (!ok) st.said.push(box.value.trim().replace(/%$/, '') + '%');
+    kxShut([box], [ok]);
+    st.step = 'pass';
+    document.getElementById('kx-note').textContent = '';
+    kxNext('Its percent error is ' + t.pct + '%. The limit is ' + t.p + '%. Does it pass?',
+      '<div class="lm-two" role="group" aria-label="Pass or fail"><button type="button" class="em-op" id="lm-y" onclick="lmSay(true)">It passes</button><button type="button" class="em-op" id="lm-n" onclick="lmSay(false)">It fails</button></div>', '', 'lm-n');
+  }
+  function lmSay(yes) {
+    var st = window._lmState;
+    if (!st || st.step !== 'pass' || currentAnswered) return;
+    var t = st.t, right = yes === t.pass;
+    st.step = 'done'; st.done = true;
+    if (!right) { st.allOk = false; st.said.push(yes ? 'said it passes' : 'said it fails'); }
+    var pick = document.getElementById(yes ? 'lm-y' : 'lm-n');
+    pick.classList.add(right ? 'sel-right' : 'sel-wrong');
+    document.getElementById('lm-y').disabled = document.getElementById('lm-n').disabled = true;
+    dtFinish(st.allOk, SFEqReal.whyLimit(t, st.plain), st.said.length ? st.said.join('; ') : t.lo + ' to ' + t.hi + ' ' + t.unit + ', ' + t.pct + '%');
+  }
+
+  function ctFig(st) {
+    var t = st.t, s = Math.min(264 / t.w, 200 / t.h), W = 320, H = t.h * s + 36, ox = (W - t.w * s) / 2;
+    var P = t.pts.map(function (p) { return [ox + p[0] * s, 18 + p[1] * s]; });
+    var at = function (p) { return p[0].toFixed(1) + ' ' + p[1].toFixed(1); };
+    var cx = 0, cy = 0; P.forEach(function (p) { cx += p[0] / t.n; cy += p[1] / t.n; });
+    var fills = '', cuts = '', labs = '', dots = '', i, all = st.cut.length === t.n - 3;
+    if (all) for (i = 1; i < t.n - 1; i++) {
+      fills += '<path class="ct-tri ct-t' + (i % 2) + '" d="M' + at(P[0]) + 'L' + at(P[i]) + 'L' + at(P[i + 1]) + 'Z"/>';
+    }
+    st.cut.forEach(function (j) { cuts += '<path class="ct-cut' + (j === st.fresh ? ' is-new' : '') + '" pathLength="1" d="M' + at(P[0]) + 'L' + at(P[j]) + '"/>'; });
+    P.forEach(function (p, j) {
+      var dx = cx - p[0], dy = cy - p[1], d = Math.sqrt(dx * dx + dy * dy) || 1, out = j ? 1 : -0.8;
+      dx *= out; dy *= out;
+      labs += '<text class="ct-lab' + (j === t.miss ? ' is-x' : '') + '" x="' + (p[0] + dx / d * 27).toFixed(1) + '" y="' + (p[1] + dy / d * 22 + 5).toFixed(1) + '" text-anchor="middle">' +
+        (j === t.miss ? (st.shown ? t.x + '°' : 'x') : t.angles[j] + '°') + '</text>';
+      if (st.step !== 'cut') return;
+      if (!j) { dots += '<circle class="ct-from" cx="' + p[0].toFixed(1) + '" cy="' + p[1].toFixed(1) + '" r="7"/>'; return; }
+      var done = st.cut.indexOf(j) >= 0;
+      dots += '<g class="ct-pt' + (done ? ' is-done' : '') + '" tabindex="' + (done ? -1 : 0) + '" role="button" data-sf-enter="self" aria-label="Corner ' + (j + 1) + (done ? ', cut' : '') + '" data-j="' + j + '" onclick="ctTap(' + j + ')" onkeydown="if(event.key===\'Enter\'||event.key===\' \'){event.preventDefault();ctTap(' + j + ');}">' +
+        '<circle class="ct-hit" cx="' + p[0].toFixed(1) + '" cy="' + p[1].toFixed(1) + '" r="22"/><circle class="ct-dot" cx="' + p[0].toFixed(1) + '" cy="' + p[1].toFixed(1) + '" r="6"/></g>';
+    });
+    return '<svg viewBox="0 0 ' + W + ' ' + H.toFixed(0) + '" role="group" aria-label="A ' + t.name + '. One angle is x; the others are marked.">' +
+      fills + '<path class="ct-shape" d="M' + P.map(at).join('L') + 'Z"/>' + cuts + labs + dots + '</svg>';
+  }
+  function ctDraw() { var st = window._ctState; document.getElementById('ct-fig').innerHTML = ctFig(st); st.fresh = -1; }
+  function renderCuts(q, card) {
+    var t = SFEqReal.model(q);
+    if (!t) return renderBigEquation(q);
+    var plain = !!q.realPlain;
+    window._ctState = { q: q, t: t, plain: plain, step: plain ? 'x' : 'cut', cut: [], fresh: -1, tries: 0, allOk: true, done: false, said: [], shown: false };
+    setTimeout(function () { var st = window._ctState; if (st && st.q === q && document.getElementById('ct-fig')) ctDraw(); }, 0);
+    var body = nfMeta('Missing angle', q) +
+      '<div class="sp-card">' +
+      '<div class="q-text">' + escHtml(t.text) + '</div>' +
+      '<div class="ct-fig" id="ct-fig"></div>' +
+      '<p class="ew-let" id="kx-let" role="status">' + (plain ? 'Find x.' : 'Cut it into triangles: tap each corner you can reach from the blue one.') + '</p>' +
+      '<div id="kx-in">' + (plain ? grBox('ct-x', 'x =', '', '°', 'ctX', 'ct-go', 'The missing angle') : '') + '</div>' +
+      '<p class="em-note" id="kx-note" role="status"></p>' +
+      '</div>' +
+      '<div class="feedback-box" id="feedback-box"></div>';
+    return nfShell('Equation', body, card);
+  }
+  function ctTap(j) {
+    var st = window._ctState, note = document.getElementById('kx-note');
+    if (!st || st.step !== 'cut' || currentAnswered || st.cut.indexOf(j) >= 0) return;
+    var t = st.t;
+    if (j === 1 || j === t.n - 1) { note.textContent = 'That corner is next door. The line to it is already a side.'; return; }
+    note.textContent = '';
+    st.cut.push(j); st.fresh = j;
+    var left = t.n - 3 - st.cut.length, keys = document.activeElement && document.activeElement.classList && document.activeElement.classList.contains('ct-pt');
+    if (left) {
+      ctDraw();
+      document.getElementById('kx-let').textContent = left + (left === 1 ? ' more cut.' : ' more cuts.');
+      var nx = keys && document.querySelector('#ct-fig .ct-pt:not(.is-done)');
+      if (nx) nx.focus({ preventScroll: true });
+      return;
+    }
+    st.step = 'sum';
+    ctDraw();
+    kxNext((t.n - 2) + ' triangles, and the angles of each add to 180°. So all the angles of this ' + t.name + ' add to what?',
+      grBox('ct-s', 'Total =', '', '°', 'ctSum', 'ct-go', 'All the angles together'), 'ct-s', 'ct-go');
+  }
+  function ctSum() {
+    var st = window._ctState, box = document.getElementById('ct-s');
+    if (!st || st.step !== 'sum' || currentAnswered || !box || !box.value.trim()) return;
+    var t = st.t, ok = SFEqReal.judgeCuts('sum', box.value, t);
+    if (!kxTry(st, [box], ok, SFEqReal.cutsSlip('sum', box.value, t))) return;
+    if (!ok) st.said.push('total ' + box.value.trim());
+    kxShut([box], [ok]);
+    st.step = 'x'; st.tries = 0;
+    document.getElementById('kx-note').textContent = '';
+    kxNext('All the angles add to ' + t.sum + '°. Now find x.', grBox('ct-x', 'x =', '', '°', 'ctX', 'ct-go', 'The missing angle'), 'ct-x', 'ct-go');
+  }
+  function ctX() {
+    var st = window._ctState, box = document.getElementById('ct-x');
+    if (!st || st.step !== 'x' || st.done || currentAnswered || !box || !box.value.trim()) return;
+    var t = st.t, ok = SFEqReal.judgeCuts('x', box.value, t);
+    if (!kxTry(st, [box], ok, SFEqReal.cutsSlip('x', box.value, t, st.plain))) return;
+    if (!ok) st.said.push(box.value.trim().replace(/°$/, '') + '°');
+    kxShut([box], [ok]);
+    st.step = 'done'; st.done = true; st.shown = true;
+    document.getElementById('ct-go').hidden = true;
+    document.getElementById('kx-note').textContent = '';
+    ctDraw();
+    dtFinish(st.allOk, SFEqReal.whyCuts(t, st.plain), st.said.length ? st.said.join('; ') : t.x + '°');
+  }
+
   function ufSup(b, e) { return b + '<sup>' + String(e).replace(/-/g, '−') + '</sup>'; }
   function ufShow(t, p) { return '<span style="white-space:nowrap">' + (t.v === 'pow' ? '(' + ufSup(t.b, p.x) + ')<sup>' + p.y + '</sup>' : ufSup(t.b, p.x) + (t.v === 'mul' ? ' × ' : ' ÷ ') + ufSup(t.b, p.y)) + '</span>'; }
   function ufAsk(pre, id, label, suf) {
@@ -21494,6 +21731,8 @@ window.SF_TRANSLATE_AHEAD = (function () {
       else if (q.realKind === 'net' && window._ntState && window._ntState.q === q) sc.question = 'Above and below zero: ' + window._ntState.t.text + ' ' + window._ntState.t.ask + ' Find the reading after each change, then count from the start up to zero and on to the end and add the two pieces.';
       else if (q.realKind === 'prop' && window._prState && window._prState.q === q) sc.question = 'Does it scale? ' + window._prState.t.text + ' Divide every row to get the cost for one; if it is not the same every row, a fixed amount is paid once.';
       else if (q.realKind === 'sides' && window._qsState && window._qsState.q === q) sc.question = 'Find the sides: ' + window._qsState.t.text + ' Write the area as an equation, make one side 0, find two numbers that multiply to the last number and add to the middle one, read a zero off each bracket, then keep the side that is not negative.';
+      else if (q.realKind === 'limit' && window._lmState && window._lmState.q === q) sc.question = 'Pass or fail? ' + window._lmState.t.text + ' ' + window._lmState.t.bag + ' Work out the smallest and biggest that pass, then its percent error, then decide.';
+      else if (q.realKind === 'cuts' && window._ctState && window._ctState.q === q) sc.question = 'Missing angle: ' + window._ctState.t.text + ' The angles marked are ' + window._ctState.t.angles.filter(function (a, i) { return i !== window._ctState.t.miss; }).join(', ') + ' degrees and x. Find x.';
       else if (q.realKind === 'bill' && window._blState && window._blState.q === q) sc.question = 'Same bill? ' + window._blState.t.text + ' The total is ' + window._blState.t.order + ' and Kai writes ' + window._blState.t.short + '. Try prices to see whether the two always agree, write the total as short as it goes, then: ' + window._blState.t.later;
       else if (q.realKind === 'unfold' && window._ufState && window._ufState.q === q) sc.question = 'Unfold the powers: ' + window._ufState.t.text + ' Work out ' + window._ufState.t.big.show + ' as one power, then: ' + window._ufState.t.tw.text;
       else if (q.realKind === 'area' && window._ahState && window._ahState.q === q) sc.question = 'Find the height: ' + window._ahState.t.text + ' Tap the lengths the area needs, type the area, then work backwards from a new area to the height.';

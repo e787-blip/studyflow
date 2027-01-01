@@ -1791,6 +1791,8 @@
 
   function model(q) {
     if (!q || !q.realSeed) return null;
+    if (q.realKind === 'limit') return passFail(q.realSeed);
+    if (q.realKind === 'cuts') return cuts(q.realSeed);
     if (q.realKind === 'bill') return bill(q.realSeed);
     if (q.realKind === 'unfold') return unfold(q.realSeed);
     if (q.realKind === 'area') return area(q.realSeed);
@@ -2147,6 +2149,133 @@
       later: function (x, pct) { return pct ? 'After a rest you reach ' + x + '%. How many km have you done?' : 'After a rest you reach ' + x + ' km. What percent have you done?'; } }
   ];
   function commas4(n) { return String(n).replace(/\B(?=(\d{3})+$)/g, ','); }
+  /* ── Pass or fail? (Jan 1) ─────────────────────────────────────────────
+     A label and how far off it may be. Work out the allowed amount, the two
+     weights at the edges, then the percent error of one real item and whether
+     it passes. CCSS 7.RP.A.3, which names percent error; everyday: packing,
+     building and shop checks. Percent error is always of the TRUE amount. */
+  var LIMITS = [
+    { id: 'rice', item: 'bag of rice', unit: 'g', what: 'labelled', got: 'This bag really weighs', T: [200, 250, 400, 500, 800] },
+    { id: 'juice', item: 'bottle of juice', unit: 'mL', what: 'labelled', got: 'This bottle really holds', T: [250, 300, 500, 600] },
+    { id: 'rope', item: 'length of rope', unit: 'cm', what: 'sold as', got: 'This piece really measures', T: [200, 300, 500, 600, 800] },
+    { id: 'bolt', item: 'metal bolt', unit: 'mm', what: 'meant to be', got: 'This bolt really measures', T: [50, 80, 100, 120] },
+    { id: 'flour', item: 'bag of flour', unit: 'g', what: 'labelled', got: 'This bag really weighs', T: [500, 600, 800, 1000] },
+    { id: 'chips', item: 'bag of chips', unit: 'g', what: 'labelled', got: 'This bag really weighs', T: [50, 100, 150, 200] }
+  ];
+  function passFail(seed) {
+    var at = nthCard(seed), g0 = rng(hash(at.base + '|limit'));
+    var c = LIMITS[(g0(LIMITS.length) + at.n * 3) % LIMITS.length], pass = (hash(at.base + '|verdict') % 7 > 3) !== (at.n % 2 === 1);
+    /* every fair case for this item and verdict, then one of them: a random
+       draw could miss all of them */
+    var all = [];
+    c.T.forEach(function (T) {
+      [2, 4, 5, 8, 10].forEach(function (p) {
+        for (var h = 1; h <= 28; h++) {
+          var e = h / 2, allow = T * p / 100, d = T * e / 100;
+          if (allow !== Math.round(allow) || d !== Math.round(d) || allow < 3 || allow === p || d === e || e === p) continue;
+          if ((e < p) !== pass || e > p * 2 + 2) continue;
+          [true, false].forEach(function (over) {
+            var got = over ? T + d : T - d;
+            if (Math.abs(d * 100 / got - e) >= 0.15) all.push([T, p, e, allow, d, got]);
+          });
+        }
+      });
+    });
+    if (!all.length) return null;
+    var x = all[rng(hash(seed + '|lim'))(all.length)], T = x[0], P = x[1], E = x[2], allow = x[3], d = x[4], got = x[5];
+    return { id: c.id, item: c.item, unit: c.unit, T: T, p: P, allow: allow, lo: T - allow, hi: T + allow, got: got, d: d, pct: E, pass: pass,
+      text: 'A ' + c.item + ' is ' + c.what + ' ' + T + ' ' + c.unit + '. It passes the check if its percent error is ' + P + '% or less.',
+      bag: c.got + ' ' + got + ' ' + c.unit + '.' };
+  }
+  function limitNum(raw) {
+    var x = String(raw).replace(/[−–]/g, '-').replace(/\s*(?:g|ml|cm|mm|grams?|%|percent)\s*$/i, '').replace(/[,\s]/g, '');
+    return /^-?\d+(\.\d+)?$/.test(x) ? parseFloat(x) : NaN;
+  }
+  function limitWant(stage, t) { return stage === 'allow' ? t.allow : stage === 'lo' ? t.lo : stage === 'hi' ? t.hi : t.pct; }
+  function judgeLimit(stage, raw, t) { return Math.abs(limitNum(raw) - limitWant(stage, t)) < 1e-9; }
+  /* One short line about the likely slip. With a teacher's method (plain) it
+     never says how to work anything out. */
+  function limitSlip(stage, raw, t, plain) {
+    var n = limitNum(raw); if (isNaN(n)) return 'Type a number.';
+    if (judgeLimit(stage, raw, t)) return '';
+    var u = ' ' + t.unit;
+    if (stage === 'allow') {
+      if (n === t.p) return t.p + ' is the percent. How many' + u + ' is ' + t.p + '% of ' + t.T + u + '?';
+      if (n === t.lo || n === t.hi) return 'That is a whole ' + t.item + '. First just how far off it may be.';
+      return 'Not yet. You want ' + t.p + '% of the ' + t.T + u + ' on the label.';
+    }
+    if (stage === 'lo' || stage === 'hi') {
+      if (n === (stage === 'lo' ? t.hi : t.lo)) return stage === 'lo' ? 'That is the top. This box is for the smallest that still passes.' : 'That is the bottom. This box is for the biggest that still passes.';
+      if (n === t.T - t.p || n === t.T + t.p) return 'That moves by ' + t.p + u + '. The limit is ' + t.p + ' PERCENT of ' + t.T + u + '.';
+      return plain ? 'Not yet. Check it against the label and the limit.' : 'Not yet. Start at ' + t.T + u + ' and go ' + t.allow + u + (stage === 'lo' ? ' down.' : ' up.');
+    }
+    if (n === -t.pct) return 'A percent error says how far off, not which way, so it has no minus sign.';
+    if (n === t.d) return t.d + ' is how many' + u + ' off it is. As a percent of the label, what is that?';
+    if (Math.abs(n - t.d * 100 / t.got) < 0.55) return plain ? 'Compare with the amount on the label, not with this one.' : 'You divided by what it really is. Percent error compares with the label, ' + t.T + u + '.';
+    if (n === 100 + t.pct || n === 100 - t.pct) return 'That is the whole thing as a percent of the label. Only the part that is OFF counts.';
+    return plain ? 'Not yet. How far off is it, as a percent of the label?' : 'Not yet. How many' + u + ' off is it? Then what percent of ' + t.T + ' is that?';
+  }
+  function whyLimit(t, plain) {
+    var end = ' Its percent error is ' + t.pct + '%, which is ' + (t.pass ? 'within' : 'more than') + ' ' + t.p + '%, so it ' + (t.pass ? 'passes.' : 'fails.');
+    if (plain) return 'Anything from ' + t.lo + ' to ' + t.hi + ' ' + t.unit + ' passes. This one is ' + t.got + ' ' + t.unit + ', ' + t.d + ' ' + t.unit + ' off the label.' + end;
+    return t.p + '% of ' + t.T + ' ' + t.unit + ' is ' + t.allow + ' ' + t.unit + ', so ' + t.lo + ' to ' + t.hi + ' ' + t.unit + ' passes. This one is ' + t.d + ' ' + t.unit + ' off: ' + t.d + ' ÷ ' + t.T + ' = ' + (Math.round(t.d / t.T * 1000) / 1000) + '.' + end;
+  }
+
+  /* ── Cut into triangles (Jan 1) ────────────────────────────────────────
+     Tap the far corners to cut a real polygon from one corner, count what the
+     triangles add to, then find the one angle that is missing. The drawing has
+     the angles it says. Solving an equation from angle facts (7.G.B.5); the
+     polygon sum itself is usually taught in grade 8 or geometry. */
+  var POLY = { 5: ['pentagon', 80, 145], 6: ['hexagon', 90, 155], 7: ['heptagon', 100, 158], 8: ['octagon', 108, 162] };
+  function cuts(seed) {
+    var pin = /\|([5-8])$/.exec(seed), at = nthCard(pin ? String(seed).slice(0, -2) : seed), g0 = rng(hash('cuts|' + at.base));
+    var n = pin ? +pin[1] : 5 + (g0(4) + at.n) % 4, P = POLY[n], sum = (n - 2) * 180, g = rng(hash('cuts|' + seed));
+    for (var i = 0; i < 3000; i++) {
+      var A = [], left = sum, k;
+      for (k = 0; k < n - 1; k++) { var a = P[1] + g(P[2] - P[1] + 1); A.push(a); left -= a; }
+      if (left < P[1] || left > P[2]) continue;
+      A.push(left);
+      /* walk the sides, then close the shape with the last two lengths */
+      var dir = [0], x = 0, y = 0, pts = [[0, 0]], len = [];
+      for (k = 1; k < n; k++) dir.push(dir[k - 1] + (180 - A[k]) * Math.PI / 180);
+      for (k = 0; k < n - 2; k++) { len.push(80 + g(45)); x += len[k] * Math.cos(dir[k]); y += len[k] * Math.sin(dir[k]); pts.push([x, y]); }
+      var u = [Math.cos(dir[n - 2]), Math.sin(dir[n - 2])], v = [Math.cos(dir[n - 1]), Math.sin(dir[n - 1])];
+      var det = u[0] * v[1] - u[1] * v[0]; if (Math.abs(det) < 0.05) continue;
+      var l1 = (-x * v[1] + y * v[0]) / det, l2 = (-y * u[0] + x * u[1]) / det;
+      if (l1 < 60 || l2 < 60 || l1 > 150 || l2 > 150) continue;
+      pts.push([x + l1 * u[0], y + l1 * u[1]]);
+      var xs = pts.map(function (q) { return q[0]; }), ys = pts.map(function (q) { return q[1]; });
+      var x0 = Math.min.apply(null, xs), y0 = Math.min.apply(null, ys), span = Math.max(Math.max.apply(null, xs) - x0, Math.max.apply(null, ys) - y0);
+      var w = (Math.max.apply(null, xs) - x0) / span * 100, h = (Math.max.apply(null, ys) - y0) / span * 100;
+      /* upright on the page: screen y grows downward */
+      var out = pts.map(function (q) { return [(q[0] - x0) / span * 100, h - (q[1] - y0) / span * 100]; });
+      var miss = 1 + g(n - 1);
+      return { n: n, name: P[0], angles: A, sum: sum, miss: miss, x: A[miss], pts: out, w: w, h: h,
+        text: (n === 8 ? 'An ' : 'A ') + P[0] + '-shaped ' + ['tabletop', 'garden bed', 'window', 'floor tile', 'patio'][g(5)] + ' has ' + n + ' corners. One angle is missing.' };
+    }
+    return null;
+  }
+  function judgeCuts(stage, raw, t) { return Math.abs(limitNum(String(raw).replace(/°|degrees?/gi, '')) - (stage === 'sum' ? t.sum : t.x)) < 1e-9; }
+  function cutsSlip(stage, raw, t, plain) {
+    var n = limitNum(String(raw).replace(/°|degrees?/gi, '')); if (isNaN(n)) return 'Type a number.';
+    if (judgeCuts(stage, raw, t)) return '';
+    var known = t.sum - t.x;
+    if (stage === 'sum') {
+      if (n === t.n * 180) return 'That gives every corner its own triangle. Count the triangles you cut.';
+      if (n === 360) return '360° is what the turns OUTSIDE add up to. Count the triangles inside.';
+      if (n === (t.n - 1) * 180) return 'One triangle too many. Count the pieces you can see.';
+      return 'Not yet. Each triangle you cut has angles that add to 180°.';
+    }
+    if (n === known) return 'That is what the other angles add to. The question asks for the one that is left.';
+    if (n === t.n * 180 - known) return plain ? 'Check what all the angles of this shape add to.' : 'Check the total first: it is ' + t.sum + '°, not ' + t.n * 180 + '°.';
+    return plain ? 'Not yet. All the angles of this shape have to fit together.' : 'Not yet. All ' + t.n + ' angles add to ' + t.sum + '°. Take away the ones you know.';
+  }
+  function whyCuts(t, plain) {
+    var known = t.angles.filter(function (a, i) { return i !== t.miss; });
+    if (plain) return 'The angles of this ' + t.name + ' add to ' + t.sum + '°. The ones shown add to ' + (t.sum - t.x) + '°, so x = ' + t.x + '°.';
+    return 'Cuts from one corner make ' + (t.n - 2) + ' triangles, so the ' + t.name + ' has ' + (t.n - 2) + ' × 180 = ' + t.sum + '°. The others add to ' + known.join(' + ') + ' = ' + (t.sum - t.x) + '°, so x = ' + t.sum + ' − ' + (t.sum - t.x) + ' = ' + t.x + '°.';
+  }
+
   /* The Nth special card of a day carries "|bN": two on one day must not ask
      for the same thing. */
   function nthCard(seed) { var m = /\|b(\d)$/.exec(seed); return m ? { base: String(seed).replace(/\|b\d$/, ''), n: Number(m[1]) } : { base: String(seed), n: 0 }; }
@@ -3117,6 +3246,10 @@
     drop(/triangle inequalit/, ['shade']);
     drop(/(?:two|2|pair of) (?:dice|coins|spinners|number cubes)|coins? and (?:a )?(?:die|dice|number cube)|(?:die|dice) and (?:a )?coins?/, ['chance']);
     if (topic === 'areas') out = ['area'];
+    /* Jan 1. A percent-error day gets its own card (it had only filler), and a
+       day on the angles inside a polygon cuts one up. */
+    if (/percent(?:age)? errors?/.test(title)) out = ['limit'];
+    if (/polygon/.test(title) && /\bangles?\b|interior/.test(title) && !/exterior(?!.*interior)|area|similar|coordinate|perimeter|tessell/.test(title)) out = ['cuts'];
     if (topic === 'roundsolids') out = out.filter(function (k) { return k === 'cans'; }).concat('round');
     /* Dec 31. Like terms and brackets; the rules of exponents (not a power as a
        function, a root, ten to a power or a derivative). */
@@ -3144,7 +3277,7 @@
     var found = kindsFor(opts.title);
     if (!found.length && opts.microTopic) found = kindsFor(String(opts.microTopic).split(/\s*[>›]\s*/).slice(-2).join(' '));
     /* The two that ask only for numbers (or for the plan's own formula) stay. */
-    var kinds = found.filter(function (k) { return !opts.method || k === 'alone' || k === 'rule' || k === 'net' || k === 'shadow' || k === 'draw' || k === 'order' || k === 'bar' || k === 'root' || k === 'leap' || k === 'swap' || k === 'part' || k === 'area' || k === 'round' || k === 'bill' || k === 'unfold'; });
+    var kinds = found.filter(function (k) { return !opts.method || k === 'alone' || k === 'rule' || k === 'net' || k === 'shadow' || k === 'draw' || k === 'order' || k === 'bar' || k === 'root' || k === 'leap' || k === 'swap' || k === 'part' || k === 'area' || k === 'round' || k === 'bill' || k === 'unfold' || k === 'limit' || k === 'cuts'; });
     /* With a method: no tenths squeeze either, it is one way of estimating. */
     if (opts.method && /estimat|approximat|irrational/i.test(String(opts.title || '') + ' ' + String(opts.microTopic || '')) && !/cube/i.test(String(opts.title || ''))) kinds = kinds.filter(function (k) { return k !== 'root'; });
     if (!kinds.length) return 0;
@@ -3196,6 +3329,25 @@
             hint: 'Cut each bar into smaller pieces. Stop when a piece of one is as wide as a piece of the other.',
             explanation: whyCut(ct) };
         }
+      } else if (kind === 'limit' || kind === 'cuts') {
+        seed = String(opts.title || '') + '|' + (opts.dayIndex || 0) + '|b' + done;
+        if (kind === 'limit') {
+          var lm = passFail(seed); if (!lm) return;
+          q = { type: 'bigequation', question: 'Pass or fail?', equation: lm.text + ' ' + lm.bag, answer: lm.lo + ' to ' + lm.hi + ' ' + lm.unit + '; ' + lm.pct + '%, so it ' + (lm.pass ? 'passes' : 'fails'), difficulty: 'Medium',
+            realKind: 'limit', realSeed: seed, _generated: true,
+            hint: 'Percent error compares how far off something is with what it should be.',
+            explanation: whyLimit(lm, !!opts.method) };
+        } else {
+          /* A lesson that names one shape gets only that one. */
+          var shape = /pentagon|hexagon|heptagon|octagon/.exec(String(kindsFor(opts.title).length ? opts.title : opts.microTopic || '').toLowerCase());
+          if (shape) seed += '|' + ({ pentagon: 5, hexagon: 6, heptagon: 7, octagon: 8 })[shape[0]];
+          var cu = cuts(seed); if (!cu) return;
+          q = { type: 'bigequation', question: 'Missing angle', equation: cu.text, answer: cu.sum + '° in all, x = ' + cu.x + '°', difficulty: 'Medium',
+            realKind: 'cuts', realSeed: seed, _generated: true,
+            hint: 'Find what all the angles add to before you look for the missing one.',
+            explanation: whyCuts(cu, !!opts.method) };
+        }
+        if (opts.method) q.realPlain = true;
       } else if (kind === 'bill' || kind === 'unfold') {
         var nm = String(kindsFor(opts.title).length ? opts.title : opts.microTopic || '').toLowerCase(), flip = hash(String(opts.title || '') + '|' + (opts.dayIndex || 0));
         seed = String(opts.title || '') + '|' + (opts.dayIndex || 0) + '|b' + done;
@@ -3519,7 +3671,9 @@
     return done;
   }
 
-  var api = { bill: bill, billAt: billAt, billAmt: billAmt, judgeBill: judgeBill, billSlip: billSlip, whyBill: whyBill,
+  var api = { limit: passFail, judgeLimit: judgeLimit, limitSlip: limitSlip, whyLimit: whyLimit,
+    cuts: cuts, judgeCuts: judgeCuts, cutsSlip: cutsSlip, whyCuts: whyCuts,
+    bill: bill, billAt: billAt, billAmt: billAmt, judgeBill: judgeBill, billSlip: billSlip, whyBill: whyBill,
     unfold: unfold, judgeUnfold: judgeUnfold, unfoldSlip: unfoldSlip, whyUnfold: whyUnfold,
     area: area, areaMarks: areaMarks, areaPickSlip: areaPickSlip, judgeArea: judgeArea, areaSlip: areaSlip, whyArea: whyArea,
     round: round, judgeRound: judgeRound, roundSlip: roundSlip, whyRound: whyRound, piNum: piNum,
