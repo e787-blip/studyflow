@@ -835,6 +835,9 @@
     /* "15/144 or 5/48" is one amount written twice: keep the simpler, or the box
        asks for both. Two different answers ("x = 3 or x = -3") are left alone. */
     function oneAmount(q) {
+      /* "12.5% or 12%" is one answer and its rounding: keep the exact one. */
+      var pc = q && q.type === 'bigequation' && /^\s*(\d+(?:\.\d+)?)\s*%\s*or\s*(\d+(?:\.\d+)?)\s*%\s*$/i.exec(String(q.answer == null ? '' : q.answer));
+      if (pc && Math.abs(pc[1] - pc[2]) <= 0.5) { q.answer = (pc[1].length >= pc[2].length ? pc[1] : pc[2]) + '%'; return; }
       var m = q && q.type === 'bigequation' && /^\s*(-?\d+)\s*\/\s*(\d+)\s*(?:or|=|,)\s*(-?\d+)(?:\s*\/\s*(\d+))?\s*$/i.exec(String(q.answer == null ? '' : q.answer));
       if (!m || !Number(m[2]) || m[4] === '0') return;
       var d = Number(m[4] || 1);
