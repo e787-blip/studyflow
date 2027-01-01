@@ -50,6 +50,7 @@ const plan = { id: 'hist', subject: 'History: causes of the American Revolution'
   await pg.route(/cdnjs|gstatic|googleapis|jsdelivr/, r => r.abort());
   await pg.route('**/api/generate', r => {
     const x = JSON.parse(r.request().postData()).prompt;
+    if (/THIS CALL (?:CHECKS|REPAIRS)/.test(x)) return r.fulfill({ contentType: 'application/json', body: JSON.stringify({ result: '{"work":[],"problems":[]}' }) });   // the second looks come after the questions call (sf-qcheck.js)
     if (/^Draw ONE/.test(x)) return r.fulfill({ contentType: 'application/json', body: JSON.stringify({ result: '{"type":"none"}' }) });
     pr = x; const d = JSON.parse(JSON.stringify(fx.plan.days[0])); delete d.completed;
     d.questions = [CLAIM, Object.assign({}, CLAIM, { question: 'Was it fair?', modelAnswer: '' }), CHANGE, PERSP, { type: 'write', mode: 'bogus', question: 'Explain the Stamp Act.', modelAnswer: 'x' }];
