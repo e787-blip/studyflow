@@ -10117,7 +10117,13 @@ window.SF_TRANSLATE_AHEAD = (function () {
     if (!/^(\([^()]+\)){2,}$/.test(c)) return null;
     var t = sfCanon(typed);
     if (!/^(\([^()]+\)){2,}$/.test(t)) return false;
-    return c.match(re).sort().join('') === t.match(re).sort().join('');
+    /* (2 + x) is the same bracket as (x + 2): compare what each bracket
+       adds up to, not how it was typed. */
+    var key = function (b) {
+      var p = window.SFMathGen && SFMathGen.parse(b.slice(1, -1));
+      return p ? Object.keys(p).sort().map(function (k) { return k + ':' + p[k]; }).join(',') : b;
+    };
+    return c.match(re).map(key).sort().join('|') === t.match(re).map(key).sort().join('|');
   }
   function sysGrade(typed, correct, equation) {
     /* The key itself is always right: "5/10" was refused when the key said 5/10. */

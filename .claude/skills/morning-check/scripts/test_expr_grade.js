@@ -44,6 +44,7 @@ if (process.env.SF_RULES) DONE();
     return page.evaluate(v => { const b = correctCount; document.getElementById('fill-input').value = v; document.getElementById('fill-btn').click(); return [correctCount - b, document.getElementById('feedback-box').textContent]; }, v);
   };
   for (const [k, v, w, e, hd] of [['4x - 6', '4x + 6', 0, '2(2x - 3)', 'Expand'], ['-2x + 6', '6 - 2x', 1, '-2(x - 3)', 'Expand'], ['9x', '9', 0, '4x + 5x', 'Simplify'], ['x^7', '7x', 0, 'x^3 × x^4', 'Simplify'], ['x^7', 'x⁷', 1, 'x^3 × x^4', 'Simplify'], ['2^7', '27', 0, '2^3 × 2^4', 'Simplify'], ['12', '12', 1, 'x + 3 = 15', 'Solve for x'], ['12', 'x = 12', 1, 'x + 3 = 15', 'Solve for x']]) { const r = await go(k, v, e, hd); ok(r[0] === w, 'on the card: ' + v + ' for ' + k + (w ? ' is right' : ' is not right')); }
+  for (const [v, w] of [['(2 + x)(x + 5)', 1], ['(x+2)(x+5)', 1], ['(5+x)(2+x)', 1], ['(x - 2)(x + 5)', 0], ['(x + 2)(x + 2)', 0], ['(x + 1)(x + 10)', 0], ['x^2 + 7x + 10', 0]]) { const r = await go('(x + 5)(x + 2)', v, 'x^2 + 7x + 10', 'Factor'); ok(r[0] === w, 'on the card: ' + v + ' for (x + 5)(x + 2)' + (w ? ' is right' : ' is not right')); }
   const u = await go('9x', '4x + 5x', '4x + 5x', 'Simplify'); ok(u[0] === 0 && /equal/i.test(u[1]) && !/9x/.test(u[1]), 'the question typed back is called equal but not finished: ' + u[1].slice(0, 90));
   ok(!errors.length, 'no page errors ' + errors.join('|')); await browser.close(); DONE();
 })();
