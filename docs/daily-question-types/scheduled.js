@@ -8,6 +8,98 @@
    optionsHtml, wireOptions, shuffle, insertAt, reduced. */
 window.SF_SCHEDULED = [
   {
+    date: '2027-01-01', id: 'passfail', name: 'Pass or fail?',
+    what: 'A label and a limit, like "rice, 800 g, percent error 4% or less". Work out how far off it may be, type the smallest and biggest bag that pass and see them on a number line, choose which number the error is measured against, type one real bag\'s percent error, then pass or fail it.',
+    graded: 'On the phone, every number made by the app. Each usual slip gets its own line: the percent typed as grams, grams typed as a percent, or dividing by the bag instead of the label. With a teacher\'s method it keeps only the answers.',
+    subjects: 'Maths lessons on percent error (7.RP.A.3). Everyday use: checking packages, parts and measurements. No study has tested this exact card.',
+    sample: { chip: 'Pass or fail?', lesson: 'Percent error', diff: 'Medium',
+      stem: 'A bag of rice is labelled 800 g. It passes the check if its percent error is 4% or less.',
+      hint: 'Percent error compares how far off something is with what it should be.',
+      why: '4% of 800 g is 32 g, so 768 to 832 g passes. This one is 36 g off: 36 ÷ 800 = 0.045, which is 4.5%, more than 4%, so it fails.',
+      label: 800, limit: 4, got: 764, unit: 'g' },
+    draw: function (card, s, t) {
+      var allow = s.label * s.limit / 100, pct = Math.abs(s.got - s.label) * 100 / s.label;
+      var row = function (id, label, unit) { return '<label class="pf-row" for="' + id + '"><span>' + t.esc(label) + '</span><input class="input" id="' + id + '" inputmode="decimal" autocomplete="off"><span>' + t.esc(unit) + '</span></label>'; };
+      card.body.innerHTML = '<style>.pf-row{display:flex;align-items:center;gap:8px;margin:0 0 10px;font-weight:600}.pf-row input{width:96px;min-width:0}.pf-two{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:0 0 10px}</style>' +
+        row('pf-lo', 'Smallest that passes', s.unit) + row('pf-hi', 'Biggest that passes', s.unit) +
+        '<p class="sub">One bag really weighs ' + t.esc(s.got) + ' ' + t.esc(s.unit) + '. Which number is its error measured against?</p>' +
+        '<div class="pf-two"><button type="button" class="tile" data-g="base" data-v="1">' + t.esc(s.label) + ' g, the label</button><button type="button" class="tile" data-g="base" data-v="0">' + t.esc(s.got) + ' g, the bag</button></div>' +
+        row('pf-pc', 'Its percent error', '%') +
+        '<div class="pf-two"><button type="button" class="tile" data-g="say" data-v="1">It passes</button><button type="button" class="tile" data-g="say" data-v="0">It fails</button></div>';
+      var pick = { base: null, say: null }, boxes = t.$all('input', card.body);
+      var check = function () { card.ready(pick.base !== null && pick.say !== null && boxes.every(function (b) { return b.value.trim(); })); };
+      boxes.forEach(function (b) { b.addEventListener('input', check); });
+      t.$all('button.tile', card.body).forEach(function (b) {
+        b.addEventListener('click', function () {
+          var g = b.getAttribute('data-g'); pick[g] = b.getAttribute('data-v') === '1';
+          t.$all('button.tile[data-g="' + g + '"]', card.body).forEach(function (o) { o.classList.toggle('sel', o === b); o.setAttribute('aria-pressed', String(o === b)); });
+          check();
+        });
+      });
+      card.needsCheck(function () {
+        var num = function (i) { return parseFloat(boxes[i].value.replace(/[%,g\s]/g, '')); };
+        var good = [num(0) === s.label - allow, num(1) === s.label + allow, num(2) === pct];
+        boxes.forEach(function (b, i) { b.classList.add(good[i] ? 'right' : 'wrong'); b.disabled = true; });
+        var ok = good[0] && good[1] && good[2] && pick.base === true && pick.say === (pct <= s.limit);
+        t.$all('button.tile', card.body).forEach(function (b) {
+          var g = b.getAttribute('data-g'), v = b.getAttribute('data-v') === '1', right = g === 'base' ? v : v === (pct <= s.limit);
+          b.classList.remove('sel'); if (right) b.classList.add('right'); else if (v === pick[g]) b.classList.add('wrong'); b.disabled = true;
+        });
+        card.grade(ok, (s.label - allow) + ' to ' + (s.label + allow) + ' g pass; this one is ' + pct + '% off', s.why);
+      });
+    }
+  },
+  {
+    date: '2027-01-01', id: 'cuttri', name: 'Cut into triangles',
+    what: 'A real polygon drawn with its true angles, one of them x. Tap the far corners to cut it into triangles from one corner, type what all the angles add to, then find x.',
+    graded: 'On the phone. Every angle is made by the app and the drawing has exactly those angles. A next-door corner is explained, and n × 180 is answered by name. With a teacher\'s method there is no cutting, just x.',
+    subjects: 'Maths lessons on the angles of polygons (usually grade 8 or geometry; solving for the angle is 7.G.B.5). No study has tested this exact card.',
+    sample: { chip: 'Missing angle', lesson: 'Polygon angles', diff: 'Medium',
+      stem: 'A pentagon-shaped garden bed has 5 corners. One angle is missing.',
+      hint: 'Find what all the angles add to before you look for the missing one.',
+      why: 'Two cuts from one corner make 3 triangles, so the pentagon has 3 × 180 = 540°. The others add to 418°, so x = 122°.',
+      pts: [[60, 190], [240, 190], [280, 90], [165, 20], [30, 85]] },
+    draw: function (card, s, t) {
+      var P = s.pts, n = P.length, A = P.map(function (p, i) {
+        var a = P[(i + n - 1) % n], b = P[(i + 1) % n], u = [a[0] - p[0], a[1] - p[1]], v = [b[0] - p[0], b[1] - p[1]];
+        return Math.round(Math.acos((u[0] * v[0] + u[1] * v[1]) / Math.hypot(u[0], u[1]) / Math.hypot(v[0], v[1])) * 180 / Math.PI);
+      });
+      var sum = (n - 2) * 180, miss = 3; A[miss] += sum - A.reduce(function (x, y) { return x + y; }, 0);
+      var x = A[miss], cut = [];
+      var why = 'Two cuts from one corner make 3 triangles, so the pentagon has 3 × 180 = ' + sum + '°. The others add to ' + (sum - x) + '°, so x = ' + x + '°.';
+      card.body.innerHTML = '<style>.ct-s{display:block;width:100%;max-width:340px;height:auto;margin:0 auto 10px;overflow:visible}.ct-s text{fill:currentColor;font-size:14px;font-weight:600}.ct-s path{fill:none;stroke:currentColor;stroke-width:2}.ct-s path.c{stroke:#3567e0}.ct-s g{cursor:pointer}.ct-s circle.d{fill:#3567e0;opacity:.35}.ct-s g.on circle.d{opacity:1}.ct-row{display:flex;align-items:center;gap:8px;margin:0 0 10px;font-weight:600}.ct-row input{width:96px;min-width:0}</style>' +
+        '<p class="sub">Tap each corner you can cut to from the bottom-left one.</p><div class="ct-h"></div>' +
+        '<label class="ct-row" for="ct-sum">All the angles add to <input class="input" id="ct-sum" inputmode="numeric" autocomplete="off">°</label>' +
+        '<label class="ct-row" for="ct-ans">x = <input class="input" id="ct-ans" inputmode="numeric" autocomplete="off">°</label>';
+      var host = t.$('.ct-h', card.body), boxes = t.$all('input', card.body), cx = 0, cy = 0;
+      P.forEach(function (p) { cx += p[0] / n; cy += p[1] / n; });
+      var check = function () { card.ready(cut.length === n - 3 && boxes.every(function (b) { return b.value.trim(); })); };
+      var draw = function (focus) {
+        var d = 'M' + P.map(function (p) { return p.join(' '); }).join('L') + 'Z', g = '';
+        cut.forEach(function (j) { g += '<path class="c" d="M' + P[0].join(' ') + 'L' + P[j].join(' ') + '"/>'; });
+        P.forEach(function (p, j) {
+          var dx = cx - p[0], dy = cy - p[1], len = Math.hypot(dx, dy), k = j ? 1 : -0.8;
+          g += '<text text-anchor="middle" x="' + (p[0] + dx / len * 30 * k) + '" y="' + (p[1] + dy / len * 26 * k + 5) + '">' + (j === miss ? 'x' : A[j] + '°') + '</text>';
+          if (j >= 2 && j <= n - 2) g += '<g data-j="' + j + '" tabindex="0" role="button" aria-label="Cut to corner ' + (j + 1) + '"' + (cut.indexOf(j) >= 0 ? ' class="on"' : '') + '><circle cx="' + p[0] + '" cy="' + p[1] + '" r="22" fill="transparent"/><circle class="d" cx="' + p[0] + '" cy="' + p[1] + '" r="8"/></g>';
+        });
+        host.innerHTML = '<svg class="ct-s" viewBox="-10 -10 330 240"><path d="' + d + '"/>' + g + '</svg>';
+        t.$all('g[data-j]', host).forEach(function (el) {
+          var go = function () { var j = +el.getAttribute('data-j'); if (cut.indexOf(j) < 0) cut.push(j); draw(j); check(); };
+          el.addEventListener('click', go);
+          el.addEventListener('keydown', function (e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); e.stopPropagation(); go(); } });
+        });
+        if (focus !== undefined && host.querySelector('g[data-j="' + focus + '"]')) host.querySelector('g[data-j="' + focus + '"]').focus({ preventScroll: true });
+      };
+      draw();
+      boxes.forEach(function (b) { b.addEventListener('input', check); });
+      card.needsCheck(function () {
+        var good = [parseFloat(boxes[0].value) === sum, parseFloat(boxes[1].value) === x];
+        boxes.forEach(function (b, i) { b.classList.add(good[i] ? 'right' : 'wrong'); b.disabled = true; });
+        card.grade(good[0] && good[1], sum + '° in all, x = ' + x + '°', why);
+      });
+    }
+  },
+  {
     date: '2026-12-31', id: 'samebill', name: 'Same bill?',
     what: 'A real order written as maths, like 3(p + 5) + 4p, and a friend\'s shorter way of writing it. Try prices until you know if the two always give the same total. The usual mistake, 22p, matches at exactly $1. Then type the shortest true line, and find the price from a bill.',
     graded: 'On the phone, every number made by the app. One match is never accepted as proof. A wrong short line is answered with money: "Try p = 10: the order is $85, and yours says $220." 15 + 7p counts the same as 7p + 15.',

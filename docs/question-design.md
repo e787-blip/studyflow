@@ -1385,3 +1385,24 @@ college students simplified b^x · b^y, none could say why a rule works. So the
 factors come first, a wrong rule is tried on the learner's own small example, and
 a negative power is a part of something real, not a pattern going down (a falling
 pattern does not convince everyone: Rabin 2013, cited in Ulusoy, not opened).
+
+## 36. Pass or fail?, Cut into triangles (Jan 1)
+
+**Pass or fail?** CCSS 7.RP.A.3 names percent error in its examples list
+(thecorestandards.org/Math/Content/7/RP/A/3). No study of percent error itself
+was found. The closest read directly is Akpinar & Soybas 2025 (255 Turkish
+seventh graders, IJSE 8(2)): percent items that turn on what the base is were
+mostly missed (44.7% found the price before a 30% discount, many took a further
+30% off; 22.4% right on a speed-up-then-reduce item). So the card asks which
+number the error is measured against as its own tap. **No study tests this
+card's shape.** Research notes:
+`docs/daily-question-types/research_notes/Percent error and polygon angles/`.
+
+**Cut into triangles.** England's KS3 curriculum requires deducing "the angle sum
+in any polygon"; Texas lists interior and exterior angles of polygons in high
+school geometry; the Common Core Grade 8 and high school congruence pages read
+name triangle angle sums only, so do not call this a Common Core polygon
+standard. Solving for the missing angle is ordinary equation work (7.G.B.5).
+Oak National Academy's lesson advice (not research) lists crossing cut lines and
+taking 180 x the number of triangles as slips. **No study with readable results
+tests the one-corner cut**, and the card claims none.

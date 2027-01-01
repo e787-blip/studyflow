@@ -11,7 +11,48 @@
 
 Branch `daily-question-types`. Nothing here is live until the owner says merge.
 
-## Waiting to be merged (2 types, plus fixes): `bill` and `unfold` from Dec 31.
+## Waiting to be merged (4 types, plus fixes): `bill`, `unfold` (Dec 31), `limit`, `cuts` (Jan 1).
+
+## 2027-01-01
+
+**2 new types** (kinds `limit`, `cuts`):
+- `limit`, "Pass or fail?" (7.RP.A.3, which names percent error; checking packages,
+  parts and measurements): the allowed amount, the two edges on a number line,
+  which number the error is measured against, the percent error, pass or fail.
+- `cuts`, "Missing angle": tap corners to cut a 5 to 8 sided polygon from one
+  corner, type the total, then x. Drawn with its true angles. England KS3 and
+  Texas geometry name polygon angle sums; the Common Core pages read name only
+  triangles.
+
+**Picked by measurement:** `kindsFor` gave percent-error titles no card and
+"Polygon angles" none either (`angles` excludes polygons). Density and speed were
+not built: speed already reaches Get it alone, density titles are not maths.
+
+**Improved first:** "(2 + x)(x + 5)" was marked wrong for "(x + 5)(x + 2)"
+(`factorGrade`, logged Dec 31).
+
+**Research** (deep-research skill, two researchers, report-writer step skipped):
+`question-design.md` 36. No study tests either card's shape.
+
+**Real model** (claude-haiku-4-5, 4 calls, one percent-error day and one polygon
+day through the real plan builder): both days got both new cards, neither set
+`plan.method`. All polygon keys right; the percent keys worked out were right,
+but two were written "12.5% or 12%" (now one answer), and one voltmeter question
+was muddled ("the voltage was either 98V or 102V. Which is it?"). Percent-error
+and polygon days were being topped up with other topics; both have their own
+filler now.
+
+**Artifact:** `scheduled.js` updated (version 1798820419-a608), checksum identical;
+both entries answered in headless Chrome first, 375 light and 1280 dark.
+
+**Tests:** `test_eq_limit_cuts.js` (failed first), in `run_all.sh`; new cases in
+`test_expr_grade.js`, `test_math_titles.js`, `test_errorfix.js`.
+SUITE_LINE
+
+**Still needs work:** neither card is in the teacher builder; not seen on a real
+phone; motion (the cut lines, the band) checked only by test and stills; the
+owner's `plan.method` question from Dec 19 is still open. **Next ideas:** box
+plots, density and speed (needs science lessons to get equation cards).
 
 ## 2026-12-31
 
