@@ -16,4 +16,7 @@ for (const t of ['Income inequalities', 'Inequalities in education', 'Housing in
 // Dec 31: "Distributive property" was filed as general and got no equations.
 for (const t of ['Combining like terms', 'Like terms', 'Distributive property', 'Equivalent expressions', 'Simplifying expressions', 'Expanding brackets', 'Exponent rules', 'Laws of exponents', 'Multiplying powers with the same base']) ok(classify(t, '') === 'math', t + ' is maths (' + classify(t, '') + ')');
 for (const t of ['Idioms and expressions', 'Facial expressions', 'English: figurative expressions', 'Separation of powers', 'Regular expressions in Python']) ok(classify(t, '') !== 'math', t + ' is not maths (' + classify(t, '') + ')');
+// Jan 1: percent error and the angles of a polygon.
+for (const [t, n] of [['Percent error', 'measuring in a lab'], ['Percentage error', ''], ['Polygon angles', 'tiles'], ['Interior angles of polygons', ''], ['Angles in polygons', ''], ['Angle sum of a polygon', '']]) ok(classify(t, n) === 'math', t + ' is maths (' + classify(t, n) + ')');
+for (const t of ['Chemistry: percent error in the lab', 'Physics: percent error']) ok(classify(t, '') !== 'math', t + ' is not maths (' + classify(t, '') + ')');
 console.log(fails ? 'MATH TITLES FAILED' : 'MATH TITLES OK');
