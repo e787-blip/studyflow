@@ -7,14 +7,14 @@ const real = k => JSON.parse(fs.readFileSync(__dirname + '/bites/' + k + '.json'
 const kind = p => /THIS CALL WRITES THE LESSON ONLY/.test(p) ? 'lesson' : /THIS CALL CHECKS A LESSON/.test(p) ? 'look' : /THIS CALL REPAIRS A LESSON/.test(p) ? 'fix' : /THIS CALL WRITES THE QUESTIONS ONLY/.test(p) ? 'qs' : /THIS CALL CHECKS QUESTIONS/.test(p) ? 'qlook' : /THIS CALL REPAIRS QUESTIONS/.test(p) ? 'qfix' : 'other';
 const NOTES = { photo: ['Biology: photosynthesis', 'Plants use light, water and carbon dioxide to make glucose and oxygen in the chloroplasts of a leaf cell.'], twostep: ['Two-step equations', 'To solve a two-step equation undo the addition first, then the multiplication. Example: 2x + 3 = 11.'], revolution: ['History: the American Revolution', 'In 1765 Parliament passed the Stamp Act. In 1770 soldiers shot five colonists in Boston. In 1773 colonists dumped tea in the harbor. War began in 1775.'],
   spanish: ['Spanish: present tense', 'Spanish verbs ending in -ar: hablo, hablas, habla, hablamos, hablan.'], comma: ['English grammar: comma splices', 'A comma splice joins two complete sentences with only a comma.'] };
-async function run(topic, days, answer, more) {
+async function run(topic, days, answer, more, onFail) {
   const b = await chromium.launch(), ctx = await b.newContext({ ignoreHTTPSErrors: true }); await require('./fontroute')(ctx);
   if (process.env.SF_DISK) { const p = require('path'), root = p.resolve(process.env.SF_DISK), T = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.png': 'image/png', '.svg': 'image/svg+xml', '.woff2': 'font/woff2' };
     await ctx.route('http://sf.disk/**', r => { const f = p.join(root, new URL(r.request().url()).pathname); return fs.existsSync(f) && fs.statSync(f).isFile() ? r.fulfill({ contentType: T[p.extname(f)] || 'text/plain', body: fs.readFileSync(f) }) : r.fulfill({ status: 404, body: '' }); }); }
   const page = await ctx.newPage(), calls = [], n = {}, errors = []; page.on('pageerror', e => errors.push(e.message));
   await page.route('**/api/generate', async r => {
     const p = JSON.parse(r.request().postData()).prompt, k = kind(p); n[k] = (n[k] || 0) + 1; calls.push({ k, p });
-    let o = answer(k, n[k], p); if (o === undefined) o = k === 'qs' ? { questions: fx.plan.days[0].questions } : k === 'look' ? { work: [], problems: [] } : {};
+    let o = await answer(k, n[k], p); if (o === undefined) o = k === 'qs' ? { questions: fx.plan.days[0].questions } : k === 'look' ? { work: [], problems: [] } : {};
     if (o === 'hang') return; if (typeof o === 'number') return r.fulfill({ status: o, contentType: 'application/json', body: '{"error":"x"}' });
     return r.fulfill({ contentType: 'application/json', body: JSON.stringify({ result: typeof o === 'string' ? o : JSON.stringify(o) }) });
   });
@@ -26,7 +26,7 @@ async function run(topic, days, answer, more) {
     document.getElementById('notes-input').value = notes; const s = document.getElementById('subject-input'); if (s) s.value = subject;
     startGeneration(notes, days, new Date(Date.now() + days * 86400000).toISOString().slice(0, 10), 'vip');
   }, [NOTES[topic][0], NOTES[topic][1], days, more]);
-  for (let i = 0; i < 320 && !/dashboard/.test(page.url()); i++) await page.waitForTimeout(250);
+  for (let i = 0; i < 320 && !/dashboard/.test(page.url()); i++) { await page.waitForTimeout(250); if (onFail && await page.evaluate(() => { const b = document.querySelector('#gen-error.active button'); return !!b; }).catch(() => false)) { onFail(); onFail = null; await page.click('#gen-error.active button'); } }
   const plan = await page.evaluate(() => { const u = JSON.parse(localStorage.getItem('studyflow_user')); return JSON.parse(localStorage.getItem('sfu:' + u.email + '|studyflow_plan') || 'null'); });
   await b.close(); return { calls, n, plan, d: plan && plan.days[0], errors, of: k => calls.filter(c => c.k === k).map(c => c.p) };
 }

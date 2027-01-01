@@ -112,6 +112,8 @@ ok(Q.lintQuestion({ type: 'fill', question: 'a ___ b', answer: 'c', explanation:
   ok(one({ type: 'fill', question: 'When you drop the -ar ending from hablar and add the ending for nosotros, you get ________.', answer: 'hablamos' }), 'hablar is not hablamos');
   q = one({ type: 'recall', question: 'Name all seven bones mentioned in the notes.', items: ['Humerus', 'Radius', 'Ulna', 'Femur', 'Tibia', 'Fibula', 'Patella'], need: 6 });
   ok(q && q.need === 7, 'seven asked for, seven slots');
+  q = one({ type: 'fill', question: 'Mitochondria make ATP for the whole cell.', answer: 'Mitochondria' });
+  ok(q && /^_+ make ATP/.test(q.question), 'a sentence with no blank still gets one');
   ok(!one({ type: 'recall', question: 'Name all seven bones.', items: ['Humerus', 'Radius', 'Ulna'], need: 3 }), 'seven asked for with three in the key is dropped');
   q = one(mcq({ options: ['It feeds the seed', 'It stays stored', 'It turns blue'], correctIndex: 0, explanation: 'The correct answer is A. The seed breaks down stored starch.' }));
   ok(q && q.explanation === 'The seed breaks down stored starch.', 'an explanation does not name a letter that moves');

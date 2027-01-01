@@ -932,6 +932,8 @@
        alone: "in" can stand twice in any sentence. */
     function printsAnswer(q) {
       var a = flatWord(q.answer), stem = ' ' + String(q.question || '').toLowerCase().split(/[^\p{L}\p{M}\p{N}]+/u).join(' ') + ' ';
+      /* no blank yet: the day check makes one out of that very word */
+      if (!/_{2,}|\[\s*blank\s*\]|\.{3}/i.test(String(q.question || ''))) return false;
       if (q.type !== 'fill' || a.length < 4 || /\d/.test(a) || /^(?:this|that|with|from|have|been|were|they|when|then|than|into|because|their|there)$/.test(a)) return false;
       return stem.indexOf(' ' + String(q.answer).toLowerCase().split(/[^\p{L}\p{M}\p{N}]+/u).filter(Boolean).join(' ') + ' ') > -1;
     }

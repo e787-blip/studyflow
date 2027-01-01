@@ -1253,7 +1253,7 @@
     try { showMethod(); } catch (e) { console.warn('[method]', e && e.message); }
     var btn = document.getElementById('build-btn');
     btn.textContent = d === null ? 'Build my study plan' : 'Build my ' + n + '-day plan';
-    var mins = Math.max(1, n);
+    var mins = n + 1;   // one day alone took 77-102s, five took 304s
     var note = 'Takes about ' + mins + ' minute' + (mins === 1 ? '' : 's') + '. Keep this tab open while it builds.';
     if (notes.length > NOTES_PROMPT_CAP) note += ' Your notes are long, so the first ~' + Math.round(NOTES_PROMPT_CAP / 6.2).toLocaleString() + ' words shape the plan.';
     document.getElementById('review-note').textContent = note;
@@ -4690,7 +4690,7 @@
            it itself, and put the finished sentence in "translation". */
         (/"type":"sentence"/.test(questionSchema) ? 'sentence: "words" is EVERY word of one whole sentence, one word each, already in the RIGHT\n' +
         '  order with its capital and end mark on the word: ["Estudio","español","todos","los","días."].\n' +
-        '  Never jumble them (the app does) and never leave one out. "translation" is what it means in\n' +
+        '  At least 4 words, every mark joined to its word. Never jumble them (the app does) or leave one out. "translation" is what it means in\n' +
         '  English when the sentence is in another language, else "". Never the sentence itself.\n' : '') +
         (/"type":"sequence"/.test(questionSchema) ? 'sequence: write "items" already in the RIGHT order, first to last (the app shuffles them). Only\n' +
         '  steps where one clearly has to come before the next, never things that happen together.\n' : '') +
@@ -5358,11 +5358,12 @@
        fourteen concurrent forty-second calls competing for one function; and
        a day that fails is simply absent from the plan rather than fatal.
        Only a plan with NO days at all is worth stopping for. */
-    var results, completed, settled, nextDay, done, qLooks = Promise.resolve();
+    var results, completed, settled, nextDay, done, qLooks = Promise.resolve(), lookTimer = null;
 
     function finish(fromTimeout) {
       if (done) return;
       done = true;
+      clearTimeout(lookTimer);   // or it ends the NEXT build, after a retry, half done
       {
             if (fromTimeout) console.warn('[gen] global timeout - saving what arrived');
               // Save whatever came back, in order, holes removed.
@@ -5486,7 +5487,7 @@
 
     function generateAllParallel() {
       results = new Array(numDays);
-      completed = 0; settled = 0; nextDay = 1; done = false; qLooks = Promise.resolve();
+      completed = 0; settled = 0; nextDay = 1; done = false; qLooks = Promise.resolve(); clearTimeout(lookTimer);
       setProgress('Starting on day 1\u2026');
 
       function pump() {
@@ -5503,7 +5504,7 @@
           setProgress('Checking the practice questions\u2026');
           /* finish() runs once; the timer is for a look that never answers */
           qLooks.then(function () { finish(false); });
-          setTimeout(function () { finish(false); }, window.SF_LOOK_MS || 75000);
+          lookTimer = setTimeout(function () { finish(false); }, window.SF_LOOK_MS || 75000);
         }
         else pump();
       }

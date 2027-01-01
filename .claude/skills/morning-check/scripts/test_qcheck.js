@@ -52,6 +52,10 @@ const c = { subject: 'Biology', notes: 'Plants use light, water and carbon dioxi
   }
   r = await run('photo', 2, k => base(k) || (k === 'qlook' ? 'hang' : undefined), { SF_SIDE_MS: 60000, SF_LOOK_MS: 2500 });
   ok(r.plan && r.plan.days.length === 2 && r.plan.days[1].questions.length === 6, 'a look still out does not hold the plan');
+  /* every day fails, then Try again: the first build's timer must not end the second */
+  let down = true;
+  r = await run('photo', 2, async k => { if (down) return 500; if (k === 'lesson') await new Promise(x => setTimeout(x, 3500)); return base(k); }, { SF_LOOK_MS: 5000 }, () => { down = false; });
+  ok(r.plan && r.plan.days.length === 2, 'a retry after a failed build saves every day ' + (r.plan && r.plan.days.length));
   ok(!r.errors.length, 'no page errors ' + r.errors.join('|'));
   console.log(fails ? fails + ' FAILED' : 'QCHECK OK');
 })().catch(e => { console.log('FAIL ' + e.stack); process.exitCode = 1; });
