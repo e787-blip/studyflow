@@ -571,6 +571,7 @@
 <script src="/sf-request.js"></script>
 <script src="/sf-method.js"></script>
 <script src="/sf-bites.js"></script>
+<script src="/sf-qcheck.js"></script>
 <script src="/sf-teacherway.js"></script>
 <script src="/sf-mathgen.js"></script>
 <script src="/sf-data.js"></script>
@@ -1252,7 +1253,7 @@
     try { showMethod(); } catch (e) { console.warn('[method]', e && e.message); }
     var btn = document.getElementById('build-btn');
     btn.textContent = d === null ? 'Build my study plan' : 'Build my ' + n + '-day plan';
-    var mins = Math.max(1, Math.round(n * 50 / 60));
+    var mins = Math.max(1, n);
     var note = 'Takes about ' + mins + ' minute' + (mins === 1 ? '' : 's') + '. Keep this tab open while it builds.';
     if (notes.length > NOTES_PROMPT_CAP) note += ' Your notes are long, so the first ~' + Math.round(NOTES_PROMPT_CAP / 6.2).toLocaleString() + ' words shape the plan.';
     document.getElementById('review-note').textContent = note;
@@ -4685,6 +4686,14 @@
         'passage "perspective": an excerpt written AT THE TIME; ask why its author or people\n' +
         '  then saw or acted as they did, given what they knew and believed. One wrong option\n' +
         '  must judge them by today\'s values instead - name that trap in the explanation.\n' +
+        /* The stored order IS the key and the app shuffles; the model jumbled
+           it itself, and put the finished sentence in "translation". */
+        (/"type":"sentence"/.test(questionSchema) ? 'sentence: "words" is EVERY word of one whole sentence, one word each, already in the RIGHT\n' +
+        '  order with its capital and end mark on the word: ["Estudio","español","todos","los","días."].\n' +
+        '  Never jumble them (the app does) and never leave one out. "translation" is what it means in\n' +
+        '  English when the sentence is in another language, else "". Never the sentence itself.\n' : '') +
+        (/"type":"sequence"/.test(questionSchema) ? 'sequence: write "items" already in the RIGHT order, first to last (the app shuffles them). Only\n' +
+        '  steps where one clearly has to come before the next, never things that happen together.\n' : '') +
         'dictation: "text" is ONE short sentence (5-14 words) IN THE LANGUAGE BEING LEARNED,\n' +
         '  using the notes\' vocabulary and grammar; "blank" is ONE word copied exactly from it\n' +
         '  (accents included) - the word the day is practising, never "the" or "a";\n' +
@@ -4770,13 +4779,13 @@
       }
       /* The second look and the repair. Neither may cost the plan anything: a
          failure, a slow answer or junk is the same as "no problems found". */
-      function askSide(text, job, ms) {
+      function askSide(text, job, ms, plain) {
         var ctrl = (typeof AbortController !== 'undefined') ? new AbortController() : null, t;
         return Promise.race([
           (window.SFAuth ? SFAuth.apiFetch : fetch)('api/generate', { method: 'POST', headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify(job ? { prompt: text, job: job } : { prompt: text }), signal: ctrl ? ctrl.signal : undefined })
             .then(function (res) { return res.ok ? res.json() : null; })
-            .then(function (d) { var w = String(d && (d.result || d.plan) || ''), a = w.indexOf('{'), z = w.lastIndexOf('}'); if (!(a > -1 && z > a)) return null;
+            .then(function (d) { var w = String(d && (d.result || d.plan) || ''); if (plain) return w; var a = w.indexOf('{'), z = w.lastIndexOf('}'); if (!(a > -1 && z > a)) return null;
               var o = null; try { o = JSON.parse(w.slice(a, z + 1)); } catch (e) { /* a bracket out of place: gather picks the pieces up */ }
               return SFBites.gather(w, o, repairJSON); }),
           new Promise(function (ok) { t = setTimeout(function () { if (ctrl) ctrl.abort(); ok(null); }, window.SF_SIDE_MS || ms || 25000); })
@@ -4824,6 +4833,27 @@
           if (plain) delete out.bites;
           return out;
         });
+      }
+      /* The second look at the practice questions (sf-qcheck.js, Dec 31). It runs
+         WHILE the next day is being written, one day's look at a time, so a
+         plan waits only for the last day's. The day is already whole: a look
+         that fails, or is still out when the plan must be saved, changes
+         nothing. finish() waits on qLooks. */
+      function lookAtQuestions(day) {
+        if (!window.SFQCheck || !day.questions.length) return;
+        /* nothing in here may throw: the day's own catch would write it all again */
+        var c = window.SFBites ? bitesFor() : { subject: subject, notes: notesForPrompt, topicOnly: topicOnly, brief: learnerBrief };
+        c.lesson = (day.bites || []).map(function (b) { return '- ' + b.head + ' ' + b.say; }).join('\n') || String(day.content || '').slice(0, 1500);
+        qLooks = qLooks.then(function () {
+          if (limitHit || signInLost) return;
+          return SFQCheck.run(c, day.questions, {
+            ask: function (text, ms) { return askSide(text, 'check', ms, true); },
+            sanitize: sanitizeDayQuestions, parse: repairJSON
+          }).then(function (r) {
+            if (r.found.length) console.log('[gen] day ' + dayNum + ' questions: ' + r.found.length + ' problem(s), ' + Object.keys(r.fixed).length + ' rewritten, ' + (day.questions.length - r.questions.length) + ' dropped');
+            if (!done) day.questions = r.questions;
+          });
+        }).catch(function () { /* the day stands as it was */ });
       }
       function writeLesson() {
         if (!window.SFBites) return askPart('lesson', lessonPrompt);
@@ -5249,6 +5279,7 @@
             partQs = null;   // ask for the questions again; the lesson was fine
             throw new Error('Only ' + day.questions.length + ' questions survived');
           }
+          lookAtQuestions(day);
           callback(null, day);
         })
         .catch(function(err) {
@@ -5297,8 +5328,8 @@
        Waves of two were tried in between and did not help, because two
        concurrent day calls is already one too many.
 
-       The cost is honest and it is real: a day takes ~50s (lesson, check,
-       repair, questions: a real 5-day plan took 256s, Dec 31), so a 3-day plan
+       The cost is honest and it is real: a day takes ~60s (lesson, check,
+       repair, questions: a real 5-day plan took 304s, Dec 31; the look at its questions runs beside the next day), so a 3-day plan
        is about 2.5 minutes and a 14-day plan about twelve. That is the price
        of a plan that arrives at all, and it is worth revisiting if the
        endpoint ever gets faster - but do NOT raise this without measuring
@@ -5327,7 +5358,7 @@
        fourteen concurrent forty-second calls competing for one function; and
        a day that fails is simply absent from the plan rather than fatal.
        Only a plan with NO days at all is worth stopping for. */
-    var results, completed, settled, nextDay, done;
+    var results, completed, settled, nextDay, done, qLooks = Promise.resolve();
 
     function finish(fromTimeout) {
       if (done) return;
@@ -5455,7 +5486,7 @@
 
     function generateAllParallel() {
       results = new Array(numDays);
-      completed = 0; settled = 0; nextDay = 1; done = false;
+      completed = 0; settled = 0; nextDay = 1; done = false; qLooks = Promise.resolve();
       setProgress('Starting on day 1\u2026');
 
       function pump() {
@@ -5468,7 +5499,12 @@
       function onSettled() {
         settled++;
         setProgress(completed + ' of ' + numDays + ' days ready');
-        if (settled === numDays) finish(false);
+        if (settled === numDays) {
+          setProgress('Checking the practice questions\u2026');
+          /* finish() runs once; the timer is for a look that never answers */
+          qLooks.then(function () { finish(false); });
+          setTimeout(function () { finish(false); }, window.SF_LOOK_MS || 75000);
+        }
         else pump();
       }
 

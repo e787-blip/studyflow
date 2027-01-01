@@ -5015,6 +5015,19 @@ practice. Why, with the evidence and the order for each kind of subject:
 - **"I read best in"** (grade and review screens): `studyflow_user.readsIn` and
   Translate's own `studyflow_translate`. `READS` in `app.html` is a copy of
   `LANGS` in `sf-translate.js`; `test_reads_in.js` fails if they differ.
+- **The practice questions get a second look too** (`sf-qcheck.js`, Dec 31, run by
+  `lookAtQuestions` in `app.html`). 25 real days read by hand: about one question
+  in four was wrong or unfair. Code first (`badKey` in `sf-questions.js`, also for
+  the top-up): a `sentence` card's stored word ORDER is its key and the model
+  jumbled it, left words out and printed the sentence in `translation`; a blank
+  whose word is in the stem; a wrong "Solve for x"; "the answer is A" in an
+  explanation. Then two looks at once, a repair of up to 3 a call, a look at the
+  repairs; what is still bad is dropped (never under 3 questions, never a wrong
+  key kept). `view()` tells the model what the app counts as right and what the
+  learner cannot see - a new question type needs a line there. It runs beside the
+  next day's lesson and a failure changes nothing. Maths the code solved is not
+  sent. **Not checked by the model: the questions made mid-lesson (the top-up) and
+  the teacher builder** (code checks only). `test_qcheck.js`.
 - **The second look and the repair run on Haiku 5.5** (`job:'check'` -> `api/generate.js`,
   low effort, 6-16s; falls back to 4.5). Asked in three different ways, 4.5
   passed "nosotros: caminan" and "the revenue goes out" as correct even while

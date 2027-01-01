@@ -4,7 +4,7 @@ const { chromium } = require('./pw'), fs = require('fs'), fx = require('./fixtur
 let fails = 0; const ok = (c, m) => { if (!c) { fails++; process.exitCode = 1; } console.log((c ? 'ok   ' : 'FAIL ') + m); };
 const BASE = process.env.SF_BASE || 'http://localhost:8765/';
 const real = k => JSON.parse(fs.readFileSync(__dirname + '/bites/' + k + '.json', 'utf8'));
-const kind = p => /THIS CALL WRITES THE LESSON ONLY/.test(p) ? 'lesson' : /THIS CALL CHECKS A LESSON/.test(p) ? 'look' : /THIS CALL REPAIRS A LESSON/.test(p) ? 'fix' : /THIS CALL WRITES THE QUESTIONS ONLY/.test(p) ? 'qs' : 'other';
+const kind = p => /THIS CALL WRITES THE LESSON ONLY/.test(p) ? 'lesson' : /THIS CALL CHECKS A LESSON/.test(p) ? 'look' : /THIS CALL REPAIRS A LESSON/.test(p) ? 'fix' : /THIS CALL WRITES THE QUESTIONS ONLY/.test(p) ? 'qs' : /THIS CALL CHECKS QUESTIONS/.test(p) ? 'qlook' : /THIS CALL REPAIRS QUESTIONS/.test(p) ? 'qfix' : 'other';
 const NOTES = { photo: ['Biology: photosynthesis', 'Plants use light, water and carbon dioxide to make glucose and oxygen in the chloroplasts of a leaf cell.'], twostep: ['Two-step equations', 'To solve a two-step equation undo the addition first, then the multiplication. Example: 2x + 3 = 11.'], revolution: ['History: the American Revolution', 'In 1765 Parliament passed the Stamp Act. In 1770 soldiers shot five colonists in Boston. In 1773 colonists dumped tea in the harbor. War began in 1775.'],
   spanish: ['Spanish: present tense', 'Spanish verbs ending in -ar: hablo, hablas, habla, hablamos, hablan.'], comma: ['English grammar: comma splices', 'A comma splice joins two complete sentences with only a comma.'] };
 async function run(topic, days, answer, more) {
@@ -30,7 +30,8 @@ async function run(topic, days, answer, more) {
   const plan = await page.evaluate(() => { const u = JSON.parse(localStorage.getItem('studyflow_user')); return JSON.parse(localStorage.getItem('sfu:' + u.email + '|studyflow_plan') || 'null'); });
   await b.close(); return { calls, n, plan, d: plan && plan.days[0], errors, of: k => calls.filter(c => c.k === k).map(c => c.p) };
 }
-(async () => {
+module.exports = { run, real };
+if (require.main === module) (async () => {
   let r = await run('photo', 1, k => k === 'lesson' ? real('photo') : undefined);
   ok(r.n.lesson === 1 && r.n.look === 1 && !r.n.fix && r.n.qs === 1, 'a good lesson is three calls: write, second look, questions ' + JSON.stringify(r.n));
   ok(r.d && r.d.bites.length === 6 && r.d.myth && r.d.recap.length === 3 && r.d.questions.length >= 3, 'the saved day has its bites, myth, recap and questions');
