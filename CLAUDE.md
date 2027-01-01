@@ -5049,9 +5049,10 @@ practice. Why, with the evidence and the order for each kind of subject:
   photo search fitted about 4 steps in 10. Haiku 5.5 names at most 3 steps and
   their articles, Wikipedia gives the files, Haiku 5.5 LOOKS at each, and the
   code keeps one only when `same`, `teaches`, `right`, `clear` and `safe` are
-  all true and it carries 3 printed words or fewer. About 20 real lessons were
-  looked at by eye: after the rule about actions (an onion already cut another
-  way) none kept was wrong. The same lesson can get photos once and none the
+  all true and it carries 3 printed words or fewer. Looked at by eye: about 10 lessons the app
+  wrote and 16 short ones written by hand. Two rules came from that: a step that
+  says DO something needs it done that way (an onion already cut in rings), and
+  no private parts even faintly (the see-through Anatomography skeletons). The same lesson can get photos once and none the
   next time. Never maths, language, English or cs. Kept on the day as
   `stepPhotos`, by the step's sentence; `[]` is remembered, a failure is not.
   Shown while a step teaches, **gone while it asks**, and settled at a step's

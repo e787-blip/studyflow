@@ -808,13 +808,20 @@
       '<figcaption>' + (p.caption ? '<span>' + esc(p.caption) + '</span>' : '') +
       '<small class="sft-keep">' + (p.source ? '<a href="' + esc(p.source) + '" target="_blank" rel="noopener noreferrer">' + credit + '</a>' : credit) + '</small></figcaption></figure>';
   }
+  function tell(b) {
+    return '<h3 class="bt-head">' + esc(b.head) + '</h3><p class="bt-say">' + esc(b.say) + '</p>' +
+      (b.word ? '<p class="bt-word"><small>New word</small><b>' + esc(b.word.term) + '</b><span>' + esc(b.word.means) + '</span></p>' : '');
+  }
   function html(b, st, o) {
     o = o || {};
     var fig = shapeOf(b, st, o);
     var q = b.check, asking = st.open && !st.back, out = (fig ? '<div class="bt-fig art-paper">' + fig + '</div>' : '') + '<div class="bt-look is-' + b.look.is + '">' + DRAW[b.look.is](b.look, st, o) + '</div>';
     if (!asking) {
-      return photoHtml(o.photo) + out + (st.miss.length && !st.done ? '<div class="bt-fb"><p>Not that one. Read this, then try again.</p></div>' : '') + '<h3 class="bt-head">' + esc(b.head) + '</h3><p class="bt-say">' + esc(b.say) + '</p>' +
-        (b.word ? '<p class="bt-word"><small>New word</small><b>' + esc(b.word.term) + '</b><span>' + esc(b.word.means) + '</span></p>' : '');
+      /* With a photo the sentence comes straight after it, and the look panel
+         last: photo, panel and sentence together put the sentence under the
+         fold on a phone. The panel is there again while the step asks. */
+      if (o.photo) return photoHtml(o.photo) + (st.miss.length && !st.done ? '<div class="bt-fb"><p>Not that one. Read this, then try again.</p></div>' : '') + tell(b) + out;
+      return out + (st.miss.length && !st.done ? '<div class="bt-fb"><p>Not that one. Read this, then try again.</p></div>' : '') + tell(b);
     }
     /* On a language day the choices are the thing being learned, except a
        first question asked about the meaning. */

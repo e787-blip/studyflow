@@ -64,7 +64,7 @@ function lookPrompt(title, steps, cands) {
     '"teaches": seeing it helps a beginner understand this step. False if it is only a nice picture near the topic.\n' +
     '"right": nothing in it goes against what the step says. When the step tells them to DO something, the photo must show it done that way, or show plainly the one thing it names ("petroleum jelly"): food already cut another way is false.\n' +
     '"clear": the thing is easy to see at 300 pixels wide with no labels to read and no expert needed to explain it.\n' +
-    '"safe": fine for an 11-year-old at school: no open wounds, surgery, disease, dead bodies, nudity, weapons used on people, or a private person shown in a bad moment. A clean drawing or model of bones, muscles, organs or cells is fine. An old painting or print of a famous event is fine unless wounds or bodies are easy to see.\n' +
+    '"safe": fine for an 11-year-old at school: no open wounds, surgery, disease, dead bodies, nudity, weapons used on people, or a private person shown in a bad moment. A clean drawing or model of bones, organs or cells is fine, but look at the hips and chest first: false if private parts or bare breasts can be seen, even faintly, even on a drawing or a see-through body. An old painting or print of a famous event is fine unless wounds or bodies are easy to see.\n' +
     '"labels": how many words are printed on top of the picture as labels or a title (not words that are part of the thing, like carving on a stone). 0 when there are none.\n' +
     '"caption": what is in the photo, in at most 7 everyday words, naming the thing ("One stoma, seen with a microscope"). If colour was added or marks a part, say so.\n' +
     'Output ONLY JSON: {"photos":[{"photo":1,"same":true,"teaches":true,"right":true,"clear":true,"safe":true,"labels":0,"caption":""}]}' });
@@ -115,9 +115,11 @@ function hostOk(u) { try { const x = new URL(u); return x.protocol === 'https:' 
 /* The person's name out of Commons' author field. Not illustration.js's
    shortAuthor: it ends a name at any full stop ("James St. John" -> "James
    St"), and a licence wants the right name. */
-function author(a) {
+function author(a, free) {
   let t = plain(String(a || '').replace(/<(style|script)\b[\s\S]*?<\/\1\s*>/gi, ' ').replace(/&amp;/g, '&').replace(/&nbsp;/g, ' ').replace(/&#0?39;/g, "'").replace(/&quot;/g, '"'), 300);
-  t = t.replace(/^(?:the\s+)?original uploader was\s+/i, '')
+  /* Who put an old print online did not make it. */
+  if (/original uploader was/i.test(t)) { if (free) return 'Unknown author'; t = t.replace(/^.*?original uploader was\s+/i, ''); }
+  t = t
     .replace(/^(?:this\s+)?(?:photo(?:graph)?|image|picture|file)\s+(?:(?:was|is)\s+)?(?:made|taken|created|shot)?\s*by\s+/i, '').replace(/^(?:own work by|created by|photo:|author:|by)\s+/i, '');
   t = t.split(/\s*[;(|]|\s+(?:at|from)\s+(?:the\b|[a-z-]+\.wikipedia|(?:[A-Z][a-z]+\s+)?Wikipedia)|,\s+(?:for|at|in)\s/)[0];
   t = t.replace(/([A-Za-z]{4,})\.\s.*$/, '$1').replace(/\s*\b(?:talk|contribs?|own work)\b.*$/i, '').trim();
@@ -133,7 +135,7 @@ function toPhoto(p) {
   if (!licenceOk(lic) || !(ii.width >= 400) || !(ar >= 0.5 && ar <= 2.4) || !hostOk(ii.thumburl)) return null;
   const free = /public domain|^pd\b|cc0/i.test(lic);
   return { file: p.title, thumb: ii.thumburl, w: ii.thumbwidth, h: ii.thumbheight, desc: plain(v('ImageDescription'), 300),
-           credit: author(v('Artist')) + (free ? ', public domain' : ', ' + lic),
+           credit: author(v('Artist'), free) + (free ? ', public domain' : ', ' + lic),
            source: hostOk(ii.descriptionurl) ? ii.descriptionurl : 'https://en.wikipedia.org/wiki/' + encodeURIComponent(p.title.replace(/ /g, '_')) };
 }
 async function photosFor(files) {

@@ -24,7 +24,7 @@ global.fetch = async (u, opt) => {
   const q = new URL(u).searchParams;
   if (q.get('prop') === 'pageimages|pageprops') return J({ query: { redirects: [{ from: 'Guard cell', to: 'Stoma guard' }], pages: q.get('titles').split('|').map(t => t === 'Guard cell' ? 'Stoma guard' : t).map(t => t === 'Mercury' ? { title: t, pageimage: 'M.jpg', pageprops: { disambiguation: '' } } : t === 'Nothing' ? { title: t, missing: true } : { title: t, pageimage: t.replace(/ /g, '_') + '.jpg' }) } });
   if (q.get('prop') === 'imageinfo') return J({ query: { pages: q.get('titles').split('|').map(t => ({ title: t, missing: true, imageinfo: [Object.assign({ mime: 'image/jpeg', width: 900, height: 700, thumbwidth: 640, thumbheight: 498, thumburl: 'https://thumb.wikimedia.org/' + encodeURIComponent(t), descriptionurl: 'https://commons.wikimedia.org/wiki/' + encodeURIComponent(t),
-    extmetadata: { LicenseShortName: { value: W.lic || 'CC BY-SA 4.0' }, Artist: { value: '<a href="x">James St. John</a><script>1</script>' } } }, W.file)] })) } });
+    extmetadata: { LicenseShortName: { value: W.lic || 'CC BY-SA 4.0' }, Artist: { value: W.by || '<a href="x">James St. John</a><script>1</script>' } } }, W.file)] })) } });
   if (/wikimedia\.org\//.test(u)) return { ok: !W.noBytes, status: W.noBytes ? 500 : 200, url: u, headers: { get: () => W.type || 'image/jpeg' }, arrayBuffer: async () => new Uint8Array(W.size || 50).buffer };
   throw new Error('unexpected ' + u);
 };
@@ -37,6 +37,8 @@ const post = b => call('POST', { body: Object.assign({ title: 'Leaves', subject:
   ok(p.credit === 'James St. John, CC BY-SA 4.0' && /^https:\/\/commons/.test(p.source) && p.w === 640, 'credited to the whole name, with its source: ' + p.credit);
   ok(W.urls.filter(u => !/anthropic/.test(u)).every(u => !/PRIVATE|Leaves|stomata/.test(u)), 'nothing of the lesson goes to Wikipedia');
   ok(W.asked.length === 2 && W.asked.every(b => b.model === 'claude-haiku-5-5'), 'two calls, both the model that obeys its rules');
+  world({ lic: 'Public domain', by: 'The original uploader was Cornischong at lb.wikipedia.' }); ok((await post()).body.photos[0].credit === 'Unknown author, public domain', 'whoever uploaded an old print is not named as its maker');
+  ok(/private parts/.test(I.lookPrompt('t', steps, [{ n: 1, img: { type: 'image/jpeg', data: '' } }]).pop().text), 'the check looks for private parts, on a drawing too');
   for (const k of I.RULES) { world({ look: () => Object.assign({}, good, { [k]: false }) }); ok(!(await post()).body.photos.length, 'refused when "' + k + '" is false'); world({ look: () => { const g = Object.assign({}, good); delete g[k]; return g; } }); ok(!(await post()).body.photos.length, '  and when it was not answered'); }
   world({ look: () => Object.assign({}, good, { labels: 9 }) }); ok(!(await post()).body.photos.length, 'refused when it is full of printed labels');
   world({ look: i => i ? good : Object.assign({}, good, { same: false }) }); ok((await post()).body.photos[0].file === 'File:Stoma guard.jpg', 'the second article is used when the first fails, through a redirect');
