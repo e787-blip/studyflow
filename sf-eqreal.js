@@ -3249,7 +3249,7 @@
     /* Jan 1. A percent-error day gets its own card (it had only filler), and a
        day on the angles inside a polygon cuts one up. */
     if (/percent(?:age)? errors?/.test(title)) out = ['limit'];
-    if (/polygon/.test(title) && /\bangles?\b|interior/.test(title) && !/exterior(?!.*interior)|area|similar|coordinate|perimeter|tessell/.test(title)) out = ['cuts'];
+    if (/polygon/.test(title) && /\bangles?\b|interior/.test(title) && !/area|similar|coordinate|perimeter|tessell/.test(title) && !(/exterior/.test(title) && !/interior/.test(title))) out = ['cuts'];
     if (topic === 'roundsolids') out = out.filter(function (k) { return k === 'cans'; }).concat('round');
     /* Dec 31. Like terms and brackets; the rules of exponents (not a power as a
        function, a root, ten to a power or a derivative). */

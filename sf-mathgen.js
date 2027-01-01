@@ -1552,7 +1552,7 @@
     if (!has(/cylinder|cone|sphere|pyramid|triangular/)) { put(/surface area|\bnets?\b/, [geoSurface, geoSurfaceCube]); put(/volume/, [geoVolume, geoVolumeH, geoCubeV]); }
     put(/circumference|\bcircles?\b/, [geoCircle, geoCircleD]);
     put(/pythag|hypotenuse|right triangles?/, [geoPythHyp, geoPythLeg]);
-    put(/polygon/, has(/\bangles?\b|interior/) && !has(/area|perimeter|exterior/) ? [geoPolygon, geoPolyMissing, geoRegular] : [geoPolygon, geoTriAngle]);
+    put(/polygon/, has(/\bangles?\b|interior/) && !has(/area|perimeter/) && !(has(/exterior/) && !has(/interior/)) ? [geoPolygon, geoPolyMissing, geoRegular] : [geoPolygon, geoTriAngle]);
     if (!has(/polygon/)) put(/\bangles?\b/, [geoTriAngle, geoSupp]);
     if (!has(/triang|surface|circle|circumference|volume|polygon/)) { put(/perimeter/, [geoRectPerim]); put(/\bareas?\b/, [geoRectArea]); }
     return out.length ? out : null;

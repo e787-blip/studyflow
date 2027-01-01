@@ -57,9 +57,9 @@ ok(R.cuts && R.cuts('a|6').n === 6 && R.cuts('b|8').n === 8, 'cuts: a lesson tha
 // ── which lessons get which card ──
 for (const t of ['Percent error', 'Percent error in measurement', 'Calculating percentage error']) ok(K(t).join() === 'limit', 'limit card: ' + t + ' (' + K(t) + ')');
 for (const t of ['Percent change', 'Percent increase and decrease', 'Margin of error in surveys', 'Find the error', 'Measurement error and accuracy', 'Discounts and sales tax']) ok(!K(t).includes('limit'), 'no limit card: ' + t + ' (' + K(t) + ')');
-for (const t of ['Polygon angles', 'Interior angles of polygons', 'Angle sum of a polygon', 'Angles in polygons']) ok(K(t).join() === 'cuts', 'cuts card: ' + t + ' (' + K(t) + ')');
+for (const t of ['Polygon angles', 'Interior angles of polygons', 'Angle sum of a polygon', 'Angles in polygons', 'Interior and exterior angles of polygons', 'Exterior and interior angles of polygons']) ok(K(t).join() === 'cuts', 'cuts card: ' + t + ' (' + K(t) + ')');
 for (const t of ['Exterior angles of polygons', 'Area of regular polygons', 'Similar polygons', 'Angle relationships', 'Polygons on the coordinate plane', 'Triangle angle sum']) ok(!K(t).includes('cuts'), 'no cuts card: ' + t + ' (' + K(t) + ')');
-for (const t of ['Polygon angles', 'Interior angles of polygons']) {
+for (const t of ['Polygon angles', 'Interior angles of polygons', 'Interior and exterior angles of polygons']) {
   const eqs = M.equations(M.topicFor(t), t), out = eqs.map(g => g());
   ok(eqs.length >= 3 && out.every(c => !/area|perimeter|triangle has|supplement/i.test(c.eq)), 'polygon filler is about polygons: ' + out.map(c => c.eq).slice(0, 3).join(' / '));
 }
@@ -106,11 +106,13 @@ const one = async (title, kind, [width, height, dark, touch, reduced]) => {
   if (kind === 'limit') {
     for (const id of ['rice', 'bolt', 'rope']) { await show(seedFor('limit', t => t.id === id)); ok(await clear('#lm-a') && await wide() <= 1, tag + ' ' + id + ': story, line and first box above the footer'); await shot('0' + id); }
     await show(seedFor('limit', t => t.id === 'rice' && !t.pass && t.got < t.T)); t = await model(); b = await score();
+    const inside = () => page.evaluate(() => { const c = document.querySelector('.sp-card').getBoundingClientRect(); return [...document.querySelectorAll('#kx-in input, #kx-in button')].every(e => e.getBoundingClientRect().right <= c.right + 1); });
+    ok(await inside(), tag + ': the first box and Check fit inside the card');
     await put('lm-a', t.p); ok(/percent/.test(await text('kx-note')) && !(await text('kx-note')).includes(' ' + t.allow + ' '), tag + ': the percent typed as grams is named: ' + await text('kx-note'));
-    await put('lm-a', t.allow); ok(await page.locator('#lm-lo').count() === 1 && await page.locator('.lm-band').count() === 0, tag + ': then the two edges, not drawn yet');
+    await put('lm-a', t.allow); ok(await inside() && await page.locator('#lm-lo').count() === 1 && await page.locator('.lm-band').count() === 0, tag + ': then the two edges, not drawn yet');
     await put('lm-lo', t.lo); ok((await page.evaluate(() => document.activeElement.id)) === 'lm-hi', tag + ': Enter moves to the other edge');
     await put('lm-hi', t.hi); ok(await page.locator('.lm-band').count() === 1 && await page.locator('.lm-dot').count() === 1 && await clear('#lm-b0'), tag + ': the band draws and the bag lands on it'); await shot('1band');
-    await page.click('#lm-b1'); ok(await clear('#lm-go') && /Not that one/.test(await text('kx-let')), tag + ': measuring against the wrong number is corrected'); await shot('2base');
+    await page.click('#lm-b1'); ok(await wide() <= 1 && await page.evaluate(() => { const r = document.getElementById('lm-pc').getBoundingClientRect(), g = document.getElementById('lm-go').getBoundingClientRect(), c = document.querySelector('.sp-card').getBoundingClientRect(); return g.right <= c.right + 1 && r.width >= 56; }), tag + ': the percent box and Check fit inside the card'); ok(await clear('#lm-go') && /Not that one/.test(await text('kx-let')), tag + ': measuring against the wrong number is corrected'); await shot('2base');
     await put('lm-pc', t.d); ok(/how many/.test(await text('kx-note')), tag + ': grams typed as a percent: ' + await text('kx-note'));
     await put('lm-pc', t.pct + '%'); ok(await clear('#lm-n'), tag + ': then pass or fail'); await shot('3say');
     await page.click('#lm-n'); await page.waitForTimeout(250); st = await score(); ok(st[0] && st[2] === b[2] + 1, tag + ': the wrong base makes it a miss'); await shot('4after');
