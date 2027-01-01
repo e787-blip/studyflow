@@ -2092,6 +2092,7 @@
   .ah-solid { fill:#e1e9fd; stroke:#1a1d2e; stroke-width:2; stroke-linejoin:round; }
   .ah-liq { fill:#7ea2f7; opacity:0; transform:scaleY(0); transition:transform .7s cubic-bezier(.77,0,.175,1), opacity .15s ease; }
   .ah-liq.on { opacity:1; transform:scaleY(1); }
+  .ah-surf { fill:#a9c0fa; }
   .ah-thin { stroke:#1a1d2e; stroke-width:1.5; fill:none; }
   @media (prefers-reduced-motion: reduce) { .ah-liq { transition:opacity .2s ease; } .ah-hit { transition:none; } }
   /* Swap it in and Part of a part (Dec 29). HTML in the theme's colours. */
@@ -19122,7 +19123,10 @@ window.SF_TRANSLATE_AHEAD = (function () {
     s += cone ? txt(d ? cx : cx + w / 2, up ? G + ry + 18 : top - ry - 8, 'middle', label) : txt(d ? cx : cx + w / 2, my - 8, 'middle', label);
     if (!plain) {
       var f = cone ? 1 / 3 : 2 / 3, l = cx2 - w, fh = H * f;
-      s += '<rect class="ah-liq" id="po-liq" x="' + l.toFixed(1) + '" y="' + (G - fh).toFixed(1) + '" width="' + (2 * w).toFixed(1) + '" height="' + fh.toFixed(1) + '" style="transform-origin:' + cx2 + 'px ' + G + 'px"/>';
+      /* Round like the can's bottom, with a surface on top: a flat rect left a sliver. */
+      var lt = (G - fh).toFixed(1), arc = ' A' + w.toFixed(1) + ' ' + ry.toFixed(1) + ' 0 0 0 ';
+      s += '<g class="ah-liq" id="po-liq" style="transform-origin:' + cx2 + 'px ' + (G + ry).toFixed(1) + 'px">' +
+        '<path d="M' + l.toFixed(1) + ' ' + lt + ' V' + G + arc + (cx2 + w).toFixed(1) + ' ' + G + ' V' + lt + arc + l.toFixed(1) + ' ' + lt + ' Z"/>' + ell('ah-surf', cx2, G - fh) + '</g>';
       s += '<path class="ah-can" d="M' + l.toFixed(1) + ' ' + top.toFixed(1) + ' V' + G + ' M' + (cx2 + w).toFixed(1) + ' ' + top.toFixed(1) + ' V' + G + '"/>' + ell('ah-can', cx2, top) + ell('ah-can', cx2, G);
       s += txt(cx2, G + ry + 18, 'middle', 'a can this size');
     }

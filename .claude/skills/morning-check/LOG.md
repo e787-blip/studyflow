@@ -39,10 +39,16 @@ Top first. One item per morning. Tick it when done and say which run did it.
 
 (Anything a run found but did not get to. The next run starts here.)
 
-- "Pour it in": the poured blue has a flat bottom while the can's bottom is round,
-  so a thin empty sliver shows under it (`po-liq` in lesson.html). Small.
 
 ## Runs
+
+### 2027-01-01 - morning run
+Merged 2 commits of `main` (one conflict in `test_translate.js`, kept ours).
+Suite: 0 failed before. Live site blocked (000). No `add_repo` tool; repo was
+already attached with push access. No bugs to fix.
+Visual (yesterday's "found, not fixed"): in "Pour it in" the poured blue now has
+the can's round bottom and a top surface, no empty sliver. Looked at, 320 light
+and 375 dark. New check in `test_eq_area_round.js`.
 
 ### 2026-12-31 - morning run
 Merged 8 commits of `main`, no conflicts. Suite: 0 failed before. Live site blocked

@@ -203,6 +203,7 @@ const one = async (title, kind, [width, height, dark, touch, reduced]) => {
     ok(await page.evaluate(() => getComputedStyle(document.getElementById('po-liq')).opacity === '0'), tag + ': nothing is poured before the guess');
     await page.click('.po-opts .em-op:nth-child(2)'); await page.waitForTimeout(900);
     ok(/a third/.test(await text('po-note')) && /You said half/.test(await text('po-note')) && !(await score())[0] && await page.evaluate(() => getComputedStyle(document.getElementById('po-liq')).opacity === '1'), tag + ': the guess is not marked, and it pours a third'); await shot('2pour');
+    ok(await page.evaluate(() => { const l = document.getElementById('po-liq').getBBox(), c = [...document.querySelectorAll('.ah-fig ellipse.ah-can')].pop().getBBox(); return Math.abs((l.y + l.height) - (c.y + c.height)) < .6 && Math.abs(l.width - c.width) < .6; }), tag + ': the poured blue reaches the round bottom of the can');
     await put('po-v', 3 * t.answer); ok(/whole can/.test(await text('po-note')), tag + ': no third is named: ' + await text('po-note'));
     await put('po-v', t.answer); await page.waitForTimeout(300); ok(!(await score())[0] && (await text('po-q')).includes(t.later.total + 'π') && await clear('#po-go'), tag + ': then how many'); await shot('3many');
     await put('po-n', t.later.n); await page.waitForTimeout(300); st = await score(); ok(st[0] && st[1] === b[1] + 1, tag + ': scores'); await shot('4after');
