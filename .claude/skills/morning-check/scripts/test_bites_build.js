@@ -18,6 +18,7 @@ async function run(topic, days, answer, more, onFail) {
     if (o === 'hang') return; if (typeof o === 'number') return r.fulfill({ status: o, contentType: 'application/json', body: '{"error":"x"}' });
     return r.fulfill({ contentType: 'application/json', body: JSON.stringify({ result: typeof o === 'string' ? o : JSON.stringify(o) }) });
   });
+  if (run.photos) await page.route('**/api/photos*', run.photos);   // test_photos_page.js
   await page.goto(BASE + 'favicon.png');
   await page.evaluate(u => { localStorage.clear(); localStorage.setItem('studyflow_user', JSON.stringify(u)); localStorage.setItem('studyflow_onboarded', '1'); }, fx.user);
   await page.goto(BASE + 'app.html?cb=' + Date.now(), { waitUntil: 'load' }); await page.waitForTimeout(700);

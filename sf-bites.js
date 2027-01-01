@@ -664,6 +664,8 @@
     var I = root.SFIcons, n = '';
     if (o && o.subject === 'math') return '';   // an "=" beside a sentence about an equation says nothing
     try { n = I ? I.match(t, o && o.subject) || '' : ''; } catch (e) { n = ''; }
+    /* "slope" of a volcano is not a maths f; a honeycomb's cells are not body cells */
+    if (n === 'function' || (n === 'cell' && /\b(?:honey\w*|hive\w*|bees?|wax|batter\w+|phones?|prison|jail|table|spreadsheet)\b/i.test(t))) n = '';
     return n ? '<svg class="bt-ico" width="40" height="40" viewBox="0 0 40 40" aria-hidden="true">' + I.markup(n, 20, 20, 38, '#2a52d4', '#c9d8fb') + '</svg>' : '';
   }
   function studied(o) { return o && o.lang ? ' class="sft-keep" translate="no" lang="' + esc(o.lang) + '"' : ''; }
@@ -769,12 +771,49 @@
     } catch (e) { return ''; }
   }
 
+  /* ── A REAL PHOTO FOR A STEP (api/photos.js, Jan 2027) ────────────────
+     Most steps have none. Kept on the day as d.stepPhotos, by the step's own
+     sentence, never its number: a page shows usable(d), which may leave a
+     step out. [] means "looked, nothing fits" and is never asked again; a
+     failed call is not kept. Shown while the step teaches and gone while it
+     asks, so a picture can never be the answer. */
+  var NO_PHOTO = { math: 1, language: 1, english: 1, cs: 1 };
+  function wikiUrl(u) { return /^https:\/\/(?:[a-z]+\.)?(?:wikimedia|wikipedia)\.org\/[^\s"'<>]+$/.test(String(u || '')); }
+  function cleanPhoto(p, head) {
+    if (!p || !/^File:[^<>"]{1,240}\.(?:jpe?g|png)$/i.test(String(p.file || '')) || !/^[0-9a-f]{24}$/.test(String(p.sig || '')) || !(p.w > 0 && p.h > 0) || !s(p.credit)) return null;
+    return { head: s(head || p.head), file: String(p.file), sig: p.sig, w: Math.round(p.w), h: Math.round(p.h), caption: s(p.caption).slice(0, 90), credit: s(p.credit).slice(0, 110), source: wikiUrl(p.source) ? p.source : '' };
+  }
+  function photoUrl(p) { return '/api/photos?file=' + encodeURIComponent(p.file) + '&s=' + p.sig; }
+  function photoFor(d, b) {
+    var hit = arr(d && d.stepPhotos).filter(function (p) { return p && s(p.head) === b.head; })[0];
+    return hit ? cleanPhoto(hit) : null;
+  }
+  function wantsPhotos(d, subject) { return !!(d && d.stepPhotos === undefined && !NO_PHOTO[subject] && usable(d).length); }
+  /* Resolves the day's photos, or null when it could not ask. */
+  function askPhotos(d, subject) {
+    if (!wantsPhotos(d, subject) || typeof fetch === 'undefined') return Promise.resolve(null);
+    var B = usable(d), go = root.SFAuth && root.SFAuth.apiFetch ? root.SFAuth.apiFetch : fetch;
+    return go('/api/photos', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ title: s(d.title), subject: subject,
+      steps: B.map(function (b, i) { return { n: i + 1, look: lookText(b.look).join(' / ').slice(0, 260), head: b.head, say: b.say }; }) }) })
+      .then(function (r) { return r.ok ? r.json() : null; })
+      .then(function (j) {
+        if (!j || !Array.isArray(j.photos)) return null;
+        return j.photos.map(function (p) { var b = p && B[p.n - 1]; return b ? cleanPhoto(p, b.head) : null; }).filter(Boolean);
+      }).catch(function () { return null; });
+  }
+  function photoHtml(p) {
+    if (!p) return '';
+    var credit = 'Picture: ' + esc(p.credit);
+    return '<figure class="bt-photo"><img src="' + esc(photoUrl(p)) + '" width="' + p.w + '" height="' + p.h + '" alt="' + esc(p.caption) + '" decoding="async" onerror="if(window.sfPhotoGone)sfPhotoGone(this)">' +
+      '<figcaption>' + (p.caption ? '<span>' + esc(p.caption) + '</span>' : '') +
+      '<small class="sft-keep">' + (p.source ? '<a href="' + esc(p.source) + '" target="_blank" rel="noopener noreferrer">' + credit + '</a>' : credit) + '</small></figcaption></figure>';
+  }
   function html(b, st, o) {
     o = o || {};
     var fig = shapeOf(b, st, o);
     var q = b.check, asking = st.open && !st.back, out = (fig ? '<div class="bt-fig art-paper">' + fig + '</div>' : '') + '<div class="bt-look is-' + b.look.is + '">' + DRAW[b.look.is](b.look, st, o) + '</div>';
     if (!asking) {
-      return out + (st.miss.length && !st.done ? '<div class="bt-fb"><p>Not that one. Read this, then try again.</p></div>' : '') + '<h3 class="bt-head">' + esc(b.head) + '</h3><p class="bt-say">' + esc(b.say) + '</p>' +
+      return photoHtml(o.photo) + out + (st.miss.length && !st.done ? '<div class="bt-fb"><p>Not that one. Read this, then try again.</p></div>' : '') + '<h3 class="bt-head">' + esc(b.head) + '</h3><p class="bt-say">' + esc(b.say) + '</p>' +
         (b.word ? '<p class="bt-word"><small>New word</small><b>' + esc(b.word.term) + '</b><span>' + esc(b.word.means) + '</span></p>' : '');
     }
     /* On a language day the choices are the thing being learned, except a
@@ -800,7 +839,7 @@
 
   var api = { orderFor: orderFor, passFor: passFor, planFor: planFor, prompt: prompt, lookPrompt: lookPrompt, readLook: readLook, fixPrompt: fixPrompt,
     clean: clean, gather: gather, faults: faults, applyFix: applyFix, settle: settle, derive: derive, taughtFrom: taughtFrom, context: context, clash: clash,
-    usable: usable, html: html, mythHtml: mythHtml, wholeHtml: wholeHtml, solve: solve, falseSums: falseSums, linesOf: linesOf, lookText: lookText,
+    usable: usable, html: html, askPhotos: askPhotos, wantsPhotos: wantsPhotos, photoFor: photoFor, photoUrl: photoUrl, mythHtml: mythHtml, wholeHtml: wholeHtml, solve: solve, falseSums: falseSums, linesOf: linesOf, lookText: lookText,
     ORDERS: ORDERS, ROWS: ROWS, MATH: MATH, LOOKS: LOOKS };
   root.SFBites = api;
   if (typeof module !== 'undefined' && module.exports) module.exports = api;

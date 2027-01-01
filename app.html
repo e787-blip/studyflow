@@ -5280,6 +5280,10 @@
             throw new Error('Only ' + day.questions.length + ' questions survived');
           }
           lookAtQuestions(day);
+          /* Real photos for the first lesson's steps. Never waited for: a plan
+             saved before they land asks again when the lesson opens. Later days
+             are picked during the lesson before them (predrawNextDay). */
+          if (dayNum === 1 && window.SFBites && SFBites.askPhotos) SFBites.askPhotos(day, subjectType).then(function (p) { if (p) day.stepPhotos = p; });
           callback(null, day);
         })
         .catch(function(err) {

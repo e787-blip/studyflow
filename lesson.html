@@ -337,6 +337,14 @@
   .sf-shape-box { margin:.1rem 0 1rem; padding:.6rem .5rem; }
   .sf-shape-box[hidden] { display:none; }
   .bt-fig { margin:0 0 .75rem; padding:.5rem; border-radius:12px; }
+  /* A step's real photo: the whole picture, never cropped - what it teaches may be at its edge. */
+  .bt-photo { margin:0 0 16px; }
+  .bt-photo img { display:block; width:auto; max-width:100%; height:auto; max-height:min(300px, 30vh); margin:0 auto; border-radius:14px; background:#fff; }
+  .bt-photo figcaption { margin-top:8px; text-align:center; font-size:15px; line-height:1.4; color:var(--bt-body); }
+  .bt-photo small { display:block; margin-top:2px; font-size:12px; color:var(--bt-quiet); overflow-wrap:anywhere; }
+  @media (max-width:480px) { .bt-photo img { max-height:min(200px, 25vh); } .bt-photo { margin-bottom:12px; } .bt-photo figcaption { margin-top:6px; } }
+  .bt-photo + .bt-look .bt-ico { display:none; }   /* one picture a step */
+  .bt-photo a { color:inherit; text-decoration:underline; text-underline-offset:2px; }
   .bt-fig svg { display:block; width:100%; max-width:290px !important; height:auto; margin:0 auto; }
   .sf-shape-box svg { display:block; width:100%; height:auto; margin:0 auto; }
   @media (max-width:480px) {
@@ -4052,6 +4060,7 @@ window.SF_TRANSLATE_AHEAD = (function () {
        day's material - so the only thing this can do is improve the card,
        never delay it. */
     requestLessonArt(day);
+    bitePhotos(day, true);
     try { sfxPreload(); } catch (eX) { /* the lesson keeps its still diagram */ }
 
     buildQueue();
@@ -7333,6 +7342,7 @@ window.SF_TRANSLATE_AHEAD = (function () {
       var ni = dayIndex + 1;
       var nd = plan.days[ni];
       if (!nd || predrawn[ni] || nd.completed) return;
+      bitePhotos(nd, false);                            // before the early returns: a day with its own diagram can still want photos
       if (dataPicture(nd)) return;                      // drawn by code, nothing to ask the model
       /* Tomorrow's real illustration, picked now, so it opens with it. Only
          the choice is kept (day.webArt); the file is fetched again tomorrow
@@ -9207,17 +9217,53 @@ window.SF_TRANSLATE_AHEAD = (function () {
     return { subject: resolveSubjectType(plan, day), title: day.title || '', lang: L ? (L.code || 'und') : '', english: window.SF_TRANSLATE_HOLD() === 'grammar', n: i, first: !!(plan && plan.known === 'Easy'),
              before: B.slice(0, i).map(function (b) { return b.look; }) };
   }
+  /* A step's real photo (SFBites.askPhotos). `now`: load the files too, so
+     they are there when the step is. One ask per day per visit. */
+  var photoAsked = [];
+  function savePhotos(d, list) {
+    try {
+      if (list === undefined) delete d.stepPhotos; else d.stepPhotos = list;
+      var i = plan && plan.days ? plan.days.indexOf(d) : -1;
+      if (i < 0 && d === day && plan && plan.days && plan.days[dayIndex]) { if (list === undefined) delete plan.days[dayIndex].stepPhotos; else plan.days[dayIndex].stepPhotos = list; }
+      SFStore.setItem('studyflow_plan', JSON.stringify(plan));
+    } catch (e) { /* storage full: shown now, asked again next time */ }
+  }
+  function bitePhotos(d, now) {
+    try {
+      if (!window.SFBites || !SFBites.askPhotos || assignMode || !d) return;
+      var warm = function () { if (now) ldArr(d.stepPhotos).forEach(function (p) { try { new Image().src = SFBites.photoUrl(p); } catch (e) { /* it loads when shown */ } }); };
+      if (d.stepPhotos !== undefined) { warm(); return; }
+      if (photoAsked.indexOf(d) > -1) return;
+      photoAsked.push(d);
+      SFBites.askPhotos(d, resolveSubjectType(plan, d)).then(function (list) { if (list) { savePhotos(d, list); warm(); } });
+    } catch (e) { /* never cost the lesson */ }
+  }
+  /* The file would not load: the step stands without it. Forgotten, so the
+     next visit picks again (the server's key may have changed). */
+  window.sfPhotoGone = function (img) {
+    var f = img && img.closest ? img.closest('.bt-photo') : null;
+    if (f && f.parentNode) f.parentNode.removeChild(f);
+    var p = sfLesson && sfLesson.panes && sfLesson.panes[sfLesson.at];
+    if (p && p.st) p.st.photo = null;
+    if (navigator.onLine !== false && day && day.stepPhotos) savePhotos(day, undefined);
+  };
   function livePane(label, draw, more) {
     var p = more || {};
     p.label = label; p.live = true;
     Object.defineProperty(p, 'html', { get: draw });
     return p;
   }
+  function bitePhotoOpts(i, st) { var o = biteOpts(i); o.photo = st.photo || null; return o; }
   function bitePanes() {
     var B = biteDay(), out = [], myth = day.myth;
     B.forEach(function (b, i) {
       var st = { open: !!(plan && plan.known === 'Easy'), back: false, miss: [], done: false, seen: false };
-      out.push(livePane('Step ' + (i + 1), function () { return '<div class="bt-box" id="bt-box">' + SFBites.html(b, st, biteOpts(i)) + '</div>'; }, { bite: b, st: st }));
+      out.push(livePane('Step ' + (i + 1), function () {
+        /* settled the first time the step is shown: a photo that lands later
+           must not push the words down between reading and answering */
+        if (st.photo === undefined) st.photo = SFBites.photoFor(day, b);
+        return '<div class="bt-box" id="bt-box">' + SFBites.html(b, st, bitePhotoOpts(i, st)) + '</div>';
+      }, { bite: b, st: st }));
     });
     var teacherPage = (window.SFMethod && plan && plan.method) ? SFMethod.pageHtml(plan.method) : '';
     if (teacherPage) out.push({ label: 'Your teacher\u2019s way', html: teacherPage });
@@ -9237,6 +9283,7 @@ window.SF_TRANSLATE_AHEAD = (function () {
     var out = [];
     biteDay().forEach(function (b, i) {
       var o = biteOpts(i), wrong = b.check.right ? 0 : 1;
+      o.photo = SFBites.photoFor(day, b);
       [{ miss: [] }, { open: true, miss: [wrong] }, { open: true, done: true, miss: [] }, { open: true, done: true, miss: [0, 1, 2] }].forEach(function (s) { out.push('<div class="bt-box">' + SFBites.html(b, s, o) + '</div>'); });
     });
     return out;
@@ -9251,7 +9298,7 @@ window.SF_TRANSLATE_AHEAD = (function () {
   function sfBitePaint() {
     var box = document.getElementById('bt-box'), p = sfLesson.panes[sfLesson.at];
     if (!box) return;
-    box.innerHTML = SFBites.html(p.bite, p.st, biteOpts(biteDay().indexOf(p.bite)));
+    box.innerHTML = SFBites.html(p.bite, p.st, bitePhotoOpts(biteDay().indexOf(p.bite), p.st));
     if (p.st.open && !p.st.back) p.st.seen = true;
     sfLessonChrome();
   }
