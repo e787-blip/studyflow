@@ -56,6 +56,7 @@ ok(R.cuts && R.cuts('a|6').n === 6 && R.cuts('b|8').n === 8, 'cuts: a lesson tha
 
 // ── which lessons get which card ──
 for (const t of ['Percent error', 'Percent error in measurement', 'Calculating percentage error']) ok(K(t).join() === 'limit', 'limit card: ' + t + ' (' + K(t) + ')');
+{ const mixed = K('Percent of Change, Percent Error, Markup, and Discount'); ok(mixed.includes('change') && mixed.includes('limit') && mixed.indexOf('limit') > mixed.indexOf('change'), 'a mixed percent unit keeps its own cards and adds this one last: ' + mixed); }
 for (const t of ['Percent change', 'Percent increase and decrease', 'Margin of error in surveys', 'Find the error', 'Measurement error and accuracy', 'Discounts and sales tax']) ok(!K(t).includes('limit'), 'no limit card: ' + t + ' (' + K(t) + ')');
 for (const t of ['Polygon angles', 'Interior angles of polygons', 'Angle sum of a polygon', 'Angles in polygons', 'Interior and exterior angles of polygons', 'Exterior and interior angles of polygons']) ok(K(t).join() === 'cuts', 'cuts card: ' + t + ' (' + K(t) + ')');
 for (const t of ['Exterior angles of polygons', 'Area of regular polygons', 'Similar polygons', 'Angle relationships', 'Polygons on the coordinate plane', 'Triangle angle sum']) ok(!K(t).includes('cuts'), 'no cuts card: ' + t + ' (' + K(t) + ')');
