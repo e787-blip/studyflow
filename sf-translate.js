@@ -28,7 +28,15 @@
      It used to leave the whole card in English, which left a learner who
      reads only the chosen language with nothing but the menu (Dec 22).
    - Everything the model returns goes in as text, never as HTML.
-   - One translation is asked for once: kept in localStorage per language. */
+   - One translation is asked for once: kept in localStorage per language.
+   - A lesson's key words (window.SF_TRANSLATE_TERMS) are translated first, in
+     one small call, and go with every later call that uses them: each call
+     sees only its own strings, and "main idea" came back as three different
+     Korean words in one lesson (Dec 31).
+   - Two answer choices never look the same: "A dog" and "Dogs" are one word
+     in Korean, Chinese and Japanese, so the English is added beside each.
+   - A lesson about English itself (HOLD returns 'grammar') keeps its example
+     sentences in English; the model is told, and quoted ones are never sent. */
 (function () {
   'use strict';
 
@@ -46,6 +54,9 @@
   /* On a language lesson: the material itself, never sent. */
   var KEEP = '.sft-keep,[lang]:not(html),.q-option,.option-btn,.sb-word,.sb-line,.sb-bank,.dict-text,.dict-gap,' +
     '.match-item,.seq-item,.classify-item,.fc-front,.ew-tile,.av-tile,.tw-choice,.wp-word,.cm-chip';
+  /* On a lesson about English, only what is always an example: the model
+     sorts the rest (an answer choice may be a rule or a sentence). */
+  var KEEP_GRAMMAR = '.sft-keep,[lang]:not(html),.sb-word,.sb-line,.sb-bank,.ew-tile,.av-tile,.wp-word';
 
   function store(k, v) {
     try { if (v === undefined) return localStorage.getItem(k); localStorage.setItem(k, v); } catch (e) { return null; }
@@ -67,19 +78,21 @@
      translation off for the rest of the page. Only "sign in again" and the
      daily limit stop it. (Dec 22: one failed call left every later card of a
      Korean lesson in English, with only the menu translated.) */
+  var echoed = {};                // came back in English once: asked for again
   var dead = {};                  // gave up on, for now: text -> when
   var DEAD_MS = 45000;
   var slowUntil = 0;              // the model said it was busy: one call at a time
   var lastNote = 0;
   var cache = {};
 
-  /* Korean saved before Dec 29 mixes polite and blunt sentences. */
-  var SAVED_AS = { ko: 'ko2' };
-  function cacheKey() { return 'studyflow_tr_' + (SAVED_AS[lang] || lang); }
+  /* The number goes up when api/translate.js's prompt changes, so nothing
+     saved in the old voice or with the old words is shown again. */
+  var SAVED = 'studyflow_tr3_', OLD = /^studyflow_tr_/;
+  function cacheKey() { return SAVED + lang; }
   function loadCache() {
-    cache = {};
+    cache = {}; books = {}; bookNow = undefined;
     if (!lang) return;
-    if (SAVED_AS[lang]) try { localStorage.removeItem('studyflow_tr_' + lang); } catch (e) { /* private mode */ }
+    try { Object.keys(localStorage).forEach(function (k) { if (OLD.test(k)) localStorage.removeItem(k); }); } catch (e) { /* private mode */ }
     try { cache = JSON.parse(store(cacheKey()) || '{}') || {}; } catch (e) { cache = {}; }
   }
   function saveCache() {
@@ -95,18 +108,99 @@
   var heldNow = null;
   function held() {
     if (heldNow === null) {
-      try { heldNow = !!(window.SF_TRANSLATE_HOLD && window.SF_TRANSLATE_HOLD()); } catch (e) { heldNow = false; }
+      try { heldNow = (window.SF_TRANSLATE_HOLD && window.SF_TRANSLATE_HOLD()) || false; } catch (e) { heldNow = false; }
       setTimeout(function () { heldNow = null; }, 0);
     }
     return heldNow;
   }
   /* A language lesson's translations are asked for with what is studied
      kept, so they are saved apart from the same words anywhere else. */
-  function ck(k) { return held() ? '\u0001L' + k : k; }
+  function ck(k) {
+    var h = held(), b = book();
+    return (h ? h === 'grammar' ? '\u0001G' : '\u0001L' : '') + (b && b.state !== 'off' && b.re.test(k) ? '\u0002' + b.id + ' ' : '') + k;
+  }
+
+  /* ── the lesson's key words ───────────────────────────────────────────
+     {id, list: [{term, means}], re, words: {term: translation}, state}
+     state: '' not asked, 'busy', 'on', 'off' (gave up: translated without).
+     A sentence that uses one is saved under this lesson's id: "period" is a
+     full stop in one lesson and a stretch of time in the next. */
+  var books = {}, bookNow, bookTimer = null;
+  var BOOK_MS = 15000;
+  function termRe(list) {
+    return new RegExp('(^|[^\\p{L}\\p{N}])(' + list.map(function (t) { return t.term.replace(/[.*+?^${}()|[\]\\\/]/g, '\\$&'); }).join('|') + ')(e?s)?(?![\\p{L}\\p{N}])', 'iu');
+  }
+  function book() {
+    if (bookNow !== undefined) return bookNow;
+    bookNow = null;
+    setTimeout(function () { bookNow = undefined; }, 0);
+    /* What a language lesson teaches is never translated. */
+    if (!lang || held() && held() !== 'grammar') return null;
+    var raw = null, list = [], seen = {};
+    try { raw = window.SF_TRANSLATE_TERMS && window.SF_TRANSLATE_TERMS(); } catch (e) { /* none */ }
+    (raw || []).forEach(function (t) {
+      var w = String(t && t.term || '').replace(/\s+/g, ' ').trim(), k = w.toLowerCase();
+      if (!w || w.length > 60 || !HAS_LETTER.test(w) || seen[k] || list.length >= 16) return;
+      seen[k] = 1;
+      list.push({ term: w, means: String(t.means || '').replace(/\s+/g, ' ').trim().slice(0, 160) });
+    });
+    if (!list.length) return null;
+    var sig = JSON.stringify(list), n = 5381;
+    for (var i = 0; i < sig.length; i++) n = ((n * 33) ^ sig.charCodeAt(i)) >>> 0;
+    var id = n.toString(36);
+    if (!books[id]) {
+      var was = cache['\u0003' + id];
+      books[id] = { id: id, list: list, re: termRe(list), words: was || {}, state: was ? 'on' : '' };
+    }
+    return (bookNow = books[id]);
+  }
+  /* True while nothing else should be asked for. */
+  function bookFirst() {
+    var b = book(), mine = generation;
+    if (!b || b.state === 'on' || b.state === 'off') return false;
+    if (b.state === 'busy') return true;
+    function done(state) {
+      if (mine !== generation || b.state !== 'busy') return;
+      clearTimeout(bookTimer);
+      b.state = state;
+      schedule(0);
+    }
+    b.state = 'busy';
+    busy(true);
+    if (!b.again) bookTimer = setTimeout(function () { b.state = 'busy'; done('off'); }, BOOK_MS);
+    ask(b.list.map(function (t) { return t.term; }), b.list.map(function (t) { return t.means || t.term; })).then(function (out) {
+      if (mine !== generation || b.state !== 'busy') return;
+      worked = true;
+      var used = {}, twice = {};
+      out = out.map(function (w) { w = String(w).replace(/[<>]/g, ' ').replace(/\s+/g, ' ').trim(); if (used[w]) twice[w] = 1; used[w] = 1; return w; });
+      b.list.forEach(function (t, i) {
+        /* One word for two key words would mix them up: leave both to the sentence. */
+        if (out[i] && out[i].length <= 80 && !twice[out[i]]) b.words[t.term] = out[i];
+      });
+      cache['\u0003' + b.id] = b.words;
+      Object.keys(b.words).forEach(function (t) { cache[ck(t)] = b.words[t]; });
+      saveCache();
+      done('on');
+    }).catch(function (e) {
+      if (mine !== generation) return;
+      if (e && (e.status === 401 || e.status === 429)) { clearTimeout(bookTimer); b.state = ''; stop(e.status); return; }
+      /* A reply of the wrong shape is asked for once more; the timer still
+         ends it, and the lesson goes on without. */
+      if (b.state === 'busy' && !b.again) { b.again = true; b.state = ''; schedule(0); return; }
+      done('off');
+    });
+    return true;
+  }
+  function wordsFor(texts) {
+    var b = book(), all = texts.join('\n');
+    if (!b) return [];
+    return b.list.filter(function (t) { return b.words[t.term] && termRe([t]).test(all); }).map(function (t) { return [t.term, b.words[t.term]]; });
+  }
 
   function skipped(el) {
     if (el.closest(SKIP)) return true;
-    return held() && !!el.closest(KEEP);
+    var h = held();
+    return !!h && !!el.closest(h === 'grammar' ? KEEP_GRAMMAR : KEEP);
   }
 
   /* "Buenos días" in an instruction is the thing being learned: on a
@@ -197,7 +291,12 @@
       el.appendChild(p.el);
     });
     if (tail) el.appendChild(document.createTextNode(tail));
-    if (lang === 'ar') el.setAttribute('dir', 'auto');
+    /* Arabic reads from the right: its lines start there too, except where
+       the page centres them. */
+    if (lang === 'ar') {
+      el.setAttribute('dir', 'auto');
+      if (/^(left|start)$/.test(getComputedStyle(el).textAlign)) el.setAttribute('data-sft-r', '');
+    }
     rec.shown = el.textContent;
     units.set(el, rec);
     return true;
@@ -213,6 +312,7 @@
       while (el.firstChild) el.removeChild(el.firstChild);
       rec.nodes.forEach(function (n) { el.appendChild(n); });
       el.removeAttribute('dir');
+      el.removeAttribute('data-sft-r');
     }
     if (rec.ph !== undefined && el.getAttribute('placeholder') === rec.phShown) el.setAttribute('placeholder', rec.ph);
   }
@@ -220,6 +320,14 @@
     units.forEach(function (rec, el) { restoreOne(el, rec); });
     units.clear();
     document.documentElement.removeAttribute('data-sft');
+    if (pageLang !== null) { document.documentElement.setAttribute('lang', pageLang); pageLang = null; }
+  }
+  /* The page says which language it is in: line breaks, hyphens, the right
+     Chinese or Japanese letter shapes and screen readers all go by it. */
+  var pageLang = null;
+  function speak() {
+    if (pageLang === null) pageLang = document.documentElement.getAttribute('lang') || 'en';
+    document.documentElement.setAttribute('lang', lang);
   }
 
   /* ── find, ask, paint ─────────────────────────────────────────────── */
@@ -262,6 +370,7 @@
   }
 
   function paint(job, text) {
+    var plain = text;
     text = job.pre + text + job.post;
     if (job.ph) {
       var r = units.get(job.el) || {};
@@ -271,7 +380,40 @@
     } else if (!apply(job.el, job, text)) {
       /* The tags came back wrong: leave this one in English, and don't ask again. */
       units.set(job.el, { shown: job.el.textContent, nodes: job.kids, parts: [], inner: [] });
+    } else {
+      var rec = units.get(job.el);
+      rec.key = job.key; rec.plain = plain; rec.told = false;
     }
+  }
+
+  /* Answer choices that came out as the same words get the page's own words
+     beside them. Checked on the page, not in the reply: two choices can come
+     back in different calls, or from what was saved. */
+  var CHOICE = 'button,option,[role="radio"],[role="button"],label';
+  function bare(t) { return t.replace(/<[^>]*>/g, '').replace(/[\s.,!?;:\u3002\uff0c\uff01\uff1f\u060c\u061f\u0964]+/g, ' ').trim().toLowerCase(); }
+  function tellApart() {
+    var groups = new Map();
+    units.forEach(function (rec, el) {
+      if (rec.plain === undefined || !el.isConnected || el.textContent !== rec.shown) return;
+      var c = el.closest(CHOICE);
+      if (!c || !c.parentNode) return;
+      var g = groups.get(c.parentNode);
+      if (!g) groups.set(c.parentNode, g = {});
+      var k = '$' + bare(rec.plain);
+      (g[k] = g[k] || []).push({ el: el, rec: rec, own: bare(rec.key) });
+    });
+    groups.forEach(function (g) {
+      Object.keys(g).forEach(function (k) {
+        var same = g[k];
+        if (k === '$' || !same.some(function (x) { return x.own !== same[0].own; })) return;
+        same.forEach(function (x) {
+          if (x.rec.told) return;
+          x.rec.told = true;
+          x.el.appendChild(document.createTextNode(' (' + x.rec.key.replace(/<[^>]*>/g, '').trim() + ')'));
+          x.rec.shown = x.el.textContent;
+        });
+      });
+    });
   }
 
   function observe() {
@@ -310,13 +452,16 @@
     return out;
   }
 
-  function ask(texts) {
+  function ask(texts, means) {
     var go = window.SFAuth ? window.SFAuth.apiFetch : window.fetch.bind(window);
     var body = { lang: lang, texts: texts };
+    if (means) body.means = means;
+    else { var words = wordsFor(texts); if (words.length) body.terms = words; }
     if (held()) {
       var studying = '';
       try { studying = String((window.SF_TRANSLATE_STUDYING && window.SF_TRANSLATE_STUDYING()) || ''); } catch (e) { /* none */ }
       body.studying = studying.replace(/\s+/g, ' ').trim().slice(0, 120) || 'a language';
+      if (held() === 'grammar') body.grammar = true;
     }
     return go('api/translate', {
       method: 'POST', headers: { 'Content-Type': 'application/json' },
@@ -346,12 +491,20 @@
       var r = j.el.getBoundingClientRect();      // all measured before any word changes
       (r.height && r.top < window.innerHeight && r.bottom > 0 ? here : below).push(j.key);
     });
-    if (ready.length) hush(function () { ready.forEach(function (j) { paint(j, cache[ck(j.key)]); }); });
+    if (ready.length) hush(function () { ready.forEach(function (j) { paint(j, cache[ck(j.key)]); }); tellApart(); });
     return here.concat(below);
   }
 
   function keep(batch, out) {
-    batch.forEach(function (s, i) { cache[ck(s)] = out[i]; delete pending[s]; });
+    /* A sentence sent without tags sometimes comes back with some, copied
+       from the instructions, and they would show on the page. */
+    batch.forEach(function (s, i) {
+      /* A whole sentence sent back in English is asked for once more. (A
+         lesson that teaches a language keeps some on purpose.) */
+      if (out[i] === s && !held() && !echoed[s] && s.split(' ').length > 3) { echoed[s] = 1; delete pending[s]; return; }
+      cache[ck(s)] = /<\/?\d+\/?>/.test(s) ? out[i] : out[i].replace(/<\/?\d+\/?>/g, '');
+      delete pending[s];
+    });
     saveCache();
   }
 
@@ -372,7 +525,7 @@
           keep(batch, out);
           paintSaved();
           if (queue.length) pump();
-          else if (!active) { busy(false); readAhead(); }
+          else if (!active) { schedule(0); }
         }).catch(function (e) {
           if (mine !== generation) return;
           active--;
@@ -450,7 +603,7 @@
   function readAhead() {
     if (!lang || failed || aheadOff || aheadBusy || active || queue.length) return;
     var list = aheadList();
-    if (!list.length) return;
+    if (!list.length || bookFirst()) return;
     var batch = batches(list, 30, 2000)[0], mine = generation;
     aheadBusy = true;
     batch.forEach(function (s) { pending[s] = 1; });
@@ -460,7 +613,7 @@
       worked = true;
       keep(batch, out);
       paintSaved();
-      readAhead();
+      schedule(0);
     }).catch(function () {
       if (mine !== generation) return;
       /* Quiet: the page on screen asks for itself. Reading ahead waits for
@@ -473,9 +626,12 @@
 
   function run() {
     if (!lang || !document.body) return;
-    var need = paintSaved().filter(function (s) { return !pending[s] && !isDead(s); });
+    var left = paintSaved(), coming = left.some(function (s) { return pending[s]; });
+    var need = left.filter(function (s) { return !pending[s] && !isDead(s); });
     if (failed) return;
-    if (!need.length) { readAhead(); return; }
+    if (!need.length) {       /* What is on screen may be in the quiet call: still on its way. */
+      busy(coming || !!(active || queue.length)); readAhead(); return; }
+    if (bookFirst()) return;
     need.forEach(function (s) { pending[s] = 1; });
     queue = queue.concat(batches(need, 30, 1800));
     busy(true);
@@ -503,6 +659,14 @@
     'display:flex;align-items:center;gap:12px;max-width:min(520px,calc(100vw - 24px));padding:9px 14px;border-radius:12px;',
     'background:#1a1d2e;color:#fff;font:500 13px/1.45 "DM Sans",system-ui,sans-serif;box-shadow:0 10px 30px rgba(14,20,42,.25);}',
     '.sft-note button{border:0;background:none;color:#a9c1ff;font:700 13px "DM Sans",system-ui,sans-serif;cursor:pointer;padding:4px;white-space:nowrap;}',
+    /* Korean has spaces, but a browser may still break a line inside a word.
+       Japanese and Chinese have none: they break between phrases where the
+       browser can, and must never be told to keep everything together. */
+    'html[data-sft][lang="ko"] body{word-break:keep-all;overflow-wrap:break-word;}',
+    'html[data-sft][lang="ja"] body{word-break:auto-phrase;line-break:strict;}',
+    '[data-sft-r]{text-align:right !important;}',
+    'html[data-sft][lang^="zh"] body{line-break:strict;}',
+    'html[data-sft][lang="de"] body,html[data-sft][lang="ru"] body{-webkit-hyphens:auto;hyphens:auto;hyphenate-limit-chars:12 4 4;overflow-wrap:break-word;}',
     '[data-sft="busy"] .sft-btn{animation:sftPulse 1.1s ease-in-out infinite;}@keyframes sftPulse{50%{opacity:.35}}',
     'body.dark .sft-pop,html.dark .sft-pop{background:#1a2030;color:#e9eeff;border-color:rgba(255,255,255,.1);}',
     'body.dark .sft-pop button:hover,html.dark .sft-pop button:hover{background:rgba(255,255,255,.07);}',
@@ -534,7 +698,7 @@
       var b = document.createElement('button');
       b.type = 'button';
       b.textContent = action;
-      b.onclick = function () { hideNote(); failed = false; aheadOff = false; dead = {}; schedule(0); };
+      b.onclick = function () { hideNote(); failed = false; aheadOff = false; dead = {}; books = {}; bookNow = undefined; schedule(0); };
       noteEl.appendChild(b);
     }
     document.body.appendChild(noteEl);
@@ -619,8 +783,9 @@
   function set(code) {
     if (!valid(code) || (code === lang && !failed)) return;
     generation++;
+    clearTimeout(bookTimer);
     failed = false; aheadOff = false; aheadBusy = false;
-    pending = {}; queue = []; active = 0; worked = false; dead = {}; slowUntil = 0;
+    pending = {}; queue = []; active = 0; worked = false; dead = {}; echoed = {}; slowUntil = 0;
     clearTimeout(timer);
     hideNote();
     if (observer) observer.disconnect();
@@ -629,8 +794,9 @@
     store(KEY, code);
     loadCache();
     if (!lang) return;
-    styles(); busy(false); observe(); schedule(0);
-    if (window.SF_TRANSLATE_HOLD && window.SF_TRANSLATE_HOLD())
+    styles(); speak(); busy(false); observe(); schedule(0);
+    if (held() === 'grammar') note('This lesson is about English, so its example sentences stay in English.');
+    else if (held())
       note('In a language lesson, the answer choices and the words you are learning stay as written.');
   }
 
@@ -648,7 +814,7 @@
 
   function start() {
     if (!lang) return;
-    styles(); loadCache(); busy(false); observe(); schedule(250);
+    styles(); loadCache(); speak(); busy(false); observe(); schedule(250);
   }
 
   window.SFTranslate = { open: open, set: set, original: original, languages: LANGS, current: function () { return lang; } };

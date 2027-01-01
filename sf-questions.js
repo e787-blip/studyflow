@@ -882,9 +882,55 @@
         return near(key, p.f(kind === 'nth' ? Number(n[1]) : kind === 'gap' ? L.indexOf(null) + 1 : L.length + 1));
       });
     }
+    /* ── KEYS THE CODE CAN PROVE WRONG (Dec 31) ───────────────────────────
+       Read off 25 real days. "sentence": the stored ORDER of `words` is the
+       answer key (checkSentence), and the model stored it jumbled
+       (["error","an","is","splice","comma","A"]), or with words left out, and
+       put the finished sentence in `translation`, which the card prints above
+       the tiles: the right sentence was marked wrong beside itself. When
+       `translation` holds every tile it IS the sentence, so the tiles are cut
+       from it again and the giveaway goes. A "____" in it is a fill-in in the
+       wrong shape: dropped. */
+    function flatWord(w) { return String(w).toLowerCase().replace(/[^\p{L}\p{M}\p{N}]+/gu, ''); }
+    function keySentence(q) {
+      var W = (Array.isArray(q.words) ? q.words : []).map(function (w) { return String(w == null ? '' : w).trim(); }).filter(Boolean);
+      var tr = String(q.translation || '').trim().replace(/^["\u201c\u00ab\s]+|["\u201d\u00bb\s]+$/g, '');
+      if (/_{2,}/.test(tr + W.join(' '))) return false;
+      if (W.length >= 2 && tr) {
+        if (/[\u3040-\u30ff\u3400-\u9fff]/.test(tr) && !/\s/.test(tr)) {
+          /* no spaces between words: put the tiles in the order they stand in */
+          var left = flatWord(tr), at = W.map(function (w) { var i = left.indexOf(flatWord(w)); if (i > -1) left = left.slice(0, i) + flatWord(w).replace(/[\s\S]/g, '\u0000') + left.slice(i + flatWord(w).length); return i; });
+          if (at.every(function (i) { return i > -1; })) {
+            if (/[^\u0000]/.test(left)) return false;      // a word of the sentence has no tile
+            W = W.map(function (w, i) { return [w, at[i]]; }).sort(function (a, b) { return a[1] - b[1]; }).map(function (x) { return x[0]; });
+            q.translation = '';
+          }
+        } else {
+          var T = tr.split(/\s+/).filter(function (w) { return flatWord(w); }), bag = T.map(flatWord);
+          var all = W.join(' ').split(/\s+/).map(flatWord).filter(Boolean).every(function (w) { var i = bag.indexOf(w); if (i < 0) return false; bag.splice(i, 1); return true; });
+          if (all) {
+            /* tiles that already read as the sentence stay as they were cut */
+            if (W.join(' ').split(/\s+/).map(flatWord).filter(Boolean).join(' ') !== T.map(flatWord).join(' ')) W = T;
+            q.translation = '';
+          }
+        }
+      }
+      /* "¿" "Trabajas" "mucho" "?": a mark is part of the word beside it */
+      var open = '', J = [];
+      W.forEach(function (w) {
+        if (flatWord(w)) { J.push(open + w); open = ''; }
+        else if (/^[¿¡"'(\u201c\u2018\u00ab]+$/.test(w)) open += w;
+        else if (J.length) J[J.length - 1] += w;
+      });
+      W = J;
+      if (W.length < 3 || W.length > 14) return false;
+      q.words = W;
+      return true;
+    }
     function lintQuestion(q) {
       if (!q || !q.type || secondThoughts(q)) return false;
       if (!sequenceOk(q)) return false;
+      if (q.type === 'sentence' && !keySentence(q)) return false;
       if (q.type === 'errorspot') return errorIsReal(q);
       if (q.type === 'mcq' || q.type === 'scenario' || q.type === 'passage') {
         if (!lintChoice(q)) return false;
@@ -924,6 +970,7 @@
           if (!qText) return false;
           return lintTrueFalse(q);               // was: an unknown key defaulted to True
         }
+        if (q.type === 'sentence' && !edit) return keySentence(q);
         if (q.type === 'sentence') return Array.isArray(q.words) && q.words.length >= 2 && q.words.filter(function(w){ return w && String(w).trim(); }).length >= 2;
         if (q.type === 'errorspot') {
           if (!edit && !errorIsReal(q)) return false;
