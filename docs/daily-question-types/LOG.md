@@ -9,9 +9,13 @@
 
 # Daily question types - run log
 
-Branch `daily-question-types`. Nothing here is live until the owner says merge.
+Branch `daily-question-types`. Nothing new here is live until the owner says merge.
 
-## Waiting to be merged (4 types, plus fixes): `bill`, `unfold` (Dec 31), `limit`, `cuts` (Jan 1).
+## Waiting to be merged: none
+
+The owner said "Merge them" on Jan 1: `bill`, `unfold`, `limit`, `cuts` and the
+fixes are live (main `f24368b`). Suite after merging main: 0 failed. Checked on the
+live site with four practice lessons in bites (mocked AI): each got its 2 cards.
 
 ## 2027-01-01
 
