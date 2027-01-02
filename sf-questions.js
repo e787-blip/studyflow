@@ -198,7 +198,7 @@
        left). "Name three causes..." sets how many count, whatever "need" said:
        the learner reads the stem, not the JSON. */
     function sanitizeRecall(q, qText) {
-      if (!qText) return false;
+      if (!qText || /\bwhich one\b/i.test(qText)) return false;   // one answer wanted: not a recall
       var stem = scWords(qText), seen = {}, items = [];
       (Array.isArray(q.items) ? q.items : []).forEach(function (it) {
         var v = scText(it && typeof it === 'object' ? (it.answer || it.text || '') : it, 80);
@@ -216,12 +216,12 @@
       });
       if (items.length < 2) return false;
       q.items = items.slice(0, 8);
-      var NUMW = { two: 2, three: 3, four: 4, five: 5, six: 6 };
-      var said = /\b(two|three|four|five|six)\b/.exec(qText.toLowerCase());
+      var NUMW = { two: 2, three: 3, four: 4, five: 5, six: 6, seven: 7, eight: 8 };
+      var said = /\b(two|three|four|five|six|seven|eight)\b/.exec(qText.toLowerCase());
       var need = said ? NUMW[said[1]] : parseInt(q.need, 10);
       if (!isFinite(need) || need < 2) need = q.items.length;
       if (need > q.items.length) return false;   // "name five" with three answers in the key
-      q.need = Math.min(need, 6);
+      q.need = Math.min(need, said ? 8 : 6);
       q.question = scText(q.question, 220);
       return true;
     }
@@ -805,7 +805,7 @@
        model found its own mistake in the explanation, after it had written the
        answer (a real reply, Dec 19). The key is unsafe and the learner would
        read the muddle, so the question goes. */
-    var SECOND_THOUGHTS = /\bwait,|(?:\.\.\.|…|\bhmm\b,?|\bactually,?)\s*(?:wait|let me)\b|\blet me (?:re-?|double-?)\s?(?:calculate|check|compute|do|consider|examine|think|count|verify)/i;
+    var SECOND_THOUGHTS = /\bwait(?:,|\s*[-\u2013\u2014]\s)|(?:\.\.\.|…|\bhmm\b,?|\bactually,?)\s*(?:wait|let me)\b|\blet me (?:re-?|double-?)\s?(?:calculate|check|compute|do|consider|examine|think|count|verify)/i;
     function secondThoughts(q) { return SECOND_THOUGHTS.test(String(q.explanation || '')) || SECOND_THOUGHTS.test(String(q.answer || '')); }
     /* Dec 26: two real maths days, and on both the model marked a line that is
        RIGHT ("0.6 × 20 = 12, so 20% of 60 is 12"; "3/5 ... Actually, there is no
@@ -930,10 +930,47 @@
       q.words = W;
       return true;
     }
+    /* The blank's own word is printed in the same question: "Roots take water
+       from the soil because ________ is...". Short and joining words are left
+       alone: "in" can stand twice in any sentence. */
+    function printsAnswer(q) {
+      var a = flatWord(q.answer), stem = ' ' + String(q.question || '').toLowerCase().split(/[^\p{L}\p{M}\p{N}]+/u).join(' ') + ' ';
+      /* no blank yet: the day check makes one out of that very word */
+      if (!/_{2,}|\[\s*blank\s*\]|\.{3}/i.test(String(q.question || ''))) return false;
+      if (q.type !== 'fill' || a.length < 4 || /\d/.test(a) || /^(?:this|that|with|from|have|been|were|they|when|then|than|into|because|their|there)$/.test(a)) return false;
+      return stem.indexOf(' ' + String(q.answer).toLowerCase().split(/[^\p{L}\p{M}\p{N}]+/u).filter(Boolean).join(' ') + ' ') > -1;
+    }
+    /* "Solve for x: 4x + 2 = 10" with one unknown is solved again. True = the
+       stored answer is not the solution. Anything not clearly that is left. */
+    function wrongSolve(q) {
+      var B = typeof window !== 'undefined' && window.SFBites;
+      if (q.type !== 'bigequation' || !B || !B.solve || !/\b(?:solve|find|what is)\b/i.test(String(q.question || '') )) return false;
+      var m = /^\s*(?:[a-z]\s*=\s*)?([-\u2212]?\d+(?:\.\d+)?)(?:\s*\/\s*(\d+))?\s*$/i.exec(String(q.answer == null ? '' : q.answer));
+      var v = m && /[a-z]/i.test(String(q.equation || '')) ? B.solve(q.equation) : null;
+      if (v === null || v === undefined || !isFinite(v)) return false;
+      var k = Number(m[1].replace('\u2212', '-')) / (m[2] ? Number(m[2]) : 1);
+      return Math.abs(k - v) > 0.006 * Math.max(1, Math.abs(v));
+    }
+    /* "The correct answer is A. Starch is...": options are moved after this was
+       written, so a short sentence that only names a place is taken out. */
+    var PLACED = /^\s*(?:so,?\s+|the answer is:?\s+)?the\s+(?:(?:correct|right|best)\s+(?:answer|option|choice|claim|one)\s+is|(?:first|second|third|fourth|last)\s+(?:student|one|claim|option|answer|statement|choice)\s+is\s+(?:right|correct))\s*(?:(?:option|answer|choice|claim|student)?\s*\(?[A-D]\)?|(?:the\s+)?(?:first|second|third|fourth|last)\s+(?:student|one|claim|option|answer|statement|choice))?\s*[.:;]\s+(?=\S)/;
+    function unplace(q) {
+      if (!/^(?:mcq|scenario|passage|twopart|whosright|corroborate)$/.test(q.type) || typeof q.explanation !== 'string') return;
+      q.explanation = q.explanation.replace(new RegExp(PLACED.source, 'i'), '');
+      q.explanation = q.explanation.charAt(0).toUpperCase() + q.explanation.slice(1);
+    }
+    /* Every check above, for both callers. True = the card cannot stand. */
+    function badKey(q) {
+      unplace(q);
+      if (q.type === 'fairtest' && typeof q.explanation === 'string') q.explanation = q.explanation.replace(/\s*\((?:factor|variable|index) \d\)/gi, '');
+      /* "Listen and type the missing word. Sentence: Ella habla..." prints it */
+      if (q.type === 'dictation' && flatWord(q.blank) && flatWord(q.question).indexOf(flatWord(q.text)) > -1) q.question = 'Listen and type the missing word.';
+      return (q.type === 'sentence' && !keySentence(q)) || printsAnswer(q) || wrongSolve(q);
+    }
     function lintQuestion(q) {
       if (!q || !q.type || secondThoughts(q)) return false;
       if (!sequenceOk(q)) return false;
-      if (q.type === 'sentence' && !keySentence(q)) return false;
+      if (badKey(q)) return false;
       if (q.type === 'errorspot') return errorIsReal(q);
       if (q.type === 'mcq' || q.type === 'scenario' || q.type === 'passage') {
         if (!lintChoice(q)) return false;
@@ -957,7 +994,7 @@
       var PH = /^\[.*\]$|^real |^exact |^specific |^numerical answer|^your answer|^formula here/i;
       day.questions = day.questions.filter(function(q) {
         if (!edit) oneAmount(q);
-        if (!q || !q.type || (!edit && (secondThoughts(q) || !sequenceOk(q)))) return false;
+        if (!q || !q.type || (!edit && (secondThoughts(q) || !sequenceOk(q) || badKey(q)))) return false;
         // Must have some question text
         var qText = (q.question || q.scenario || '').trim();
 
@@ -973,7 +1010,6 @@
           if (!qText) return false;
           return lintTrueFalse(q);               // was: an unknown key defaulted to True
         }
-        if (q.type === 'sentence' && !edit) return keySentence(q);
         if (q.type === 'sentence') return Array.isArray(q.words) && q.words.length >= 2 && q.words.filter(function(w){ return w && String(w).trim(); }).length >= 2;
         if (q.type === 'errorspot') {
           if (!edit && !errorIsReal(q)) return false;
@@ -1282,7 +1318,7 @@
       var s = m[0].replace(/\s*```\s*$/, '')
         .replace(/\}\]\s*,\s*"pins"\s*:/g, '}]},"pins":')
         .replace(/[\u2018\u2019]/g, "'").replace(/[\u201C\u201D]/g, '"')
-        .replace(/[\u2013\u2014]/g, '-').replace(/\u00A0/g, ' ')
+        .replace(/([A-Za-z,;.!?)])\s*\u2014\s*(?=[A-Za-z(])/g, '$1 - ').replace(/[\u2013\u2014]/g, '-').replace(/\u00A0/g, ' ')
         .replace(/\\'/g, "'").replace(/\t/g, ' ')
         .replace(/"([^"\\]*(\\.[^"\\]*)*)"/g, function(x){ return x.replace(/\n/g,' ').replace(/\r/g,' '); });
       try { return JSON.parse(s); } catch(e) {}

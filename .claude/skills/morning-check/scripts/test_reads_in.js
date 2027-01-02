@@ -1,0 +1,33 @@
+// "I read best in": one choice, the same setting Translate uses.
+const { chromium } = require('./pw'), fs = require('fs'), path = require('path'), fx = require('./fixture');
+const BASE = process.env.SF_BASE || 'http://localhost:8765/', REPO = path.join(__dirname, '../../../..');
+let fails = 0; const ok = (c, m) => { if (!c) { fails++; process.exitCode = 1; } console.log((c ? 'ok   ' : 'FAIL ') + m); };
+(async () => {
+  const list = f => eval(fs.readFileSync(path.join(REPO, f), 'utf8').match(/var (?:LANGS|READS) = (\[\s*\['', 'English'[^;]*\]);/)[1]);
+  ok(JSON.stringify(list('app.html')) === JSON.stringify(list('sf-translate.js')), 'the choices are Translate\'s own list');
+  const b = await chromium.launch(), ctx = await b.newContext({ viewport: { width: 375, height: 800 } }); await require('./fontroute')(ctx);
+  const p = await ctx.newPage(), errs = []; p.on('pageerror', e => errs.push(e.message)); const asked = [];
+  await p.route('**/api/**', r => r.fulfill({ status: 500, contentType: 'application/json', body: '{}' }));
+  await p.route('**/api/translate', r => { const q = JSON.parse(r.request().postData()); asked.push(q); r.fulfill({ contentType: 'application/json', body: JSON.stringify({ texts: q.texts.map(t => '«' + t + '»') }) }); });
+  await p.goto(BASE + 'favicon.png');
+  await p.evaluate(({ u, plan }) => { localStorage.clear(); delete u.grade; localStorage.setItem('studyflow_user', JSON.stringify(u)); localStorage.setItem('studyflow_onboarded', '1'); const ns = 'sfu:' + u.email + '|'; localStorage.setItem(ns + 'studyflow_plan', JSON.stringify(plan)); localStorage.setItem(ns + 'studyflow_plans', JSON.stringify([plan])); localStorage.setItem(ns + 'studyflow_current_day', '0'); }, { u: fx.user, plan: fx.plan });
+  const state = () => p.evaluate(() => [localStorage.getItem('studyflow_translate'), JSON.parse(localStorage.getItem('studyflow_user')).readsIn || '']);
+  await p.goto(BASE + 'app.html', { waitUntil: 'load' }); await p.waitForTimeout(500);
+  ok((await state())[0] === null, 'nobody is translated without asking');
+  await p.evaluate(() => goToStep('grade')); await p.waitForTimeout(500);
+  ok(await p.locator('#reads-in').isVisible() && await p.locator('#reads-in').inputValue() === '', 'the grade screen asks, on English');
+  if (process.env.READS_SHOTS) await p.screenshot({ path: process.env.READS_SHOTS + '/grade.png' });
+  await p.selectOption('#reads-in', 'ko'); ok(String(await state()) === 'ko,ko', 'Korean is saved for Translate and on the account');
+  ok(await p.evaluate(() => currentStep) === 'grade', 'choosing a language does not leave the screen');
+  await p.evaluate(() => goToStep('review')); await p.waitForTimeout(500);
+  ok(await p.locator('#reads-review').inputValue() === 'ko', 'the check-your-answers screen shows it, grade asked or not');
+  ok(await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth), 'and fits a phone');
+  if (process.env.READS_SHOTS) await p.screenshot({ path: process.env.READS_SHOTS + '/review.png', fullPage: true });
+  await p.goto(BASE + 'lesson.html', { waitUntil: 'load' }); await p.waitForTimeout(2500);
+  ok(await p.evaluate(() => SFTranslate.current()) === 'ko' && asked.length && asked.every(a => JSON.stringify(a).includes('ko')), 'the lesson opens in Korean');
+  await p.goto(BASE + 'app.html', { waitUntil: 'load' }); await p.evaluate(() => goToStep('review')); await p.waitForTimeout(400);
+  await p.selectOption('#reads-review', ''); ok(String(await state()) === ',', 'English clears it');
+  ok(/if \(same && existing\.readsIn\) user\.readsIn = existing\.readsIn;/.test(fs.readFileSync(path.join(REPO, 'login.html'), 'utf8')), 'signing in again keeps it');
+  ok(!errs.length, 'no page errors ' + errs.join('|')); await b.close();
+  console.log(fails ? fails + ' FAILED' : 'READS IN OK');
+})().catch(e => { console.log('FAIL ' + e.stack); process.exitCode = 1; });

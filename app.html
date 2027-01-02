@@ -203,6 +203,9 @@
   .review dt, .review .rv-k { flex: 0 0 7.2rem; font-size: .9rem; font-weight: 500; color: var(--muted); }
   .rv-v { flex: 1; min-width: 0; font-size: .95rem; font-weight: 600; line-height: 1.45; overflow-wrap: anywhere; }
   .rv-v small { display: block; font-weight: 400; color: var(--muted); font-size: .82rem; margin-top: .1rem; }
+  .reads { display: flex; align-items: center; gap: .7rem; margin: 0 0 1.1rem; font-weight: 500; color: var(--ink); }
+  /* 16px: a phone zooms the page into a smaller one */
+  .reads-in { font: 500 16px/1.3 'DM Sans', sans-serif; color: var(--ink); background: var(--card, #fff); border: 1.5px solid var(--line-strong); border-radius: 12px; padding: .5rem .7rem; min-height: 44px; max-width: 100%; }
   .rv-edit { flex: none; border: 0; background: none; cursor: pointer; font-size: .84rem; font-weight: 600; color: var(--blue-deep); padding: .15rem .4rem; border-radius: 8px; }
   @media (hover: hover) and (pointer: fine) { .rv-edit:hover { background: var(--blue-mist); } }
   .review-note { font-size: .84rem; color: var(--muted); line-height: 1.55; margin-top: .8rem; text-align: center; }
@@ -499,6 +502,7 @@
   <section class="card" id="step-grade" aria-labelledby="h-grade">
     <h2 id="h-grade" tabindex="-1">What grade are you in?</h2>
     <p class="card-sub">So every question is worded for you, not for a textbook. We'll remember it.</p>
+    <div class="reads"><label for="reads-in">I read best in</label><select id="reads-in" class="reads-in" data-reads></select></div>
     <div class="choices grid" role="radiogroup" aria-labelledby="h-grade" data-group="grade"></div>
     <div class="step-actions"><button type="button" class="btn btn-primary btn-block btn-next" data-next>Continue</button></div>
   </section>
@@ -566,6 +570,8 @@
 <script src="/sf-questions.js"></script>
 <script src="/sf-request.js"></script>
 <script src="/sf-method.js"></script>
+<script src="/sf-bites.js"></script>
+<script src="/sf-qcheck.js"></script>
 <script src="/sf-teacherway.js"></script>
 <script src="/sf-mathgen.js"></script>
 <script src="/sf-data.js"></script>
@@ -985,6 +991,37 @@
     advanceTimer = setTimeout(nextStep, 260);
   }
 
+  /* "I read best in" (Dec 2026): the language lessons open in. It is the same
+     setting as Translate's (sf-translate.js, which this page does not load), so
+     the list is that file's and test_reads_in.js keeps the two the same. */
+  var READS = [
+    ['', 'English'], ['es', 'Español'], ['zh-Hans', '简体中文'], ['zh-Hant', '繁體中文'], ['ja', '日本語'],
+    ['ko', '한국어'], ['fil', 'Filipino'], ['vi', 'Tiếng Việt'], ['fr', 'Français'], ['de', 'Deutsch'],
+    ['pt', 'Português'], ['ar', 'العربية'], ['hi', 'हिन्दी'], ['ru', 'Русский']
+  ];
+  function readsIn() {
+    try {
+      var k = localStorage.getItem('studyflow_translate');
+      return k === null ? JSON.parse(SFStore.getItem('studyflow_user') || '{}').readsIn || '' : k;
+    } catch (e) { return ''; }
+  }
+  function readsOptions() {
+    var now = readsIn();
+    return READS.map(function (l) {
+      return '<option value="' + l[0] + '" lang="' + (l[0] || 'en') + '"' + (l[0] === now ? ' selected' : '') + '>' + l[1] + '</option>';
+    }).join('');
+  }
+  function saveReadsIn(code) {
+    try {
+      localStorage.setItem('studyflow_translate', code);
+      var u = JSON.parse(SFStore.getItem('studyflow_user') || '{}');
+      if (u && u.email) { if (code) u.readsIn = code; else delete u.readsIn; SFStore.setItem('studyflow_user', JSON.stringify(u)); }
+    } catch (e) {}
+    document.querySelectorAll('[data-reads]').forEach(function (s) { s.value = code; });
+  }
+  document.getElementById('reads-in').innerHTML = readsOptions();
+  document.addEventListener('change', function (e) { if (e.target.matches && e.target.matches('[data-reads]')) saveReadsIn(e.target.value); });
+
   function saveGradeToProfile(g) {
     try {
       var u = JSON.parse(SFStore.getItem('studyflow_user') || '{}');
@@ -1209,13 +1246,14 @@
       row('You know', escHtml((choiceOf('known', selectedDifficulty) || {}).t || 'Not chosen'), '', 'known') +
       row('Goal', escHtml((choiceOf('goal', selectedGoal) || {}).t || 'Not chosen'), '', 'goal') +
       row('Grade', escHtml((choiceOf('grade', intake.grade) || {}).t || 'Not chosen'), '', 'grade') +
+      '<li><label class="rv-k" for="reads-review">I read best in</label><span class="rv-v"><select id="reads-review" class="reads-in" data-reads>' + readsOptions() + '</select></span></li>' +
       row('Focus', focus ? '“' + escHtml(focus) + '”' : '<span style="font-weight:400;color:var(--muted)">Nothing specific</span>', focus ? '<span id="focus-reply" aria-live="polite">Reading your request\u2026</span>' : '', 'focus');
     list.innerHTML = html;
     if (focus) { try { showRequestReply(notes); } catch (e) { console.warn('[request]', e && e.message); } }
     try { showMethod(); } catch (e) { console.warn('[method]', e && e.message); }
     var btn = document.getElementById('build-btn');
     btn.textContent = d === null ? 'Build my study plan' : 'Build my ' + n + '-day plan';
-    var mins = Math.max(1, Math.round(n * 40 / 60));
+    var mins = n + 1;   // one day alone took 77-102s, five took 304s
     var note = 'Takes about ' + mins + ' minute' + (mins === 1 ? '' : 's') + '. Keep this tab open while it builds.';
     if (notes.length > NOTES_PROMPT_CAP) note += ' Your notes are long, so the first ~' + Math.round(NOTES_PROMPT_CAP / 6.2).toLocaleString() + ' words shape the plan.';
     document.getElementById('review-note').textContent = note;
@@ -2782,7 +2820,8 @@
 
     english: [[3, ['iambic', 'metaphor', 'simile', 'alliteration', 'protagonist',
                    'shakespeare', 'sonnet', 'rhetoric', 'personification',
-                   'foreshadowing', 'literary device']],
+                   'foreshadowing', 'literary device', 'main idea', 'comma splice',
+                   'run-on sentence', 'sentence fragment', 'reading comprehension', 'topic sentence']],
               [2, ['literature', 'poetry', 'poem', 'novel', 'narrative', 'prose',
                    'symbolism', 'stanza', 'thesis statement']],
               [1, ['english', 'author', 'character', 'theme', 'grammar', 'essay',
@@ -2855,7 +2894,7 @@
   var LANG_NAMES = 'russian|mandarin|cantonese|hawaiian|hindi|vietnamese|tagalog|filipino|swahili|dutch|turkish|greek|hebrew|polish|urdu|bengali|persian|farsi|thai|indonesian|ʻōlelo hawaiʻi|ukrainian|czech|swedish|norwegian|danish|finnish|hungarian|romanian|samoan|tongan|maori|ilocano|nepali|tamil|telugu|punjabi|malay|serbian|croatian|afrikaans|yiddish|esperanto|irish|welsh|catalan|american sign language|asl';
   var LANG_TITLE = new RegExp('^(?:' + LANG_NAMES + ')(?:\\s+(?:chinese|language))?\\s*(?:[:\\-\u2013\u2014]|$|\\s+(?:language|vocab|vocabulary|words|phrases|greetings|grammar|verbs?|tenses?|conversation|tones|pronunciation|alphabet|characters|script|numbers|for beginners|[0-9]+|i{1,3}|101)\\b)');
   var LANG_LEARN = new RegExp('\\b(?:learn(?:ing)?|speak(?:ing)?|beginner|intro(?:duction)? to|basic)\\s+(?:' + LANG_NAMES + ')\\b(?!\\s+(?:history|culture|art|food|cooking|literature|politics))');
-  var MATH_TITLE = /order of operations|\b(?:pemdas|bodmas|gemdas)\b|surface areas?|area and perimeter|perimeter and area|volumes? of (?:rectangular |triangular )?(?:prisms?|cylinders?|cones?|spheres?|pyramids?|boxes)|\bpercent(?:age)?s? (?:of|change|increase|decrease|discounts?|word problems)|\bunit rates?\b|(?:adding|subtracting|multiplying|dividing|comparing|ordering|rounding) (?:and \w+ )?(?:integers|decimals|fractions|whole numbers|numbers|negative numbers)|^\s*inequalities\s*$|\b(?:solving|graphing|writing|linear|compound|step|absolute value) inequalities\b|\b(?:arithmetic|geometric|number|numerical) (?:sequences?|patterns?)\b|\bnth term\b|^\s*sequences(?: and (?:series|patterns))?\s*$|\badd(?:ing)? (?:and subtract(?:ing)? )?fractions\b|\b(?:un)?like denominators\b|\btrigonometr|\bsoh.?cah.?toa\b|\bsines?\b.*\bcosines?\b|^\s*(?:finding |introduction to |intro to |understanding )?(?:the )?percent(?:age)?s?\s*$|\b(?:part|whole)\b.*\bpercent|^\s*percent(?:age)? equations?\b|\b(?:gcf|lcm)\b|\b(?:square|cube) roots?\b|\bperfect (?:squares|cubes)\b|\birrational numbers\b|\bcompound events\b|\bsimilar figures\b|\b(?:integers|decimals|place value|word problems|box plots?|coordinate plane|scientific notation|scale drawings?|simple interest|similar triangles|scale factor)\b|factors and multiples|greatest common factor|least common multiple|\bnets of (?:3d|three|solids|prisms)|mean,? (?:and )?median|\bareas? of (?:a |an )?(?:triang|trapez|parallelogram)|\b(?:trapezoid|parallelogram)s? areas?\b|\bvolumes? of (?:a |an )(?:cone|sphere)\b|\bcones? and spheres? volumes?\b|\bsubstitution method\b|\bsystems? (?:of equations )?by substitution|\b(?:multiply(?:ing)?|multiplication of) (?:and \w+ )?fractions\b|\bfractions? of (?:a |an )?(?:number|set|amount|quantity)\b|^\s*(?:(?:simple|basic|theoretical|experimental|introduction to|intro to|understanding)(?: and \w+)? )?probability\s*$|\bprobability of (?:simple|compound|two|independent) events\b|\blike terms\b|\bdistributive property\b|\bequivalent expressions\b|\b(?:simplify|expand)(?:ing)? (?:algebraic |linear )?(?:expressions|brackets|parentheses)\b|\bmultiply(?:ing)? powers\b|\bdivid(?:e|ing) powers\b|\bpowers with the same base\b|\bpercent(?:age)? errors?\b|\bpolygons? angles?\b|\bangles? (?:in|of) (?:a |an )?(?:regular )?polygons?\b|\binterior angles? of (?:a |an )?(?:regular )?polygons?\b|\bangle sum of (?:a |an )?polygons?\b|\b(?:interior and exterior|exterior and interior) angles\b.*\bpolygons?\b/;
+  var MATH_TITLE = /order of operations|\bequations?\b|\blong division\b|\babsolute values?\b|\bcircumference\b|\bdistributive property\b|\blike terms\b|\bgraphing (?:linear |straight )?(?:lines|functions)\b|\b(?:pemdas|bodmas|gemdas)\b|surface areas?|area and perimeter|perimeter and area|volumes? of (?:rectangular |triangular )?(?:prisms?|cylinders?|cones?|spheres?|pyramids?|boxes)|\bpercent(?:age)?s? (?:of|change|increase|decrease|discounts?|word problems)|\bunit rates?\b|(?:adding|subtracting|multiplying|dividing|comparing|ordering|rounding) (?:and \w+ )?(?:integers|decimals|fractions|whole numbers|numbers|negative numbers)|^\s*inequalities\s*$|\b(?:solving|graphing|writing|linear|compound|step|absolute value) inequalities\b|\b(?:arithmetic|geometric|number|numerical) (?:sequences?|patterns?)\b|\bnth term\b|^\s*sequences(?: and (?:series|patterns))?\s*$|\badd(?:ing)? (?:and subtract(?:ing)? )?fractions\b|\b(?:un)?like denominators\b|\btrigonometr|\bsoh.?cah.?toa\b|\bsines?\b.*\bcosines?\b|^\s*(?:finding |introduction to |intro to |understanding )?(?:the )?percent(?:age)?s?\s*$|\b(?:part|whole)\b.*\bpercent|^\s*percent(?:age)? equations?\b|\b(?:gcf|lcm)\b|\b(?:square|cube) roots?\b|\bperfect (?:squares|cubes)\b|\birrational numbers\b|\bcompound events\b|\bsimilar figures\b|\b(?:integers|decimals|place value|word problems|box plots?|coordinate plane|scientific notation|scale drawings?|simple interest|similar triangles|scale factor)\b|factors and multiples|greatest common factor|least common multiple|\bnets of (?:3d|three|solids|prisms)|mean,? (?:and )?median|\bareas? of (?:a |an )?(?:triang|trapez|parallelogram)|\b(?:trapezoid|parallelogram)s? areas?\b|\bvolumes? of (?:a |an )(?:cone|sphere)\b|\bcones? and spheres? volumes?\b|\bsubstitution method\b|\bsystems? (?:of equations )?by substitution|\b(?:multiply(?:ing)?|multiplication of) (?:and \w+ )?fractions\b|\bfractions? of (?:a |an )?(?:number|set|amount|quantity)\b|^\s*(?:(?:simple|basic|theoretical|experimental|introduction to|intro to|understanding)(?: and \w+)? )?probability\s*$|\bprobability of (?:simple|compound|two|independent) events\b|\bequivalent expressions\b|\b(?:simplify|expand)(?:ing)? (?:algebraic |linear )?(?:expressions|brackets|parentheses)\b|\bmultiply(?:ing)? powers\b|\bdivid(?:e|ing) powers\b|\bpowers with the same base\b|\bpercent(?:age)? errors?\b|\bpolygons? angles?\b|\bangles? (?:in|of) (?:a |an )?(?:regular )?polygons?\b|\binterior angles? of (?:a |an )?(?:regular )?polygons?\b|\bangle sum of (?:a |an )?polygons?\b|\b(?:interior and exterior|exterior and interior) angles\b.*\bpolygons?\b/;
   /* "Art: scale drawings" and "Nutrition: percent of daily value" name their own
      subject before the colon, so only that part is read - unless it is just a
      place in the course ("Chapter 3: Decimals"). */
@@ -2863,7 +2902,10 @@
     var m = /^\s*([^:\u2013\u2014]+?)\s*(?:[:\u2013\u2014]| - )/.exec(head);
     return !m || /^(?:grade|year|chapter|unit|lesson|week|day|module|topic|section|part|test|quiz|homework|review)?\s*[\d.]*(?:st|nd|rd|th)?\s*(?:grade)?$/.test(m[1]) ? head : m[1];
   }
-  var NOT_MATH_TITLE = /\bcells?\b|biolog|chemi|physic|diffusion|enzyme|lung|leaf|leaves|organism|histor|social|health|racial|gender|income|wealth|global|economic|programming|python|java|\bcode|coding|binary|computer/;
+  /* "Solving two-step equations" with its own notes tied with another subject and
+     came out general: not one equation in the plan (Dec 30). An equation in a
+     title is maths unless it is one of these. */
+  var NOT_MATH_TITLE = /balanc|redox|half.?equation|word equations|of motion|kinematic|maxwell|bernoulli|\bcells?\b|biolog|chemi|physic|diffusion|enzyme|lung|leaf|leaves|organism|histor|social|health|racial|gender|income|wealth|global|economic|programming|python|java|\bcode|coding|binary|computer/;
   function classifySubject(subjectName, notes) {
     /* The typed subject is a deliberate signal, so it counts for more than a
        word that happens to appear in the notes. */
@@ -2885,6 +2927,7 @@
        "painting" - so neither got a single equation. A title that says Math:
        is maths, and so is one that names a maths skill outright. Tested on the
        TITLE only, never the notes. */
+    if (/\bchemical equations?\b|\bbalanc\w+ equations?\b/.test(head)) return 'science';
     if (/\bmath(?:s|ematics)?\s*[:\-\u2013\u2014]/.test(head) || (MATH_TITLE.test(mathHead(head)) && !NOT_MATH_TITLE.test(head))) return 'math';
 
     var scores = {}, best = 'general', bestScore = 0, second = 0;
@@ -4250,6 +4293,18 @@
           .replace('12 solvable equations', nEq + ' solvable equations');
       }
 
+      var dataRule =
+        (window.SFData && SFData.allowed(subjectType) && !topicOnly ?
+        '10. data: ONLY if the notes give at least 3 rows of real numbers (a table, measurements, prices, amounts over time).\n' +
+        '   Copy the numbers EXACTLY from the notes; never invent, estimate or round. Otherwise "data": null.\n' +
+        '   {"title":"","cols":[{"name":"","unit":""},{"name":"","unit":""}],"rows":[["","",""]],"chart":"line|bars|donut|scatter|none",\n' +
+        '    "takeaway":"one sentence: what the numbers show","notice":"one sentence: the thing to notice in them",\n' +
+        '    "rule":{"col":2,"op":"divide","a":1,"b":0}}\n' +
+        '   First column names each row (or is the number along the bottom); the other columns are numbers only.\n' +
+        '   chart: line = a number that changes along a number; bars = named things compared; donut = parts of one\n' +
+        '   whole adding to 100%; scatter = 5+ pairs to look for a pattern; none = a table is clearer.\n' +
+        '   rule: ONLY when one column is worked out from two others on every row (col = a OP b; op is divide, multiply,\n' +
+        '   add, subtract or percent; numbers are column positions from 0). Otherwise leave "rule" out.\n' : '');
       var promptHead =
         'You are a careful teacher preparing a study day for a ' + (strategy.label||'General') + ' student.\n' +
         'Your job is to test what the notes actually say, at the level the notes are written.\n\n' +
@@ -4541,17 +4596,7 @@
            subjects that get data cards, and only when the notes hold real
            figures: the code builds the chart and every data question's answer
            key from this table, so a made-up row would teach a made-up fact. */
-        (window.SFData && SFData.allowed(subjectType) && !topicOnly ?
-        '10. data: ONLY if the notes give at least 3 rows of real numbers (a table, measurements, prices, amounts over time).\n' +
-        '   Copy the numbers EXACTLY from the notes; never invent, estimate or round. Otherwise "data": null.\n' +
-        '   {"title":"","cols":[{"name":"","unit":""},{"name":"","unit":""}],"rows":[["","",""]],"chart":"line|bars|donut|scatter|none",\n' +
-        '    "takeaway":"one sentence: what the numbers show","notice":"one sentence: the thing to notice in them",\n' +
-        '    "rule":{"col":2,"op":"divide","a":1,"b":0}}\n' +
-        '   First column names each row (or is the number along the bottom); the other columns are numbers only.\n' +
-        '   chart: line = a number that changes along a number; bars = named things compared; donut = parts of one\n' +
-        '   whole adding to 100%; scatter = 5+ pairs to look for a pattern; none = a table is clearer.\n' +
-        '   rule: ONLY when one column is worked out from two others on every row (col = a OP b; op is divide, multiply,\n' +
-        '   add, subtract or percent; numbers are column positions from 0). Otherwise leave "rule" out.\n' : '') +
+        dataRule +
         questionInstructions +
         /* The line above names the exact types this subject wants, but only as
            a tally ("3 MCQ, 2 True/False..."), and the model reads that as a
@@ -4647,6 +4692,8 @@
         '  order with its capital and end mark on the word: ["Estudio","español","todos","los","días."].\n' +
         '  At least 4 words, every mark joined to its word. Never jumble them (the app does) or leave one out. "translation" is what it means in\n' +
         '  English when the sentence is in another language, else "". Never the sentence itself.\n' : '') +
+        (/"type":"sequence"/.test(questionSchema) ? 'sequence: write "items" already in the RIGHT order, first to last (the app shuffles them). Only\n' +
+        '  steps where one clearly has to come before the next, never things that happen together.\n' : '') +
         'dictation: "text" is ONE short sentence (5-14 words) IN THE LANGUAGE BEING LEARNED,\n' +
         '  using the notes\' vocabulary and grammar; "blank" is ONE word copied exactly from it\n' +
         '  (accents included) - the word the day is practising, never "the" or "a";\n' +
@@ -4712,6 +4759,114 @@
       var lessonPrompt = promptHead +
         '\nTHIS CALL WRITES THE LESSON ONLY. Do NOT write any questions: they are written in a second call that is shown this lesson.\n' +
         OUT_LINE + lessonShape;
+      /* A LESSON IN BITES (Dec 2026, sf-bites.js): the lesson call has its own
+         short prompt. What the day is goes in; the order its bites are taught
+         in, the rules and the checks are that file's. Without the file the
+         prompt above is used, and a reply with no bites is an ordinary lesson. */
+      function bitesFor() {
+        var built = (results || []).slice(0, dayNum - 1), seen = false;
+        built.forEach(function (d, i) { if (d && (subs.length < 2 || i % subs.length === (dayNum - 1) % subs.length)) seen = true; });
+        built = built.filter(Boolean);
+        return {
+          family: subjectType, sub: sub && !sub.dynamic ? sub.key : '', like: sub && sub.like, kind: sub && sub.kind, material: sub && sub.material,
+          topic: subjectType === 'math' ? (sysDay ? 'systems' : famKey || '') : '',
+          subject: subject, notes: notesForPrompt, topicOnly: topicOnly, day: dayNum, days: totalDays, partSeen: seen,
+          part: sub && subs.length > 1 && (dayNum <= subs.length || !isLast) ? (sub.dynamic ? sub.focus : sub.label) : '',
+          brief: learnerBrief,
+          extra: (window.SFRequest ? SFRequest.lines(edits) : '') + (window.SFMethod ? SFMethod.lines(planMethod) : ''),
+          taught: SFBites.taughtFrom(built), dataRule: dataRule
+        };
+      }
+      /* The second look and the repair. Neither may cost the plan anything: a
+         failure, a slow answer or junk is the same as "no problems found". */
+      function askSide(text, job, ms, plain) {
+        var ctrl = (typeof AbortController !== 'undefined') ? new AbortController() : null, t;
+        return Promise.race([
+          (window.SFAuth ? SFAuth.apiFetch : fetch)('api/generate', { method: 'POST', headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(job ? { prompt: text, job: job } : { prompt: text }), signal: ctrl ? ctrl.signal : undefined })
+            .then(function (res) { return res.ok ? res.json() : null; })
+            .then(function (d) { var w = String(d && (d.result || d.plan) || ''); if (plain) return w; var a = w.indexOf('{'), z = w.lastIndexOf('}'); if (!(a > -1 && z > a)) return null;
+              var o = null; try { o = JSON.parse(w.slice(a, z + 1)); } catch (e) { /* a bracket out of place: gather picks the pieces up */ }
+              return SFBites.gather(w, o, repairJSON); }),
+          new Promise(function (ok) { t = setTimeout(function () { if (ctrl) ctrl.abort(); ok(null); }, window.SF_SIDE_MS || ms || 25000); })
+        ]).then(function (o) { clearTimeout(t); return o; }, function () { clearTimeout(t); return null; });
+      }
+      /* The repair, at most 3 bites a call and the calls side by side: Haiku 5.5
+         writes truer repairs than 4.5 (its Calvin cycle no longer "breaks
+         carbon dioxide into pieces"), but six bites in one call took 52s. */
+      function askFix(c, L, found) {
+        var ns = [], groups = [];
+        found.forEach(function (x) { if (ns.indexOf(x.n) < 0) ns.push(x.n); });
+        ns.sort(function (a, b) { return a - b; });
+        for (var i = 0; i < ns.length; i += 3) groups.push(ns.slice(i, i + 3));
+        return Promise.all(groups.map(function (g) {
+          return askSide(SFBites.fixPrompt(c, L, found.filter(function (x) { return g.indexOf(x.n) > -1; })), 'check', 40000);
+        })).then(function (r) {
+          r = r.filter(Boolean);
+          return !r.length ? null : { bites: r.reduce(function (o, x) { return o.concat(Array.isArray(x.bites) ? x.bites : []); }, []),
+                                      myth: r.reduce(function (m, x) { return m || x.myth || null; }, null) };
+        });
+      }
+      /* A checked lesson with the old fields filled in, or null when what is
+         left is too little to teach with. */
+      function checkBites(c, L) {
+        var order = SFBites.orderFor(c), first = SFBites.faults(L, c), found = first.hard.concat(first.mend);
+        return askSide(SFBites.lookPrompt(c, L), 'check').then(function (o) {
+          var seen = SFBites.readLook(o, L);
+          found = found.concat(seen);
+          if (!found.length) return { L: L, left: [] };
+          return askFix(c, L, found).then(function (fx) {
+            var N = fx ? SFBites.applyFix(L, fx, { myth: found.some(function (x) { return x.n === 0; }) }) : L, fixed = N.fixed || [];
+            console.log('[gen] day ' + dayNum + ' lesson: ' + found.length + ' problem(s), ' + fixed.length + ' rewritten');
+            return { L: N, left: SFBites.faults(N, c).hard.concat(seen.filter(function (x) { return fixed.indexOf(x.n) < 0; })) };
+          });
+        }).then(function (x) {
+          var out = SFBites.settle(x.L, x.left, order), plain = null;
+          if (!out && attempt >= MAX_RETRIES) {
+            /* the last try: an ordinary lesson page from the good ones */
+            plain = x.L.bites.filter(function (b, i) { return !x.left.some(function (p) { return p.n === i + 1 && !p.mend; }); });
+            if (!plain.length) return null;
+            out = { title: x.L.title, microTopic: x.L.microTopic, briefing: x.L.briefing, bites: plain, myth: null, recap: plain.map(function (b) { return b.head; }), data: x.L.data };
+          }
+          if (!out) return null;
+          SFBites.derive(out, order);
+          if (plain) delete out.bites;
+          return out;
+        });
+      }
+      /* The second look at the practice questions (sf-qcheck.js, Dec 31). It runs
+         WHILE the next day is being written, one day's look at a time, so a
+         plan waits only for the last day's. The day is already whole: a look
+         that fails, or is still out when the plan must be saved, changes
+         nothing. finish() waits on qLooks. */
+      function lookAtQuestions(day) {
+        if (!window.SFQCheck || !day.questions.length) return;
+        /* nothing in here may throw: the day's own catch would write it all again */
+        var c = window.SFBites ? bitesFor() : { subject: subject, notes: notesForPrompt, topicOnly: topicOnly, brief: learnerBrief };
+        c.lesson = (day.bites || []).map(function (b) { return '- ' + b.head + ' ' + b.say; }).join('\n') || String(day.content || '').slice(0, 1500);
+        qLooks = qLooks.then(function () {
+          if (limitHit || signInLost) return;
+          return SFQCheck.run(c, day.questions, {
+            ask: function (text, ms) { return askSide(text, 'check', ms, true); },
+            sanitize: sanitizeDayQuestions, parse: repairJSON
+          }).then(function (r) {
+            if (r.found.length) console.log('[gen] day ' + dayNum + ' questions: ' + r.found.length + ' problem(s), ' + Object.keys(r.fixed).length + ' rewritten, ' + (day.questions.length - r.questions.length) + ' dropped');
+            if (!done) day.questions = r.questions;
+          });
+        }).catch(function () { /* the day stands as it was */ });
+      }
+      function writeLesson() {
+        if (!window.SFBites) return askPart('lesson', lessonPrompt);
+        var c = bitesFor();
+        return askPart('lesson', SFBites.prompt(c)).then(function (o) {
+          var L = SFBites.clean(o, { taught: c.taught });
+          if (!L) return o;
+          buildDayTitle(dayNum, L.title);
+          say('lesson check');
+          return checkBites(c, L).then(function (d) { return d || {}; });
+        });
+      }
+
       function questionsPrompt(lesson) {
         var names = [];
         (lesson.keyTerms || []).slice(0, 8).forEach(function (k) { names.push(String(k && (k.term || k) || '').slice(0, 60)); });
@@ -4726,6 +4881,7 @@
            here and rotated by day: sf-questions.js VERSIONS. Questions call only. */
         var versions = window.SFQuestions && SFQuestions.versionPlan
           ? SFQuestions.versionPlan(sub ? sub.types : questionSchema, dayNum, subjectType) : '';
+        if (lesson.bites && window.SFBites) ctx += SFBites.context(lesson);
         return promptHead + ctx + versions +
           '\nTHIS CALL WRITES THE QUESTIONS ONLY. Return exactly this shape and nothing else - no lesson fields:\n' +
           OUT_LINE + '{"questions":[' + questionSchema + ']}';
@@ -4742,6 +4898,10 @@
         'every field and every question, but SHORT: each explanation, hint, why and definition one\n' +
         'sentence under 120 characters; content 3 sentences; workedExample 3 steps; at most 3\n' +
         'concepts; leave out every optional "visual" field.\n\n';
+
+      var SHORT_BITES =
+        'LENGTH LIMIT - the last attempt at this lesson ran out of time. Return the SAME JSON with 4 bites,\n' +
+        'not 6, and every sentence as short as it can be. Leave "data" null.\n\n';
 
       /* Each half is asked for until it works; a half that worked is kept
          across attempts. `short` is set for a half that timed out, so its
@@ -4763,7 +4923,7 @@
         return (window.SFAuth ? SFAuth.apiFetch : fetch)('api/generate', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ prompt: (short[which] ? SHORT_RETRY : '') + text }),
+          body: JSON.stringify({ prompt: (short[which] ? (which === 'lesson' && window.SFBites ? SHORT_BITES : SHORT_RETRY) : '') + text }),
           signal: ctrl ? ctrl.signal : undefined,
           keepalive: true  // tells browser to keep this fetch alive even if tab goes background
         })
@@ -4787,6 +4947,7 @@
           var raw = data.result || data.plan || '';
           if (!raw || raw.trim().length < 10) throw new Error('Empty API response');
           var obj = repairJSON(raw);
+          if (which === 'lesson' && window.SFBites) obj = SFBites.gather(raw, obj, repairJSON);
           if (!obj || typeof obj !== 'object') throw new Error('JSON unrecoverable');
           console.log('[gen] day ' + dayNum + ' ' + which + ': ' + Math.round((Date.now() - t0) / 1000) + 's' +
                       (data.out ? ', ' + data.out + ' tokens' : '') + (data.truncated ? ', TRUNCATED' : ''));
@@ -4803,21 +4964,21 @@
         });
       }
 
+      function say(part) {
+        buildDayPart(dayNum, part, attempt, MAX_RETRIES);
+        setProgress(
+          attempt > 1
+            ? 'Trying day ' + dayNum + ' again (attempt ' + attempt + ' of ' + MAX_RETRIES + ')'
+            : (part === 'lesson check' ? 'Checking the lesson' : 'Writing the ' + part) + ' for day ' + dayNum + ' of ' + totalDays
+        );
+      }
+
       function tryFetch() {
         attempt++;
-        var label = 'day ' + dayNum + ' of ' + totalDays;
-        function say(part) {
-          buildDayPart(dayNum, part, attempt, MAX_RETRIES);
-          setProgress(
-            attempt > 1
-              ? 'Trying day ' + dayNum + ' again (attempt ' + attempt + ' of ' + MAX_RETRIES + ')'
-              : 'Writing the ' + part + ' for ' + label
-          );
-        }
         var chain = Promise.resolve();
         if (!partLesson) {
           say('lesson');
-          chain = askPart('lesson', lessonPrompt).then(function (o) {
+          chain = writeLesson().then(function (o) {
             /* repairJSON's last resort returns a day with a made-up title and
                no lesson. That is not a lesson; ask again. */
             if (!String(o.content || '').trim() && !(Array.isArray(o.concepts) && o.concepts.length) && !(Array.isArray(o.steps) && o.steps.length))
@@ -5107,6 +5268,8 @@
             day.subtopic = { key: sub.key, name: sub.name, parent: sub.parent,
                              covers: sub.covers, guide: sub.guide };
           }
+          /* An equation the lesson has already worked is not practice (invariant 7). */
+          if (day.bites && window.SFBites && Array.isArray(day.questions)) day.questions = day.questions.filter(function (q) { return !(q && q.equation && SFBites.clash(day, q.equation)); });
           sanitizeDayQuestions(day);
           /* A reply that parsed but kept almost no questions is a broken day,
              not a short one: repairJSON's last resort keeps the title and
@@ -5116,6 +5279,11 @@
             partQs = null;   // ask for the questions again; the lesson was fine
             throw new Error('Only ' + day.questions.length + ' questions survived');
           }
+          lookAtQuestions(day);
+          /* Real photos for the first lesson's steps. Never waited for: a plan
+             saved before they land asks again when the lesson opens. Later days
+             are picked during the lesson before them (predrawNextDay). */
+          if (dayNum === 1 && window.SFBites && SFBites.askPhotos) SFBites.askPhotos(day, subjectType).then(function (p) { if (p) day.stepPhotos = p; });
           callback(null, day);
         })
         .catch(function(err) {
@@ -5164,8 +5332,9 @@
        Waves of two were tried in between and did not help, because two
        concurrent day calls is already one too many.
 
-       The cost is honest and it is real: a day takes ~40s, so a 3-day plan
-       is about two minutes and a 14-day plan about nine. That is the price
+       The cost is honest and it is real: a day takes ~60s (lesson, check,
+       repair, questions: a real 5-day plan took 304s, Dec 31; the look at its questions runs beside the next day), so a 3-day plan
+       is about 3 minutes and a 14-day plan about fourteen. That is the price
        of a plan that arrives at all, and it is worth revisiting if the
        endpoint ever gets faster - but do NOT raise this without measuring
        long calls specifically. Short ones will always look fine. */
@@ -5178,7 +5347,7 @@
     /* Serial now, so the ceiling is per-day rather than per-wave, plus room
        for retries. A 14-day plan is allowed ~11 minutes before this fires and
        saves whatever has arrived. */
-    var globalMs = Math.max(330000, 60000 * Math.ceil(numDays / WAVE_SIZE) + 150000);
+    var globalMs = Math.max(330000, 85000 * Math.ceil(numDays / WAVE_SIZE) + 150000);
     var timeoutId = setTimeout(function() { finish(true); }, globalMs);
 
     /* ── Generation runs in WAVES, and a lost day does not lose the plan ──
@@ -5193,11 +5362,12 @@
        fourteen concurrent forty-second calls competing for one function; and
        a day that fails is simply absent from the plan rather than fatal.
        Only a plan with NO days at all is worth stopping for. */
-    var results, completed, settled, nextDay, done;
+    var results, completed, settled, nextDay, done, qLooks = Promise.resolve(), lookTimer = null;
 
     function finish(fromTimeout) {
       if (done) return;
       done = true;
+      clearTimeout(lookTimer);   // or it ends the NEXT build, after a retry, half done
       {
             if (fromTimeout) console.warn('[gen] global timeout - saving what arrived');
               // Save whatever came back, in order, holes removed.
@@ -5321,7 +5491,7 @@
 
     function generateAllParallel() {
       results = new Array(numDays);
-      completed = 0; settled = 0; nextDay = 1; done = false;
+      completed = 0; settled = 0; nextDay = 1; done = false; qLooks = Promise.resolve(); clearTimeout(lookTimer);
       setProgress('Starting on day 1\u2026');
 
       function pump() {
@@ -5334,7 +5504,12 @@
       function onSettled() {
         settled++;
         setProgress(completed + ' of ' + numDays + ' days ready');
-        if (settled === numDays) finish(false);
+        if (settled === numDays) {
+          setProgress('Checking the practice questions\u2026');
+          /* finish() runs once; the timer is for a look that never answers */
+          qLooks.then(function () { finish(false); });
+          lookTimer = setTimeout(function () { finish(false); }, window.SF_LOOK_MS || 75000);
+        }
         else pump();
       }
 
@@ -5622,7 +5797,7 @@
     var el = buildRow(dayNum);
     var s = el && el.querySelector('.bd-state');
     if (el && part === 'questions' && attempt === 1) { el.setAttribute('data-half', '1'); updateBar(document.querySelectorAll('#build-days .build-day')); }
-    if (s) s.textContent = attempt > 1 ? 'Trying again (' + attempt + ' of ' + max + ')\u2026' : 'Writing the ' + part + '\u2026';
+    if (s) s.textContent = attempt > 1 ? 'Trying again (' + attempt + ' of ' + max + ')\u2026' : part === 'lesson check' ? 'Checking the lesson\u2026' : 'Writing the ' + part + '\u2026';
   }
   function buildDayTitle(dayNum, title) {
     var el = buildRow(dayNum);

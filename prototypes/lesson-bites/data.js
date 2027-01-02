@@ -1,0 +1,128 @@
+/* The words of the demo. Written from what the app's own model wrote for the
+   new lesson shape (docs/teaching-design.md, section 6), then edited by hand.
+   k = how "look" is drawn. ans = which option is right. */
+var LESSONS = {
+  plant: {
+    tab: 'Photosynthesis', open: 'How does a plant eat?',
+    bites: [
+      { look: { k: 'pair', a: { icon: 'sun', text: 'By a window' }, b: { icon: 'moon', text: 'In a dark cupboard' }, note: 'After two weeks' },
+        head: 'Plants need light to live.', say: 'Both plants had the same soil and the same water. Only one plant had light.',
+        ask: 'What did the weak plant not have?', opts: ['Water', 'Light', 'Soil'], ans: 1,
+        yes: 'Right. Light is the only difference.', no: 'Both plants had soil and water. Look at what is different.' },
+      { look: { k: 'chain', rows: [{ in: [['sun', 'Light'], ['drop', 'Water'], ['wind', 'Air']], out: [['leaf', 'Leaf']] }] },
+        head: 'Three things go into a leaf.', say: 'Light comes from the sun. Water comes up from the roots. The leaf takes one gas from the air.',
+        word: ['carbon dioxide', 'a gas in the air that plants use'],
+        ask: 'Where does the water come from?', opts: ['The sun', 'The air', 'The roots'], ans: 2,
+        yes: 'Right. The roots drink water from the soil.', no: 'Read the second sentence again. The water comes up from below.' },
+      { look: { k: 'chain', rows: [{ in: [['sun', 'Light'], ['drop', 'Water']], out: [['battery', 'Energy'], ['wind', 'Oxygen']] }] },
+        head: 'Light breaks the water apart.', say: 'Oxygen leaves the leaf, and we breathe it. The leaf keeps the energy.',
+        word: ['light reactions', 'the step where light breaks water apart'],
+        ask: 'What does the leaf keep?', opts: ['The energy', 'The oxygen', 'The soil'], ans: 0,
+        yes: 'Right. The leaf needs the energy for the next step.', no: 'The oxygen leaves. The other thing stays in the leaf.' },
+      { look: { k: 'chain', rows: [{ dim: true, in: [['sun', 'Light'], ['drop', 'Water']], out: [['battery', 'Energy']] }, { in: [['battery', 'Energy'], ['wind', 'Carbon dioxide']], out: [['cube', 'Sugar']] }] },
+        head: 'The leaf uses that energy to make sugar.', say: 'The energy turns carbon dioxide into sugar. The sugar is the food of the plant.',
+        word: ['glucose', 'the sugar that a plant makes'],
+        ask: 'What does the leaf turn into sugar?', opts: ['Soil', 'Carbon dioxide', 'Oxygen'], ans: 1,
+        yes: 'Right. A gas from the air becomes sugar.', no: 'Look at the second row. The leaf takes this gas from the air.' },
+      { look: { k: 'chain', rows: [{ gone: 0, in: [['sun', 'Light'], ['drop', 'Water']], out: [['battery', 'Energy']] }, { in: [['battery', 'Energy'], ['wind', 'Carbon dioxide']], out: [['cube', 'Sugar']] }] },
+        head: 'Now take the light away.', say: 'The plant is in the dark cupboard. Follow the steps from the top.',
+        ask: 'What stops first?', opts: ['Making sugar', 'Drinking water', 'Breaking the water apart'], ans: 2,
+        yes: 'Right. Then there is no energy, and then there is no sugar.', no: 'Find the step that needs light.' }
+    ],
+    myth: { think: 'Plants eat soil.', actually: 'Plants make their own food in their leaves.', because: 'Both plants had the same soil. The plant without light still became weak.' },
+    recap: ['A leaf takes in light, water and carbon dioxide.', 'Light breaks the water apart and gives energy.', 'The energy turns carbon dioxide into sugar.'],
+    name: ['photosynthesis', 'how plants use light to make food']
+  },
+  equation: {
+    tab: 'Two-step equations', open: 'How do you find a number that is hidden?',
+    bites: [
+      { look: { k: 'bars', eq: '2x + 3 = 11', top: ['x', 'x', 3], bottom: 11 },
+        head: 'x is a number we do not know yet.', say: 'Two x and a 3 together are as long as 11. We want to find one x.',
+        word: ['variable', 'a letter that stands for a number'],
+        ask: 'What is added to the two x?', opts: ['2', '3', '11'], ans: 1,
+        yes: 'Right. The 3 is added at the end.', no: 'Look at the end of the top bar.' },
+      { look: { k: 'bars', eq: '2x = 8', was: '2x + 3 = 11', move: '− 3 on both sides', top: ['x', 'x', 3], bottom: 11, cut: 3 },
+        head: 'First, take 3 away from both sides.', say: 'Both bars lose 3, so they are still the same length. 11 − 3 = 8.',
+        ask: 'Why do we take 3 from both bars?', opts: ['To keep them equal', 'To make x bigger', 'Because 3 is a small number'], ans: 0,
+        yes: 'Right. The bars must stay the same length.', no: 'Think about what happens if only one bar gets shorter.' },
+      { look: { k: 'bars', eq: '2x = 8', top: ['x', 'x'], bottom: 8, split: 2, hide: '?' },
+        head: 'Then divide 8 by 2.', say: 'Two x are as long as 8. One x is half of that.',
+        ask: 'How long is one x?', opts: ['2', '6', '4'], ans: 2,
+        yes: 'Right. 8 ÷ 2 = 4, so x = 4.', no: 'Cut the 8 into two equal parts.' },
+      { look: { k: 'bars', eq: '2 × 4 + 3 = 11', top: ['4', '4', 3], bottom: 11 },
+        head: 'Put 4 back in to check.', say: 'Write 4 in the place of x. Both bars are 11 long, so 4 is right.',
+        ask: 'What would show that an answer is wrong?', opts: ['The answer is small', 'The two sides are not equal', 'The x is on the left'], ans: 1,
+        yes: 'Right. You can check every answer this way.', no: 'Think about the two bars. What must be true about them?' },
+      { look: { k: 'bars', eq: '3x = 15', was: '3x − 4 = 11', move: '+ 4 on both sides', top: ['x', 'x', 'x'], bottom: 15 },
+        head: 'Here is a new one. You finish it.', say: '4 was taken away, so the first move adds 4 to both sides. The last move is yours.',
+        ask: 'What is x?', opts: ['5', '12', '45'], ans: 0,
+        yes: 'Right. 15 ÷ 3 = 5. Check: 3 × 5 − 4 = 11.', no: 'Three x are as long as 15. Divide 15 into three equal parts.' }
+    ],
+    myth: { think: 'Divide first, to get x alone faster.', actually: 'Take off the added number first. Then divide.', because: 'In 2x + 3, the 3 was added last. So the 3 comes off first.' },
+    recap: ['Take away the added number, on both sides.', 'Then divide, on both sides.', 'Put your answer back in to check.'],
+    name: ['two-step equation', 'an equation you solve in two moves']
+  },
+  history: {
+    tab: 'American Revolution', open: 'Why did the American colonies fight Britain?',
+    bites: [
+      { look: { k: 'sides', a: 'Britain', b: 'Colonists', ev: [['1763', 'a', 'Ends a long war and has no money left']] },
+        head: 'Britain needed money.', say: 'The war cost a lot. Britain ruled colonies in America and wanted them to help pay.',
+        word: ['colony', 'a place ruled by a country far away'],
+        ask: 'Why did Britain need money?', opts: ['To buy tea', 'To pay for a war', 'To build Boston'], ans: 1,
+        yes: 'Right. The war left Britain with little money.', no: 'Look at what happened in 1763.' },
+      { look: { k: 'sides', a: 'Britain', b: 'Colonists', ev: [['1763', 'a', 'Ends a long war and has no money left'], ['1765', 'a', 'Puts a tax on paper'], ['', 'b', '“We had no vote on this tax!”']] },
+        head: 'Britain taxed them without asking.', say: 'Laws were made in the British Parliament. The colonists had no members there, so they had no vote.',
+        word: ['representation', 'having someone there who votes for you'],
+        ask: 'What did the colonists say was unfair?', opts: ['The paper was old', 'The war was long', 'They had no vote on the tax'], ans: 2,
+        yes: 'Right. They wanted a vote, not only a lower price.', no: 'Read what the colonists say in the picture.' },
+      { look: { k: 'sides', a: 'Britain', b: 'Colonists', ev: [['1765', 'a', 'Puts a tax on paper'], ['', 'b', '“We had no vote on this tax!”'], ['1770', 'a', 'Soldiers kill five people in Boston']] },
+        head: 'British soldiers killed five people.', say: 'This happened in the city of Boston. After it, many colonists were angrier at Britain.',
+        word: ['Boston Massacre', 'the name for this day in 1770'],
+        ask: 'Who killed the five people?', opts: ['British soldiers', 'Colonists', 'Sailors with tea'], ans: 0,
+        yes: 'Right. The colonists did not forget it.', no: 'Look at which side of the picture 1770 is on.' },
+      { look: { k: 'sides', a: 'Britain', b: 'Colonists', ev: [['1770', 'a', 'Soldiers kill five people in Boston'], ['1773', 'b', 'Throw British tea into the sea'], ['1774', 'a', 'Punishes them with hard new laws']] },
+        head: 'Each side answered the other.', say: 'The colonists threw away the tea to protest the taxes. Britain answered with punishment.',
+        word: ['protest', 'to show that you do not agree'],
+        ask: 'What did Britain do after the tea?', opts: ['Gave the colonists a vote', 'Made hard new laws', 'Stopped all taxes'], ans: 1,
+        yes: 'Right. The punishment made things worse.', no: 'Look at the last step, 1774.' },
+      { look: { k: 'sides', a: 'Britain', b: 'Colonists', ev: [['1765', 'a', 'A tax with no vote'], ['1770', 'a', 'Five people killed'], ['1773', 'b', 'Tea in the sea'], ['1774', 'a', 'Hard new laws'], ['1775', 'ab', 'The fighting begins']] },
+        head: 'In 1775 the fighting began.', say: 'Read the steps from the top. No single event started the war. Each step pushed the next one.',
+        ask: 'What was behind the anger from the start?', opts: ['Rules made without their vote', 'The price of tea', 'One bad day in 1775'], ans: 0,
+        yes: 'Right. That is the cause under all the events.', no: 'Go back to 1765. What did the colonists say?' }
+    ],
+    myth: { think: 'The colonists only wanted lower taxes.', actually: 'They wanted a vote on the taxes.', because: 'They said “no taxation without representation”. They had no members in Parliament.' },
+    recap: ['Britain needed money and taxed the colonies.', 'The colonists had no vote, so they said it was unfair.', 'Each side answered the other until fighting began in 1775.'],
+    name: ['American Revolution', 'the war the colonies fought to leave Britain']
+  },
+  spanish: {
+    tab: 'Spanish verbs', open: 'How does one Spanish word say who is talking?',
+    bites: [
+      { look: { k: 'say', lines: [['Habl|o', ' español.', 'I speak Spanish.'], ['¿Habl|as', ' inglés?', 'Do you speak English?']], plain: true },
+        head: 'Two people are talking.', say: 'The first person talks about themselves. The second person asks a question.',
+        ask: 'Which word means “I speak”?', opts: ['Hablo', 'Hablas', 'Inglés'], ans: 0, keep: true,
+        yes: 'Right. Now look at how the two words are different.', no: 'Look at the first line and its meaning.' },
+      { look: { k: 'say', lines: [['habl|o', '', 'I speak'], ['habl|as', '', 'you speak']] },
+        head: 'Only the end of the word changed.', say: 'The first part stays the same. The end tells you who is speaking.',
+        ask: 'Which ending means “I”?', opts: ['-as', '-o'], ans: 1, keep: true,
+        yes: 'Right. The ending -o means I.', no: 'Look at the blue part next to “I speak”.' },
+      { look: { k: 'say', lines: [['habl|o', '', 'I speak'], ['habl|as', '', 'you speak'], ['habl|a', '', 'he or she speaks'], ['habl|amos', '', 'we speak'], ['habl|an', '', 'they speak']] },
+        head: 'Every person has an ending.', say: 'You know the first two. Here are three more.',
+        word: ['conjugate', 'to change the end of a verb to fit the person'],
+        ask: '“Hablamos.” Who speaks?', opts: ['They speak', 'You speak', 'We speak'], ans: 2,
+        yes: 'Right. The ending -amos means we.', no: 'Find -amos in the list.' },
+      { look: { k: 'say', lines: [['estudi|ar', '', 'to study'], ['estudi|as', '', 'you study']] },
+        head: 'Other verbs use the same endings.', say: 'Take off -ar. Then add the ending for the person.',
+        ask: 'How do you say “I study”?', opts: ['estudian', 'estudio', 'estudias'], ans: 1, keep: true,
+        yes: 'Right. estudi + o = estudio.', no: 'Which ending means I?' },
+      { look: { k: 'say', lines: [['trabaj|ar', '', 'to work'], ['_____', ' en casa.', 'We work at home.']] },
+        head: 'Now build one yourself.', say: 'Take off -ar. Then think about who is working.',
+        ask: 'Which word is missing?', opts: ['Trabajo', 'Trabajan', 'Trabajamos'], ans: 2, keep: true,
+        yes: 'Right. trabaj + amos = trabajamos.', no: 'The sentence says “we”. Which ending means we?' }
+    ],
+    myth: { think: 'You must always say “yo”, the word for I.', actually: 'The ending already says who. “Hablo” is enough.', because: 'The ending -o is only for I.' },
+    recap: ['Take off -ar.', 'Add the ending for the person.', 'The ending already says who is speaking.'],
+    name: ['conjugating -ar verbs', 'giving a verb the right ending']
+  }
+};
+var UI = { start: 'Start', steps: 'Five small steps. One question after each.', check: 'Check me', next: 'Next', word: 'New word', again: 'Try once more.', it: 'The answer is', think: 'Many people think', actually: 'Actually', because: 'How we know', done: 'What you learned', called: 'This is called', practise: 'Start practising', back: 'Back', last: 'One last thing' };
+if (typeof module !== 'undefined') module.exports = { LESSONS: LESSONS, UI: UI };

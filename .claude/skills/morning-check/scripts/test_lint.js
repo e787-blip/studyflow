@@ -97,6 +97,7 @@ ok(Q.lintQuestion({ type: 'fill', question: 'a ___ b', answer: 'c', explanation:
 (function () {
   function one(q) { q.explanation = q.explanation || 'x'; return run([q])[0]; }
   var q = one({ type: 'sentence', question: 'Arrange these words to make a true statement about comma splices.', words: ['error', 'an', 'is', 'splice', 'comma', 'A'], translation: 'A comma splice is an error.' });
+  ok(q && q.words.join(' ') === 'A comma splice is an error.' && !q.translation, 'jumbled sentence tiles are put in order and the answer is not printed above');
   q = one({ type: 'sentence', question: 'Build the sentence: I study Spanish every day.', words: ['Estudio', 'español', 'todos'], translation: 'Estudio español todos los días.' });
   ok(q && q.words.length === 5 && q.words[4] === 'días.' && !q.translation, 'left-out words get their tiles');
   ok(!one({ type: 'sentence', question: 'Build a sentence: Maria does not study here.', words: ['habla', 'estudia', 'aquí'], translation: 'María no ________ aquí.' }), 'a fill-in in a sentence card is dropped');
@@ -106,8 +107,29 @@ ok(Q.lintQuestion({ type: 'fill', question: 'a ___ b', answer: 'c', explanation:
   ok(q && q.words.join('') === '我是学生', 'Chinese tiles are put in order');
   q = Q.sanitizeDayQuestions({ questions: [{ type: 'sentence', question: 'x y z', words: ['b', 'a', 'c'], translation: 'a b c' }] }, { edit: true }).questions[0];
   ok(q && q.words[0] === 'b', "a teacher's own edit is left alone");
+  ok(!one({ type: 'fill', question: 'Roots take water from the soil because ________ is one of the three resources a plant needs.', answer: 'water' }), 'a blank whose word is printed beside it is dropped');
+  ok(one({ type: 'fill', question: 'The tiny green structures inside leaf cells where plants make food are ________.', answer: 'chloroplasts' }), 'an ordinary blank stays');
+  ok(one({ type: 'fill', question: 'When you drop the -ar ending from hablar and add the ending for nosotros, you get ________.', answer: 'hablamos' }), 'hablar is not hablamos');
+  q = one({ type: 'recall', question: 'Name all seven bones mentioned in the notes.', items: ['Humerus', 'Radius', 'Ulna', 'Femur', 'Tibia', 'Fibula', 'Patella'], need: 6 });
+  ok(q && q.need === 7, 'seven asked for, seven slots');
+  q = one({ type: 'fill', question: 'Mitochondria make ATP for the whole cell.', answer: 'Mitochondria' });
+  ok(q && /^_+ make ATP/.test(q.question), 'a sentence with no blank still gets one');
+  ok(!one({ type: 'recall', question: 'Name all seven bones.', items: ['Humerus', 'Radius', 'Ulna'], need: 3 }), 'seven asked for with three in the key is dropped');
+  q = one(mcq({ options: ['It feeds the seed', 'It stays stored', 'It turns blue'], correctIndex: 0, explanation: 'The correct answer is A. The seed breaks down stored starch.' }));
+  ok(q && q.explanation === 'The seed breaks down stored starch.', 'an explanation does not name a letter that moves');
+  q = one({ type: 'whosright', question: 'Why does it store starch?', claims: [{ says: 'To save food for the night.', right: true, why: 'Yes, it has no light then.' }, { says: 'Because starch is sweet to taste.', right: false, why: 'It is not sweet at all.' }, { says: 'Because glucose is a poison.', right: false, why: 'Glucose is its food.' }], explanation: 'The second student is right. Plants need food at night.' });
+  ok(q && /^Plants need/.test(q.explanation), 'nor a student by place');
+  q = one({ type: 'whosright', question: 'Why does it store starch?', claims: [{ says: 'To save food for the night.', right: true, why: 'Yes, it has no light then.' }, { says: 'Because starch is sweet to taste.', right: false, why: 'It is not sweet at all.' }, { says: 'Because glucose is a poison.', right: false, why: 'Glucose is its food.' }], explanation: 'The answer is: the first student is right. plants need food at night.' });
+  ok(q && /^Plants need/.test(q.explanation), 'however it is put');
+  window.SFBites = { solve: function (e) { return e === '4x + 2 = 10' ? 2 : null; } };
+  ok(!one({ type: 'bigequation', question: 'Solve for x', equation: '4x + 2 = 10', answer: '3' }), 'a wrong answer to an equation is dropped');
+  ok(one({ type: 'bigequation', question: 'Solve for x', equation: '4x + 2 = 10', answer: 'x = 2' }), 'a right one stays');
+  delete window.SFBites;
   q = one({ type: 'sentence', question: 'Put these in order.', words: ['¿', 'Trabajas', 'mucho', 'aquí', '?'], translation: 'Do you work here a lot?' });
   ok(q && q.words.join('|') === '¿Trabajas|mucho|aquí?', 'a punctuation mark is not a tile of its own');
   ok(!one({ type: 'sentence', question: 'Put these in order.', words: ['Estudio', 'español', '.'], translation: 'I study Spanish.' }), 'two words are not a sentence to build');
+  q = one({ type: 'dictation', question: 'Listen and type the missing word.\nSentence: Ella habla español en la clase.', text: 'Ella habla español en la clase.', blank: 'habla', translation: 'She speaks Spanish in class.' });
+  ok(q && !/Ella/.test(q.question), 'a listening card does not print what it says');
+  ok(!one({ type: 'sentence', question: 'Reorder these words.', words: ['Estudiará', 'ella', 'mañana.'], translation: 'She will study tomorrow.', explanation: 'The sentence is Ella estudiará mañana. Wait - this uses the future tense.' }), '"Wait - " in an explanation is a second thought');
 })();
 out(fails ? fails + ' FAILED' : 'LINT OK');

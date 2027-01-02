@@ -5005,6 +5005,89 @@ to building cards from `concepts` outright. Tested against five shapes:
 objects, strings-with-matching-concepts, strings-without, concepts-only, and
 genuinely nothing.
 
+**Translate, Dec 31 (Korean and the 12 other languages, `sf-translate.js` + `api/translate.js`).** Each call sees only its own strings, so one Korean lesson had three words for "main idea" and the choices "A dog" and "Dogs" were both 개. Now: (1) **the lesson's key words go first** in one small call (`SF_TRANSLATE_TERMS`: term + its meaning here) and travel with every later call that uses them; sentences using one are saved under that lesson's id, because "period" is a full stop in one lesson and a stretch of time in the next. No answer = translated without them. (2) **`tellApart()`**: two choices that come out the same get the English beside each (`犬 (A dog)`), checked on the page because choices can come from different calls. (3) **`<html lang>` follows the language** and Korean gets `word-break: keep-all` (never Chinese or Japanese: no spaces); German and Russian hyphenate; Arabic bites are laid out from the right. (4) `VOICE` gives every language one way of speaking to the learner. (5) **A lesson about English itself** (`SF_TRANSLATE_HOLD` returns `'grammar'`) keeps its examples in English: a translated comma splice is not one. **A change to the prompt needs a new number in `SAVED`.** Seen with the real model in ko, ja, zh-Hans, es, de, ru, hi, ar; fr, pt, vi, fil, zh-Hant only for key words.
+
+## Lessons in bites (`sf-bites.js`, Dec 2026)
+
+Every new plan day is taught in 4-6 **bites**: something to look at, two short
+sentences, one easy question with a reason for either answer. Then "Many people
+think... / Actually...", the whole idea in three sentences, the words deck, and
+practice. Why, with the evidence and the order for each kind of subject:
+`docs/teaching-design.md`; the design: `docs/superpowers/specs/2026-12-29-lesson-in-bites-design.md`.
+
+- **`sf-bites.js` owns the lesson**: the prompt, the nine orders (`ORDERS`,
+  picked by what the material IS, `orderFor`), the checks, the drawing.
+  `app.html` and `lesson.html` only call it. To change how a kind of lesson is
+  taught, change its `order` text there and nothing else.
+- **The lesson call no longer uses `promptHead`.** It is ~6k characters, not
+  ~32k. The questions call still uses it, plus `SFBites.context(day)`: what the
+  lesson asked and worked, so practice does not ask it again.
+- **Three checks before a learner sees it** (`writeLesson` / `checkBites`):
+  `faults` (code: sums, answers, missing parts), a second model call that looks
+  for mistakes, one repair call at most. What is still wrong is left out
+  (`settle`), never shown. The second look and the repair are `askSide`: 25s
+  (`window.SF_SIDE_MS`), every failure means "nothing found", and they never
+  touch `limitHit`, `signInLost` or `short`. They count toward the daily cap.
+- **A day is 3 calls, 4 with a repair** (5 when more than 3 bites need one:
+  `askFix` splits it in two, side by side), otherwise one after the other.
+- `derive` fills the old fields (`content`, `steps`, `concepts`, `keyTerms`)
+  from the bites, so the tutor, teach-it-back, the results and an older page
+  still work. **A reply or saved plan with no bites is an ordinary lesson**, as
+  before; assignments and `teacher-build.html` never have bites.
+- On a bite day there is no pre-test and no explain-first card (nothing has
+  been taught yet), the bite questions are not scored, and the lesson's pager
+  shows one bite at a time (`sfBite`).
+- **"I read best in"** (grade and review screens): `studyflow_user.readsIn` and
+  Translate's own `studyflow_translate`. `READS` in `app.html` is a copy of
+  `LANGS` in `sf-translate.js`; `test_reads_in.js` fails if they differ.
+- **The practice questions get a second look too** (`sf-qcheck.js`, Dec 31, run by
+  `lookAtQuestions` in `app.html`). 25 real days read by hand: about one question
+  in four was wrong or unfair. Code first (`badKey` in `sf-questions.js`, also for
+  the top-up): a `sentence` card's stored word ORDER is its key and the model
+  jumbled it, left words out and printed the sentence in `translation`; a blank
+  whose word is in the stem; a wrong "Solve for x"; "the answer is A" in an
+  explanation. Then two looks at once, a repair of up to 3 a call, a look at the
+  repairs; what is still bad is dropped (never under 3 questions, never a wrong
+  key kept). `view()` tells the model what the app counts as right and what the
+  learner cannot see - a new question type needs a line there. It runs beside the
+  next day's lesson and a failure changes nothing. Maths the code solved is not
+  sent. **Not checked by the model: the questions made mid-lesson (the top-up) and
+  the teacher builder** (code checks only). `test_qcheck.js`.
+- **The second look and the repair run on Haiku 5.5** (`job:'check'` -> `api/generate.js`,
+  low effort, 6-16s; falls back to 4.5). Asked in three different ways, 4.5
+  passed "nosotros: caminan" and "the revenue goes out" as correct even while
+  writing the right answer beside it. Everything else still runs on 4.5.
+- **`gather` picks up a reply with a bracket out of place** (6 of 11 real
+  lesson replies, and a repair): `"bites":[{..}],"bites":[{..}]` PARSES and
+  leaves one bite. Before it, each cost a second 15s lesson.
+- `wrongStep` (the named step does not give the next line), a question or table
+  an earlier day already used (`taughtFrom` `asks` / `rows`), and `caution` (a
+  lesson on rights asks for a mayor or a law, and `faults` sends back a step that
+  names a school) are checked by code, not only asked for.
+- `shapeOf` draws the triangle, rectangle or circle of a geometry bite with
+  `sf-shapes.js`, never when its side is the answer.
+- A real 5-day plan took 304s with the question check, so the review says
+  one minute a day plus one.
+- **Real photos on a step** (`api/photos.js`, `SFBites.askPhotos`, Jan 2027;
+  the owner: free pictures only, where one truly fits, and many steps with
+  none). The source is **the main picture of a Wikipedia article**; keyword
+  photo search fitted about 4 steps in 10. Haiku 5.5 names at most 3 steps and
+  their articles, Wikipedia gives the files, Haiku 5.5 LOOKS at each, and the
+  code keeps one only when `same`, `teaches`, `right`, `clear` and `safe` are
+  all true and it carries 3 printed words or fewer. Looked at by eye: about 10 lessons the app
+  wrote and 16 short ones written by hand. Two rules came from that: a step that
+  says DO something needs it done that way (an onion already cut in rings), and
+  no private parts even faintly (the see-through Anatomography skeletons). The same lesson can get photos once and none the
+  next time. Never maths, language, English or cs. Kept on the day as
+  `stepPhotos`, by the step's sentence; `[]` is remembered, a failure is not.
+  Shown while a step teaches, **gone while it asks**, and settled at a step's
+  first showing so a late one never moves the words. The files come through our
+  address (a picture loaded from Wikimedia gives it the learner's IP), signed
+  with `PHOTO_KEY` or else the Anthropic key. Do not add a picture maker: the
+  owner chose free only. `test_photos_api.js`, `test_photos_page.js`.
+- Tests: `test_bites.js` (rules; `scripts/bites_bad/` holds real mistakes), `test_bites_page.js` (lesson page, real saved
+  replies in `scripts/bites/`), `test_bites_build.js` (plan builder).
+
 ## Pictures to watch, learn and find (`sf-explore.js`, `pictures/`)
 
 Six hand-drawn pictures (water cycle, solar system, black hole, volcano,
@@ -5573,6 +5656,5 @@ sheet or dialog should use `SFBack`.
 
 **Dec 23 (the owner: "when it's dark the other screens should go dark as well").** This REPLACES every "keeps a paper ground in dark mode" rule above. In dark mode a picture's panel is dark and its SVG is `filter:invert(.92) hue-rotate(180deg)` (block "DARK PICTURES" at the end of the stylesheet); HTML inside a panel is coloured by hand, never inverted, and nothing may be inverted twice. A new panel class that holds a drawing joins that selector list. A light tint therefore reads as a darker well. The pages outside the app (Home, Our story, Plans, Help, Terms, Privacy, both sign-ins) follow `studyflow_dark` through `sf-dark.css`.
 
-**Translate, Dec 31 (Korean and the 12 other languages, `sf-translate.js` + `api/translate.js`).** Each call sees only its own strings, so one Korean lesson had three words for "main idea" and the choices "A dog" and "Dogs" were both 개. Now: (1) **the lesson's key words go first** in one small call (`SF_TRANSLATE_TERMS`: term + its meaning here) and travel with every later call that uses them; sentences using one are saved under that lesson's id, because "period" is a full stop in one lesson and a stretch of time in the next. No answer = translated without them. (2) **`tellApart()`**: two choices that come out the same get the English beside each (`犬 (A dog)`), checked on the page because choices can come from different calls. (3) **`<html lang>` follows the language** and Korean gets `word-break: keep-all` (never Chinese or Japanese: no spaces); German and Russian hyphenate; Arabic lines start from the right. (4) `VOICE` gives every language one way of speaking to the learner. (5) **A lesson about English itself** (`SF_TRANSLATE_HOLD` returns `'grammar'`) keeps its examples in English: a translated comma splice is not one. **A change to the prompt needs a new number in `SAVED`.** Seen with the real model in ko, ja, zh-Hans, es, de, ru, hi, ar; fr, pt, vi, fil, zh-Hant only for key words.
 
 **Jan 1 (daily question types, branch only until the owner says merge).** Two more equation cards: kind `limit` ("Pass or fail?": percent of the label, the two edges on a number line, tap which number the error is measured against, the percent error, pass or fail; percent-error titles get it alone) and kind `cuts` ("Missing angle": tap corners to cut a polygon from one corner, the total, then x; polygon angle titles get it alone, including "interior and exterior", never exterior-only, area or similar). Both are drawn and keyed by `sf-eqreal.js`; **with `plan.method` both are plain** (only the answers, no route named). The fair `limit` cases are all listed and then one picked, never drawn at random (a draw could miss them all). **`factorGrade` compares what each bracket adds up to**, so (2 + x)(x + 5) counts. A percent key "12.5% or 12%" keeps 12.5% (`oneAmount`). `test_eq_limit_cuts.js`.

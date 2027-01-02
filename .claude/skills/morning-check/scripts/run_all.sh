@@ -42,6 +42,8 @@ for f in os.listdir(repo):
 PY
 for b in "$OUT"/blk_*; do node --check "$b" >>"$OUT/parse.log" 2>&1 && echo "$(basename "$b") OK" >>"$OUT/parse.log" || echo "$(basename "$b") FAIL" >>"$OUT/parse.log"; done
 node --check "$REPO/sf-draw.js" >>"$OUT/parse.log" 2>&1 && echo "sf-draw.js OK" >>"$OUT/parse.log" || echo "sf-draw.js FAIL" >>"$OUT/parse.log"
+node --check "$REPO/sf-qcheck.js" >>"$OUT/parse.log" 2>&1 && echo "sf-qcheck.js OK" >>"$OUT/parse.log" || echo "sf-qcheck.js FAIL" >>"$OUT/parse.log"
+node --check "$REPO/sf-bites.js" >>"$OUT/parse.log" 2>&1 && echo "sf-bites.js OK" >>"$OUT/parse.log" || echo "sf-bites.js FAIL" >>"$OUT/parse.log"
 node --check "$REPO/sf-topics.js" >>"$OUT/parse.log" 2>&1 && echo "sf-topics.js OK" >>"$OUT/parse.log" || echo "sf-topics.js FAIL" >>"$OUT/parse.log"
 node --check "$REPO/sf-illustrate.js" >>"$OUT/parse.log" 2>&1 && echo "sf-illustrate.js OK" >>"$OUT/parse.log" || echo "sf-illustrate.js FAIL" >>"$OUT/parse.log"
 node --check "$REPO/sf-library.js" >>"$OUT/parse.log" 2>&1 && echo "sf-library.js OK" >>"$OUT/parse.log" || echo "sf-library.js FAIL" >>"$OUT/parse.log"
@@ -153,6 +155,17 @@ check topics_page  "TOPICS PAGE OK"        node "$HERE/test_topics.js"
 # map composes, the map names a premade shape, the map fails) and the lesson
 # page runs every day - the history and language cards must reach a session.
 check e2e_cards    "E2E CARDS OK"          node "$HERE/test_e2e_cards.js"
+# Lessons in bites (sf-bites.js): the rules, the lesson page, the plan builder, the reading language.
+check bites        "BITES OK"              node "$HERE/test_bites.js"
+check bites_page   "BITES PAGE OK"         env BITES_PART=rest node "$HERE/test_bites_page.js"
+check bites_390    "BITES PAGE OK"         env BITES_PART=390 node "$HERE/test_bites_page.js"
+check bites_320    "BITES PAGE OK"         env BITES_PART=320 node "$HERE/test_bites_page.js"
+# Real photos for a lesson's steps (api/photos.js): the server's rules, then the page.
+check photos_api   "PHOTOS API OK"         node "$HERE/test_photos_api.js"
+check photos_page  "PHOTOS PAGE OK"        node "$HERE/test_photos_page.js"
+check bites_build  "BITES BUILD OK"        node "$HERE/test_bites_build.js"
+check qcheck       "QCHECK OK"             node "$HERE/test_qcheck.js"
+check reads_in     "READS IN OK"           node "$HERE/test_reads_in.js"
 }
 if [ "${SF_JOBS:-1}" -gt 1 ]; then
   rm -rf "$OUT/jobs"; mkdir -p "$OUT/jobs"

@@ -65,7 +65,7 @@ const CASES = [
   await page.route('**/api/generate', r => {
     const p = JSON.parse(r.request().postData()).prompt;
     if (/^Draw ONE/.test(p)) return r.fulfill({ contentType: 'application/json', body: JSON.stringify({ result: '{"type":"none"}' }) });
-    prompt = p;
+    if (!/THIS CALL (?:CHECKS|REPAIRS)/.test(p)) prompt = p;
     const d = JSON.parse(JSON.stringify(fx.plan.days[0])); delete d.completed;
     return r.fulfill({ contentType: 'application/json', body: JSON.stringify({ result: JSON.stringify(d) }) });
   });

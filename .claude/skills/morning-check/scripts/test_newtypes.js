@@ -358,6 +358,7 @@ async function toCard(page, type) {
     await pg.route('**/api/generate', r => {
       const x = JSON.parse(r.request().postData()).prompt;
       if (/^Draw ONE/.test(x)) return r.fulfill({ contentType: 'application/json', body: JSON.stringify({ result: '{"type":"none"}' }) });
+      if (/THIS CALL (?:CHECKS|REPAIRS)/.test(x)) return r.fulfill({ contentType: 'application/json', body: JSON.stringify({ result: '{"work":[],"problems":[]}' }) });   // the second looks come after the questions call (sf-qcheck.js)
       pr = x; const d = JSON.parse(JSON.stringify(fx.plan.days[0])); delete d.completed; d.questions = JSON.parse(JSON.stringify(RAW));
       return r.fulfill({ contentType: 'application/json', body: JSON.stringify({ result: JSON.stringify(d) }) });
     });

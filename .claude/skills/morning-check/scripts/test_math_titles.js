@@ -19,4 +19,9 @@ for (const t of ['Idioms and expressions', 'Facial expressions', 'English: figur
 // Jan 1: percent error and the angles of a polygon.
 for (const [t, n] of [['Percent error', 'measuring in a lab'], ['Percentage error', ''], ['Polygon angles', 'tiles'], ['Interior angles of polygons', ''], ['Angles in polygons', ''], ['Angle sum of a polygon', '']]) ok(classify(t, n) === 'math', t + ' is maths (' + classify(t, n) + ')');
 for (const t of ['Chemistry: percent error in the lab', 'Physics: percent error']) ok(classify(t, '') !== 'math', t + ' is not maths (' + classify(t, '') + ')');
+const two = 'A two-step equation has a variable multiplied or divided by a number and then something added or subtracted, like 2x + 3 = 11. Undo the adding or subtracting first.';
+for (const t of ['Solving two-step equations', 'Two-step equations', 'Equations with variables on both sides', 'Long division', 'Absolute value', 'Circumference of a circle', 'Distributive property', 'Combining like terms', 'Graphing lines'])
+  ok(classify(t, two) === 'math' && classify(t, '') === 'math', t + ' is maths, with notes and without: ' + classify(t, two) + ', ' + classify(t, ''));
+for (const t of ['Balancing chemical equations', 'Balancing equations', 'Chemistry: word equations', 'Physics: equations of motion', 'Bernoulli\u2019s equation'])
+  ok(classify(t, 'force, molecule, atom, velocity, reactants and products') === 'science', t + ' is science: ' + classify(t, 'force, molecule, atom, velocity, reactants and products'));
 console.log(fails ? 'MATH TITLES FAILED' : 'MATH TITLES OK');
