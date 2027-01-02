@@ -67,6 +67,19 @@ const MD = '**Great question!** The *left ventricle* pushes blood out.\n\n### Ho
   assert(!/\*/.test(shown.txt) && !/#/.test(shown.txt), 'a Markdown reply is shown with no asterisk or hash');
   assert(shown.lists >= 4 && shown.strong >= 2, 'its bullets, numbers and bold become real markup (' + shown.lists + ' items, ' + shown.strong + ' bold)');
 
+  // 3b. The Turning page mark and the word-by-word reply.
+  const mk = await p.evaluate(() => {
+    const m = [].slice.call(document.querySelectorAll('.chat-msg.ai:not(.chat-thinking)')).pop();
+    const d = document.createElement('div'); d.innerHTML = chatRich('one **two** three ' + 'word '.repeat(80));
+    const before = d.textContent; chatWords(d);
+    return { marks: document.querySelectorAll('#chat-fab .tm .tm-leaf, .chat-avatar .tm .tm-leaf').length,
+      old: document.querySelectorAll('#chat-fab rect, .chat-avatar rect').length,
+      words: m.querySelectorAll('.cw').length, same: d.textContent === before,
+      late: d.querySelectorAll('.cw-late').length, all: d.querySelectorAll('.cw').length };
+  });
+  assert(mk.marks === 2 && mk.old === 0, 'the button and header carry the Turning page mark');
+  assert(mk.words > 10 && mk.same && mk.all === 83 && mk.late === 33, 'replies arrive word by word, text unchanged, blur on the first 50 only (' + mk.words + '/' + mk.all + '/' + mk.late + ')');
+
   // 4. Answer it wrong: the next request knows what was answered and what was right.
   await p.evaluate(() => {
     const conf = document.querySelector('#session-card .conf-btn'); if (conf) conf.click();

@@ -1129,9 +1129,6 @@
     border-bottom-right-radius:6px; transform-origin:100% 100%; }
   @keyframes chatIn { from { opacity:0; transform:translateY(6px) scale(.97); } }
   /* Each paragraph of a reply arrives a beat after the one before. */
-  .chat-msg.ai p, .chat-msg.ai li { animation:chatLine .32s cubic-bezier(.23,1,.32,1) backwards;
-    animation-delay:calc(var(--i, 0) * 55ms + 40ms); }
-  @keyframes chatLine { from { opacity:0; transform:translateY(4px); } }
   .chat-msg p { margin:0; }
   .chat-msg p + p, .chat-msg p + ul, .chat-msg p + ol, .chat-msg ul + p, .chat-msg ol + p { margin-top:.5rem; }
   .chat-msg ul, .chat-msg ol { margin:.15rem 0 0; padding-left:1.15rem; }
@@ -1145,9 +1142,7 @@
     color:var(--blue); font:inherit; font-weight:600; cursor:pointer; }
   .chat-retry:focus-visible { outline:2px solid var(--blue); outline-offset:2px; border-radius:4px; }
 
-  .chat-thinking { display:flex; gap:5px; align-items:center; padding:.8rem .95rem; }
-  .chat-thinking span { width:7px; height:7px; border-radius:50%; background:var(--muted);
-    animation:chatDot 1.1s ease-in-out infinite; }
+  .chat-thinking { display:flex; align-items:center; padding:.6rem .8rem; }
   /* The tutor looking at the picture: a thumbnail with a scan line sweeping it. */
   .chat-thinking.is-looking { flex-wrap:wrap; }
   .chat-look { position:relative; width:100%; height:84px; margin-bottom:.45rem; border-radius:12px; overflow:hidden;
@@ -1164,9 +1159,6 @@
   @media (prefers-reduced-motion: reduce) { .chat-look::after { animation:none; display:none; }
     .sf-chat-ring { animation:sfPingStill 3.2s linear forwards; transform:none; }
     @keyframes sfPingStill { 0%,80% { opacity:1; } 100% { opacity:0; } } }
-  .chat-thinking span:nth-child(2) { animation-delay:.15s; }
-  .chat-thinking span:nth-child(3) { animation-delay:.3s; }
-  @keyframes chatDot { 0%, 80%, 100% { opacity:.3; transform:scale(.85); } 40% { opacity:1; transform:none; } }
 
   /* Empty state: what the tutor can see, and where to start. */
   .chat-hello { margin:auto 0 .25rem; padding:.4rem .15rem .2rem; }
@@ -1241,7 +1233,6 @@
       transition:opacity .2s ease, visibility 0s linear .2s !important; }
     .chat-panel.open { transition:opacity .2s ease, visibility 0s !important; }
     .chat-msg, .chat-msg.ai p, .chat-msg.ai li, .chat-chip { animation:chatFade .2s ease backwards; animation-delay:0s; }
-    .chat-thinking span { animation:none; opacity:.6; }
     .chat-fab .cf-mark, .chat-fab .cf-x { transform:none !important; transition:opacity .16s ease; }
     @keyframes chatFade { from { opacity:0; } }
   }
@@ -3422,6 +3413,43 @@
   @keyframes btShow { from { opacity:0; translate:0 8px; } }
   @media (max-width:480px) { .bt-look { padding:16px 14px; margin-bottom:16px; } .bt-half { padding:12px; font-size:16px; } .bt-pair { gap:10px; } .bt-flow { gap:10px; } .bt-it { font-size:16px; gap:8px; } .bt-it .bt-ico { width:30px; height:30px; } .bt-table th, .bt-table td { padding:8px 6px; } }
   @media (prefers-reduced-motion:reduce) { .bt-to, .bt-fb, .bt-try { animation:none; } .bt-opt { transition:none; } }
+  /* ── The tutor's mark is the StudyFlow "Turning page": its leaf turns over
+     the spine. Once when it appears and when the panel opens, and on a loop
+     only in the thinking bubble. ── */
+  .tm { display:block; overflow:visible; }
+  .tm-leaf { transform-box:view-box; transform-origin:128px 224px; }
+  @keyframes tmTurn {
+    0%   { transform:none; opacity:1; }
+    30%  { transform:scale(.12,1.08) skewY(-9deg); }
+    60%  { transform:scale(-1,1); opacity:1; }
+    74%  { transform:scale(-1,1); opacity:0; }
+    75%  { transform:none; opacity:0; }
+    100% { transform:none; opacity:1; } }
+  .chat-fab.show .tm-leaf { animation:tmTurn 1s cubic-bezier(.77,0,.175,1) .7s 1; }
+  .chat-panel.open .chat-avatar .tm-leaf { animation:tmTurn .9s cubic-bezier(.77,0,.175,1) .12s 1; }
+  .chat-thinking .tm-leaf { animation:tmTurn 1.05s cubic-bezier(.77,0,.175,1) infinite; }
+  .chat-avatar { color:#fff; }
+  .chat-thinking .tm { color:var(--blue); }
+  /* Your message lifts off the box you typed it in. */
+  .chat-msg.user { animation:chatSent var(--spring-ms, 420ms) var(--spring, cubic-bezier(.23,1,.32,1)) backwards; }
+  @keyframes chatSent { from { opacity:0; transform:translateY(22px) scale(.9); } }
+  .chat-send.is-sent svg { animation:chatArrow .3s cubic-bezier(.23,1,.32,1); }
+  @keyframes chatArrow { 45% { opacity:0; transform:translateY(-14px); } 46% { opacity:0; transform:translateY(12px); } }
+  /* A reply is read in: each word sharpens into place, all within 0.6s. */
+  .chat-msg.ai .cw { display:inline-block; animation:chatWord .28s cubic-bezier(.23,1,.32,1) backwards;
+    animation-delay:calc(var(--w) * 1ms); }
+  .chat-msg.ai li { animation:chatFade .2s ease backwards; animation-delay:calc(var(--w, 0) * 1ms); }
+  .chat-msg.ai .cw-late { animation-name:chatFade; }
+  @keyframes chatFade { from { opacity:0; } }
+  @keyframes chatWord { from { opacity:0; filter:blur(4px); transform:translateY(5px); } }
+  @media (prefers-reduced-motion: reduce) {
+    .chat-fab.show .tm-leaf, .chat-panel .chat-avatar .tm-leaf, .chat-thinking .tm-leaf,
+    .chat-send.is-sent svg { animation:none; }
+    .chat-thinking .tm { animation:chatBreathe 1.6s ease-in-out infinite; }
+    .chat-msg.user, .chat-msg.ai .cw { animation:chatFade .2s ease backwards; animation-delay:0s; }
+    @keyframes chatBreathe { 50% { opacity:.4; } }
+  }
+
 </style>
 </head>
 <body>
@@ -3523,15 +3551,7 @@
 <!-- VIP AI CHAT -->
 <button class="chat-fab" id="chat-fab" onclick="toggleChat()" aria-label="Study tutor" aria-expanded="false" aria-controls="chat-panel" title="Study tutor (VIP)">
   <span class="cf-mark" aria-hidden="true">
-    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 -5 40 40" width="28" height="28">
-      <rect x="5" y="5" width="17" height="22" rx="3" fill="rgba(255,255,255,0.25)"/>
-      <rect x="8" y="5" width="17" height="22" rx="3" fill="rgba(255,255,255,0.4)"/>
-      <rect x="11" y="5" width="17" height="22" rx="3" fill="white"/>
-      <rect x="14" y="11" width="11" height="2" rx="1" fill="#4a7cf6"/>
-      <rect x="14" y="16" width="8" height="2" rx="1" fill="#4a7cf6" opacity="0.6"/>
-      <rect x="14" y="21" width="10" height="2" rx="1" fill="#4a7cf6" opacity="0.4"/>
-      <path d="M30 3 L31.2 7 L35 8.5 L31.2 10 L30 14 L28.8 10 L25 8.5 L28.8 7 Z" fill="white"/>
-    </svg>
+    <svg class="tm" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="30" height="30" fill="currentColor"><path d="M20 90C52 74 92 76 122 98V224C92 204 54 202 20 214Z"/><path class="tm-leaf" d="M134 224V108C140 62 176 30 232 26C202 54 188 90 188 134C165 150 146 180 134 224Z"/><path d="M200 92C212 89 224 89 236 91V214C208 204 178 205 150 218C164 188 180 169 200 155Z"/></svg>
   </span>
   <span class="cf-x" aria-hidden="true">
     <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>
@@ -3542,15 +3562,7 @@
   <div class="chat-head" id="chat-head">
     <div class="chat-grab" aria-hidden="true"></div>
     <div class="chat-avatar" aria-hidden="true">
-      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 -5 40 40" width="22" height="22">
-        <rect x="5" y="5" width="17" height="22" rx="3" fill="rgba(255,255,255,0.3)"/>
-        <rect x="8" y="5" width="17" height="22" rx="3" fill="rgba(255,255,255,0.5)"/>
-        <rect x="11" y="5" width="17" height="22" rx="3" fill="white"/>
-        <rect x="14" y="11" width="11" height="2" rx="1" fill="#4a7cf6"/>
-        <rect x="14" y="16" width="8" height="2" rx="1" fill="#4a7cf6" opacity="0.6"/>
-        <rect x="14" y="21" width="10" height="2" rx="1" fill="#4a7cf6" opacity="0.4"/>
-        <path d="M30 3 L31.2 7 L35 8.5 L31.2 10 L30 14 L28.8 10 L25 8.5 L28.8 7 Z" fill="white"/>
-      </svg>
+      <svg class="tm" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="22" height="22" fill="currentColor"><path d="M20 90C52 74 92 76 122 98V224C92 204 54 202 20 214Z"/><path class="tm-leaf" d="M134 224V108C140 62 176 30 232 26C202 54 188 90 188 134C165 150 146 180 134 224Z"/><path d="M200 92C212 89 224 89 236 91V214C208 204 178 205 150 218C164 188 180 169 200 155Z"/></svg>
     </div>
     <div class="chat-id">
       <h2 class="chat-title">Study tutor</h2>
@@ -21765,6 +21777,37 @@ var still = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').
     catch (e) { msgs.scrollTop = msgs.scrollHeight; }
   }
 
+  /* Each word in its own span so it can arrive on its own. The text itself is
+     unchanged, and a long reply still finishes within 0.6s. */
+  function chatWords(el) {
+    var walk = document.createTreeWalker(el, NodeFilter.SHOW_TEXT), nodes = [], node, total = 0, n = 0;
+    while ((node = walk.nextNode())) {
+      if (node.parentNode.closest('code')) continue;
+      nodes.push(node);
+      total += (node.nodeValue.match(/\S+/g) || []).length;
+    }
+    var step = Math.min(24, 600 / Math.max(Math.min(total, 50), 1));
+    nodes.forEach(function (t) {
+      var frag = document.createDocumentFragment();
+      t.nodeValue.split(/(\s+)/).forEach(function (w) {
+        if (!w) return;
+        if (/^\s+$/.test(w)) { frag.appendChild(document.createTextNode(w)); return; }
+        var sp = document.createElement('span');
+        /* Blur is the costly part, so only the first 50 words get it; the
+           rest arrive together, just after. */
+        sp.className = 'cw' + (n >= 50 ? ' cw-late' : '');
+        sp.style.setProperty('--w', Math.round(Math.min(n++, 50) * step));
+        sp.textContent = w; frag.appendChild(sp);
+      });
+      t.parentNode.replaceChild(frag, t);
+    });
+    /* A list number waits for its first word. */
+    [].forEach.call(el.querySelectorAll('li'), function (li) {
+      var w = li.querySelector('.cw');
+      if (w) li.style.setProperty('--w', w.style.getPropertyValue('--w'));
+    });
+  }
+
   function addChatMsg(text, who) {
     var msgs = chatEl('chat-messages');
     var hello = msgs.querySelector('.chat-hello');
@@ -21774,7 +21817,7 @@ var still = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').
     if (who === 'thinking') {
       div.className = 'chat-msg ai chat-thinking';
       div.setAttribute('aria-label', 'The tutor is thinking');
-      div.innerHTML = '<span></span><span></span><span></span>';
+      div.innerHTML = '<svg class="tm" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="28" height="28" fill="currentColor"><path d="M20 90C52 74 92 76 122 98V224C92 204 54 202 20 214Z"/><path class="tm-leaf" d="M134 224V108C140 62 176 30 232 26C202 54 188 90 188 134C165 150 146 180 134 224Z"/><path d="M200 92C212 89 224 89 236 91V214C208 204 178 205 150 218C164 188 180 169 200 155Z"/></svg>';
     } else if (who === 'error') {
       div.className = 'chat-msg ai err';
       div.innerHTML = '<p>' + escHtml(text) + '</p><button class="chat-retry" type="button">Try again</button>';
@@ -21782,6 +21825,7 @@ var still = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').
     } else if (who === 'ai') {
       div.className = 'chat-msg ai';
       div.innerHTML = chatRich(text);
+      chatWords(div);
     } else {
       div.className = 'chat-msg user';
       div.textContent = text;
@@ -21807,6 +21851,8 @@ var still = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').
     if (typeof preset !== 'string') input.value = '';
     chatInputSync();
     addChatMsg(msg, 'user');
+    var sb = chatEl('chat-send');
+    if (sb) { sb.classList.remove('is-sent'); void sb.offsetWidth; sb.classList.add('is-sent'); }
     chatHistory.push({ role: 'user', content: msg });
     chatRequest();
   }
