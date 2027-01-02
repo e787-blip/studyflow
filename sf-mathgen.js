@@ -598,6 +598,35 @@
       hint: 'Sum of angles = (sides − 2) × 180°.', why: '(' + n + ' ' + M + ' 2) × 180 = ' + (n - 2) + ' × 180 = ' + ((n - 2) * 180) + '°.' };
   }
 
+  /* A missing angle inside a polygon, and one corner of a regular one. */
+  function geoPolyMissing() {
+    var n = ri(4, 6), name = { 4: 'quadrilateral', 5: 'pentagon', 6: 'hexagon' }[n], sum = (n - 2) * 180, base = Math.round(sum / n), a = [], left = sum, i;
+    for (i = 0; i < n - 1; i++) { var v = base + ri(-18, 18); a.push(v); left -= v; }
+    if (left < 40 || left > 175) return geoPolyMissing();
+    return { q: 'Find the missing angle', eq: 'A ' + name + ' (' + n + ' sides) has angles ' + a.join('°, ') + '° and x°.', ans: String(left),
+      hint: 'First find what all the angles of a ' + name + ' add up to.', why: 'All ' + n + ' add to ' + sum + '°, so x = ' + sum + ' ' + M + ' ' + (sum - left) + ' = ' + left + '°.' };
+  }
+  function geoRegular() {
+    var n = [5, 6, 8, 9, 10, 12][ri(0, 5)], name = { 5: 'pentagon', 6: 'hexagon', 8: 'octagon', 9: 'nonagon', 10: 'decagon', 12: 'dodecagon' }[n], each = (n - 2) * 180 / n;
+    return { q: 'Find each angle', eq: 'A regular ' + name + ' has ' + n + ' equal sides. How big is one angle?', ans: String(each),
+      hint: 'Find the total of all the angles, then share it equally.', why: '(' + n + ' ' + M + ' 2) × 180 = ' + ((n - 2) * 180) + '°, and ' + ((n - 2) * 180) + ' ÷ ' + n + ' = ' + each + '°.' };
+  }
+
+  /* Percent error, whole-number percents of the true amount (Jan 1). */
+  function peCase() {
+    for (;;) { var t = [20, 25, 40, 50, 80, 200, 250, 400, 500][ri(0, 8)], p = [2, 4, 5, 8, 10, 20][ri(0, 5)], d = t * p / 100; if (d === Math.round(d) && d !== p) return { t: t, p: p, d: d, m: Math.random() < 0.5 ? t + d : t - d }; }
+  }
+  function peFind() {
+    var c = peCase();
+    return { q: 'Find the percent error', eq: 'Measured ' + c.m + ', true value ' + c.t + '.', ans: String(c.p),
+      hint: 'Compare how far off it is with the true value.', why: 'It is ' + c.d + ' off, and ' + c.d + ' ÷ ' + c.t + ' = ' + (c.p / 100) + ', so the percent error is ' + c.p + '%.' };
+  }
+  function peBand() {
+    var c = peCase();
+    return { q: 'How far off is allowed?', eq: 'A ' + c.t + ' g packet may be off by ' + c.p + '%. How many grams is that?', ans: String(c.d),
+      hint: 'Take the percent of the amount on the packet.', why: c.p + '% of ' + c.t + ' = ' + c.d + ' g.' };
+  }
+
   /* ── TRIGONOMETRY (Dec 26) ──────────────────────────────────────────────
      HSG.SRT.C.6-7. Whole-number triangles, so no calculator is needed: a
      trigonometry day used to be filled with "x + 7 = 15". */
@@ -1130,6 +1159,7 @@
     quadratics:  [quSquare, quFactor, quDiffSq, quSolve, quExpand, quDisc, quLead],
     areas:       [arTri, arPara, arTrap, arTriH, arParaB],
     roundsolids: [voCone, voConeD, voSphere, voConeH, voCyl],
+    expressions: [exLike, exLikeTake, exTwoLetters, exOneMore, exOpen, exOpenNeg, exOpenMore, exOut, exOutMore],
     geometry:    [geoRectArea, geoRectPerim, geoTriArea, geoCircle, geoPythHyp, geoPythLeg, geoVolume, geoTriAngle, geoSupp, geoPolygon],
     arithseq:    [sqNext, sqGap, sqDiff, sqNth, sqWhich, sqRule],
     geoseq:      [sgNext, sgGap, sgRatio, sgNth, sgWhich, sgRule],
@@ -1291,9 +1321,78 @@
       answer: String(r2 * h * n), hint: 'Find one can first.',
       explanation: 'One can is π × ' + r2 + ' × ' + h + ' = ' + (r2 * h) + 'π cm³, so ' + n + ' cans hold ' + (r2 * h * n) + 'π cm³.' };
   }
+  /* ── EXPRESSIONS (Dec 31): like terms, the distributive property, factoring
+     a number out. These titles had two shapes, 3x + 5x and 4(x + 2). ───── */
+  function exv() { return pick(['x', 'x', 'n', 'y', 'a']); }
+  function lin(a, v, b) { return (a === 1 ? '' : a === -1 ? M : a < 0 ? M + (-a) : a) + v + (b ? (b < 0 ? ' ' + M + ' ' : ' + ') + Math.abs(b) : ''); }
+  function exLike() {
+    var v = exv(), a = ri(2, 9), c = ri(2, 9), b = ri(2, 12);
+    return { q: 'Simplify', eq: a + v + ' + ' + b + ' + ' + c + v, ans: lin(a + c, v, b), hint: 'Only terms with the same letter go together.',
+      why: a + v + ' + ' + c + v + ' = ' + (a + c) + v + '. The ' + b + ' has no ' + v + ', so it stays: ' + lin(a + c, v, b) + '.' };
+  }
+  function exLikeTake() {
+    var v = exv(), c = ri(2, 6), a = c + ri(2, 6), b = ri(3, 12), d = ri(2, 12); while (d === b) d = ri(2, 12);
+    return { q: 'Simplify', eq: a + v + ' + ' + b + ' ' + M + ' ' + c + v + ' ' + M + ' ' + d, ans: lin(a - c, v, b - d), hint: 'Each term keeps the sign in front of it.',
+      why: a + v + ' ' + M + ' ' + c + v + ' = ' + (a - c) + v + ', and ' + b + ' ' + M + ' ' + d + ' = ' + sg(b - d) + '. So ' + lin(a - c, v, b - d) + '.' };
+  }
+  function exTwoLetters() {
+    var a = ri(2, 8), b = ri(2, 8), c = ri(2, 8), d = ri(2, 8);
+    return { q: 'Simplify', eq: a + 'a + ' + b + 'b + ' + c + 'a + ' + d + 'b', ans: (a + c) + 'a + ' + (b + d) + 'b', hint: 'a and b stand for different numbers, so they stay apart.',
+      why: a + 'a + ' + c + 'a = ' + (a + c) + 'a and ' + b + 'b + ' + d + 'b = ' + (b + d) + 'b.' };
+  }
+  function exOneMore() {
+    var v = exv(), a = ri(2, 9), b = ri(2, 9);
+    return { q: 'Simplify', eq: v + ' + ' + a + v + ' + ' + b, ans: lin(a + 1, v, b), hint: v + ' on its own is 1' + v + '.', why: '1' + v + ' + ' + a + v + ' = ' + (a + 1) + v + ', and the ' + b + ' stays.' };
+  }
+  function exOpen() {
+    var v = exv(), k = ri(2, 9), b = ri(2, 9) * pick([1, -1]);
+    return { q: 'Expand', eq: k + '(' + lin(1, v, b) + ')', ans: lin(k, v, k * b), hint: 'The ' + k + ' multiplies everything inside the brackets.',
+      why: k + ' × ' + v + ' = ' + k + v + ' and ' + k + ' × ' + sg(b) + ' = ' + sg(k * b) + '. So ' + lin(k, v, k * b) + '.' };
+  }
+  function exOpenNeg() {
+    var v = exv(), k = -ri(2, 6), b = ri(2, 9) * pick([1, -1]);
+    return { q: 'Expand', eq: M + (-k) + '(' + lin(1, v, b) + ')', ans: lin(k, v, k * b), hint: 'Multiply both terms by the negative number.',
+      why: sg(k) + ' × ' + v + ' = ' + sg(k) + v + ' and ' + sg(k) + ' × ' + sg(b) + ' = ' + sg(k * b) + '. So ' + lin(k, v, k * b) + '.' };
+  }
+  function exOpenMore() {
+    var v = exv(), k = ri(2, 6), a = ri(2, 4), b = ri(2, 9), c = ri(2, 6);
+    return { q: 'Expand and simplify', eq: k + '(' + a + v + ' + ' + b + ') + ' + c + v, ans: lin(k * a + c, v, k * b), hint: 'Open the brackets first, then add the like terms.',
+      why: k + '(' + a + v + ' + ' + b + ') = ' + (k * a) + v + ' + ' + (k * b) + '. Then ' + (k * a) + v + ' + ' + c + v + ' = ' + (k * a + c) + v + '.' };
+  }
+  function exOut() {
+    var v = exv(), k = ri(2, 9), b = ri(2, 9) * pick([1, -1]);
+    return { q: 'Factor', eq: lin(k, v, k * b), ans: k + '(' + lin(1, v, b) + ')', hint: 'Which number goes into both terms?',
+      why: k + ' goes into ' + k + v + ' and ' + Math.abs(k * b) + ', so ' + lin(k, v, k * b) + ' = ' + k + '(' + lin(1, v, b) + ').' };
+  }
+  function exOutMore() {
+    var v = exv(), k = ri(2, 6), a = pick([2, 3, 5]), b = pick([1, 4, 7, 11]);
+    return { q: 'Factor', eq: lin(k * a, v, k * b), ans: k + '(' + lin(a, v, b) + ')', hint: 'Find the biggest number that goes into both.',
+      why: 'The biggest number that goes into ' + (k * a) + ' and ' + (k * b) + ' is ' + k + ': ' + k + '(' + lin(a, v, b) + ').' };
+  }
+  function wpOrders() {
+    var n = ri(3, 7), a = ri(5, 12), b = ri(2, 4), m = ri(2, 5), one = a + b, all = n * one + m * a;
+    return { scenario: n + ' friends each buy a $' + a + ' sandwich and a $' + b + ' drink. Then they order ' + m + ' more sandwiches to share.',
+      question: 'What does the whole order cost?',
+      steps: [st('Add ' + a + ' and ' + b + '.', one, 'dollars', 'What one friend pays.'), st('Multiply {1} by ' + n + '.', n * one, 'dollars', 'Both things, for every friend.'),
+              st('Multiply ' + m + ' by ' + a + '.', m * a, 'dollars', 'The extra sandwiches.'), st('Add {2} and {3}.', all, 'dollars', 'Everything on the bill.')],
+      answer: String(all), hint: 'Every friend buys both things.', explanation: n + ' × (' + a + ' + ' + b + ') = ' + (n * one) + ' and ' + m + ' × ' + a + ' = ' + (m * a) + ', so the order is $' + all + '.' };
+  }
+  function expNumProduct() {
+    var b = pick([2, 3, 5, 10]), x = ri(2, 6), y = ri(3, 7);
+    return { q: 'Write as one power', eq: b + '^' + x + ' × ' + b + '^' + y, ans: b + '^' + (x + y), hint: 'Count how many ' + b + 's are multiplied altogether.', why: x + ' ' + b + 's and ' + y + ' more make ' + (x + y) + ' of them: ' + b + '^' + (x + y) + '.' };
+  }
+  function expNumQuot() {
+    var b = pick([2, 3, 5, 10]), y = ri(2, 6), x = y + ri(3, 6);
+    return { q: 'Write as one power', eq: b + '^' + x + ' ÷ ' + b + '^' + y, ans: b + '^' + (x - y), hint: 'Each ' + b + ' below cancels one above.', why: y + ' of the ' + x + ' ' + b + 's cancel, so ' + (x - y) + ' are left: ' + b + '^' + (x - y) + '.' };
+  }
+  function expCoef() {
+    var a = ri(2, 6), b = ri(2, 6), x = ri(2, 6), y = ri(2, 6);
+    return { q: 'Simplify', eq: a + 'x^' + x + ' × ' + b + 'x^' + y, ans: (a * b) + 'x^' + (x + y), hint: 'Multiply the numbers in front, then deal with the powers.', why: a + ' × ' + b + ' = ' + (a * b) + ', and x^' + x + ' × x^' + y + ' = x^' + (x + y) + '.' };
+  }
   var SHAPED = {
     areas: { tri: [/triang/, [arTri, arTriH, arTriB], [wpSail]], para: [/parallelogram/, [arPara, arParaB, arParaH], [wpTiles]], trap: [/trapez/, [arTrap, arTrapH, arTrapB], [wpLawn]] },
-    roundsolids: { cone: [/\bcones?\b/, [voCone, voConeD, voConeH], [wpCups]], sphere: [/\bspheres?\b/, [voSphere, voSphereR], [wpScoop]], cyl: [/cylinder/, [voCyl, voCylH], [wpCan]] }
+    roundsolids: { cone: [/\bcones?\b/, [voCone, voConeD, voConeH], [wpCups]], sphere: [/\bspheres?\b/, [voSphere, voSphereR], [wpScoop]], cyl: [/cylinder/, [voCyl, voCylH], [wpCan]] },
+    expressions: { like: [/like terms|combin|simplif/, [exLike, exLikeTake, exTwoLetters, exOneMore], [wpOrders]], open: [/distribut|expand|bracket|parenthes/, [exOpen, exOpenNeg, exOpenMore], [wpOrders]], out: [/factor/, [exOut, exOutMore], [wpOrders]] }
   };
   /* The shapes a title names (all of them when it names none). */
   function named(key, title) {
@@ -1304,13 +1403,17 @@
   function shaped(key, title, i) { return [].concat.apply([], named(key, title).map(function (k) { return SHAPED[key][k][i]; })); }
   var SHAPE_FORMS = {
     areas: { tri: ['Find the area', 'Find the area', 'Find the height', 'Find the base'], para: ['Find the area', 'Find the area', 'Find the height', 'Find the base'], trap: ['Find the area', 'Find the area', 'Find the height', 'Find the missing side'] },
-    roundsolids: { cone: ['Find the volume', 'Find the volume', 'Find the height'], sphere: ['Find the volume', 'Find the volume', 'Find the radius'], cyl: ['Find the volume', 'Find the volume', 'Find the height'] }
+    roundsolids: { cone: ['Find the volume', 'Find the volume', 'Find the height'], sphere: ['Find the volume', 'Find the volume', 'Find the radius'], cyl: ['Find the volume', 'Find the volume', 'Find the height'] },
+    expressions: { like: ['Simplify'], open: ['Expand', 'Expand', 'Expand and simplify'], out: ['Factor'] }
   };
   var SHAPE_RULE = {
     areas: ['area', { tri: '"Triangle: base 8 m, height 5 m" (answer 20), "Triangle: area 24 m², base 6 m. Height?" (answer 8), "Triangle: area 30 cm², height 10 cm. Base?" (answer 6)', para: '"Parallelogram: base 9 cm, slanted side 6 cm, height 4 cm" (answer 36), "Parallelogram: area 36 cm², base 9 cm. Height?" (answer 4), "Parallelogram: area 40 m², height 5 m. Base?" (answer 8)', trap: '"Trapezoid: parallel sides 5 cm and 9 cm, height 4 cm" (answer 28), "Trapezoid: area 28 cm², parallel sides 5 cm and 9 cm. Height?" (answer 4), "Trapezoid: area 28 cm², one parallel side 5 cm, height 4 cm. Base?" (answer 9)' }, ' Answer a plain number.'],
     roundsolids: ['volume', { cone: '"Cone: radius 3 cm, height 7 cm. Leave π in." (answer "21π"), "Cone: volume 21π cm³, radius 3 cm. Height?" (answer "7")', sphere: '"Sphere: radius 3 cm. Leave π in." (answer "36π"), "Sphere: volume 36π cm³. Radius?" (answer "3"); a sphere radius is 3, 6 or 9 only', cyl: '"Cylinder: radius 2 cm, height 5 cm. Leave π in." (answer "20π"), "Cylinder: volume 20π cm³, radius 2 cm. Height?" (answer "5")' }, ' The number in front of π is always whole.']
   };
+  var EXPR_RULE = { like: '"Simplify": equation "7x + 5 - 2x + 3" (answer "5x + 8"), "4a + 3b + 2a" (answer "6a + 3b"), "x + 6x - 4" (answer "7x - 4")',
+    open: '"Expand": equation "4(x - 3)" (answer "4x - 12"), "-2(x + 5)" (answer "-2x - 10"); "Expand and simplify": equation "3(2x + 1) + 4x" (answer "10x + 3")', out: '"Factor": equation "6x + 15" (answer "3(2x + 5)"), "8x - 8" (answer "8(x - 1)")' };
   function shapeRule(key, title) {
+    if (key === 'expressions') return 'every bigequation is an EXPRESSION to rewrite, never an equation to solve: no equals sign in it. The "equation" field IS the problem, only the expression, no words. Use ONLY these kinds: ' + named(key, title).map(function (k) { return EXPR_RULE[k]; }).join('; ') + '. The answer is the finished expression. The wordproblem is one real order with every number given and no letters ("5 friends each buy a $7 sandwich and a $3 drink, then 2 more sandwiches"): every step and the answer are plain numbers.';
     var r = SHAPE_RULE[key];
     return 'every bigequation is about ' + r[0] + '. Keep "question" as the short header given. The "equation" field IS the problem: the shape in words with its numbers, never a formula or any working. Use ONLY these kinds: ' + named(key, title).map(function (k) { return r[1][k]; }).join('; ') + '.' + r[2];
   }
@@ -1330,6 +1433,8 @@
     geometry:    [wpGarden, wpSquarePark],
     areas:       [wpSail, wpTiles, wpLawn],
     roundsolids: [wpCups, wpScoop, wpCan],
+    expressions: [wpOrders],
+    exponents:   [wpDoubling, wpDoubling],
     arithseq:    [wpRows, wpSavings],
     geoseq:      [wpDoubling, wpDoubling],
     sequences:   [wpRows, wpDoubling],
@@ -1409,11 +1514,52 @@
       if (/probabilit/.test(t)) return 'probability';
     }
     if (/fraction/.test(t) && /multipl|fractions? of (?:a |an )?(?:number|set|amount|quantity|fraction)/.test(t) && !/divid|divis|\badd|subtract|algebraic|rational|equation|decimal|percent|equivalent/.test(t)) return 'fracmul';
+    /* Dec 31. Rewriting an expression with letters in it: like terms, the
+       distributive property, taking a number out. */
+    if (/\blike terms\b|distributive property|\bdistributing\b|equivalent expressions|(?:simplify|expand)\w* (?:(?:algebraic|linear|variable) )?expressions|expand\w* (?:brackets|parenthes\w*)|factor\w* (?:out|linear expressions)|adding and subtracting (?:linear|algebraic) expressions/.test(t) &&
+        !/numerical|radical|rational|exponent|polynomial|quadratic|trinomial|binomial|equations?\b|fraction|trig|logarithm|boolean|system/.test(t)) return 'expressions';
     var odd = /\bsequences?\b|transversal|transformation/.test(t) && !/slope|linear|equation|order of operations/.test(t);
     for (var i = 0; i < TOPICS.length; i++) if (TOPICS[i][1].test(t)) return odd && /^(?:arithmetic|lines)$/.test(TOPICS[i][0]) ? '' : TOPICS[i][0];
     return '';
   }
-  function equations(key, title) { return SHAPED[key] ? shaped(key, title, 1) : EQ[key] ? EQ[key].slice() : null; }
+  /* Dec 31. A lesson that names ONE thing in geometry gets that thing: a real
+     "Volume of rectangular prisms" day was topped up with nonagons and circles. */
+  function geoVolumeH() {
+    var l = ri(2, 9), w = ri(2, 8), h = ri(2, 10);
+    return { q: 'Find the height', eq: 'Box: volume ' + l * w * h + ' cm³, length ' + l + ' cm, width ' + w + ' cm. Height?', ans: String(h), hint: 'Find one layer first, then how many layers.', why: l + ' × ' + w + ' = ' + l * w + ', and ' + l * w * h + ' ÷ ' + l * w + ' = ' + h + ' cm.' };
+  }
+  function geoCubeV() {
+    var a = ri(2, 12);
+    return { q: 'Find the volume', eq: 'Cube: every edge is ' + a + ' cm', ans: String(a * a * a), hint: 'All three lengths are the same.', why: a + ' × ' + a + ' × ' + a + ' = ' + a * a * a + ' cm³.' };
+  }
+  function geoSurface() {
+    var l = ri(2, 9), w = ri(2, 8), h = ri(2, 9), S = 2 * (l * w + l * h + w * h);
+    return { q: 'Find the surface area', eq: 'Box: length ' + l + ' cm, width ' + w + ' cm, height ' + h + ' cm', ans: String(S), hint: 'Six faces, in three matching pairs.', why: '2 × (' + l * w + ' + ' + l * h + ' + ' + w * h + ') = ' + S + ' cm².' };
+  }
+  function geoSurfaceCube() {
+    var a = ri(2, 11);
+    return { q: 'Find the surface area', eq: 'Cube: every edge is ' + a + ' cm', ans: String(6 * a * a), hint: 'Six faces, all the same.', why: '6 × ' + a + ' × ' + a + ' = ' + 6 * a * a + ' cm².' };
+  }
+  function geoCircleD() {
+    var r = ri(2, 15), area = Math.random() < 0.5;
+    return { q: area ? 'Find the area' : 'Find the circumference', eq: 'Circle: ' + 2 * r + ' cm across. Leave your answer in terms of π.', ans: area ? r * r + 'π' : 2 * r + 'π', hint: area ? 'The radius is half the distance across.' : 'Circumference = π × the distance across.',
+      why: area ? 'The radius is ' + r + ', and π × ' + r + ' × ' + r + ' = ' + r * r + 'π cm².' : 'π × ' + 2 * r + ' = ' + 2 * r + 'π cm.' };
+  }
+  function geoOnly(title) {
+    var t = String(title || '').toLowerCase(), has = function (re) { return re.test(t); };
+    if (has(/similar|congruen|transform|proof|theorem.*circle|sector|\barcs?\b|composite|coordinate/)) return null;
+    var out = [], put = function (re, g) { if (has(re)) out = out.concat(g); };
+    if (!has(/cylinder|cone|sphere|pyramid|triangular/)) { put(/surface area|\bnets?\b/, [geoSurface, geoSurfaceCube]); put(/volume/, [geoVolume, geoVolumeH, geoCubeV]); }
+    put(/circumference|\bcircles?\b/, [geoCircle, geoCircleD]);
+    put(/pythag|hypotenuse|right triangles?/, [geoPythHyp, geoPythLeg]);
+    put(/polygon/, has(/\bangles?\b|interior/) && !has(/area|perimeter/) && !(has(/exterior/) && !has(/interior/)) ? [geoPolygon, geoPolyMissing, geoRegular] : [geoPolygon, geoTriAngle]);
+    if (!has(/polygon/)) put(/\bangles?\b/, [geoTriAngle, geoSupp]);
+    if (!has(/triang|surface|circle|circumference|volume|polygon/)) { put(/perimeter/, [geoRectPerim]); put(/\bareas?\b/, [geoRectArea]); }
+    return out.length ? out : null;
+  }
+  /* A day on the RULES of exponents practises the rules, not 3^2 + 4^2. */
+  function expRules(key, title) { return key === 'exponents' && /rules?\b|laws?\b|propert|product|quotient|power of a|multiply|divid|same base/i.test(String(title || '')); }
+  function equations(key, title) { if (expRules(key, title)) return [expNumProduct, expProduct, expNumQuot, expQuot, expPower, expCoef, expNeg, expSpecial]; var one = key === 'geometry' && geoOnly(title); if (one) return one; if (key === 'percent' && /percent(?:age)? errors?/i.test(String(title || ''))) return [peFind, peFind, peBand]; return SHAPED[key] ? shaped(key, title, 1) : EQ[key] ? EQ[key].slice() : null; }
   function wordFor(key, title) { return SHAPED[key] ? shaped(key, title, 2) : (WP[key] || WP.all).slice(); }
 
   /* What the plan builder asks the model for on a lesson of this family: the card's
@@ -1435,6 +1581,7 @@
       rule: 'equation is the short problem, like "15% of 80", "What percent is 12 of 48?", "Increase 60 by 25%" or "30 is 20% of what number?"; answer a number ("12") or a percent ("25%"). Whole-number answers only.' },
     ratios: { forms: rep12(['Solve the proportion', 'Simplify the ratio', 'Find the unit rate']),
       rule: 'question "Solve the proportion": equation "x/6 = 10/15", answer a number; "Simplify the ratio": equation "18 : 24", answer "3:4"; "Find the unit rate": equation "36 miles in 4 hours. How many miles in 1 hour?", answer a number.' },
+    expressions: { forms: [], rule: '' },
     exponents: { forms: rep12(['Evaluate', 'Simplify']),
       rule: 'write powers with ^: "2^5", "(-2)^3", "x^3 * x^4", "x^9 / x^4", "(x^2)^3". Answers like "32", "x^7", or "1/8" for a negative power.' },
     radicals: { forms: rep12(['Evaluate', 'Simplify', 'Solve for x']),
@@ -1472,7 +1619,15 @@
     multistep: { forms: rep12(['Solve for x']), rule: 'multi-step equations: brackets, x on both sides, negative coefficients, fractions like "x/3 + 4 = 9"; whole-number answers.' }
   };
   function promptFor(key, title) {
+    var p = promptOf(key, title);
+    /* Dec 31. Every family says where the problem goes: without it a real model
+       put the numbers in "question" and a bare formula in "equation". */
+    return p && !/field IS the problem/.test(p.rule) ? { forms: p.forms, rule: p.rule + ' Keep "question" as the short header given; the "equation" field IS the problem, with every number in it.' } : p;
+  }
+  function promptOf(key, title) {
     var p = PROMPTS[key] || null;
+    if (expRules(key, title)) return { forms: rep12(['Write as one power', 'Simplify', 'Simplify', 'Evaluate']),
+      rule: 'every bigequation uses a RULE OF EXPONENTS. The "equation" field IS the problem, only symbols, powers written with ^. "Write as one power": equation "2^3 × 2^4" (answer "2^7") or "5^9 ÷ 5^2" (answer "5^7"); "Simplify": equation "x^3 × x^4" (answer "x^7"), "x^9 ÷ x^4" (answer "x^5"), "(x^2)^3" (answer "x^6") or "3x^2 × 4x^5" (answer "12x^7"); "Evaluate": equation "4^0" (answer "1"), "2^-3" (answer "1/8") or "3^5 ÷ 3^3" (answer "9"). Mix the rules so the learner has to choose. No sums of powers. The wordproblem multiplies or divides two real amounts written as powers ("A box holds 10^3 clips and a truck carries 10^2 boxes"); every step and the answer are plain numbers up to 100000. Never say an amount that doubles or triples multiplies its exponent: that is false.' };
     if (!p || !SHAPED[key]) return p;
     /* The headers follow the shapes too: a sphere has no height to find. */
     var shapes = named(key, title), headers = [].concat.apply([], shapes.map(function (k) { return SHAPE_FORMS[key][k]; })), forms = [];
@@ -1480,7 +1635,105 @@
     return { forms: forms, rule: shapeRule(key, title) };
   }
 
+  /* ── AN ANSWER WITH LETTERS IN IT (Dec 31) ─────────────────────────────
+     "4x - 6", "x^7", "3a + 2b", "4(x + 3)", "y = 2x - 3". The equation card read
+     these as digits alone, so 4x + 6 was right for 4x - 6, 9 for 9x and 7x for
+     x^7, while 6 - 2x was wrong for -2x + 6. Here the typed answer must come to
+     the same expression AND be finished: "2x + 3x" is equal to 5x and is still
+     the question. Returns null when the key is not this kind of answer (a
+     number, words, "12 m"), else { ok, equal }. */
+  function exCanon(s) {
+    var SUP = { '⁰': '0', '¹': '1', '²': '2', '³': '3', '⁴': '4', '⁵': '5', '⁶': '6', '⁷': '7', '⁸': '8', '⁹': '9', '⁻': '-' };
+    return String(s == null ? '' : s).toLowerCase().replace(/[−–—]/g, '-').replace(/[⁻⁰¹²³⁴-⁹]+/g, function (m) { return '^(' + m.replace(/./g, function (c) { return SUP[c]; }) + ')'; })
+      .replace(/[×·⋅]/g, '*').replace(/÷/g, '/').replace(/\*\*/g, '^').replace(/[\[{]/g, '(').replace(/[\]}]/g, ')').replace(/\s+/g, '').replace(/\.$/, '');
+  }
+  /* A sum of terms, { 'x2y1': coefficient }; null when it cannot be read. */
+  function exParse(s) {
+    var i = 0, bad = false;
+    var mul = function (a, b) { var o = {}; Object.keys(a).forEach(function (k) { Object.keys(b).forEach(function (j) { var m = join(k, j); o[m] = (o[m] || 0) + a[k] * b[j]; }); }); return tidy(o); };
+    var tidy = function (o) { Object.keys(o).forEach(function (k) { if (Math.abs(o[k]) < 1e-9) delete o[k]; }); return o; };
+    var vars = function (k) { var v = {}; (k.match(/[a-z]-?\d+/g) || []).forEach(function (x) { v[x[0]] = +x.slice(1); }); return v; };
+    var name = function (v) { return Object.keys(v).filter(function (x) { return v[x]; }).sort().map(function (x) { return x + v[x]; }).join(''); };
+    var join = function (k, j) { var a = vars(k), b = vars(j); Object.keys(b).forEach(function (x) { a[x] = (a[x] || 0) + b[x]; }); return name(a); };
+    var inv = function (a) { var k = Object.keys(a); if (k.length !== 1) { bad = true; return a; } var v = vars(k[0]), o = {}; Object.keys(v).forEach(function (x) { v[x] = -v[x]; }); o[name(v)] = 1 / a[k[0]]; return o; };
+    var pow = function (a, n) { if (Math.abs(n) > 60) { bad = true; return a; } if (n < 0) return pow(inv(a), -n); var o = { '': 1 }; if (Object.keys(a).length > 1 && n > 6) { bad = true; return a; } while (n--) o = mul(o, a); return o; };
+    function sum() { var o = {}, sg = 1, t; if (s[i] === '+' || s[i] === '-') sg = s[i++] === '-' ? -1 : 1;
+      for (;;) { t = product(); if (bad) return o; Object.keys(t).forEach(function (k) { o[k] = (o[k] || 0) + sg * t[k]; }); if (s[i] === '+' || s[i] === '-') sg = s[i++] === '-' ? -1 : 1; else return tidy(o); } }
+    function product() { var o = power(), d;
+      while (!bad && i < s.length && s[i] !== ')' && s[i] !== '+' && s[i] !== '-') { d = s[i] === '/'; if (d || s[i] === '*') i++; o = mul(o, d ? inv(power()) : power()); } return o; }
+    function power() { var a = atom(), m; if (!bad && s[i] === '^') { m = /^\^(?:\((-?\d+)\)|(-?\d+))/.exec(s.slice(i)); if (!m) { bad = true; return a; } i += m[0].length; a = pow(a, +(m[1] || m[2])); } return a; }
+    function atom() { var m, o = {}; if (s[i] === '-') { i++; return mul({ '': -1 }, power()); }
+      if (s[i] === '(') { i++; o = sum(); if (s[i] !== ')') bad = true; i++; return o; }
+      if ((m = /^\d+(?:\.\d+)?|^\.\d+/.exec(s.slice(i)))) { i += m[0].length; o[''] = parseFloat(m[0]); return o; }
+      if (/[a-z]/.test(s[i] || '')) { o[s[i++] + '1'] = 1; return o; }
+      bad = true; return o; }
+    if (!s) return null;
+    var r = sum(); return bad || i < s.length ? null : r;
+  }
+  function exSame(a, b) { var k = Object.keys(a); return k.length === Object.keys(b).length && k.every(function (x) { return b[x] !== undefined && Math.abs(a[x] - b[x]) < 1e-6; }); }
+  /* The terms, or the factors, outside every bracket. */
+  function exSplit(s, re) { var d = 0, out = [], cur = ''; s.split('').forEach(function (c, i) { if (c === '(') d++; if (c === ')') d--; if (!d && re.test(c) && cur && s[i - 1] !== '^') { out.push(cur); cur = ''; if (c === '*') return; } cur += c; }); if (cur) out.push(cur); return out; }
+  function exPlainExp(s) { return s.replace(/\^\((-?\d+)\)/g, '^$1'); }
+  /* Each letter once a term, one number a term, one term for each kind. */
+  function exFinished(s, poly) {
+    s = exPlainExp(s).replace(/(^|[^\d.])1\*?(?=[a-z])/g, '$1').replace(/^\((.*)\)$/, function (m, x) { return /[()]/.test(x) ? m : x; });
+    if (/[()]/.test(s)) return false;
+    var terms = exSplit(s, /[+-]/);
+    if (terms.length !== Math.max(1, Object.keys(poly).length)) return false;
+    return terms.every(function (t) {
+      var b = t.replace(/\^-?\d+/g, ''), L = b.match(/[a-z]/g) || [], n = b.replace(/^[+-]?1\//, '').match(/[\d.]+/g) || [];
+      if (n.length > 1) { var f = /^[+-]?\(?(\d+)\/(\d+)\)?\*?[a-z]*$/.exec(b) || /^[+-]?(\d+)\*?[a-z]+\/(\d+)$/.exec(b); if (!f || gcd(+f[1], +f[2]) !== 1) return false; }
+      return L.every(function (x, i) { return L.indexOf(x) === i; });
+    });
+  }
+  /* The number (or single term) standing outside the brackets, no sign. */
+  function exOuter(s) { var o = { '': 1 }, n = 0; var rest = s.replace(/\([^()]*\)(?:\^\d+)?/g, function (m) { n++; return '*'; }).replace(/^[+-]/, '').replace(/^\*+|\*+$/g, '').replace(/\*{2,}/g, '*'); if (rest) o = exParse(rest); return o && n ? JSON.stringify(Object.keys(o).map(function (k) { return [k, Math.abs(o[k])]; })) + n : ''; }
+  var EX_VERBS = /\b(?:simplify|expand|factor(?:i[sz]e)?|combine|evaluate|rewrite|write|solve|for|the|this|expression|like|terms|fully|completely|out|using|positive|exponents?|as|one|power|single)\b:?/g;
+  function exprGrade(typed, correct, equation, header) {
+    var c = exCanon(correct), t = exCanon(typed), raw = String(equation == null ? '' : equation).toLowerCase(), e = exCanon(equation);
+    if (!c || c.length > 60 || /[<>≤≥≠,;√π%$°'"|]|pi|sqrt/.test(c)) return null;
+    /* a power left as a power: "2^7" may be typed 128, never 27 */
+    if (/^\(?-?\d+\)?\^\(?-?\d+\)?$/.test(c)) {
+      var P = exParse(c), T = /[a-z]/.test(t) ? null : exParse(t); if (!P) return null;
+      var eq0 = !!T && exSame(P, T), short0 = (t.match(/\d+/g) || []).length <= 2 && !/\)\^|[*]/.test(t.replace(/^\(-?\d+\)\^/, ''));
+      return { ok: eq0 && short0, equal: eq0 };
+    }
+    var pre = /^([a-z]|[fgh]\([a-z]\))=/.exec(c), body = pre ? c.slice(pre[0].length) : c;
+    if (body.indexOf('=') >= 0 || !/[a-z]/.test(body) || /[a-z]{3}/.test(body)) return null;
+    /* "60 in" for "5 ft to in", "15 m²" for "5 m × 3 m": a number with its unit. A
+       lone letter is a unit only where the problem writes it apart from its
+       number ("5 m"), so 5m + 2m is still an expression. */
+    var un = /^-?[\d.\/]+([a-z]{1,2})(?:\^\(?[23]\)?)?$/.exec(body);
+    if (un && /^(?:mm|cm|km|in|ft|yd|mi|mg|kg|lb|oz|ml)$/.test(un[1])) return null;
+    if (un && un[1].length === 1 && /[mgshlc]/.test(un[1]) && (new RegExp('\\d\\s+' + un[1] + '\\b').test(raw) || /\d\s*(?:mm|cm|km|in|ft|yd|mi|mg|kg|lb|oz|ml)\b/.test(raw))) return null;
+    var poly = exParse(body), letters = (body.match(/[a-z]/g) || []).filter(function (x, i, a) { return a.indexOf(x) === i; });
+    /* "12 m" is a length and "x7" is not a power: a single term is read this way
+       only when its letters are the ones in a problem made of symbols. */
+    var clean = raw.replace(EX_VERBS, ' '), symbolic = !/[a-z]{3}/.test(clean) && letters.every(function (x) { return clean.indexOf(x) >= 0; });
+    var one = !poly || Object.keys(poly).length < 2;
+    if ((one && !pre || /[a-z]{2}/.test(body)) && !symbolic) return null;
+    if (one && pre && !symbolic && /^-?[\d.\/]+[a-z]{1,2}(?:\^\d)?$/.test(body)) return null;
+    if (!poly) return /[a-z]/.test(t) ? null : { ok: false, equal: false };
+    var side = t.split('=');
+    if (side.length > 2) return { ok: false, equal: false };
+    if (side.length === 2) {
+      var head = pre ? pre[1] : '', at = side[0] === head ? 1 : side[1] === head ? 0 : -1;
+      if (!pre && /^[a-z]?$/.test(side[0])) at = side[0] && letters.indexOf(side[0]) >= 0 ? -1 : 1;
+      if (at < 0) return { ok: false, equal: false };
+      t = side[at];
+    }
+    var tp = exParse(t);
+    if (!tp || !exSame(tp, poly)) return { ok: false, equal: false };
+    var rearr = /solve|isolat|rearrang|make|in terms of/i.test(String(header || '')) || !!pre;
+    if (t === e && c !== e) return { ok: false, equal: true };
+    if (rearr) return { ok: true, equal: true };
+    var ok = /\(/.test(exPlainExp(body)) ? /\(/.test(exPlainExp(t)) && exOuter(t) === exOuter(body) : exFinished(t, poly);
+    return { ok: ok, equal: true };
+  }
+
   window.SFMathGen = {
+    exprGrade: exprGrade,
+    parse: function (x) { return exParse(exCanon(x)); },
     promptFor: promptFor,
     topicFor: topicFor,
     equations: equations,

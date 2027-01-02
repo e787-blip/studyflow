@@ -21,6 +21,11 @@ for (const e of ['Actually, there is no error here.', 'This solution is entirely
 for (const [w, bad] of [['every quote in its object escaped', '{"title":"Adding fractions","steps":[{"step":"A","why":"one, two: three"},{\\"step\\":\\"B\\",\\"why\\":\\"c\\"}]}'], ['a lost quote', '{"title":"Adding fractions","steps":[{"step":"A","why":"one, two: three"},{step":"B","why":"c"}]}'], ['escaped quotes', '```json\n{"title":"Adding fractions","steps":[{"step":"A","why":"one, two: three"},{\\"step\\":"B","why":"c"}]}\n```']]) {
   const r = Q.repairJSON(bad); ok(r && r.steps && r.steps.length === 2 && r.steps[1].step === 'B' && r.steps[0].why === 'one, two: three', 'a key with ' + w + ' is mended, and the text around it is untouched');
 }
+/* Jan 1, seen from the real model: "12.5% or 12%" (an answer and its rounding)
+   asked the learner for both. */
+const pct = a => { const d = Q.sanitizeDayQuestions({ title: 't', questions: [{ type: 'bigequation', question: 'Percent error', equation: 'Measured 35 cm, true 40 cm.', answer: a }] }); return d.questions[0] && d.questions[0].answer; };
+ok(pct('12.5% or 12%') === '12.5%' && pct('3.8% or 4%') === '3.8%' && pct('4% or 3.8%') === '3.8%', 'a percent and its rounding becomes one answer (' + pct('12.5% or 12%') + ', ' + pct('4% or 3.8%') + ')');
+ok(pct('20% or 25%') === '20% or 25%' && pct('x = 3 or x = -3') === 'x = 3 or x = -3', 'two different answers are left alone');
 ok(Q.sanitizeDayQuestions({ title: 't', questions: [card('x = 4', 'x = 4')] }, { edit: true }).questions.length === 1, "a teacher's own edit is left alone");
 ok(/"fix":/.test(Q.qtpl('errorspot', 'Easy', 0)), 'the shape asks for the line written right');
 console.log(fails ? 'ERROR FIX FAILED' : 'ERROR FIX OK');

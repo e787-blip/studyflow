@@ -9,9 +9,128 @@
 
 # Daily question types - run log
 
-Branch `daily-question-types`. Nothing here is live until the owner says merge.
+Branch `daily-question-types`. Nothing new here is live until the owner says merge.
 
-## Waiting to be merged: nothing. The owner said "Merge them now" on Dec 30: `area` and `round` went to main that day.
+## Waiting to be merged: none
+
+The owner said "Merge them" on Jan 1: `bill`, `unfold`, `limit`, `cuts` and the
+fixes are live (main `f24368b`). Suite after merging main: 0 failed. Checked on the
+live site with four practice lessons in bites (mocked AI): each got its 2 cards.
+
+## 2027-01-01
+
+**2 new types** (kinds `limit`, `cuts`):
+- `limit`, "Pass or fail?" (7.RP.A.3, which names percent error; checking packages,
+  parts and measurements): the allowed amount, the two edges on a number line,
+  which number the error is measured against, the percent error, pass or fail.
+- `cuts`, "Missing angle": tap corners to cut a 5 to 8 sided polygon from one
+  corner, type the total, then x. Drawn with its true angles. England KS3 and
+  Texas geometry name polygon angle sums; the Common Core pages read name only
+  triangles.
+
+**Picked by measurement:** `kindsFor` gave percent-error titles no card and
+"Polygon angles" none either (`angles` excludes polygons). Density and speed were
+not built: speed already reaches Get it alone, density titles are not maths.
+
+**Improved first:** "(2 + x)(x + 5)" was marked wrong for "(x + 5)(x + 2)"
+(`factorGrade`, logged Dec 31).
+
+**Research** (deep-research skill, two researchers, report-writer step skipped):
+`question-design.md` 36. No study tests either card's shape.
+
+**Real model** (claude-haiku-4-5, 4 calls, one percent-error day and one polygon
+day through the real plan builder): both days got both new cards, neither set
+`plan.method`. All polygon keys right; the percent keys worked out were right,
+but two were written "12.5% or 12%" (now one answer), and one voltmeter question
+was muddled ("the voltage was either 98V or 102V. Which is it?"). Percent-error
+and polygon days were being topped up with other topics; both have their own
+filler now.
+
+**Artifact:** `scheduled.js` updated (version 1798820419-a608), checksum identical;
+both entries answered in headless Chrome first, 375 light and 1280 dark.
+
+**Tests:** `test_eq_limit_cuts.js` (failed first), in `run_all.sh`; new cases in
+`test_expr_grade.js`, `test_math_titles.js`, `test_errorfix.js`.
+Two full runs of `run_all.sh` (port 8801, `SF_JOBS=4`). The first had one failure
+that was this run's own (`eq_circle_change`: a mixed "percent change and percent
+error" unit lost its other cards; fixed in ff51828). The second, on ff51828, had
+one: `eq_limit_cuts` at 375px reduced motion found no card on the day. That case
+then passed 4 times alone and twice with the whole file, so it is treated as load
+(all other checks passed). Not compared with origin/main: nothing failed that way.
+
+**Also from review:** "Interior and exterior angles of polygons" got no card, and
+both first boxes of Pass or fail? ran off a 320px phone; both fixed with tests.
+Last run's `bill` and `unfold` were looked at again at 320 and 375 dark: nothing
+more to change.
+
+**Still needs work:** neither card is in the teacher builder; not seen on a real
+phone; motion (the cut lines, the band) checked only by test and stills; the
+owner's `plan.method` question from Dec 19 is still open. **Next ideas:** box
+plots, density and speed (needs science lessons to get equation cards).
+
+## 2026-12-31
+
+**2 new types, both equations students must learn** (kinds `bill`, `unfold`):
+
+- `bill`, "Same bill?" (6.EE.A.3-4, 7.EE.A.1; group orders, coupons, shirts, a
+  fence, bowling): a real order as 3(p + 5) + 4p and a friend's shorter line. Try
+  prices until you know if they always match, type the short line, find p from a
+  total. The joined line (22p) matches at exactly $1, where the dial starts. Named:
+  one match taken as proof, a wrong line (in dollars: "yours says $220"), right but not
+  short enough, a wrong price.
+- `unfold`, "Unfold the powers" (8.EE.A.1; phone storage, downloads, metric units):
+  tap two small powers to write them out, cross out pairs, count; do the same to
+  2³¹ ÷ 2²⁴; then a zero, negative or missing power that means something. Named: the
+  little numbers multiplied, added or divided (tried on your small one), a negative
+  answer for a negative power.
+
+Both stay with `plan.method`; `unfold` then has no writing out.
+
+**Improved first (these bugs are LIVE on main):**
+
+- **An answer with letters was graded on its digits.** 4x + 6 was right for 4x - 6,
+  9 for 9x, 7x for x^7, 27 for 2^7, and 6 - 2x was wrong for -2x + 6. New `exprGrade`:
+  equal and finished. The question typed back is "equal, but not finished".
+- "Distributive property", "Simplifying expressions", "Expanding brackets" and "Like
+  terms" were filed as general: no equations at all. Maths now, with their own family.
+- A real "Volume of rectangular prisms" day was topped up with nonagons, angles and
+  circles. A geometry title that names one thing now gets that thing.
+- Every equation family's rule now says which field holds the problem (left open on
+  Dec 30). Seen working on the real model for boxes, like terms, brackets and powers
+  only.
+- A review caught my first grader refusing "60" for "60 in" (5 ft to in); a unit is
+  not a letter now, with tests.
+- Find the height: the slanted edge's label sat on the dashed line. A number and its
+  unit no longer split across lines on the everyday cards.
+
+**Picked by measurement:** `kindsFor` over about 90 titles: like terms, brackets and
+exponent rules got nothing.
+
+**Research (deep-research skill, two researchers, report-writer step skipped):**
+`question-design.md` 35. No study of either card's shape.
+
+**Real model (15 Haiku calls, 5 one-day plans):** all four titles reach the cards.
+All 60 of the model's equation keys were worked out again by code: none wrong. The
+first two word problems were bad, one of them false ("the number triples, so the
+exponent multiplies by 3"); the rule was changed and the next two were right. **All
+five plans set `plan.method`**, so Unfold the powers was plain in both exponent plans:
+its write-it-out part was seen only in tests.
+
+**Artifact:** `scheduled.js` updated (version 1798734496-5916), checksum identical;
+both entries answered right and wrong in headless Chrome first, 375 light, 1280 dark.
+
+**Tests:** `test_eq_bill_unfold.js` (failed first) and `test_expr_grade.js`, both in
+`run_all.sh`; `test_math_families.js` and `test_math_titles.js` have the new cases. Full
+suite on the final code (commit 605a7d6), port 8801, `SF_JOBS=5`: 99 passed, 1 failed.
+`translate` fails the same way on a clean copy of origin/main. `edges` (the sequence
+chip) is a flaky check: run alone six times on each, it failed twice on the branch and
+twice on clean main.
+
+**Still needs work:** neither card is in the teacher builder; not seen on a real phone;
+motion looked at in stills only; a taking-a-number-out day (factoring) gets no card;
+"(2 + x)(x + 5)" is still refused for "(x + 5)(x + 2)"; the owner's `plan.method` question from
+Dec 19 decides whether the write-it-out part of Unfold the powers is ever seen.
+**Next ideas:** polygon angles, box plots, percent error, density and speed.
 
 ## 2026-12-30
 

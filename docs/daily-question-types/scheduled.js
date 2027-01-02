@@ -8,6 +8,195 @@
    optionsHtml, wireOptions, shuffle, insertAt, reduced. */
 window.SF_SCHEDULED = [
   {
+    date: '2027-01-01', id: 'passfail', name: 'Pass or fail?',
+    what: 'A label and a limit, like "rice, 800 g, percent error 4% or less". Work out how far off it may be, type the smallest and biggest bag that pass and see them on a number line, choose which number the error is measured against, type one real bag\'s percent error, then pass or fail it.',
+    graded: 'On the phone, every number made by the app. Each usual slip gets its own line: the percent typed as grams, grams typed as a percent, or dividing by the bag instead of the label. With a teacher\'s method it keeps only the answers.',
+    subjects: 'Maths lessons on percent error (7.RP.A.3). Everyday use: checking packages, parts and measurements. No study has tested this exact card.',
+    sample: { chip: 'Pass or fail?', lesson: 'Percent error', diff: 'Medium',
+      stem: 'A bag of rice is labelled 800 g. It passes the check if its percent error is 4% or less.',
+      hint: 'Percent error compares how far off something is with what it should be.',
+      why: '4% of 800 g is 32 g, so 768 to 832 g passes. This one is 36 g off: 36 ÷ 800 = 0.045, which is 4.5%, more than 4%, so it fails.',
+      label: 800, limit: 4, got: 764, unit: 'g' },
+    draw: function (card, s, t) {
+      var allow = s.label * s.limit / 100, pct = Math.abs(s.got - s.label) * 100 / s.label;
+      var row = function (id, label, unit) { return '<label class="pf-row" for="' + id + '"><span>' + t.esc(label) + '</span><input class="input" id="' + id + '" inputmode="decimal" autocomplete="off"><span>' + t.esc(unit) + '</span></label>'; };
+      card.body.innerHTML = '<style>.pf-row{display:flex;align-items:center;gap:8px;margin:0 0 10px;font-weight:600}.pf-row input{width:96px;min-width:0}.pf-two{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:0 0 10px}</style>' +
+        row('pf-lo', 'Smallest that passes', s.unit) + row('pf-hi', 'Biggest that passes', s.unit) +
+        '<p class="sub">One bag really weighs ' + t.esc(s.got) + ' ' + t.esc(s.unit) + '. Which number is its error measured against?</p>' +
+        '<div class="pf-two"><button type="button" class="tile" data-g="base" data-v="1">' + t.esc(s.label) + ' g, the label</button><button type="button" class="tile" data-g="base" data-v="0">' + t.esc(s.got) + ' g, the bag</button></div>' +
+        row('pf-pc', 'Its percent error', '%') +
+        '<div class="pf-two"><button type="button" class="tile" data-g="say" data-v="1">It passes</button><button type="button" class="tile" data-g="say" data-v="0">It fails</button></div>';
+      var pick = { base: null, say: null }, boxes = t.$all('input', card.body);
+      var check = function () { card.ready(pick.base !== null && pick.say !== null && boxes.every(function (b) { return b.value.trim(); })); };
+      boxes.forEach(function (b) { b.addEventListener('input', check); });
+      t.$all('button.tile', card.body).forEach(function (b) {
+        b.addEventListener('click', function () {
+          var g = b.getAttribute('data-g'); pick[g] = b.getAttribute('data-v') === '1';
+          t.$all('button.tile[data-g="' + g + '"]', card.body).forEach(function (o) { o.classList.toggle('sel', o === b); o.setAttribute('aria-pressed', String(o === b)); });
+          check();
+        });
+      });
+      card.needsCheck(function () {
+        var num = function (i) { return parseFloat(boxes[i].value.replace(/[%,g\s]/g, '')); };
+        var good = [num(0) === s.label - allow, num(1) === s.label + allow, num(2) === pct];
+        boxes.forEach(function (b, i) { b.classList.add(good[i] ? 'right' : 'wrong'); b.disabled = true; });
+        var ok = good[0] && good[1] && good[2] && pick.base === true && pick.say === (pct <= s.limit);
+        t.$all('button.tile', card.body).forEach(function (b) {
+          var g = b.getAttribute('data-g'), v = b.getAttribute('data-v') === '1', right = g === 'base' ? v : v === (pct <= s.limit);
+          b.classList.remove('sel'); if (right) b.classList.add('right'); else if (v === pick[g]) b.classList.add('wrong'); b.disabled = true;
+        });
+        card.grade(ok, (s.label - allow) + ' to ' + (s.label + allow) + ' g pass; this one is ' + pct + '% off', s.why);
+      });
+    }
+  },
+  {
+    date: '2027-01-01', id: 'cuttri', name: 'Cut into triangles',
+    what: 'A real polygon drawn with its true angles, one of them x. Tap the far corners to cut it into triangles from one corner, type what all the angles add to, then find x.',
+    graded: 'On the phone. Every angle is made by the app and the drawing has exactly those angles. A next-door corner is explained, and n × 180 is answered by name. With a teacher\'s method there is no cutting, just x.',
+    subjects: 'Maths lessons on the angles of polygons (usually grade 8 or geometry; solving for the angle is 7.G.B.5). No study has tested this exact card.',
+    sample: { chip: 'Missing angle', lesson: 'Polygon angles', diff: 'Medium',
+      stem: 'A pentagon-shaped garden bed has 5 corners. One angle is missing.',
+      hint: 'Find what all the angles add to before you look for the missing one.',
+      why: 'Two cuts from one corner make 3 triangles, so the pentagon has 3 × 180 = 540°. The others add to 418°, so x = 122°.',
+      pts: [[60, 190], [240, 190], [280, 90], [165, 20], [30, 85]] },
+    draw: function (card, s, t) {
+      var P = s.pts, n = P.length, A = P.map(function (p, i) {
+        var a = P[(i + n - 1) % n], b = P[(i + 1) % n], u = [a[0] - p[0], a[1] - p[1]], v = [b[0] - p[0], b[1] - p[1]];
+        return Math.round(Math.acos((u[0] * v[0] + u[1] * v[1]) / Math.hypot(u[0], u[1]) / Math.hypot(v[0], v[1])) * 180 / Math.PI);
+      });
+      var sum = (n - 2) * 180, miss = 3; A[miss] += sum - A.reduce(function (x, y) { return x + y; }, 0);
+      var x = A[miss], cut = [];
+      var why = 'Two cuts from one corner make 3 triangles, so the pentagon has 3 × 180 = ' + sum + '°. The others add to ' + (sum - x) + '°, so x = ' + x + '°.';
+      card.body.innerHTML = '<style>.ct-s{display:block;width:100%;max-width:340px;height:auto;margin:0 auto 10px;overflow:visible}.ct-s text{fill:currentColor;font-size:14px;font-weight:600}.ct-s path{fill:none;stroke:currentColor;stroke-width:2}.ct-s path.c{stroke:#3567e0}.ct-s g{cursor:pointer}.ct-s circle.d{fill:#3567e0;opacity:.35}.ct-s g.on circle.d{opacity:1}.ct-row{display:flex;align-items:center;gap:8px;margin:0 0 10px;font-weight:600}.ct-row input{width:96px;min-width:0}</style>' +
+        '<p class="sub">Tap each corner you can cut to from the bottom-left one.</p><div class="ct-h"></div>' +
+        '<label class="ct-row" for="ct-sum">All the angles add to <input class="input" id="ct-sum" inputmode="numeric" autocomplete="off">°</label>' +
+        '<label class="ct-row" for="ct-ans">x = <input class="input" id="ct-ans" inputmode="numeric" autocomplete="off">°</label>';
+      var host = t.$('.ct-h', card.body), boxes = t.$all('input', card.body), cx = 0, cy = 0;
+      P.forEach(function (p) { cx += p[0] / n; cy += p[1] / n; });
+      var check = function () { card.ready(cut.length === n - 3 && boxes.every(function (b) { return b.value.trim(); })); };
+      var draw = function (focus) {
+        var d = 'M' + P.map(function (p) { return p.join(' '); }).join('L') + 'Z', g = '';
+        cut.forEach(function (j) { g += '<path class="c" d="M' + P[0].join(' ') + 'L' + P[j].join(' ') + '"/>'; });
+        P.forEach(function (p, j) {
+          var dx = cx - p[0], dy = cy - p[1], len = Math.hypot(dx, dy), k = j ? 1 : -0.8;
+          g += '<text text-anchor="middle" x="' + (p[0] + dx / len * 30 * k) + '" y="' + (p[1] + dy / len * 26 * k + 5) + '">' + (j === miss ? 'x' : A[j] + '°') + '</text>';
+          if (j >= 2 && j <= n - 2) g += '<g data-j="' + j + '" tabindex="0" role="button" aria-label="Cut to corner ' + (j + 1) + '"' + (cut.indexOf(j) >= 0 ? ' class="on"' : '') + '><circle cx="' + p[0] + '" cy="' + p[1] + '" r="22" fill="transparent"/><circle class="d" cx="' + p[0] + '" cy="' + p[1] + '" r="8"/></g>';
+        });
+        host.innerHTML = '<svg class="ct-s" viewBox="-10 -10 330 240"><path d="' + d + '"/>' + g + '</svg>';
+        t.$all('g[data-j]', host).forEach(function (el) {
+          var go = function () { var j = +el.getAttribute('data-j'); if (cut.indexOf(j) < 0) cut.push(j); draw(j); check(); };
+          el.addEventListener('click', go);
+          el.addEventListener('keydown', function (e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); e.stopPropagation(); go(); } });
+        });
+        if (focus !== undefined && host.querySelector('g[data-j="' + focus + '"]')) host.querySelector('g[data-j="' + focus + '"]').focus({ preventScroll: true });
+      };
+      draw();
+      boxes.forEach(function (b) { b.addEventListener('input', check); });
+      card.needsCheck(function () {
+        var good = [parseFloat(boxes[0].value) === sum, parseFloat(boxes[1].value) === x];
+        boxes.forEach(function (b, i) { b.classList.add(good[i] ? 'right' : 'wrong'); b.disabled = true; });
+        card.grade(good[0] && good[1], sum + '° in all, x = ' + x + '°', why);
+      });
+    }
+  },
+  {
+    date: '2026-12-31', id: 'samebill', name: 'Same bill?',
+    what: 'A real order written as maths, like 3(p + 5) + 4p, and a friend\'s shorter way of writing it. Try prices until you know if the two always give the same total. The usual mistake, 22p, matches at exactly $1. Then type the shortest true line, and find the price from a bill.',
+    graded: 'On the phone, every number made by the app. One match is never accepted as proof. A wrong short line is answered with money: "Try p = 10: the order is $85, and yours says $220." 15 + 7p counts the same as 7p + 15.',
+    subjects: 'Maths days on like terms and the distributive property (6.EE.A.3, 6.EE.A.4, 7.EE.A.1). Everyday use: group orders, coupons, fencing. No study has tested this exact card.',
+    sample: { chip: 'Same bill?', lesson: 'Combining like terms', diff: 'Medium',
+      stem: 'A sandwich costs p dollars and a drink $5. 3 friends each buy both, then share 4 more sandwiches.',
+      hint: 'One price that agrees is not enough. Try a few, and try a big one.',
+      why: 'The 3 goes with both things in the brackets: 3p + 15. With 4p more that is 7p + 15. It is not 22p: the 15 does not change with the price. At $14 that is $113.' },
+    draw: function (card, s, t) {
+      var all = true, tries = 0, x = 1, rows = [];
+      var A = function (p) { return 7 * p + 15; }, B = function (p) { return 22 * p; };
+      var css = '.sbx{max-width:460px}.sbx-t{display:grid;grid-template-columns:52px 1.4fr 24px 1fr;font-variant-numeric:tabular-nums;margin-bottom:10px}.sbx-t>*{min-height:32px;display:flex;align-items:center}.sbx-t>.h{align-items:flex-start;flex-direction:column;font-weight:650;white-space:nowrap;padding-bottom:6px}.sbx-t small{font-weight:400;font-size:12px;opacity:.75}.sbx-d,.sbx-s,.sbx-r{display:flex;gap:8px;align-items:center;margin-bottom:8px}.sbx-d b{flex:1;text-align:center}.sbx-d .tile{min-width:48px}.sbx-s .tile{flex:1}.sbx .tile:disabled{opacity:.45}.sbx-r .input{width:150px;min-width:0}';
+      card.body.innerHTML = '<style>' + css + '</style><div class="sbx"><p class="sub sbx-q">Does Kai’s shorter line always match?</p><div class="sbx-t"></div><div class="sbx-in"><div class="sbx-d"><button type="button" class="tile" data-d="-1" aria-label="Lower">−</button><b>$1</b><button type="button" class="tile" data-d="1" aria-label="Higher">+</button><button type="button" class="tile sbx-try">Try it</button></div><div class="sbx-s"><button type="button" class="tile" data-y="1" disabled>Always the same</button><button type="button" class="tile" data-y="0" disabled>Not the same</button></div></div><p class="sub sbx-n" role="status"></p></div>';
+      var $ = function (c) { return card.body.querySelector(c); }, Q = $('.sbx-q'), T = $('.sbx-t'), I = $('.sbx-in'), M = $('.sbx-n');
+      var paint = function () {
+        var show = rows.slice(-3), h = '<div class="h"><small>Price</small>p</div><div class="h"><small>The order</small>3(p + 5) + 4p</div><div class="h"></div><div class="h"><small>Kai’s way</small>22p</div>';
+        if (rows.indexOf(1) >= 0 && show.indexOf(1) < 0) show[0] = 1;
+        for (var i = 0; i < 3; i++) h += show[i] ? '<div>$' + show[i] + '</div><div>$' + A(show[i]) + '</div><b>' + (A(show[i]) === B(show[i]) ? '=' : '≠') + '</b><div>$' + B(show[i]) + '</div>' : '<div></div><div></div><div></div><div></div>';
+        T.innerHTML = h;
+      };
+      paint();
+      t.$all('[data-d]', I).forEach(function (b) { b.onclick = function () { x = Math.max(1, Math.min(20, x + Number(b.getAttribute('data-d')))); $('.sbx-d b').textContent = '$' + x; }; });
+      $('.sbx-try').onclick = function () { if (rows.indexOf(x) >= 0) { M.textContent = 'You tried that one. Pick another price.'; return; } M.textContent = ''; rows.push(x); paint(); t.$all('[data-y]', I).forEach(function (b) { b.disabled = false; }); };
+      var box = function (label, wide, judge, slip, next) {
+        tries = 0; I.innerHTML = '<div class="sbx-r"><b>' + label + '</b><input class="input" maxlength="20" autocomplete="off" autocapitalize="none" spellcheck="false" aria-label="' + (wide ? 'The order, as short as it goes' : 'Price in dollars') + '"' + (wide ? '' : ' inputmode="decimal"') + '><button type="button" class="tile">Check</button></div>';
+        var b = I.querySelector('.input'), go = function () {
+          if (!b.value.trim()) return; var ok = judge(b.value);
+          if (!ok && !tries++) { M.textContent = slip(b.value); b.select(); return; }
+          if (!ok) all = false; b.disabled = I.querySelector('.tile').disabled = true; next(ok);
+        };
+        I.querySelector('.tile').onclick = go; b.onkeydown = function (e) { if (e.key === 'Enter') { e.preventDefault(); go(); } }; b.focus({ preventScroll: true });
+      };
+      /* 7p + 15 in any order, as [how many p, plain number] */
+      var read = function (v) { var c = v.toLowerCase().replace(/[−–]/g, '-').replace(/\s/g, ''), m = c.match(/[+-]?[^+-]+/g) || [], p = 0, n = 0, bad = !c; m.forEach(function (k) { var a = /^([+-]?\d*)\*?p$/.exec(k); if (a) p += a[1] === '' || a[1] === '+' ? 1 : a[1] === '-' ? -1 : Number(a[1]); else if (/^[+-]?\d+$/.test(k)) n += Number(k); else bad = true; }); return bad ? null : { p: p, n: n, len: m.length }; };
+      t.$all('[data-y]', I).forEach(function (b) { b.onclick = function () {
+        var yes = b.getAttribute('data-y') === '1', off = rows.filter(function (r) { return A(r) !== B(r); })[0];
+        if (yes && !off && rows.length < 2) { M.textContent = 'One match could be luck. Try another price first.'; return; }
+        if (yes && !tries++) { M.textContent = 'Look at $' + off + ': the two totals are not the same.'; return; }
+        if (yes) all = false; if (!off) { rows.push(10); paint(); off = 10; }
+        M.textContent = ''; Q.textContent = (yes ? 'They differ' : 'Right') + ': at $' + off + ' they are not the same. Write the order as short as it goes.';
+        box('Total =', true, function (v) { var r = read(v); return !!r && r.p === 7 && r.n === 15 && r.len === 2; }, function (v) { var r = read(v); return !r ? 'Type it with the letter p and numbers.' : r.p === 7 && r.n === 15 ? 'That is the same bill, but it can be shorter.' : 10 * r.p + r.n === 85 ? 'Try p = 7: the order is $64, and yours says $' + (7 * r.p + r.n) + '.' : 'Try p = 10: the order is $85, and yours says $' + (10 * r.p + r.n) + '.'; }, function (ok) {
+          M.textContent = ok ? '' : 'The short line is 7p + 15.'; T.hidden = true; T.style.display = 'none'; Q.textContent = 'The bill came to $113, and the total is 7p + 15. What does one sandwich cost?';
+          box('p = $', false, function (v) { return Number(v.replace(/[^0-9.]/g, '')) === 14; }, function (v) { var n = Number(v.replace(/[^0-9.]/g, '')); return 'At $' + n + ' the total is $' + A(n) + ', not $113.'; }, function () { M.textContent = ''; card.grade(all, '7p + 15, then $14', s.why); });
+        });
+      }; });
+    }
+  },
+  {
+    date: '2026-12-31', id: 'unfoldpowers', name: 'Unfold the powers',
+    what: 'Two small powers are written out with a tap, and you cross the numbers out in pairs and count what is left. Then you do the same to powers far too big to write out (bytes in a movie). Last, a zero or negative power that means something real, like part of a second.',
+    graded: 'On the phone, every number made by the app. If you multiply or divide the little numbers on the big one, the app does the same to your small one so you can see it does not work. A negative answer for a negative power is named. With your teacher\'s own method in your notes nothing is unfolded.',
+    subjects: 'Maths days on the rules of exponents (8.EE.A.1). Everyday use: phone storage, downloads, metric units. No study has tested this exact card.',
+    sample: { chip: 'Unfold the powers', lesson: 'Exponent rules', diff: 'Hard',
+      stem: 'Start small: 2⁵ ÷ 2³. Then a whole movie.',
+      hint: 'A power says how many of the same number are in the product. The big number underneath stays the same.',
+      why: '31 twos on top and 24 cancel: 31 − 24 = 7 twos left, so 2⁷. 2⁻⁴ is 1/16, a part, not a number below zero.' },
+    draw: function (card, s, t) {
+      var all = true, tries = 0, left = 2;
+      var css = '.ufx-f{display:flex;flex-wrap:wrap;gap:7px;align-items:center;min-height:48px}.ufx-b{border-top:2px solid var(--ink);padding-top:8px;margin:8px 0 12px;max-width:340px}.ufx-c{position:relative;display:inline-flex;align-items:center;justify-content:center;min-width:36px;height:40px;border:1.5px solid #7d9bea;border-radius:10px;font:650 17px var(--sans);color:inherit;background:none;transition:opacity .16s ease}button.ufx-c{min-width:44px;height:44px;background:#3567e0;border-color:#3567e0;color:#fff;cursor:pointer}.ufx-c::after{content:"";position:absolute;left:14%;right:14%;top:50%;height:2.5px;background:currentColor;rotate:-32deg;clip-path:inset(0 100% 0 0);transition:clip-path .18s cubic-bezier(.23,1,.32,1)}.ufx-c.x{opacity:.45}.ufx-c.x::after{clip-path:inset(0)}.ufx-r{display:flex;gap:8px;align-items:center;padding-top:8px}.ufx-r b{font-size:20px}.ufx-r .input{width:86px}@media (prefers-reduced-motion:reduce){.ufx-c::after{transition:none}}';
+      card.body.innerHTML = '<style>' + css + '</style><div class="ufx"><p class="sub ufx-q">Tap each power to write it out.</p><div class="ufx-in"><div class="ufx-f ufx-t"><button type="button" class="tile" data-e="5" aria-label="Write out 2 to the power 5">2⁵</button></div><div class="ufx-f ufx-b"><button type="button" class="tile" data-e="3" aria-label="Write out 2 to the power 3">2³</button></div></div><div class="ufx-a"></div><p class="sub ufx-n" role="status"></p></div>';
+      var $ = function (c) { return card.body.querySelector(c); }, Q = $('.ufx-q'), I = $('.ufx-in'), Z = $('.ufx-a'), M = $('.ufx-n');
+      var box = function (label, say, judge, slip, next) {
+        tries = 0; Z.innerHTML = '<div class="ufx-r"><b>' + label + '</b><input class="input" maxlength="7" autocomplete="off" aria-label="' + say + '"><button type="button" class="tile">Check</button></div>';
+        var b = Z.querySelector('.input'), go = function () {
+          var v = b.value.replace(/\s/g, ''); if (!v) return; var ok = judge(v);
+          if (!ok && !tries++) { M.textContent = slip(v); b.select(); return; }
+          if (!ok) all = false; M.textContent = ''; b.disabled = Z.querySelector('.tile').disabled = true; next(ok);
+        };
+        Z.querySelector('.tile').onclick = go; b.onkeydown = function (e) { if (e.key === 'Enter') { e.preventDefault(); go(); } }; b.focus({ preventScroll: true });
+      };
+      var pow = function (v) { return Number(v.replace(/^2\^/, '')); };
+      var small = function () {
+        Q.textContent = 'Write what is left as one power. Type the little number.';
+        box('= 2 to the power', 'The power of 2', function (v) { return pow(v) === 2; }, function () { return 'Count the twos that are left.'; }, function (ok) {
+          I.innerHTML = '<p class="sub">' + (ok ? 'The small one: ' : 'It was ') + '2⁵ ÷ 2³ = 2²</p><p><b>2³¹ ÷ 2²⁴</b></p>';
+          Q.textContent = 'A movie is 2³¹ bytes. Your phone downloads 2²⁴ bytes every second. How many seconds does it take? Answer with one power.';
+          box('= 2 to the power', 'The power of 2', function (v) { return pow(v) === 7; }, function (v) { var n = pow(v); return n === 744 ? 'Do that to the small one and you get 2¹⁵. You counted 2².' : n === 55 ? 'Do that to the small one and you get 2⁸. You counted 2².' : 'Not yet. How did 5 and 3 turn into 2 on the small one?'; }, function (ok2) {
+            I.innerHTML = '<p class="sub">' + (ok2 ? 'The last one: ' : 'It was ') + '2³¹ ÷ 2²⁴ = 2⁷</p>';
+            Q.textContent = 'Next is a photo: 2²⁰ ÷ 2²⁴ = 2⁻⁴. What part of a second does it take? Answer with a fraction.';
+            var num = function (v) { var m = /^(-?\d+)\/(\d+)$/.exec(v.replace(/[−–]/g, '-')); return m ? m[1] / m[2] : Number(v.replace(/[−–]/g, '-')); };
+            box('2⁻⁴ =', 'What part, as a fraction', function (v) { return num(v) === 1 / 16; }, function (v) { var n = num(v); return n < 0 ? 'A part of something is never below zero. A negative power is not a negative number.' : n >= 1 ? 'That is ' + n + ' whole ones. It has to be less than one.' : isNaN(n) ? 'Type a fraction, like 1/3.' : 'It is less than one, but not that part.'; }, function () { card.grade(all, '2⁷, then 1/16', s.why); });
+          });
+        });
+      };
+      t.$all('[data-e]', I).forEach(function (b) { b.onclick = function () {
+        var e = Number(b.getAttribute('data-e')), h = ''; for (var i = 0; i < e; i++) h += e === 3 ? '<button type="button" class="ufx-c" aria-label="Cross out a pair">2</button>' : '<span class="ufx-c">2</span>';
+        b.outerHTML = h; if (--left) { I.querySelector('[data-e]').focus({ preventScroll: true }); return; }
+        Q.textContent = 'A 2 below cancels a 2 above. Tap the ones below.'; left = 3;
+        t.$all('button.ufx-c', I).forEach(function (c) { c.onclick = function () {
+          if (c.classList.contains('x')) return; c.classList.add('x'); var up = I.querySelectorAll('span.ufx-c:not(.x)'); up[up.length - 1].classList.add('x');
+          if (--left) I.querySelector('button.ufx-c:not(.x)').focus({ preventScroll: true }); else small();
+        }; });
+        I.querySelector('button.ufx-c').focus({ preventScroll: true });
+      }; });
+    }
+  },
+  {
     date: '2026-12-30', id: 'areaheight', name: 'Find the height',
     what: 'A real shape (a sail, a lawn, a parking bay) with more lengths marked than you need. Tap only the lengths the area needs, type the area, then work backwards: a new area is given and you find the height.',
     graded: 'On the phone, every number made by the app. Tapping the slanted edge, leaving out one of the two parallel sides, forgetting the half and halving a parallelogram are each named. Sometimes the height is drawn outside the shape.',

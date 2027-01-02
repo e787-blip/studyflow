@@ -4404,6 +4404,31 @@ Not done: the day prompt in `app.html` does not get the weak-spot line (a
 plan is built before anything is answered), and nobody has read lint
 results on real model output yet.
 
+## Same bill? and Unfold the powers (Dec 31, branch `daily-question-types`, not merged)
+
+Two equation cards (`sf-eqreal.js` kinds `bill`, `unfold`; screens in
+`lesson.html`, `renderBill` / `renderUnfold`). `test_eq_bill_unfold.js`; evidence
+in `docs/question-design.md` §35.
+
+- **`bill`**: a real order as 3(p + 5) + 4p and a friend's shorter line. Try prices
+  until you can say whether they always match (the joined line, 22p, matches at
+  exactly $1, where the dial starts), type the short line, find p from a total.
+  One match is refused with the same words whether the lines are equal or not.
+- **`unfold`**: write out two small powers, cross out pairs, count; then powers too
+  big to write; then a zero, negative or missing power. Both stay with
+  `plan.method`; `unfold` then drops the writing out.
+- **An answer with letters is graded as an expression** (`SFMathGen.exprGrade`,
+  called in `answerFill`; `test_expr_grade.js`). It was graded on its digits: 4x + 6
+  was right for 4x - 6, 9 for 9x, 7x for x^7, and 6 - 2x was wrong for -2x + 6. The
+  typed answer must be equal AND finished (2x + 3x is not 5x yet; the card says so).
+  It returns null for numbers, words, units, systems, inequalities, π and roots, and
+  the older graders run.
+- New filler family `expressions` (like terms, brackets, taking a number out);
+  "rules of exponents" days practise the rules; a geometry lesson that names one
+  thing gets that thing (`geoOnly`; a volume day had nonagons). "Distributive
+  property" and "Simplifying expressions" were filed as general, with no equations.
+- `nbUnits` keeps a number and its unit on one line on the everyday cards.
+
 ## Find the height and Pour it in (Dec 30, live: the owner said "Merge them now")
 
 Two equation cards (`sf-eqreal.js` kinds `area`, `round`; screens in
@@ -5632,3 +5657,4 @@ sheet or dialog should use `SFBack`.
 **Dec 23 (the owner: "when it's dark the other screens should go dark as well").** This REPLACES every "keeps a paper ground in dark mode" rule above. In dark mode a picture's panel is dark and its SVG is `filter:invert(.92) hue-rotate(180deg)` (block "DARK PICTURES" at the end of the stylesheet); HTML inside a panel is coloured by hand, never inverted, and nothing may be inverted twice. A new panel class that holds a drawing joins that selector list. A light tint therefore reads as a darker well. The pages outside the app (Home, Our story, Plans, Help, Terms, Privacy, both sign-ins) follow `studyflow_dark` through `sf-dark.css`.
 
 
+**Jan 1 (daily question types, branch only until the owner says merge).** Two more equation cards: kind `limit` ("Pass or fail?": percent of the label, the two edges on a number line, tap which number the error is measured against, the percent error, pass or fail; percent-error titles get it alone) and kind `cuts` ("Missing angle": tap corners to cut a polygon from one corner, the total, then x; polygon angle titles get it alone, including "interior and exterior", never exterior-only, area or similar). Both are drawn and keyed by `sf-eqreal.js`; **with `plan.method` both are plain** (only the answers, no route named). The fair `limit` cases are all listed and then one picked, never drawn at random (a draw could miss them all). **`factorGrade` compares what each bracket adds up to**, so (2 + x)(x + 5) counts. A percent key "12.5% or 12%" keeps 12.5% (`oneAmount`). `test_eq_limit_cuts.js`.

@@ -63,6 +63,14 @@ require(path.join(root, 'sf-questions.js'));
 { const src = fs.readFileSync(path.join(root, 'lesson.html'), 'utf8'), g = /function genSystemSub\(\) \{[\s\S]*?\n  \}/.exec(src)[0], mk = Function('randInt', 'co', 'sgn', 'return ' + g)((a, b) => a + Math.floor(Math.random() * (b - a + 1)), a => a === 1 ? '' : String(a), String);
   ok([...Array(3000)].every(() => !/[+−] 0;/.test(mk().eq)), 'no "y = x + 0"'); }
 const DONE = () => { console.log(fails ? 'MATH FAMILIES FAILED' : 'MATH FAMILIES OK'); process.exit(fails ? 1 : 0); };
+// Dec 31: a geometry lesson that names one thing is filled with that thing.
+{ const G = window.SFMathGen, pr = s => (s.match(/\d+/g) || []).map(Number);
+  const work = (c) => { const n = pr(c.eq.replace(/[²³]/g, '')); if (/surface/.test(c.q)) return n.length > 1 ? 2 * (n[0] * n[1] + n[0] * n[2] + n[1] * n[2]) : 6 * n[0] * n[0]; if (/height/.test(c.q)) return n[0] / n[1] / n[2]; if (/volume/.test(c.q)) return n.length > 1 ? n[0] * n[1] * n[2] : n[0] ** 3; return null; };
+  for (const [t, re] of [['Volume of rectangular prisms', /^(Box|Cube)/], ['Surface area of prisms', /^(Box|Cube)/], ['Circumference and area of circles', /^Circle/], ['Pythagorean theorem', /^Right triangle/], ['Angles in polygons', /sides|triangle/], ['Area and perimeter of rectangles', /^Rectangle/]]) {
+    const off = [], all = new Set(); for (const g of G.equations(G.topicFor(t), t)) for (let i = 0; i < 200; i++) { const c = g(), w = work(c); all.add(c.eq); if (/^Circle: (\d+) cm across/.test(c.eq) && c.ans !== (/area/.test(c.q) ? pr(c.eq)[0] ** 2 / 4 : pr(c.eq)[0]) + 'π') off.push(c.eq + c.ans); if (!re.test(c.eq)) off.push(c.eq); if (w !== null && w !== Number(c.ans)) off.push(c.eq + ' = ' + c.ans); }
+    ok(all.size >= 18, t + ': enough different problems for a whole day (' + all.size + ')'); ok(!off.length, 'geometry filler on its own topic, worked out again: ' + t + ' ' + off.slice(0, 2)); }
+  ok(!G.equations(G.topicFor('Surface area of cylinders') || 'geometry', 'Surface area of cylinders').some(g => /surface/.test(g().q)), 'a cylinder surface day is not filled with boxes only');
+  ok(G.equations('geometry', 'Geometry review').length > 6, 'a general geometry day keeps the mix'); }
 if (process.env.SF_RULES) DONE(); else (async () => {
   const h = require('./harness'), fx = require('./fixture');
   for (const [title, re] of [['Substitution method', /;|\by\b/], ['Multiplying fractions', /×| of /], ['Compound events', /How many different|P\(/], ['Probability', /P\(|chance|tries/]]) {
